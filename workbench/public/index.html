@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CHALK Workbench · 只读外壳</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>CHALK Workbench</h1>
+    <span id="readonly-badge" class="badge badge-readonly" title="全部数据经只读 Host API 获取，不提供保存/执行/迁移入口">只读模式</span>
+  </div>
+  <div id="ws-status" class="status">未打开工作区</div>
+</header>
+
+<main id="app" class="layout">
+  <div class="col col-left">
+    <section class="panel" id="panel-workspace">
+      <h2>工作区</h2>
+      <div class="row">
+        <label for="input-system">系统文件（相对工作区根）</label>
+        <input id="input-system" type="text" value="main.chalk" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="row">
+        <label for="input-content">内容包（可选）</label>
+        <input id="input-content" type="text" placeholder="content.chalkc" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="row buttons">
+        <button id="btn-validate" type="button">校验</button>
+        <button id="btn-open" type="button" class="primary">打开工作区</button>
+        <button id="btn-refresh-ws" type="button">刷新列表</button>
+      </div>
+      <div id="workspace-message" class="message" aria-live="polite"></div>
+      <div id="validate-result" class="result"></div>
+      <div id="session-summary" class="result"></div>
+      <h3>已打开的工作区</h3>
+      <div id="workspace-list" class="list"></div>
+    </section>
+
+    <section class="panel" id="panel-tree">
+      <h2>对象树</h2>
+      <div class="row buttons">
+        <input id="object-filter" type="text" placeholder="按名称/类别过滤" spellcheck="false" autocomplete="off" />
+        <button id="btn-refresh-objects" type="button">刷新</button>
+      </div>
+      <div id="objects-meta" class="meta"></div>
+      <div id="object-tree" class="result"></div>
+      <div class="row buttons">
+        <button id="btn-objects-more" type="button" class="hidden">加载更多</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col col-right">
+    <section class="panel" id="panel-detail">
+      <h2>对象详情</h2>
+      <div id="object-detail" class="result">
+        <div class="hint">在对象树中点击任一对象查看定义（objects.describe）。</div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-table">
+      <h2>只读表格浏览</h2>
+      <div class="row buttons">
+        <label for="table-select">表 / 存档表 / 视图</label>
+        <select id="table-select"></select>
+        <label for="table-limit">每页</label>
+        <input id="table-limit" type="text" value="50" size="4" spellcheck="false" autocomplete="off" />
+        <button id="btn-table-read" type="button" class="primary">读取</button>
+        <button id="btn-table-prev" type="button">上一页</button>
+        <button id="btn-table-next" type="button">下一页</button>
+      </div>
+      <div id="table-message" class="message" aria-live="polite"></div>
+      <div id="table-result" class="result"></div>
+    </section>
+
+    <section class="panel" id="panel-query">
+      <h2>查询编辑器</h2>
+      <div class="row">
+        <textarea id="query-input" rows="4" spellcheck="false" autocomplete="off" placeholder="SELECT ... FROM ..."></textarea>
+      </div>
+      <div class="row buttons">
+        <button id="btn-query-run" type="button" class="primary">运行查询</button>
+        <button id="btn-query-more" type="button">下一页</button>
+        <label for="query-limit">每页</label>
+        <input id="query-limit" type="text" value="100" size="4" spellcheck="false" autocomplete="off" />
+      </div>
+      <div id="query-message" class="message" aria-live="polite"></div>
+      <div id="query-result" class="result"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>只读外壳：所有数据经 Host API v1（/api/invoke）获取；白名单外方法（command.execute、save.* 等）一律 403。</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

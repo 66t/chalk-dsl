@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "chalk-mcp-mock",
+      "version": "0.1.0-mock"
+    },
+    "capabilities": {
+      "tools": { "listChanged": false },
+      "resources": { "subscribe": false, "listChanged": false },
+      "prompts": { "listChanged": false }
+    }
+  }
+}

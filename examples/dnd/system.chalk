@@ -1,0 +1,139 @@
+# CHALK 系统定义：检定 / 优势劣势 / 豁免 / 行动经济 / 法术位 / 状态持续
+# 本文件只定义机制，不包含任何角色、法术或具体数值。
+
+GAME DndAdventure.
+
+TYPE Char. TYPE Spell. TYPE Phase.
+ENUM ConditionKind { stunned, poisoned, blessed, inspired }.
+
+PROPERTY Char.hp : Int MIN 0 MAX 40.
+PROPERTY Char.action_points : Int DEFAULT 2 MIN 0 MAX 3.
+PROPERTY Char.armor_class : Int MIN 1 MAX 30.
+
+FUNCTIONAL ability_mod(Char, Int).
+FUNCTIONAL save_mod(Char, Int).
+FUNCTIONAL spell_slots(Char, Int, Int).
+FUNCTIONAL condition_rounds(Char, ConditionKind, Int).
+FUNCTIONAL pending_spell(Char, Spell).
+FUNCTIONAL pending_hit(Char, Bool).
+RELATION turn_ap(Char, Int).
+RELATION condition_damage(ConditionKind, Int).
+RELATION spell_level(Spell, Int).
+RELATION spell_dc(Spell, Int).
+RELATION spell_damage(Spell, Int).
+RELATION check_result(Char, Int, Int, Bool).
+RELATION save_result(Char, Int, Int, Bool).
+RELATION spell_hit(Char, Spell, Char, Int).
+RELATION spell_miss(Char, Spell).
+RELATION phase_state(Phase).
+
+RELATION stunned(Char).
+RELATION poisoned(Char).
+RELATION blessed(Char).
+RELATION inspired(Char).
+RELATION can_act(Char).
+RELATION conscious(Char).
+RELATION poison_tick(Char, Int).
+
+RULE stunned(?c) :- condition_rounds(?c, @stunned, ?r), ?r > 0.
+RULE poisoned(?c) :- condition_rounds(?c, @poisoned, ?r), ?r > 0.
+RULE blessed(?c) :- condition_rounds(?c, @blessed, ?r), ?r > 0.
+RULE inspired(?c) :- condition_rounds(?c, @inspired, ?r), ?r > 0.
+RULE can_act(?c) :- Char.action_points(?c, ?ap), ?ap > 0, not stunned(?c).
+RULE conscious(?c) :- Char.hp(?c, ?h), ?h > 0.
+RULE poison_tick(?c, ?d) :- poisoned(?c), condition_damage(@poisoned, ?d).
+
+CONSTRAINT hp_non_negative :- Char.hp(?c, ?h), ?h < 0.
+CONSTRAINT ap_non_negative :- Char.action_points(?c, ?ap), ?ap < 0.
+CONSTRAINT ap_within_turn_cap :- Char.action_points(?c, ?ap), turn_ap(?c, ?cap), ?ap > ?cap.
+CONSTRAINT slots_non_negative :- spell_slots(?c, ?l, ?n), ?n < 0.
+CONSTRAINT rounds_non_negative :- condition_rounds(?c, ?k, ?r), ?r < 0.
+
+PHASE combat.
+  ALLOWED ability_check, ability_check_adv, ability_check_dis,
+          saving_throw, saving_throw_dis, cast_spell, resolve_spell,
+          clear_miss, suffer_poison, end_turn.
+  ADVANCE WHEN ?n = COUNT(?c : conscious(?c)), ?n == 0 -> END aftermath.
+PHASE aftermath.
+  ALLOWED .
+
+ACTION ability_check(?c: Char, ?dc: Int).
+  REQUIRES can_act(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
+  WHERE ROLL ?r = d20, ?total = ?r + ?mod,
+        ?pass = (?total >= ?dc), ?nap = ?ap - 1.
+  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+
+ACTION ability_check_adv(?c: Char, ?dc: Int).
+  REQUIRES can_act(?c), blessed(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
+  WHERE ROLL ?a = d20, ROLL ?b = d20, ?hi = max(?a, ?b),
+        ?total = ?hi + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
+  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+
+ACTION ability_check_dis(?c: Char, ?dc: Int).
+  REQUIRES can_act(?c), poisoned(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
+  WHERE ROLL ?a = d20, ROLL ?b = d20, ?lo = min(?a, ?b),
+        ?total = ?lo + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
+  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+
+ACTION saving_throw(?c: Char, ?dc: Int).
+  REQUIRES can_act(?c), Char.action_points(?c, ?ap), save_mod(?c, ?mod).
+  WHERE ROLL ?r = d20, ?total = ?r + ?mod,
+        ?pass = (?total >= ?dc), ?nap = ?ap - 1.
+  EFFECTS set Char.action_points(?c, ?nap), add save_result(?c, ?dc, ?total, ?pass).
+
+ACTION saving_throw_dis(?c: Char, ?dc: Int).
+  REQUIRES can_act(?c), poisoned(?c), Char.action_points(?c, ?ap), save_mod(?c, ?mod).
+  WHERE ROLL ?a = d20, ROLL ?b = d20, ?lo = min(?a, ?b),
+        ?total = ?lo + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
+  EFFECTS set Char.action_points(?c, ?nap), add save_result(?c, ?dc, ?total, ?pass).
+
+ACTION cast_spell(?c: Char, ?sp: Spell).
+  REQUIRES can_act(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod),
+           spell_level(?sp, ?lvl), spell_slots(?c, ?lvl, ?slots), ?slots > 0,
+           spell_dc(?sp, ?dc).
+  WHERE ROLL ?r = d20, ?total = ?r + ?mod, ?hit = (?total >= ?dc),
+        ?nslots = ?slots - 1, ?nap = ?ap - 1.
+  EFFECTS set spell_slots(?c, ?lvl, ?nslots), set Char.action_points(?c, ?nap),
+           set pending_spell(?c, ?sp), set pending_hit(?c, ?hit).
+
+ACTION resolve_spell(?c: Char, ?sp: Spell, ?target: Char).
+  REQUIRES pending_spell(?c, ?sp), pending_hit(?c, true),
+           spell_damage(?sp, ?dmg), Char.hp(?target, ?hp).
+  WHERE ?nhp = max(0, ?hp - ?dmg).
+  EFFECTS del pending_spell(?c, ?sp), del pending_hit(?c, true),
+           set Char.hp(?target, ?nhp), add spell_hit(?c, ?sp, ?target, ?dmg).
+
+ACTION clear_miss(?c: Char).
+  REQUIRES pending_spell(?c, ?sp), pending_hit(?c, false).
+  EFFECTS del pending_spell(?c, ?sp), del pending_hit(?c, false),
+           add spell_miss(?c, ?sp).
+
+ACTION suffer_poison(?c: Char).
+  REQUIRES poison_tick(?c, ?d), Char.hp(?c, ?hp).
+  WHERE ?nhp = max(0, ?hp - ?d).
+  EFFECTS set Char.hp(?c, ?nhp).
+
+ACTION end_turn(?c: Char).
+  REQUIRES turn_ap(?c, ?cap),
+           condition_rounds(?c, @stunned, ?rs),
+           condition_rounds(?c, @poisoned, ?rp),
+           condition_rounds(?c, @blessed, ?rb),
+           condition_rounds(?c, @inspired, ?ri).
+  WHERE ?nrs = max(0, ?rs - 1), ?nrp = max(0, ?rp - 1),
+        ?nrb = max(0, ?rb - 1), ?nri = max(0, ?ri - 1).
+  EFFECTS set Char.action_points(?c, ?cap),
+           set condition_rounds(?c, @stunned, ?nrs),
+           set condition_rounds(?c, @poisoned, ?nrp),
+           set condition_rounds(?c, @blessed, ?nrb),
+           set condition_rounds(?c, @inspired, ?nri).
+
+COMMAND check(?dc: Int) -> ability_check(?self, ?dc).
+COMMAND check_adv(?dc: Int) -> ability_check_adv(?self, ?dc).
+COMMAND check_dis(?dc: Int) -> ability_check_dis(?self, ?dc).
+COMMAND save(?dc: Int) -> saving_throw(?self, ?dc).
+COMMAND save_dis(?dc: Int) -> saving_throw_dis(?self, ?dc).
+COMMAND cast(?sp: Spell) -> cast_spell(?self, ?sp).
+COMMAND resolve(?sp: Spell, ?target: Char) -> resolve_spell(?self, ?sp, ?target).
+COMMAND clear_miss() -> clear_miss(?self).
+COMMAND poison() -> suffer_poison(?self).
+COMMAND turn() -> end_turn(?self).

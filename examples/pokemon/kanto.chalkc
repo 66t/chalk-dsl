@@ -1,0 +1,46 @@
+# CHALK 内容包：关都地区最小切片（纯 FACT，不含任何规则）
+
+CONTENT PACK "kanto" VERSION 1.
+FACT species(pikachu, "pikachu").
+FACT has_type(pikachu, @electric).
+FACT Pokemon.level(pikachu, 15).
+FACT Pokemon.cur_hp(pikachu, 34).
+FACT Pokemon.exp(pikachu, 0).
+FACT knows(pikachu, thunderbolt).
+FACT pp(pikachu, thunderbolt, 15).
+FACT carries(pikachu, rare_candy, 2).
+
+FACT species(squirtle, "squirtle").
+FACT has_type(squirtle, @water).
+FACT Pokemon.level(squirtle, 15).
+FACT Pokemon.cur_hp(squirtle, 36).
+FACT Pokemon.exp(squirtle, 0).
+FACT opponent(squirtle).
+
+FACT base_attack("pikachu", 55).
+FACT base_defense("pikachu", 40).
+FACT base_hp("pikachu", 35).
+FACT base_attack("squirtle", 48).
+FACT base_defense("squirtle", 65).
+FACT base_hp("squirtle", 50).
+FACT base_attack("raichu", 90).
+FACT base_defense("raichu", 80).
+FACT base_hp("raichu", 60).
+
+FACT move_power(thunderbolt, 90).
+FACT move_type(thunderbolt, @electric).
+FACT type_chart(@electric, @water, 2.0).
+FACT type_chart(@electric, @ground, 0.0).
+
+FACT exp_yield("squirtle", 120).
+FACT exp_threshold(15, 100).
+FACT exp_threshold(16, 120).
+FACT exp_threshold(17, 150).
+
+FACT evolves_to("pikachu", "raichu").
+FACT evolution_level("pikachu", 16).
+FACT evolution_type("raichu", @electric).
+
+FACT item_exp(rare_candy, 60).
+FACT phase_state(battle).
+END.

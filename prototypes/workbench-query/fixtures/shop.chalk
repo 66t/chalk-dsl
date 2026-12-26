@@ -1,0 +1,50 @@
+# R2-8 查询工作台演示模型（非生产 fixture）
+# 语法依据：docs/spec/CHALK-R2-SUBSET.md §2（语法增量）与 §9 规范示例 r2shop（精简 + 追加 UNION 视图）
+# 覆盖：普通表（Item/Tag）、SAVE 表（Player/Bag）、RULE、VIEW（WHERE / GROUP BY + HAVING / GROUP BY + COUNT / UNION）
+
+TYPE Gold
+
+TABLE Item {
+    id    Int PRIMARY KEY
+    name  String
+    kind  String
+    price Int
+}
+
+TABLE Tag {
+    item_id Int
+    tag     String
+    KEY (item_id, tag)
+}
+
+SAVE TABLE Player {
+    id   Int PRIMARY KEY
+    gold Int
+}
+
+SAVE TABLE Bag {
+    player_id Int
+    item_id   Int
+    qty       Int
+    KEY (player_id, item_id)
+}
+
+RULE Owned(p, i, q) {
+    Bag(p, i, q)
+}
+
+RULE Affordable(p, i) {
+    Player(p, g), Item(i, n, k, pr), g >= pr
+}
+
+# 视图：WHERE 过滤（gold >= 20 的玩家）
+VIEW Rich AS SELECT p.id AS player, p.gold AS gold FROM Player AS p WHERE p.gold >= 20
+
+# 视图：JOIN + GROUP BY + HAVING 聚合（各大类消费额 >= 10）
+VIEW BigSpend AS SELECT i.kind AS kind, SUM(b.qty * i.price) AS amount FROM Bag AS b JOIN Item AS i ON b.item_id = i.id GROUP BY i.kind HAVING SUM(b.qty * i.price) >= 10
+
+# 视图：WHERE + GROUP BY + COUNT(*)
+VIEW KindCount AS SELECT i.kind AS kind, COUNT(*) AS cnt FROM Item AS i WHERE i.price >= 5 GROUP BY i.kind
+
+# 视图：UNION 去重（高价物品与被持有物品的 id 并集）
+VIEW Pricey AS SELECT i.id AS item FROM Item AS i WHERE i.price >= 15 UNION SELECT b.item_id AS item FROM Bag AS b

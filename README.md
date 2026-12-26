@@ -1,0 +1,132 @@
+# CHALK — 游戏规则语言、解释器、工作台与 MCP
+
+CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一门语言描述 **静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程**，由解释器直接装载并解释执行，再通过统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。
+
+> 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过（元语言/模块、Host API v1 冻结、MCP 只读骨架、Workbench 只读外壳），独立审查与返工进展见 R3 审查/返工记录**。
+> R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。迁移链、重放硬化、MCP 受控写、Workbench 写操作等按计划后置到 R4–R5。
+> 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)。
+
+## 四个交付物
+
+1. **CHALK 语言**：正式规范、示例与一致性测试。
+2. **游戏规则解释器与运行时**：解释器直解（**无编译阶段、无 IR/字节码/目标代码产物**），含静态检查、规则/查询求值、操作事务、存档/重放；对外提供 Host API。
+3. **CHALK Workbench**：类 Navicat 的可视化工作台（对象树、表数据、查询编辑器、COMMAND dry-run/执行确认、diff、证明/解释/影响、存档管理）；不是拖拽式游戏制作器。
+4. **CHALK MCP Server**：面向 AI 代理的 MCP 接口；默认只读，写工具默认关闭、显式开启并逐次确认，所有调用经 Host API 并写审计日志。
+
+## 当前基线（可复跑）
+
+环境：Node.js v24.18.0（零第三方依赖，CommonJS）。
+
+```bash
+# R1 全量回归（当前 54 passed / 0 failed / 0 skipped；R2 不破坏 R1 冻结语义）
+node tests/run.js
+
+# 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 29 + R3 规范示例 14 + Host API v1 契约 119（总 273 passed / 0 failed）
+node tests/conformance/run.js
+
+# R3 语言层单测（模板/卫生/模块/诊断/上限 49 项）、MCP 只读（23 项，含入参 schema 校验）、Workbench 只读 E2E（24 项）
+node tests/r3/run.js
+node tests/mcp/run.js
+node tests/workbench/e2e.js
+
+# R2 Workbench 查询组件原型 E2E（20 项，经 Host API）
+node prototypes/workbench-query/e2e.js
+
+# R1 / R2 / R3 自验（形态检查、三案例、一致性、原型边界、规范同步、客户端边界）
+node docs/phase-reports/verify-r1.mjs
+node docs/phase-reports/verify-r2.mjs
+node docs/phase-reports/verify-r3.mjs
+
+# 手动启动 Workbench 只读外壳（仅监听 127.0.0.1）
+node workbench/server.js --root examples/buy-item --port 8787
+
+# 三案例最小闭环示例（R1 有效语法）
+node src/cli.js validate --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc
+node src/cli.js execute  --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc \
+  --command buy --args '{"player":1,"item":1,"quantity":2}' --save-out saves/buy.save.json
+node src/cli.js replay   --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc \
+  --save saves/buy.save.json
+
+node src/cli.js validate --system examples/battle/system.chalk --content examples/battle/content.chalkc
+node src/cli.js validate --system examples/quest/system.chalk --content examples/quest/content.chalkc
+```
+
+已核实的仓库事实（2026-12-27 实测）：
+
+- `src/` 共 18 个文件、7,829 行（物理行数，R3 关闭后实测）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 54 项全部通过；`tests/conformance/` 6 个文件共 1,377 行、273 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119）；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 23 项、`tests/workbench/e2e.js` 24 项、`prototypes/workbench-query/e2e.js` 20 项全部通过；`workbench/` 4 个文件共 1,621 行。
+- R1 已具备：静态表/存档表分离、内容包装载契约、单表与 `JOIN` 查询（`WHERE`/`ORDER BY`/`LIMIT`）、分层规则（正递归 + 分层否定）、约束、`COMMAND` 一一映射、操作事务/回滚、确定性整数 `RANDOM`、diff/动作日志、存档/校验和/读档/重放、统一 Host API 包络、CLI `--json`。
+- R3 新增：装载期元语言——`TEMPLATE`/`APPLY` 模板（`$param` 完整名字参数、只生成语言构造）、卫生改名 `<Orig>__<Tpl>_<n>`（调用方与被调同名不互相捕获、参数注入名不改名）、`MODULE`/`IMPORT`/`EXPORT` 模块系统（入口级 DAG、单次装载、循环 `E_MODULE_CYCLE`、导出可见性）、展开诊断（生成物 span 固定在 APPLY 调用点、`related` 带展开帧与模板声明、9 个 `E_MODULE_*`/`E_TEMPLATE_*` 码）、深度 ≤16/模板体 ≤200 语句/总顶层声明 ≤2000 上限；Host API v1 冻结（`API_VERSION='1.0'`、15 方法含 `workspace.list`、`analyze.impact`、13 字段信封）；MCP 只读骨架（stdio JSON-RPC 2026-07-28 无状态、9 个只读工具、只读资源、无写工具注册）；Workbench 只读外壳（对象树带模块标注、只读表格分页、查询编辑器与诊断、写方法 403 `E_WB_READONLY`）。
+- R3 明确未实现：写工具/MCP 受控写、Workbench 执行命令/存档管理、存档迁移链、重放硬化、revision 并发控制、`analyze.prove`、`analyze.impact` 在依赖图静态闭包之外的命令/视图/规则明细扩展（R4）、性能基准与索引；MCP 只读工具集不含 `explain`（见 `docs/phase-reports/R3.md` §6 偏差 #6）。
+- R2 新增：`GROUP BY`/`HAVING`/`UNION`、`FROM` 派生表、聚合（`COUNT`/`SUM`/`MIN`/`MAX`/`PRODUCT`，含空集口径 A）、`IN`/`EXISTS`/标量子查询（含相关）、`VIEW` 与递归视图（最小不动点）、视图/规则统一 SCC 求值计划、查询嵌入规则/操作、结构化查询 API（`columns[].type`、`total`/`truncated`/`nextCursor`/`elapsedMs`、结果行上限）、`objects.*`/`table.read` 识别视图、嵌套深度护栏（上限 200，`E_PARSE_UNEXPECTED`/`E_EVAL_LIMIT`）；`prototypes/workbench-query/` 为查询组件原型（非生产，仅经 Host API）。
+- R2 明确未实现：`UNION ALL`/`INTERSECT`/`EXCEPT`/`AVG`、DML/DDL、NULL、外连接、窗口函数、`WITH RECURSIVE` 糖、`LIKE`/`BETWEEN`/参数化查询、性能优化/索引；模板/宏/模块、内置 PHASE/事件触发、集合效果/upsert、迁移链、`prove/impact`、Workbench/MCP 生产代码。
+- R1 明确未实现：`GROUP BY/HAVING`、聚合、子查询、视图、`UNION`、集合效果/upsert、内置 PHASE/事件触发、模板/宏/模块、迁移链、`prove/impact`、性能优化、Workbench/MCP 生产代码（其中查询类能力已在 R2 补齐）。
+- 旧 M0–M4 源码与 61 项测试已归档到 `archive/legacy-chalk-m0-m4/`，迁移映射见 [docs/phase-reports/R1-LEGACY-TEST-MAPPING.md](docs/phase-reports/R1-LEGACY-TEST-MAPPING.md)（改写 31 / 替代 11 / 后置 16 / 废弃 3，无静默删除）。
+- `examples/buy-item`、`examples/battle`、`examples/quest` 为 R1 三案例；`examples/card`、`examples/dnd`、`examples/mud`、`examples/pokemon` 仍是 legacy 旧语法，**未迁移、不属于 R1 验证范围**。
+
+## 目录结构
+
+```text
+src/                        解析/求值实现（R1 + R2 + R3；解释器直解，无 Compiler/IR/产物）
+  cli.js                     唯一 require: ./host/api；支持 --json
+  core/                      lexer / parser / ast / loader / canonical / diagnostics
+  sema/                      analyzer / modules（IMPORT/EXPORT DAG）/ template（模板展开与卫生改名）
+  interp/                    eval（表达式/关系/规则/查询/视图求值）
+  runtime/                   runtime / rng / diff（事务、确定性随机、diff）
+  persist/                   save / replay（存档、校验和、影子表重放）
+  host/                      api.js（Host API v1；API_VERSION='1.0'，15 方法；语言/存档版本仍 0.9-r1）
+  mcp/                       server.js（MCP 只读骨架：stdio JSON-RPC 2026-07-28，9 只读工具 + 只读资源）
+workbench/                   R3 Workbench 只读外壳（原生前端，无依赖无构建；仅经 Host API）
+  server.js                  静态服务 + POST /api/invoke 只读白名单（其余 403 E_WB_READONLY）；仅监听 127.0.0.1
+  public/                    index.html / app.js / styles.css
+tests/
+  run.js                     R1 全量回归（54 项）
+  conformance/               一致性入口 run.js + spec-examples / matrix / api + r3-spec-examples / host-v1（273 项）
+  r3/run.js                  R3 语言层单测（49 项）
+  mcp/run.js                 MCP 协议/只读测试（23 项）
+  workbench/e2e.js           Workbench 只读 E2E（24 项）
+  shots/                     测试临时存档目录（仅保留 .gitkeep）
+prototypes/
+  workbench-query/           R2 Workbench 查询组件原型（非生产；仅经 Host API）+ e2e.js
+examples/
+  buy-item/ battle/ quest/   R1 三案例（system.chalk + content.chalkc）
+  card/ dnd/ mud/ pokemon/   M0–M4 legacy 旧语法示例（未迁移，不属 R1/R2）
+docs/
+  GRL-PROJECT-PLAN.md        项目企划书 v1.2（主文档）
+  HOST-API-V1.md             Host API v1 冻结契约（15 方法、13 字段信封、Host 错误码、分页、路径沙箱、契约测试清单）
+  spec/CHALK-R3-SUBSET.md    R3 冻结子集（v1.0-draft1：模板/卫生/模块/诊断/上限、Host API v1、MCP/Workbench 只读、可执行示例）
+  spec/CHALK-R2-SUBSET.md    R2 冻结子集（v0.9-draft9：查询 Must、视图/递归、查询 API、错误码）
+  spec/CHALK-R1-SUBSET.md    R1-M0 冻结子集（语法/语义/错误码/Host API/存档重放）
+  spec/CHALK-SPEC-v0.9.md    v0.9 语义规范（draft9，同步 R2 冻结与审查返工）
+  research/                  R0 研究产出（01–13 + fixtures）
+  adr/                       ADR-0001…0016（全部 Accepted；ADR-0016 为 R3 Host API v1 冻结）
+  phase-reports/             R0/R1/R2/R3 报告、审查与返工记录、verify-r0/1/2/3 脚本
+archive/
+  legacy-chalk-m0-m4/        M0–M4 legacy 源码 + 61 项旧测试（只读基线）
+  legacy-drpg-maker-2026-12-26.zip   旧 DRPG MAKER 只读快照
+saves/                       CLI 手动保存输出目录（临时冒烟文件已清理）
+```
+
+## 从这里开始读
+
+1. **[R3 阶段报告](docs/phase-reports/R3.md)**：R3 WBS、9 项验收、自验结果、实现偏差与 R4 遗留。
+2. **[Host API v1 契约](docs/HOST-API-V1.md)**：15 方法、13 字段信封、Host 错误码、分页、路径沙箱、契约测试清单。
+3. **[R3 冻结子集](docs/spec/CHALK-R3-SUBSET.md)**：模板/模块语法与语义、诊断与上限、MCP 只读骨架、Workbench 只读外壳。
+4. **[R2 阶段报告](docs/phase-reports/R2.md)**：WBS/里程碑、9 项验收、特性矩阵、执行证据、审查与返工闭环（A01–A16）。
+5. **[R2 冻结子集](docs/spec/CHALK-R2-SUBSET.md)**：R2 支持什么、不支持什么、查询 API 契约与错误码。
+6. **[R1 阶段报告](docs/phase-reports/R1.md)**：8 项验收、真实输出、已知限制与 R2+ backlog。
+7. **[R1 冻结子集](docs/spec/CHALK-R1-SUBSET.md)**：R1 到底支持什么、不支持什么。
+8. **[项目企划书](docs/GRL-PROJECT-PLAN.md)**：§0 决策摘要、§5 阶段计划、§5.12 防跑偏机制。
+9. **[文档索引](docs/README.md)**：区分当前主文档、R0/R1/R2/R3 产出、legacy 基线与需求原文。
+
+## 下一步
+
+- R3 实现与自验完成（`verify-r3.mjs` 42/42；R1/R2/R3 全量套件全绿），独立审查与返工进展见 `docs/phase-reports/R3-REWORK.md`（审查报告 `R3-REVIEW.md`）；通过后进入 R4。
+- R4 范围（见企划书 §5.6）：存档迁移链、重放硬化、revision 并发、错误码覆盖、`analyze.impact` 扩展、性能基准+索引、scan-no-game-terms、MCP 受控写（默认关闭、显式开启、逐次确认、审计）、Workbench MVP（dry-run/执行确认/diff/解释/存档管理）、三端一致性；验收 A16–A18。
+
+## 工作约束（已写死在企划书）
+
+- 语言是唯一语义来源，解释器是唯一执行入口；CLI / Workbench / MCP 都只能调用同一个 Host API。
+- Workbench 与 MCP 不解析 CHALK、不直接读写 `.chalk` / `.chalkc` / 存档文件、不绕过 COMMAND 与约束。
+- 不把游戏专用概念（角色、技能、地图、金币等）做成语言内置关键字或运行时原语；案例只能使用同一语言、同一数据模型、同一解释器。
+- 任何「已完成」声明都必须绑定可复跑命令与真实输出；测试不允许以 skipped 或删除断言伪装通过。
+- R0 不写生产代码；R1 不写 Workbench / MCP 生产代码；R5 功能冻结。

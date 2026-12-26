@@ -1,0 +1,136 @@
+# R1 案例三：任务（Quest / QuestRequirement / PlayerQuest / PlayerProgress）
+# 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §3
+
+TABLE Quest {
+    id          Int PRIMARY KEY
+    name        String
+    min_level   Int
+    reward_gold Int
+    reward_item Int
+    reward_qty  Int
+}
+
+TABLE QuestRequirement {
+    quest_id Int
+    item_id  Int
+    need_qty Int
+    KEY (quest_id, item_id)
+}
+
+TABLE Item {
+    id    Int PRIMARY KEY
+    name  String
+    price Int
+}
+
+SAVE TABLE Player {
+    id    Int PRIMARY KEY
+    level Int
+    gold  Int
+}
+
+SAVE TABLE Inventory {
+    player_id Int
+    item_id   Int
+    quantity  Int
+    KEY (player_id, item_id)
+}
+
+SAVE TABLE PlayerQuest {
+    player_id Int
+    quest_id  Int
+    status    String
+    progress  Int
+    KEY (player_id, quest_id)
+}
+
+SAVE TABLE PlayerProgress {
+    player_id Int
+    key       String
+    value     Int
+    KEY (player_id, key)
+}
+
+RULE QuestNotStarted(player, quest) {
+    Player(player, _, _)
+    Quest(quest, _, _, _, _, _)
+    NOT EXISTS PlayerQuest(player, quest, _, _)
+}
+
+RULE CanAccept(player, quest) {
+    Player(player, level, _)
+    Quest(quest, _, min_level, _, _, _)
+    level >= min_level
+    QuestNotStarted(player, quest)
+}
+
+RULE RequirementMissing(player, quest, item) {
+    QuestRequirement(quest, item, need)
+    Inventory(player, item, have)
+    have < need
+}
+
+RULE RequirementAbsent(player, quest, item) {
+    Player(player, _, _)
+    QuestRequirement(quest, item, _)
+    NOT EXISTS Inventory(player, item, _)
+}
+
+RULE CanComplete(player, quest) {
+    PlayerQuest(player, quest, "accepted", _)
+    NOT EXISTS RequirementMissing(player, quest, _)
+    NOT EXISTS RequirementAbsent(player, quest, _)
+}
+
+CONSTRAINT SingleRequirementPerQuest {
+    QuestRequirement(quest, item1, _),
+    QuestRequirement(quest, item2, _),
+    item1 <> item2
+}
+
+CONSTRAINT NonNegativeGold {
+    Player(p, _, gold), gold < 0
+}
+
+CONSTRAINT NonNegativeInventory {
+    Inventory(p, i, q), q < 0
+}
+
+OPERATION AcceptQuest(player: Int, quest: Int) {
+    REQUIRES {
+        CanAccept(player, quest)
+    }
+    EFFECTS {
+        add PlayerQuest(player, quest, "accepted", 0)
+    }
+}
+
+OPERATION CompleteQuest(player: Int, quest: Int) {
+    REQUIRES {
+        CanComplete(player, quest)
+        Quest(quest, _, _, reward_gold, reward_item, reward_qty)
+        QuestRequirement(quest, item, need)
+        Inventory(player, item, have)
+        Player(player, _, gold)
+        PlayerQuest(player, quest, _, progress)
+        Item(reward_item, _, _)
+        NOT EXISTS Inventory(player, reward_item, _)
+    }
+    WHERE {
+        remaining = have - need
+        new_gold = gold + reward_gold
+        new_progress = progress + 1
+    }
+    EFFECTS {
+        set Inventory(player, item).quantity = remaining
+        set Player(player).gold = new_gold
+        add Inventory(player, reward_item, reward_qty)
+        set PlayerQuest(player, quest) {
+            status = "completed",
+            progress = new_progress
+        }
+    }
+}
+
+COMMAND accept_quest(player: Int, quest: Int) -> AcceptQuest(player, quest)
+COMMAND complete_quest(player: Int, quest: Int) -> CompleteQuest(player, quest)

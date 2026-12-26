@@ -1,0 +1,33 @@
+# CHALK 架构决策记录（ADR）
+
+> 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
+> 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
+> 当前：ADR-0001…0018 共 18 项全部 Accepted（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策）。R0 门禁仍未通过：R0-8 参考研究、独立评审与签字未完成。
+
+| ADR | 决策 | 状态 | 备注 |
+|---|---|---|---|
+| 0001 | C1：解释器直解，不做编译型 | Accepted | 项目方已确认 |
+| 0002 | D2：COMMAND 是否允许执行过程 | Accepted | 采用 A 纯输入请求（2026-12-27 确认） |
+| 0003 | D3：查询与修改分离 | Accepted | 采用 A 查询纯，修改仅在操作 EFFECTS（2026-12-27 确认） |
+| 0004 | D4：元编程边界 | Accepted | 采用 A 装载期卫生模板/宏/模块（2026-12-27 确认） |
+| 0005 | D5：静态表/存档表模型 | Accepted | 采用 A 物理/命名空间分离（2026-12-27 确认） |
+| 0006 | D6：数值语义 | Accepted | 采用 A 安全整数 + binary64（2026-12-27 确认） |
+| 0007 | D7：并发与 revision | Accepted | 采用 A 单实例单写者 + revision（2026-12-27 确认） |
+| 0008 | D8：验收口径 | Accepted | 采用 A 规范条款+测试+实跑证据（2026-12-27 确认） |
+| 0009 | D9：旧路线 M5/M6 | Accepted | 采用 A 暂停等待 R0/R1（2026-12-27 确认） |
+| 0010 | D10：语法外观 | Accepted | 项目方选定 **A（SQL 风）**（2026-12-27）；B 仅作对照 |
+| 0011 | D11：Workbench 技术形态 | Accepted | 项目方选定 **B（本地 Web）**（2026-12-27）；无构建前端原型 + 44 项安全用例已实测并清理；R2 前续验项仍开放 |
+| 0012 | D12：MCP 权限边界 | Accepted | 采用 A 默认只读 + 受控写逐次确认（2026-12-27 确认） |
+| 0013 | D13：MCP 传输与协议版本 | Accepted | 采用 A stdio 优先；锁定官方 latest=2026-07-28（2026-12-27 确认） |
+| 0014 | D14：三端关系 | Accepted | 采用 A 全部经唯一 Host API（2026-12-27 确认） |
+| 0015 | R1 前置语义：集合效果范围、save.load revision、PHASE 去留 | Accepted | 三项全部批准（2026-12-27）：R1 只做单行效果不累加/upsert；save.load 保留存档 revision；v1.0 移除 PHASE |
+| 0016 | R3：Host API v1 冻结 | Accepted | `API_VERSION='1.0'`，15 方法（新增只读 `workspace.list`/`analyze.impact`），信封 13 字段冻结；契约见 `docs/HOST-API-V1.md` |
+| 0017 | R4：Host API 只追加扩展 | Accepted | `API_VERSION` 保持 `'1.0'`；追加 6 方法（`workspace.source`、`save.list`/`inspect`/`verify`/`migrate`、`analyze.prove`，总 21）；`impact` 追加字段；存档可选 `schemaVersion`；见 `HOST-API-V1.md` §3.4 |
+| 0018 | R4：MCP 受控写与 Workbench 写门禁 | Accepted | MCP 写工具默认不注册，`--enable-write`/`CHALK_MCP_ENABLE_WRITE=1` 开启；逐次 `elicitation` + HMAC `requestState` + 一次性 nonce；审计/限额/注入标注；Workbench 默认只读、`--enable-write` + `confirm:true` 可写 |
+
+## 变更流程
+
+1. 新决策/改决策先写 ADR 草案（问题、选项、代价、验证）；
+2. 项目方确认后状态改为 Accepted 并记录日期/确认人；
+3. 影响规范/阶段的，同步更新 `docs/spec/` 与 `docs/GRL-PROJECT-PLAN.md`；
+4. 被替代的 ADR 不删除，标记 `Superseded by ADR-xxxx`。

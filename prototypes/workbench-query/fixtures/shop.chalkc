@@ -1,0 +1,6 @@
+CONTENT PACK "shop" VERSION 1;
+
+Item: (1, "Sword", "weapon", 20), (2, "Potion", "consumable", 5), (3, "Shield", "armor", 15), (4, "Herb", "consumable", 3);
+Tag: (1, "metal"), (1, "sharp"), (2, "liquid");
+Player: (1, 30), (2, 8);
+Bag: (1, 1, 1), (1, 2, 2), (2, 2, 1);

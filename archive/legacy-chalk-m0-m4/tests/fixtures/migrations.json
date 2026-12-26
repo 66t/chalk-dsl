@@ -1,0 +1,14 @@
+{
+  "chain": [
+    {
+      "from": "0.9",
+      "to": "1.0",
+      "ops": [
+        { "op": "rename_pred", "from": "pokemon_exp", "to": "Pokemon.exp" },
+        { "op": "del_fact", "pred": "legacy_flag" },
+        { "op": "set_phase", "phase": "camp" },
+        { "op": "add_fact", "pred": "carries", "args": ["pikachu", "rare_candy", 2] }
+      ]
+    }
+  ]
+}

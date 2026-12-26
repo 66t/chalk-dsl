@@ -1,0 +1,60 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "resultType": "complete",
+    "tools": [
+      {
+        "name": "open_workspace",
+        "description": "Open a workspace under configured roots and return workspaceId/instanceId/revision.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["systemPaths", "contentPaths"],
+          "properties": {
+            "systemPaths": { "type": "array", "items": { "type": "string" } },
+            "contentPaths": { "type": "array", "items": { "type": "string" } },
+            "savePath": { "type": "string" },
+            "newInstance": { "type": "boolean" },
+            "seed": { "type": "integer" }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_table",
+        "description": "Read a table/view page through structured filters/order. No client-built SQL.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["workspaceId", "name"],
+          "properties": {
+            "workspaceId": { "type": "string" },
+            "name": { "type": "string" },
+            "columns": { "type": "array", "items": { "type": "string" } },
+            "filter": { "type": "object" },
+            "orderBy": { "type": "array" },
+            "limit": { "type": "integer" },
+            "cursor": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "query",
+        "description": "Run a read-only CHALK query.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["workspaceId", "query"],
+          "properties": {
+            "workspaceId": { "type": "string" },
+            "query": { "type": "string" },
+            "params": {},
+            "limit": { "type": "integer" },
+            "cursor": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    ],
+    "nextCursor": null
+  }
+}

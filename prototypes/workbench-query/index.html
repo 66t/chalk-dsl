@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHALK 查询工作台（R2-8 原型）</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>CHALK 查询工作台 <span class="tag">R2-8 非生产原型</span></h1>
+    <div class="open-row">
+      <label>系统模型
+        <input id="system-path" type="text" value="examples/buy-item/system.chalk" spellcheck="false">
+      </label>
+      <label>内容包
+        <input id="content-path" type="text" value="examples/buy-item/content.chalkc" spellcheck="false">
+      </label>
+      <button id="btn-open" type="button">打开</button>
+      <button id="btn-demo" type="button" class="ghost" title="填入演示视图的 fixtures/shop 模型">演示模型</button>
+      <span id="status" class="status">未打开</span>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h2>对象</h2>
+      <div id="object-list" class="list">（未打开）</div>
+      <div id="preview" class="preview hidden"></div>
+    </aside>
+
+    <section>
+      <div class="query-row">
+        <select id="examples">
+          <option value="">— 示例查询 —</option>
+        </select>
+        <label class="limit">每页
+          <input id="limit" type="number" value="20" min="1" max="1000">
+        </label>
+        <button id="btn-run" type="button">运行</button>
+      </div>
+
+      <textarea id="query" spellcheck="false" placeholder="在此输入 CHALK 查询，例如：SELECT i.kind AS kind, COUNT(*) AS n FROM Item AS i GROUP BY i.kind ORDER BY kind ASC">SELECT i.kind AS kind, COUNT(*) AS n, SUM(i.price) AS total_price
+FROM Item AS i
+GROUP BY i.kind
+HAVING COUNT(*) >= 1
+ORDER BY kind ASC</textarea>
+
+      <div id="error" class="error hidden"></div>
+      <div id="meta" class="meta"></div>
+      <div id="grid" class="grid"></div>
+      <div class="pager">
+        <button id="btn-prev" type="button" disabled>上一页</button>
+        <button id="btn-next" type="button" disabled>下一页</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "jsonrpc": "2.0",
+  "id": 12,
+  "result": {
+    "resultType": "complete",
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"ok\":false,\"kind\":\"error\",\"code\":\"E_STALE_REVISION\",\"message\":\"expectedRevision 1 does not match current revision 2\",\"data\":{\"expectedRevision\":1,\"currentRevision\":2},\"revision\":2,\"workspaceId\":\"ws_mock_001\",\"phase\":\"command\",\"truncated\":false,\"nextCursor\":null,\"citations\":[],\"diagnostics\":[],\"apiVersion\":\"0.9-draft\",\"tool\":\"execute_command\"}"
+      }
+    ],
+    "structuredContent": {
+      "ok": false,
+      "kind": "error",
+      "code": "E_STALE_REVISION",
+      "message": "expectedRevision 1 does not match current revision 2",
+      "data": { "expectedRevision": 1, "currentRevision": 2 },
+      "revision": 2,
+      "workspaceId": "ws_mock_001",
+      "phase": "command",
+      "truncated": false,
+      "nextCursor": null,
+      "citations": [],
+      "diagnostics": [],
+      "apiVersion": "0.9-draft",
+      "tool": "execute_command"
+    }
+  }
+}

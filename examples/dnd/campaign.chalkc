@@ -1,0 +1,32 @@
+CONTENT PACK "dnd-campaign" VERSION 1.
+FACT Char.hp(hero, 28).
+FACT Char.hp(goblin, 12).
+FACT Char.action_points(hero, 2).
+FACT Char.action_points(goblin, 2).
+FACT Char.armor_class(hero, 15).
+FACT Char.armor_class(goblin, 13).
+FACT ability_mod(hero, 3).
+FACT ability_mod(goblin, 1).
+FACT save_mod(hero, 2).
+FACT save_mod(goblin, 0).
+FACT turn_ap(hero, 2).
+FACT turn_ap(goblin, 2).
+FACT spell_level(firebolt, 1).
+FACT spell_dc(firebolt, 13).
+FACT spell_damage(firebolt, 8).
+FACT spell_level(arcane_bolt, 1).
+FACT spell_dc(arcane_bolt, 11).
+FACT spell_damage(arcane_bolt, 5).
+FACT spell_slots(hero, 1, 3).
+FACT spell_slots(goblin, 1, 0).
+FACT condition_rounds(hero, @stunned, 0).
+FACT condition_rounds(hero, @poisoned, 0).
+FACT condition_rounds(hero, @blessed, 1).
+FACT condition_rounds(hero, @inspired, 0).
+FACT condition_rounds(goblin, @stunned, 0).
+FACT condition_rounds(goblin, @poisoned, 2).
+FACT condition_rounds(goblin, @blessed, 0).
+FACT condition_rounds(goblin, @inspired, 0).
+FACT condition_damage(@poisoned, 3).
+FACT phase_state(combat).
+END.

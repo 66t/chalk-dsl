@@ -1,0 +1,47 @@
+GAME MudWorld.
+
+TYPE Char.
+TYPE Room.
+TYPE Dir.
+TYPE Item.
+TYPE Phase.
+
+FUNCTIONAL at(Char, Room).
+RELATION connect(Room, Dir, Room).
+RELATION blocked(Room).
+RELATION visited(Char, Room).
+RELATION item_at(Item, Room).
+RELATION carries(Char, Item).
+RELATION phase_state(Phase).
+
+RELATION can_go(Char, Dir).
+RELATION reachable(Room, Room).
+RELATION room_item_count(Room, Int).
+RELATION room(Room).
+
+RULE can_go(?c, ?d) :- at(?c, ?r), connect(?r, ?d, ?n), not blocked(?n).
+
+RULE reachable_base reachable(?from, ?to) :- connect(?from, ?d, ?to).
+RULE reachable_step reachable(?from, ?to) :- reachable(?from, ?mid), connect(?mid, ?d, ?to).
+
+RULE room_item_count(?r, ?n) :- room(?r), ?n = COUNT(?i : item_at(?i, ?r)).
+
+CONSTRAINT no_two_locations :- at(?c, ?r), at(?c, ?r2), ?r != ?r2.
+
+PHASE exploring.
+  ALLOWED move, take.
+  ADVANCE WHEN at(?c, vault) -> END victory.
+
+PHASE victory.
+  ALLOWED .
+
+ACTION move(?c: Char, ?d: Dir).
+  REQUIRES at(?c, ?r), connect(?r, ?d, ?n), not blocked(?n).
+  EFFECTS del at(?c, ?r), add at(?c, ?n), add visited(?c, ?n).
+
+ACTION take(?c: Char, ?item: Item).
+  REQUIRES at(?c, ?r), item_at(?item, ?r).
+  EFFECTS del item_at(?item, ?r), add carries(?c, ?item).
+
+COMMAND go(?d: Dir) -> move(?self, ?d).
+COMMAND take(?item: Item) -> take(?self, ?item).

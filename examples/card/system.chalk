@@ -1,0 +1,39 @@
+GAME CardDuel.
+
+TYPE Player.
+TYPE Card.
+TYPE Phase.
+
+FUNCTIONAL mana(Player, Int).
+FUNCTIONAL enemy_hp(Player, Int).
+RELATION in_hand(Player, Card).
+RELATION card_cost(Card, Int).
+RELATION card_power(Card, Int).
+RELATION phase_state(Phase).
+RELATION hand_size(Player, Int).
+RELATION player(Player).
+
+RULE hand_size(?p, ?n) :- player(?p), ?n = COUNT(?c : in_hand(?p, ?c)).
+
+CONSTRAINT mana_non_negative :- mana(?p, ?m), ?m < 0.
+CONSTRAINT hp_non_negative :- enemy_hp(?p, ?h), ?h < 0.
+
+PHASE duel.
+  ALLOWED play_card, end_turn.
+  ADVANCE WHEN enemy_hp(?p, ?h), ?h <= 0 -> END victory.
+
+PHASE victory.
+  ALLOWED .
+
+ACTION play_card(?p: Player, ?c: Card).
+  REQUIRES in_hand(?p, ?c), mana(?p, ?m), card_cost(?c, ?cost), ?m >= ?cost.
+  WHERE ?nm = ?m - ?cost, enemy_hp(?e, ?hp), card_power(?c, ?pw),
+        ?nhp = max(0, ?hp - ?pw), ROLL ?r = d6.
+  EFFECTS del in_hand(?p, ?c), set mana(?p, ?nm), set enemy_hp(?e, ?nhp).
+
+ACTION end_turn(?p: Player).
+  REQUIRES mana(?p, ?m).
+  EFFECTS set mana(?p, 3).
+
+COMMAND play(?c: Card) -> play_card(?self, ?c).
+COMMAND end() -> end_turn(?self).

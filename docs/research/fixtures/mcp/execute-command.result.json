@@ -1,0 +1,44 @@
+{
+  "jsonrpc": "2.0",
+  "id": 11,
+  "result": {
+    "resultType": "complete",
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"ok\":true,\"kind\":null,\"code\":null,\"message\":null,\"data\":{\"result\":{\"status\":\"committed\"},\"diff\":{\"Player\":{\"changed\":[{\"key\":[1],\"gold\":{\"from\":50,\"to\":40}}]},\"Inventory\":{\"added\":[[1,1,1]]}},\"rngDraws\":0,\"requestId\":\"req_mock_001\"},\"revision\":2,\"workspaceId\":\"ws_mock_001\",\"phase\":null,\"truncated\":false,\"nextCursor\":null,\"citations\":[],\"diagnostics\":[],\"apiVersion\":\"0.9-draft\",\"tool\":\"execute_command\"}"
+      }
+    ],
+    "structuredContent": {
+      "ok": true,
+      "kind": null,
+      "code": null,
+      "message": null,
+      "data": {
+        "result": { "status": "committed" },
+        "diff": {
+          "Player": {
+            "changed": [
+              { "key": [1], "gold": { "from": 50, "to": 40 } }
+            ]
+          },
+          "Inventory": {
+            "added": [[1, 1, 1]]
+          }
+        },
+        "rngDraws": 0,
+        "requestId": "req_mock_001"
+      },
+      "revision": 2,
+      "workspaceId": "ws_mock_001",
+      "phase": null,
+      "truncated": false,
+      "nextCursor": null,
+      "citations": [],
+      "diagnostics": [],
+      "apiVersion": "0.9-draft",
+      "tool": "execute_command"
+    }
+  }
+}

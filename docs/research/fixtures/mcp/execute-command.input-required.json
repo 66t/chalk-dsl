@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 10,
+  "result": {
+    "resultType": "input_required",
+    "inputRequests": [
+      {
+        "type": "elicitation/create",
+        "requestId": "elicit_mock_001",
+        "mode": "form",
+        "message": "Confirm write: COMMAND buy(player=1,item=1,quantity=1) against revision 1. dry-run available; state will change atomically after approval.",
+        "requestedSchema": {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "type": "string",
+              "enum": ["accept", "decline"]
+            }
+          },
+          "required": ["decision"]
+        }
+      }
+    ],
+    "requestState": "mock.opaque.hmac-protected-state.v1"
+  }
+}

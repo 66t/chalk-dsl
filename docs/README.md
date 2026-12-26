@@ -1,0 +1,97 @@
+# 文档索引
+
+## 当前主文档
+
+| 文档 | 状态 | 说明 |
+|---|---|---|
+| [GRL-PROJECT-PLAN.md](GRL-PROJECT-PLAN.md) | v1.2 决策稿 | **唯一主企划书**：四个交付物、M+ 档位、R0–R5 阶段 WBS/围栏/验收、A1–A18、防跑偏机制、风险与待批决策 |
+
+## 需求输入
+
+| 文档 | 说明 |
+|---|---|
+| [requirements/需求文本A-项目目标与研究方向.txt](requirements/需求文本A-项目目标与研究方向.txt) | 需求文本 A：项目目标、研究方向、案例与成果清单 |
+| [requirements/需求文本B-三门一体方向稿.txt](requirements/需求文本B-三门一体方向稿.txt) | 需求文本 B：最新收紧方向（静态表 / 存档数据 / 操作指令 + 规则与查询） |
+
+## 历史/基线文档（M0–M4）
+
+> M0–M4 源码与 61 项旧测试已归档到 `archive/legacy-chalk-m0-m4/`，不再作为当前实现；旧示例 `examples/{card,dnd,mud,pokemon}` 未迁移。R1 当前实现与验收以 `R1 产出` 与 `phase-reports/R1.md` 为准。
+
+| 文档 | 状态 | 说明 |
+|---|---|---|
+| [spec/CHALK-SPEC.md](spec/CHALK-SPEC.md) | 历史基线规范 | M0–M4 legacy 实现部分的规范；新语言规范见 `CHALK-SPEC-v0.9.md` / `CHALK-R1-SUBSET.md`，不能把旧实现承诺当现状 |
+| [spec/COMPILER-RUNTIME.md](spec/COMPILER-RUNTIME.md) | 历史基线文档 | 文件名保留；实现形态已确定为解释器直解，R1 无 Compiler/IR 阶段（`compiler.js` 仅在归档中） |
+| [NEW-PROJECT-PLAN.md](NEW-PROJECT-PLAN.md) | 历史规划 | 现有 CHALK M0–M4 的规划与边界原则；路线图由主企划书替代 |
+| [M3-M6-PLAN.md](M3-M6-PLAN.md) | 旧路线 | M5/M6 建议暂停，等待 R0 结论 |
+| [LANGUAGE-RESEARCH.md](LANGUAGE-RESEARCH.md) | 第一轮研究 | SQL/Datalog/Alloy 等语言研究，可作为 R0 起点 |
+| [LEGACY-REVIEW.md](LEGACY-REVIEW.md) | 历史复盘 | 旧 DRPG MAKER 偏差与教训，仍作为约束引用 |
+
+## R0 产出（自验通过，2026-12-27）
+
+> 总体状态见 [research/README.md](research/README.md) 台账：**R0 自验通过（项目方 2026-12-27 指示「不需要外部签字，你能跑通就行」，以可复跑自验为准；外部独立评审未进行、项目方豁免）**；ADR-0001…0015 全部 Accepted（D10=A、D11=B、ADR-0015 三项全收）；全量内部审查（[R0-AUDIT-REPORT.md](phase-reports/R0-AUDIT-REPORT.md)）的 Must 已整改：B-02/B-03/B-04 文档层关闭，B-01（R0-8 未检索 backlog）与 B-05（D11 历史证据不可复跑、fixtures 非官方 schema）作为已披露的已知限制保留，不冒称已解决。自验证据：`verify-r0.mjs` 7/0、`tests/run.js` 61/0、CLI validate 0 错误。
+
+| 目录/文档 | 当前状态 | 说明 |
+|---|---|---|
+| [research/README.md](research/README.md) | 台账 | R0 WBS/9 项验收对照、剩余工作与验证记录 |
+| [research/01–07](research/) | 草稿（01–04/06 已整改） | 问题定义、领域模型、规则模型、执行语义、技术架构、候选语言、原型与阶段计划 |
+| [research/08-REFERENCE-RESEARCH.md](research/08-REFERENCE-RESEARCH.md) | **v0.5（完成；受限结论，backlog 已披露）** | 2026-12-27 整改：纠正“五组”来源为需求文本 A 第 422–441 行；补五组×清单覆盖矩阵、借鉴等级/理由/D 映射与未检索 backlog；不称五组全覆盖；未获取原文/未检索项作为已知限制保留 |
+| [research/09–11](research/) | 草稿（整改） | 三案例语义稿 v0.2（重写：绑定/diff/约束/回滚/六类适配分析，纸面推演）；对抗评审 v1.2（AR-11 历史证据降级、AR-12 待评审收口）；Workbench IA v0.2（D11 选 B；历史原型 + 44 项安全用例已清理、当前不可复跑） |
+| [research/12–13](research/) | 草稿（整改） | MCP 规范与安全 v0.3（官方 latest=2026-07-28 已核实并锁定，ADR-0013 Accepted）、Host API 与三端映射 v0.2（写字段/分页/错误对齐；H-1 随 ADR-0015 关闭） |
+| [research/fixtures/mcp/](research/fixtures/mcp/) | 示意夹具（12 JSON + README） | `server/discover`、`tools/list`、`read_table`/`query`、`execute_command` MRTR 重试、`E_STALE_REVISION`、未知工具错误；**非官方 schema 验证结果**，`requestState` 为占位 |
+| [spec/CHALK-SPEC-v0.9.md](spec/CHALK-SPEC-v0.9.md) | v0.9-draft9 | R0 语义整改草案 + R1/R2 冻结与实现状态同步 + R1 审查返工（A01–A12）+ R2 冻结与审查返工/复审整改（A01–A14 口径：`SELECT *` 列名、SCC 求值顺序、聚合实参内非相关标量子查询、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度上限）；R2 关键字/词法/错误码以 `CHALK-R2-SUBSET.md` 为准 |
+| [adr/README.md](adr/README.md) | 16/16 Accepted | ADR-0001 为此前确认；ADR-0002…0015 于 2026-12-27 全部 Accepted（D10=A、D11=B）；ADR-0016 为 R3 Host API v1 冻结（2026-12-27） |
+| [phase-reports/R0.md](phase-reports/R0.md) | **自验通过收口稿（2026-12-27）** | 项目方指示以自验跑通为准；9/9 自验通过；附规范锚点/命令/输出摘要、重估与风险 owner；外部独立评审未进行（项目方豁免）；已知限制见 §4 |
+| [phase-reports/R0-AUDIT-REPORT.md](phase-reports/R0-AUDIT-REPORT.md) | 审查历史 + §10 整改复核 + §11 自验通过收口 | §1–§10 保留原审查「不通过」与整改记录；§11 记录项目方指令、自验命令输出与自验通过收口；非外部独立评审 |
+| [phase-reports/verify-r0.mjs](phase-reports/verify-r0.mjs) | 只读自验脚本 | `node docs/phase-reports/verify-r0.mjs` → `R0 SELF-CHECK: 7 passed, 0 failed`；核对文档/ADR/规范锚点/工具映射/fixtures/边界目录 |
+
+## R1 产出（自验通过；审查 A01–A12 返工 + 复审 A13–A16 整改，待项目方确认，2026-12-27）
+
+> 总体状态：**R1 实现与自验可复跑通过；首轮独立复核（A01–A12，结论不通过）已逐项返工，独立复审确认 A01–A12 真实修复，仅遗留 1 中（A13）+ 3 低（A14–A16）已整改并复验；待项目方确认是否关闭 R1 并进入 R2**。自验证据：`node tests/run.js` → `SUMMARY total=54 passed=54 failed=0 skipped=0`；`node docs/phase-reports/verify-r1.mjs` → `R1 SELF-CHECK: 52 passed, 0 failed`。复核证据与复现见 [R1-AUDIT-REPORT.md](phase-reports/R1-AUDIT-REPORT.md)；返工与复审整改见 [R1-REWORK.md](phase-reports/R1-REWORK.md)。（后续进展：R2 已实现并内部闭环，见下节。）
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [spec/CHALK-R1-SUBSET.md](spec/CHALK-R1-SUBSET.md) | **R1-M0 冻结稿** | R1 语法/语义/错误码/Host API 最小集/存档与重放口径；含 O-9/O-10/O-11/O-15 决定与 R2+ 明确不做清单 |
+| [phase-reports/R1.md](phase-reports/R1.md) | **自验通过稿（2026-12-27，返工+复审整改后）** | R1 WBS 对照、8 项验收真实输出、三案例命令、已知限制/偏差、自验结论；审查与返工/复审整改摘要 |
+| [phase-reports/R1-AUDIT-REPORT.md](phase-reports/R1-AUDIT-REPORT.md) | **审查不通过（历史记录）** | 首轮独立复核 A01–A12：2 阻断（A01/A02）、3 高（A03/A04/A05）及若干中/低；含可复现证据、八项验收逐项复核与整改顺序；未修改源码 |
+| [phase-reports/R1-REWORK.md](phase-reports/R1-REWORK.md) | **返工记录（已复审整改）** | A01–A12 逐项处置与回归证据；规范决策登记；复审遗留 A13–A16 整改与复验（§5）；未纳入本轮返工的已知边界 |
+| [phase-reports/R1-LEGACY-TEST-MAPPING.md](phase-reports/R1-LEGACY-TEST-MAPPING.md) | 完成 | 旧 61 项测试逐条映射（改写 31 / 替代 11 / 后置 16 / 废弃 3；无静默删除）；旧源码保留在 `archive/legacy-chalk-m0-m4/` |
+| [phase-reports/verify-r1.mjs](phase-reports/verify-r1.mjs) | 可复跑脚本 | 回归摘要 + 形态扫描 + CLI Host 边界 + 三案例 validate/execute/replay/不可用/回滚 + 存档分离 + 映射/报告检查；`R1 SELF-CHECK: 52 passed, 0 failed` |
+
+## R2 产出（实现/自验/一致性完成；审查 A01–A10 返工 + 复审 A11–A14 整改，最终复审通过；待项目方确认，2026-12-27）
+
+> 总体状态：**R2 实现、自验、一致性测试可复跑通过；首轮独立审查（A01–A10，1 阻断+2 高+3 中+4 低，结论不通过）逐项返工，复审（A11–A14，结论有条件通过）整改后经同一独立审查子代理最终复审通过（另提 A15/A16 低危措辞已修订）；内部口径 A01–A16 全部闭环**。复验证据：`node tests/run.js` → 54/54/0/0；`node tests/conformance/run.js` → `CONFORMANCE total=140 passed=140 failed=0 coverageFailures=0`（规范示例 17、特性矩阵 94（正/负 47/47，13 项 Must 全覆盖）、查询 API 契约 29）；`node prototypes/workbench-query/e2e.js` → `共 20 项：通过 20，失败 0`；`node docs/phase-reports/verify-r2.mjs` → `R2 SELF-CHECK: 27 passed, 0 failed`。审查与返工见 [R2-AUDIT-REPORT.md](phase-reports/R2-AUDIT-REPORT.md)、[R2-REWORK.md](phase-reports/R2-REWORK.md)。
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [spec/CHALK-R2-SUBSET.md](spec/CHALK-R2-SUBSET.md) | **R2 冻结稿 `v0.9-draft9`** | R2 查询 Must 子集、视图/递归视图、查询嵌入规则/操作、查询 API 契约、错误码与嵌套深度护栏；含 A01–A14 口径澄清 |
+| [phase-reports/R2.md](phase-reports/R2.md) | **内部闭环（2026-12-27，待项目方确认）** | R2 WBS/里程碑、9 项验收、特性矩阵、执行证据、审查→返工→复审→最终复审闭环（A01–A16） |
+| [phase-reports/R2-AUDIT-REPORT.md](phase-reports/R2-AUDIT-REPORT.md) | **首轮审查不通过（历史记录）** | 独立复核 A01–A10（1 阻断+2 高+3 中+4 低）的事实、复现用例与整改建议；附返工前基线数字；未修改源码 |
+| [phase-reports/R2-REWORK.md](phase-reports/R2-REWORK.md) | **返工与复审整改记录** | A01–A10 处置（§2–§4）、复审 A11–A14 整改（§5）、最终复审通过与 A15/A16 修订（§5.1）；未纳入本轮返工的已知边界 |
+| [phase-reports/verify-r2.mjs](phase-reports/verify-r2.mjs) | 可复跑脚本 | R1 回归 + R2 一致性 + 原型 E2E + 实现形态（C1 直解无 Compiler/IR/产物）+ 原型边界 + 规范同步 + 6 个新错误码落地 + API 版本/方法面；`R2 SELF-CHECK: 27 passed, 0 failed` |
+| [tests/conformance/](../tests/conformance) | 一致性测试集 | `spec-examples.js`（17）、`matrix.js`（94）、`api.js`（29）、`run.js`；逐例经 Host API 执行 |
+| [prototypes/workbench-query/](../prototypes/workbench-query) | 原型（非生产） | Workbench 查询组件原型 + `e2e.js`（20 项）；仅经 Host API，不引用 `src/` 解析/求值 |
+
+## R3 产出（2026-12-27 关闭：首轮审查 A01–A09 返工 → 复审有条件通过 → N01–N05 收尾完成）
+
+> 总体状态：**R3 已关闭（2026-12-27）**：语言层（模板/卫生宏/模块/展开诊断/上限）、Host API v1 冻结（`API_VERSION='1.0'`、15 方法、13 字段信封）、MCP 只读骨架（9 只读工具，无写工具，入参 schema 严格校验）、Workbench 只读外壳（写方法 403 `E_WB_READONLY`）。独立审查：首轮不通过（`R3-REVIEW.md` A01–A09）→ 逐项返工 → 复审有条件通过（`R3-CLOSURE-REVIEW.md`，N01 中 + N02–N05 低）→ 收尾完成并关闭。关闭时复验证据：`node tests/run.js` → 54/54/0/0；`node tests/conformance/run.js` → `CONFORMANCE total=273 passed=273 failed=0 coverageFailures=0`；`node tests/r3/run.js` → 49/49；`node tests/mcp/run.js` → 23/23；`node tests/workbench/e2e.js` → 24/24；`node docs/phase-reports/verify-r3.mjs` → `R3 SELF-CHECK: 49 passed, 0 failed`。返工与相位口径同步见 [R3-REWORK.md](phase-reports/R3-REWORK.md)。
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [spec/CHALK-R3-SUBSET.md](spec/CHALK-R3-SUBSET.md) | **R3 冻结子集（v1.0-draft1）** | 模板/卫生宏/模块语法与语义、诊断与上限、Host API v1 摘要（§8 与 HOST-API-V1.md 逐格机械核对）、MCP/Workbench 只读骨架、§11 可执行示例（14 个执行结果） |
+| [HOST-API-V1.md](HOST-API-V1.md) | **冻结契约（v1）** | 15 方法、信封 13 字段、诊断 8 字段、Host 错误码、`workspace.list`/`analyze.impact` 语义、对象形状、分页游标、路径沙箱、契约测试清单 |
+| [adr/0016-R3-host-api-v1-freeze.md](adr/0016-R3-host-api-v1-freeze.md) | Accepted（2026-12-27） | Host API v1 冻结：15 方法、信封 13 字段、仅增 2 个只读方法、`languageVersion` 仍 `0.9-r1` |
+| [phase-reports/R3.md](phase-reports/R3.md) | **完成（2026-12-27 关闭）** | R3 WBS、9 项验收证据、自验结果、实现偏差与 R4 遗留（MCP 源码资源例外、MCP 不支持 close、无 explain 工具、Workbench 附加错误码等）、审查→返工→复审→关闭记录（§7） |
+| [phase-reports/R3-REWORK.md](phase-reports/R3-REWORK.md) | 返工记录 | 规范修正 S1–S6、verify-r1/r2 相位口径最小同步、一致性入口接线、首轮审查 A01–A09 返工（§5.1）、复审 N01–N05 收尾（§5.2）、关闭结论 |
+| [phase-reports/R3-REVIEW.md](phase-reports/R3-REVIEW.md) | 首轮独立审查记录（不通过） | A01–A09 事实/复现/返工清单 |
+| [phase-reports/R3-CLOSURE-REVIEW.md](phase-reports/R3-CLOSURE-REVIEW.md) | 第二轮独立复审（有条件通过） | A01–A09 返工复核、N01–N05 新发现与关闭建议（复审后 N01–N05 已全部收尾，见 R3.md §7） |
+| [phase-reports/verify-r3.mjs](phase-reports/verify-r3.mjs) | 可复跑脚本 | 全量套件 + C1 形态 + 引擎无 fs + MCP/Workbench 边界 + Host API v1 冻结文档（§8 摘表与反引号标识符整格核对）+ R3 报告状态；`R3 SELF-CHECK: 49 passed, 0 failed` |
+| [tests/r3/run.js](../tests/r3/run.js) | R3 语言层单测 | 49 项：模板/卫生/模块/诊断/上限/Host 适配（含 E01–E14 返工新增） |
+| [tests/mcp/run.js](../tests/mcp/run.js) | MCP 测试 | 23 项：discover/tools/resources/只读/hash 不变/stdout 仅协议帧/入参 schema 校验 |
+| [tests/workbench/e2e.js](../tests/workbench/e2e.js) | Workbench E2E | 24 项：静态/只读 API/写方法 403/交互与静态安全/CLI 监听地址 |
+| [src/mcp/server.js](../src/mcp/server.js) | 生产代码 | MCP 只读骨架（stdio JSON-RPC 2026-07-28，无第三方依赖） |
+| [workbench/](../workbench) | 生产代码 | Workbench 只读外壳（`server.js` + `public/{index.html,app.js,styles.css}`） |
+
+## 归档
+
+- `archive/legacy-chalk-m0-m4/`：M0–M4 legacy 源码与 61 项旧测试，只读基线，不参与 R1 构建。
+- `archive/legacy-drpg-maker-2026-12-26.zip`：旧项目完整只读快照，不参与构建，不维护。

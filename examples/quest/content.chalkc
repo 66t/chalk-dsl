@@ -1,0 +1,9 @@
+CONTENT PACK "quest" VERSION 1;
+
+Item: (1, "Potion", 10), (2, "Sword", 100);
+Quest: (1, "Potion Delivery", 1, 50, 2, 1);
+QuestRequirement: (1, 1, 5);
+Player: (1, 1, 50);
+Inventory: (1, 1, 2);
+PlayerQuest: ;
+PlayerProgress: ;

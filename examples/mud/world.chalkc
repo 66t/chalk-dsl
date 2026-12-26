@@ -1,0 +1,13 @@
+CONTENT PACK "mud-demo" VERSION 1.
+FACT room(hall).
+FACT room(garden).
+FACT room(vault).
+FACT room(cellar).
+FACT at(hero, hall).
+FACT connect(hall, north, garden).
+FACT connect(garden, east, vault).
+FACT connect(hall, west, cellar).
+FACT blocked(cellar).
+FACT item_at(key, garden).
+FACT phase_state(exploring).
+END.

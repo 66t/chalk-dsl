@@ -1,0 +1,60 @@
+'use strict';
+
+/** 结构化 AST 构造器；所有节点保留 span（file/line/col）。R3 增量：模块头/导入导出/模板/参数引用。 */
+function spanOf(tok) {
+  return { file: tok.file, line: tok.line, col: tok.col };
+}
+
+function node(kind, span, props) {
+  return Object.assign({ kind, span }, props);
+}
+
+const Ast = {
+  System: (decls, file, extras = {}) => node('System', { file, line: 1, col: 1 }, Object.assign(
+    { decls, moduleName: null, imports: [], exports: [], templates: [], applies: [] }, extras)),
+  ContentPack: (name, version, tables, file) => node('ContentPack', { file, line: 1, col: 1 }, { name, version, tables }),
+  TypeDecl: (name, span) => node('TypeDecl', span, { name }),
+  EnumDecl: (name, values, span) => node('EnumDecl', span, { name, values }),
+  TableDecl: (storage, name, columns, keys, span) => node('TableDecl', span, { storage, name, columns, keys }),
+  ColumnDecl: (name, type, span, primary = false) => node('ColumnDecl', span, { name, type, primary }),
+  RuleDecl: (name, headArgs, body, span) => node('RuleDecl', span, { name, headArgs, body }),
+  ConstraintDecl: (name, body, span) => node('ConstraintDecl', span, { name, body }),
+  OperationDecl: (name, params, requires, where, effects, span) => node('OperationDecl', span, { name, params, requires, where, effects }),
+  CommandDecl: (name, params, operation, args, span) => node('CommandDecl', span, { name, params, operation, args }),
+  ViewDecl: (name, query, definition, span) => node('ViewDecl', span, { name, query, definition }),
+  Param: (name, type, span) => node('Param', span, { name, type }),
+  Atom: (pred, args, span, negated = false) => node('Atom', span, { pred, args, negated }),
+  Var: (name, span) => node('Var', span, { name }),
+  Lit: (type, value, span) => node('Lit', span, { type, value }),
+  EnumLit: (name, span) => node('EnumLit', span, { name }),
+  Compare: (op, lhs, rhs, span) => node('Compare', span, { op, lhs, rhs }),
+  Binary: (op, lhs, rhs, span) => node('Binary', span, { op, lhs, rhs }),
+  Unary: (op, expr, span) => node('Unary', span, { op, expr }),
+  Call: (name, args, span) => node('Call', span, { name, args }),
+  Star: (span) => node('Star', span, {}),
+  Column: (table, name, span) => node('Column', span, { table, name }),
+  ScalarSubquery: (query, span) => node('ScalarSubquery', span, { query }),
+  Exists: (query, negated, span) => node('Exists', span, { query, negated }),
+  In: (lhs, items, query, negated, span) => node('In', span, { lhs, items, query, negated }),
+  Binding: (name, expr, span) => node('Binding', span, { name, expr }),
+  Effect: (op, table, keyArgs, assigns, span) => node('Effect', span, { op, table, keyArgs, assigns }),
+  Assign: (column, expr, span) => node('Assign', span, { column, expr }),
+  Query: (props) => node('Query', props.span, {
+    distinct: props.distinct, select: props.select, from: props.from, joins: props.joins,
+    where: props.where, groupBy: props.groupBy || [], having: props.having || null,
+    unions: props.unions || [], orderBy: props.orderBy || null, limit: props.limit == null ? null : props.limit,
+  }),
+  SelectItem: (expr, alias, span) => node('SelectItem', span, { expr, alias }),
+  TableRef: (name, alias, span, query = null) => node('TableRef', span, { name, alias, query }),
+  Join: (table, on, span) => node('Join', span, { table, on }),
+  OrderItem: (expr, desc, span) => node('OrderItem', span, { expr, desc }),
+  // ---- R3：模块与模板 ----
+  ParamRef: (name, span, mode = 'var') => node('ParamRef', span, { name, mode }),
+  IdentArg: (name, span) => node('IdentArg', span, { name }),
+  ApplyDecl: (template, args, span) => node('ApplyDecl', span, { template, args }),
+  TemplateDecl: (name, params, body, span) => node('TemplateDecl', span, { name, params, body }),
+  ImportDecl: (path, alias, span) => node('ImportDecl', span, { path, alias }),
+  ExportDecl: (names, span) => node('ExportDecl', span, { names }),
+};
+
+module.exports = { Ast, spanOf, node };

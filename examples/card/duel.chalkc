@@ -1,0 +1,12 @@
+CONTENT PACK "card-duel" VERSION 1.
+FACT player(p1).
+FACT mana(p1, 3).
+FACT enemy_hp(duel, 10).
+FACT in_hand(p1, strike).
+FACT in_hand(p1, guard).
+FACT card_cost(strike, 1).
+FACT card_power(strike, 4).
+FACT card_cost(guard, 2).
+FACT card_power(guard, 1).
+FACT phase_state(duel).
+END.
