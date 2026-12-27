@@ -39,7 +39,7 @@
 | [research/12–13](research/) | 草稿（整改） | MCP 规范与安全 v0.3（官方 latest=2026-07-28 已核实并锁定，ADR-0013 Accepted）、Host API 与三端映射 v0.2（写字段/分页/错误对齐；H-1 随 ADR-0015 关闭） |
 | [research/fixtures/mcp/](research/fixtures/mcp/) | 示意夹具（12 JSON + README） | `server/discover`、`tools/list`、`read_table`/`query`、`execute_command` MRTR 重试、`E_STALE_REVISION`、未知工具错误；**非官方 schema 验证结果**，`requestState` 为占位 |
 | [spec/CHALK-SPEC-v0.9.md](spec/CHALK-SPEC-v0.9.md) | v0.9-draft9 | R0 语义整改草案 + R1/R2 冻结与实现状态同步 + R1 审查返工（A01–A12）+ R2 冻结与审查返工/复审整改（A01–A14 口径：`SELECT *` 列名、SCC 求值顺序、聚合实参内非相关标量子查询、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度上限）；R2 关键字/词法/错误码以 `CHALK-R2-SUBSET.md` 为准 |
-| [adr/README.md](adr/README.md) | 16/16 Accepted | ADR-0001 为此前确认；ADR-0002…0015 于 2026-12-27 全部 Accepted（D10=A、D11=B）；ADR-0016 为 R3 Host API v1 冻结（2026-12-27） |
+| [adr/README.md](adr/README.md) | 18/18 Accepted | ADR-0001 为此前确认；ADR-0002…0015 于 2026-12-27 全部 Accepted（D10=A、D11=B）；ADR-0016 为 R3 Host API v1 冻结（2026-12-27）；ADR-0017/0018 为 R4 Host API 只追加扩展与 MCP 受控写（2026-12-27） |
 | [phase-reports/R0.md](phase-reports/R0.md) | **自验通过收口稿（2026-12-27）** | 项目方指示以自验跑通为准；9/9 自验通过；附规范锚点/命令/输出摘要、重估与风险 owner；外部独立评审未进行（项目方豁免）；已知限制见 §4 |
 | [phase-reports/R0-AUDIT-REPORT.md](phase-reports/R0-AUDIT-REPORT.md) | 审查历史 + §10 整改复核 + §11 自验通过收口 | §1–§10 保留原审查「不通过」与整改记录；§11 记录项目方指令、自验命令输出与自验通过收口；非外部独立评审 |
 | [phase-reports/verify-r0.mjs](phase-reports/verify-r0.mjs) | 只读自验脚本 | `node docs/phase-reports/verify-r0.mjs` → `R0 SELF-CHECK: 7 passed, 0 failed`；核对文档/ADR/规范锚点/工具映射/fixtures/边界目录 |
@@ -90,6 +90,21 @@
 | [tests/workbench/e2e.js](../tests/workbench/e2e.js) | Workbench E2E | 24 项：静态/只读 API/写方法 403/交互与静态安全/CLI 监听地址 |
 | [src/mcp/server.js](../src/mcp/server.js) | 生产代码 | MCP 只读骨架（stdio JSON-RPC 2026-07-28，无第三方依赖） |
 | [workbench/](../workbench) | 生产代码 | Workbench 只读外壳（`server.js` + `public/{index.html,app.js,styles.css}`） |
+
+## R4 产出（进行中，2026-12-27）
+
+> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）已落盘；错误码矩阵（R4-5）、Workbench MVP（R4-10）、三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 273/273；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v1.0-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、错误码（§12） |
+| [adr/0017-R4-host-api-additive.md](adr/0017-R4-host-api-additive.md) | Accepted | Host API 只追加扩展（15 → 21 方法，不改 R3 冻结语义） |
+| [adr/0018-R4-mcp-controlled-write.md](adr/0018-R4-mcp-controlled-write.md) | Accepted | MCP 受控写（默认只读、显式开启、逐次 elicitation 确认、HMAC requestState、审计、限额） |
+| [phase-reports/R4.md](phase-reports/R4.md) | **进行中（2026-12-27 开工）** | R4 WBS/验收/自验快照/偏差登记；终稿待 R4-12 |
+| [phase-reports/R4-PERF.md](phase-reports/R4-PERF.md) | 完成 | 性能基准与索引/哈希连接对照口径 |
+| [tests/r4/run.js](../tests/r4/run.js) | 209 项全过 | 存档/迁移/重放/并发/只读 Host/影响/证明 |
+| [tests/mcp/run.js](../tests/mcp/run.js) | 33 项全过 | 只读 23 + 受控写 10（W01–W09/W99） |
+| [scripts/scan-no-game-terms.js](../scripts/scan-no-game-terms.js) | 完成 | 静态扫描 0 命中；`--self-test` 16/16 |
 
 ## 归档
 

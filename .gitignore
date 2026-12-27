@@ -16,3 +16,6 @@ node_modules/
 
 # 测试生成物
 tests/shots/*.json
+
+# MCP 受控写审计日志（运行时生成）
+.chalk-audit/
