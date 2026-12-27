@@ -1,12 +1,16 @@
 # CHALK — 游戏规则语言、解释器、工作台与 MCP
 
-CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一门语言描述 **静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程**，由解释器直接装载并解释执行，再通过统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。
+CHALK 是面向**游戏规则及其组合关系**的声明式领域语言。研究目标是：以游戏对象（由用户定义的数据）为基础，用同一门语言形式化描述**基础规则**与规则之间的**修饰/组合关系**，并求值得到有效属性、有效状态与允许操作；由解释器直接装载执行，再经统一 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。
+
+> 当前实现边界（v1.0）：已实现 **静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程**的解释执行、约束/事务/存档/重放与三端接口；**规则修饰与组合（多来源属性修饰、叠加/覆盖/互斥/优先级、移除重算、有效值来源解释）尚未成为一等语义**，只能由用户以普通表 + 视图 + 规则手工建模。该缺口列为 v1.1 研究议程（R6 §7 BL-50…BL-55），详见 [v1.0 复盘与方向整改报告](docs/CHALK-1.0-REVIEW-RECTIFICATION.md)。
 
 > 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 完成并内部关闭（R4-1…R4-11 全部落盘并通过全量回归：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/104 码错误码矩阵 `CONFORMANCE 485/485`/MCP 受控写 33/33/Workbench MVP 37/37/三端一致性 18/18；R4-12 自验 `verify-r4.mjs` 73/73 + 独立审查 `R4-REVIEW.md`（首轮不通过：A01 中 + A02–A04 低）→ 返工 `R4-REWORK.md` → 独立关闭复审 `R4-CLOSURE-REVIEW.md` 通过，见 [R4 报告](docs/phase-reports/R4.md)）；R5 完成并内部关闭（2026-12-27，R5-0…R5-8 全部落盘：三案例完整版 + 跨类型 7 套规则系统、规范 v1.0 冻结（164 条款 + LIM-01…LIM-12 + §22 互查表）、黄金集 10 用例/106 步、`scripts/run-all.js` 14 套件、Workbench 打包/手册/七步手测 26/26 + 8 截图、MCP 接入与真实 stdio 联调、A1–A18 验收与发布说明；R5-8 `verify-r5.mjs` 64/64 + 独立审查 `R5-REVIEW.md`（7 项低）→ 返工 `R5-REWORK.md` → 关闭复审 `R5-CLOSURE-REVIEW.md` 通过，见 [R5 报告](docs/phase-reports/R5.md)；A1–A17 通过、A18 部分通过，v1.0 为候选发布、待项目方签字）**。
 > R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式（R4-10：`/api/mode` 自描述、`confirm:true` 门、七步旅程 + 25 个 `data-testid`、E2E 37/37）已落盘；三端一致性（R4-11：CLI/Workbench/MCP/Host 四端对比 18 项全绿）已落盘；R4 审查→返工→关闭复审闭环完成。
 > 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)、[R4 报告](docs/phase-reports/R4.md)、[R4 审查](docs/phase-reports/R4-REVIEW.md)、[R4 返工](docs/phase-reports/R4-REWORK.md)、[R4 关闭复审](docs/phase-reports/R4-CLOSURE-REVIEW.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)、[R4](docs/spec/CHALK-R4-SUBSET.md)；**v1.0 总纲规范**：[CHALK-SPEC-v1.0](docs/spec/CHALK-SPEC-v1.0.md)（R5-3 冻结：164 条款 + 勘误 E-01…E-11 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)；R5 报告：[R5 报告](docs/phase-reports/R5.md)、[R5 审查](docs/phase-reports/R5-REVIEW.md)、[R5 返工](docs/phase-reports/R5-REWORK.md)、[R5 关闭复审](docs/phase-reports/R5-CLOSURE-REVIEW.md)。
 > **R5 交付后严查修正（2026-12-27）**：①MCP 2026-07-28 协议一致性修正（`server/discover` 返回 `DiscoverResult`、每请求必填 `_meta` 缺则 `-32602`、版本不符 `-32022`、缺 elicitation 能力 `-32021`、`initialize` `-32601` 并列支持版本）→ 规范勘误 **E-11** + [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md)，`tests/mcp/run.js` 33/33、`tests/conformance/run.js` 507/507；②测试临时目录清理加固（`tests/helpers/tmp-clean.js`：逐条目删除 + 重试 + 失败告警；修正 `tests/run.js` 只删文件不删子目录的清理缺陷；`.gitignore` 兜底）；③`docs/CHALK-BOOK.md` 纳入仓库并接入校验脚本。详细数字见下文「当前基线 / 已核实仓库事实」与 [ACCEPTANCE](docs/ACCEPTANCE.md)。
 > **导师视角审计 P0 整改（2026-12-27）**：①`evalLimit` 入参校验（Host `E_ARG_TYPE` / MCP `-32602` / Runtime 构造器拒绝非法值，不再 `|| 200000` 吞 `0`）；②求值期错误诊断定位透传（`file/line/col/related`，覆盖查询/命令/规则/视图）与 `E_EVAL_LIMIT` 归因（`data.reason/steps/limit/rule/iteration`，message 附规则名与轮次）；③规范勘误 **E-12**（上述实现对齐）与 **E-13**（`SAVE-11`/`WB-08` 迁移后 replay 口径对齐 R4 §3.2 与 `R4-MIG-26`/`G09`），补 `R4-MIG-32` 锁定 `ops: []` 迁移后 verify+replay 通过路径；④规范 §14.1「版本契约与重放语义」（replay 用当前模型、改规则须升 `systemVersion`/`contentPack.version`、`checksum` 为 FNV-1a 非密钥签名）；⑤`LIM-02` 写明默认 200k 步下递归闭包约 66 条边上限（67 边即 `E_EVAL_LIMIT`），`perf-bench` 扩 1 万/10 万行规模档。一致性 **514/514**、R4 **215/215**、`MCP` 33/33、`perf-bench` `scales=4`；整改明细见 [AUDIT-P0.md](docs/phase-reports/AUDIT-P0.md)。
+
+> **v1.0 复盘与方向整改（2026-12-28，ADR-0020）**：领导复盘指出原论文/对外叙述把规则文件、事务、治理放在主位，而对"规则如何被组合、修饰、求值"论述不足。整改结论：项目定位统一为「以游戏领域为出发点，对游戏规则及其组合关系进行形式化描述、求值和执行的专用语言」；项目治理是工程价值、不是全部研究对象。v1.0 重新归类为**基础规则引擎 + 确定性执行/存档工程基线**；Dota 2 式修饰与组合**不是 v1.0 一等能力**，已用可复跑探针记录现状（`docs/phase-reports/composition-probe/`），并新增 R6 §7 BL-50…BL-55（基准、外部对照、语义决策、可解释性、口径复核），**先证据后语法、不改 v1.0 冻结语义**。详见 [CHALK-1.0-REVIEW-RECTIFICATION.md](docs/CHALK-1.0-REVIEW-RECTIFICATION.md) 与 [ADR-0020](docs/adr/0020-v1.0-review-goal-realignment.md)。
 
 ## 四个交付物
 
@@ -145,7 +149,7 @@ docs/
   RELEASE-NOTES-v1.0.md      R5-7 v1.0 发布说明（候选发布；交付内容/快速开始/发布判定/兼容性/证据索引）
   screenshots/workbench-v1.0/  R5-5 手测截图 8 张（01–08）
   research/                  R0 研究产出（01–13 + fixtures）
-  adr/                       ADR-0001…0018（Accepted）+ ADR-0019（Proposed：R5 严查 MCP 2026-07-28 协议一致性，勘误 E-11）；ADR-0016 为 R3 Host API v1 冻结；ADR-0017/0018 为 R4 Host 只追加与 MCP 受控写
+  adr/                       ADR-0001…0018 与 0020（Accepted）+ ADR-0019（Proposed：R5 严查 MCP 2026-07-28 协议一致性，勘误 E-11）；ADR-0016 为 R3 Host API v1 冻结；ADR-0017/0018 为 R4 Host 只追加与 MCP 受控写；ADR-0020 为 2026-12-28 v1.0 复盘整改（目标/研究议程，不改语义）
   phase-reports/             R0–R5 报告、审查与返工记录、verify-r0/1/2/3/4/5 脚本
 scripts/                     run-all.js（一条命令全量回归入口）、package-workbench.js（R5-5 Workbench 打包 + 启动冒烟）、scan-no-game-terms.js（静态扫描：游戏术语/引擎边界/MCP·Workbench 依赖围栏）、demo-three-cases.js（R5-1 三案例演示）
 archive/
@@ -171,14 +175,15 @@ saves/                       CLI 手动保存输出目录（临时冒烟文件�
 13. **[CHALK 语言之书](docs/CHALK-BOOK.md)**：面向使用者的全书（5 部 16 章）；第 15 章「酒馆悬赏」是可实跑的完整案例（`node tests/book/verify-book.js` → `BOOK-VERIFY pass=22 fail=0`）。
 14. **[CHALK 语言使用手册（网页教程）](docs/manual/index.html)**：W3C 技术报告版式的单页教程（侧栏目录、状态框、规范引用与可复跑示例）；14 章覆盖快速开始、语言核心（表/规则/约束/操作）、查询与视图、模块与模板、存档重放与迁移、四个入口、错误诊断、酒馆悬赏实战、边界与语法速查（`docs/manual/index.html`，零外部资源，可直接双击打开）。
 15. **[技术纪录片《重新思考游戏开发：一种面向游戏规则的声明式语言》](video/chalk-documentary-1080p.mp4)**：20:00 / 1920×1080 / 30 FPS / H.264 + AAC 中文普通话旁白与中文字幕（[SRT](video/chalk-documentary.srt)）；78 个动态分镜覆盖「DSL 描述规则 → 解释器理解并执行 → 运行时成为游戏系统」三层叙事，核心案例为 `examples/battle` 实跑。配套：[项目研究报告](docs/VIDEO-RESEARCH.md)、[完整解说词](docs/VIDEO-SCRIPT.md)、[分镜表](docs/VIDEO-STORYBOARD.md)，可复现视频工程见 `video/`（`script.js` 唯一事实源、`scenes/*.js` 动态图形、`build.js` 渲染合成、`tts.py` 旁白、`audio_mix.py` 配乐、`export-docs.js` 文档导出）。
-16. **[项目管理视角论文：面向游戏开发项目治理的规则声明式化研究](docs/CHALK-PROJECT-MANAGEMENT-PAPER.md)**：围绕「解决什么问题、如何解决、如何落地使用」展开，给出三层分离治理模型、RACI 角色矩阵、七步变更流程、版本契约与质量门禁清单、两类变更场景演练、实证收益与风险登记；[Word 版](docs/CHALK-PROJECT-MANAGEMENT-PAPER.docx) 可直接提交审阅。
+16. **[论文：面向游戏规则组合的声明式语言研究——以 CHALK 为例](docs/CHALK-PROJECT-MANAGEMENT-PAPER.md)**：按领导复盘意见重写。主线回到「游戏对象 → 基础规则 → 规则修饰与组合 → 规则求值与有效状态」，给出 v1.0 能力与缺口、Dota 2 式组合探针、与现有方案比较、证据边界与风险登记；工程落地（RACI/变更流程/门禁）降权为使用章节；[Word 版](docs/CHALK-PROJECT-MANAGEMENT-PAPER.docx) 可直接提交审阅。
+17. **[CHALK v1.0 复盘与方向整改报告](docs/CHALK-1.0-REVIEW-RECTIFICATION.md)**：逐条核实领导复盘、审计核心开发文档、给出目标调整与四层模型、规则组合能力探针证据、v1.1 研究议程（BL-50…BL-55）与明确不做项；配套 [ADR-0020](docs/adr/0020-v1.0-review-goal-realignment.md) 与可复跑探针 [composition-probe](docs/phase-reports/composition-probe/README.md)。
 
 ## 下一步
 
 - R5 已完成并内部关闭（2026-12-27）：R5-0…R5-8 全部落盘（验收记录 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)、发布说明 [docs/RELEASE-NOTES-v1.0.md](docs/RELEASE-NOTES-v1.0.md)；自验 `node docs/phase-reports/verify-r5.mjs` → `R5 SELF-CHECK: 64 passed, 0 failed`、`node scripts/run-all.js --with-verify` → `FULL-REGRESSION PASS suites=19 passed=19 failed=0`，见 [R5 报告](docs/phase-reports/R5.md) §5 R5-8 与 §7）。A1–A17 通过，A18 部分通过（真实第三方 AI 客户端联调未完成，按 LIM-09 / R6 `BL-35` 登记）；A13 未做跨平台换环境复跑（LIM-12）。
 - **R5 严查修正（2026-12-27，已完成）**：①MCP 2026-07-28 协议对齐（勘误 E-11 / [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md)，`tests/mcp/run.js` 33/33、`tests/conformance/run.js` 514/514）；②测试临时目录清理加固（`tests/helpers/tmp-clean.js` + 17 处收尾替换 + `tests/run.js cleanup()` 修正 + `.gitignore` 兜底）；③`docs/CHALK-BOOK.md` 入册并新增 `tests/book/verify-book.js`（22/22）；④文档口径纠偏（运行环境 Node 22 LTS+ 实测 v22.23.4 与 v24.18.0，不使用 `node:test`）。**审计 P0 整改后为 514/514、R4 215/215，见 [AUDIT-P0.md](docs/phase-reports/AUDIT-P0.md)。上述 R5 严查修正与审计 P0 整改已一并落盘为提交（2026-12-27）。**
 - 待项目方裁决：v1.0 退出/发布签字与外部独立评审（R6 `BL-40`）——二选一：接受 LIM-09 + `BL-35` 带已知限制发布，或延期补真实客户端联调；当前 [docs/RELEASE-NOTES-v1.0.md](docs/RELEASE-NOTES-v1.0.md) 为「候选发布（待项目方签字）」，另 [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md) 状态为 Proposed 待确认。**R5 内部关闭不等同于 v1.0 无条件完成**。
-- 后续规划：新需求一律进 [docs/phase-reports/R6.md](docs/phase-reports/R6.md)（v1.1 backlog，18 条），不在 R5 落地。
+- 后续规划：新需求一律进 [docs/phase-reports/R6.md](docs/phase-reports/R6.md)（v1.1 backlog，24 条 = 原 18 条 + 2026-12-28 复盘整改 BL-50…BL-55），不在 R5 落地。v1.1 先做规则组合基准与外部对照，再决定模式/库 vs 语言构造，证据前不新增语法。
 
 ## 工作约束（已写死在企划书）
 

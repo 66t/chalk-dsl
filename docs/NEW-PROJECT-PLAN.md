@@ -4,6 +4,8 @@
 > 角色：项目经理 / 功能边界决策
 > 前置文档：`docs/LEGACY-REVIEW.md`（旧项目审查与教训）、`docs/LANGUAGE-RESEARCH.md`（语言理论研究）、`docs/spec/CHALK-SPEC.md`（语言规范）、`docs/spec/COMPILER-RUNTIME.md`（编译器与 Runtime 架构）
 > 旧项目状态：已完整归档至 `archive/legacy-drpg-maker-2026-12-26.zip`（压缩包内为原 `legacy-drpg-maker-2026-12-26/` 目录）并从工作根目录删除
+>
+> **历史快照（2026-12-28 标注）**：本规划制定于 2026-12-26，路线图已由 `docs/GRL-PROJECT-PLAN.md` 取代；项目目标以该企划书 §0.6 与 ADR-0020 为准。本文件仅保留历史背景，不构成当前目标。
 
 ---
 

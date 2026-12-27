@@ -6,6 +6,15 @@
 |---|---|---|
 | [GRL-PROJECT-PLAN.md](GRL-PROJECT-PLAN.md) | v1.2 决策稿 | **唯一主企划书**：四个交付物、M+ 档位、R0–R5 阶段 WBS/围栏/验收、A1–A18、防跑偏机制、风险与待批决策 |
 
+## v1.0 复盘与方向整改（2026-12-28）
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [CHALK-1.0-REVIEW-RECTIFICATION.md](CHALK-1.0-REVIEW-RECTIFICATION.md) | **整改报告** | 领导 v1.0 复盘逐条核实（接受/限定）、核心开发文档审计、项目目标调整（游戏对象 → 基础规则 → 规则修饰与组合 → 求值）、v1.0 能力归属、Dota 2 式组合探针证据、v1.1 研究路线；不改冻结语义 |
+| [adr/0020-v1.0-review-goal-realignment.md](adr/0020-v1.0-review-goal-realignment.md) | **Accepted（2026-12-28）** | 目标层级与叙述顺序调整；v1.0 重新归类为基础规则引擎 + 工程基线；新增 R6 BL-50…BL-55；任何语法扩展先基准/ADR |
+| [phase-reports/composition-probe/](phase-reports/composition-probe/README.md) | **可复跑探针** | 用 v1.0 现有语义表达加法/百分比/覆盖/无修饰兜底/眩晕禁止，记录必须手写的建模约定与缺口；`node docs/phase-reports/composition-probe/run.js` |
+| [phase-reports/R6.md](phase-reports/R6.md) | v1.1 backlog（§7 新增） | 总数 24 条；§7 BL-50…BL-55：组合基准、修饰语义、优先级/冲突、有效值可解释性、外部对照、口径复核 |
+
 ## 使用教程
 
 | 文档/产物 | 状态 | 说明 |
@@ -22,11 +31,11 @@
 | [VIDEO-STORYBOARD.md](VIDEO-STORYBOARD.md) | **完整分镜表** | 逐镜头时间码 / 旁白 / 屏幕内容 / 动效与状态起止 / 源码或实跑依据 |
 | `video/`（工程源码） | **可复现工程** | `script.js`（分镜与旁白）、`kit.js` + `scenes/*.js`（78 个 Canvas 动态图形）、`build.js`（分段并发渲染 + ffmpeg 混流）、`tts.py`（edge-tts）、`audio_mix.py`（程序化配乐）、`export-docs.js`（导出解说词/分镜表）；`video/build/` 与 `video/*.mp4` 为本地生成物，按 `.gitignore` 不入库 |
 
-## 项目管理视角论文
+## 研究论文（2026-12-28 复盘后重写）
 
 | 文档 | 状态 | 说明 |
 |---|---|---|
-| [CHALK-PROJECT-MANAGEMENT-PAPER.md](CHALK-PROJECT-MANAGEMENT-PAPER.md) / [.docx](CHALK-PROJECT-MANAGEMENT-PAPER.docx) | **新增（2026-12-27）** | 面向项目经理的治理研究论文（约 8 千字，7 章 + 摘要/参考文献）：问题诊断（规则与代码耦合、文档漂移、复用失效、协作边界模糊、存档风险）、三层分离治理模型与四类声明式制品职责、四道自动化门禁、RACI 矩阵、七步变更流程、版本契约与发布检查单、两个变更场景演练、实测收益与预期收益分界、7 项风险登记与缓解；不展开解释器实现 |
+| [CHALK-PROJECT-MANAGEMENT-PAPER.md](CHALK-PROJECT-MANAGEMENT-PAPER.md) / [.docx](CHALK-PROJECT-MANAGEMENT-PAPER.docx) | **修订版（2026-12-28）** | 《面向游戏规则组合的声明式语言研究——以 CHALK 为例》：按领导复盘意见重写摘要/引言/问题界定/核心主张/实证评估/结论；新增「游戏对象—基础规则—规则修饰与组合—规则求值」模型、Dota 2 式组合探针、与 SQL/Drools/VGDL/Ludii 等对比、证据边界表；工程落地章（RACI/变更流程/门禁）降权保留；原 2026-12-27 治理版不再作为引用依据 |
 
 ## 需求输入
 
@@ -61,7 +70,7 @@
 | [research/12–13](research/) | 草稿（整改） | MCP 规范与安全 v0.3（官方 latest=2026-07-28 已核实并锁定，ADR-0013 Accepted）、Host API 与三端映射 v0.2（写字段/分页/错误对齐；H-1 随 ADR-0015 关闭） |
 | [research/fixtures/mcp/](research/fixtures/mcp/) | 示意夹具（12 JSON + README） | `server/discover`、`tools/list`、`read_table`/`query`、`execute_command` MRTR 重试、`E_STALE_REVISION`、未知工具错误；**非官方 schema 验证结果**，`requestState` 为占位 |
 | [spec/CHALK-SPEC-v0.9.md](spec/CHALK-SPEC-v0.9.md) | v0.9-draft9 | R0 语义整改草案 + R1/R2 冻结与实现状态同步 + R1 审查返工（A01–A12）+ R2 冻结与审查返工/复审整改（A01–A14 口径：`SELECT *` 列名、SCC 求值顺序、聚合实参内非相关标量子查询、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度上限）；R2 关键字/词法/错误码以 `CHALK-R2-SUBSET.md` 为准 |
-| [adr/README.md](adr/README.md) | 18/18 Accepted | ADR-0001 为此前确认；ADR-0002…0015 于 2026-12-27 全部 Accepted（D10=A、D11=B）；ADR-0016 为 R3 Host API v1 冻结（2026-12-27）；ADR-0017/0018 为 R4 Host API 只追加扩展与 MCP 受控写（2026-12-27） |
+| [adr/README.md](adr/README.md) | 19 Accepted + 1 Proposed | ADR-0001…0018 与 0020 Accepted（0002–0015 D10=A、D11=B；0016 R3 Host API v1 冻结；0017/0018 R4 Host 只追加与 MCP 受控写；0020 v1.0 复盘整改）；ADR-0019 MCP 协议一致性修正 Proposed 待确认 |
 | [phase-reports/R0.md](phase-reports/R0.md) | **自验通过收口稿（2026-12-27）** | 项目方指示以自验跑通为准；9/9 自验通过；附规范锚点/命令/输出摘要、重估与风险 owner；外部独立评审未进行（项目方豁免）；已知限制见 §4 |
 | [phase-reports/R0-AUDIT-REPORT.md](phase-reports/R0-AUDIT-REPORT.md) | 审查历史 + §10 整改复核 + §11 自验通过收口 | §1–§10 保留原审查「不通过」与整改记录；§11 记录项目方指令、自验命令输出与自验通过收口；非外部独立评审 |
 | [phase-reports/verify-r0.mjs](phase-reports/verify-r0.mjs) | 只读自验脚本 | `node docs/phase-reports/verify-r0.mjs` → `R0 SELF-CHECK: 7 passed, 0 failed`；核对文档/ADR/规范锚点/工具映射/fixtures/边界目录 |

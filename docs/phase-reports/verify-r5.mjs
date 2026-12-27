@@ -7,7 +7,7 @@
 // 运行：node docs/phase-reports/verify-r5.mjs
 // 维护提示：
 // - 下列常量随冻结面变化需同步维护：§22 互查表 164 行（≥160 行带文本锚）、LIM 12 行、E 13 行、
-//   golden 10 用例、R6 18 条 BL、MCP 33 项（只读 23 + 受控写 10）、截图 8 张、verify-r5 追加后共 19 项。
+//   golden 10 用例、R6 24 条 BL（18 + 2026-12-28 复盘整改 BL-50…BL-55）、MCP 33 项（只读 23 + 受控写 10）、截图 8 张、verify-r5 追加后共 19 项。
 // - 最后两项（tests/.tmp* 残留）在审查/返工期间的临时目录下会报失败，以清理后的结果为准。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -186,8 +186,9 @@ check('RELEASE-NOTES-v1.0.md 口径：候选发布 / A18 部分通过 / LIM-09 /
 
 const r6 = read('docs/phase-reports/R6.md');
 const blRows = lines(r6).filter(l => /^\|\s*BL-\d+\s*\|/.test(l));
-check('R6.md（v1.1 backlog）含 BL-35 与 BL-40 条目（当前 18 条）',
-  /^\|\s*BL-35\s*\|/m.test(r6) && /^\|\s*BL-40\s*\|/m.test(r6) && blRows.length === 18, blRows.length);
+check('R6.md（v1.1 backlog）含 BL-35 与 BL-40 条目（当前 24 条，含复盘整改 BL-50…BL-55）',
+  /^\|\s*BL-35\s*\|/m.test(r6) && /^\|\s*BL-40\s*\|/m.test(r6) && blRows.length === 24
+  && ['BL-50', 'BL-51', 'BL-52', 'BL-53', 'BL-54', 'BL-55'].every(id => new RegExp('^\\|\\s*' + id + '\\s*\\|', 'm').test(r6)), blRows.length);
 
 check('R5.md 已同步 R5-7 验收与发布材料（ACCEPTANCE / RELEASE-NOTES 引用）',
   /R5-7/.test(read('docs/phase-reports/R5.md'))

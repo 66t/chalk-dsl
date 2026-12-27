@@ -122,7 +122,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 
 ## 6. v1.1 backlog
 
-全部应做/待定项登记于 [docs/phase-reports/R6.md](phase-reports/R6.md)（当前 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42），每条含来源/影响与约束。与 v1.0 发布直接相关：**BL-35**（MCP 第三方客户端互操作 + 联调证据）、**BL-40**（外部独立评审 / 项目方签字）。
+全部应做/待定项登记于 [docs/phase-reports/R6.md](phase-reports/R6.md)（v1.0 发布时 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42；2026-12-28 复盘整改新增 §7 BL-50…BL-55，现共 24 条，其中 BL-50…55 为 v1.1 规则组合研究议程，不改变本发布说明所述 v1.0 能力），每条含来源/影响与约束。与 v1.0 发布直接相关：**BL-35**（MCP 第三方客户端互操作 + 联调证据）、**BL-40**（外部独立评审 / 项目方签字）。
 
 ## 7. 证据索引
 
