@@ -128,11 +128,17 @@ check('core/sema/interp/runtime/persist 均不 require fs（模块解析由 Host
 // ---------- 4. MCP 边界（只读骨架，仅经 Host API） ----------
 const mcpText = read('src/mcp/server.js');
 const mcpRequires = [...mcpText.matchAll(/require\(['"]([^'"]+)['"]\)/g)].map(m => m[1]).sort();
-check('src/mcp/server.js 仅 require Host API 与 Node 内置模块',
-  JSON.stringify(mcpRequires) === JSON.stringify(['../host/api.js', 'fs', 'path', 'readline', 'util']), mcpRequires);
+// R4 相位口径同步：R4-9 受控写新增 crypto（HMAC-SHA256 签名 requestState），仍仅 Host API + Node 内置模块
+check('src/mcp/server.js 仅 require Host API 与 Node 内置模块（R4-9 含 crypto）',
+  JSON.stringify(mcpRequires) === JSON.stringify(['../host/api.js', 'crypto', 'fs', 'path', 'readline', 'util']), mcpRequires);
 check('src/mcp/server.js 不 require core/sema/interp/runtime/persist',
   !/require\([^)]*src\/(core|sema|interp|runtime|persist)/.test(mcpText) && !/require\([^)]*\.\.\/(core|sema|interp|runtime|persist)/.test(mcpText));
-check('src/mcp/server.js 以 allowWrite:false 构造 Host', /createHost\([^)]*allowWrite\s*:\s*false/.test(mcpText));
+// R4 相位口径同步：R4-9 起写模式经 --enable-write / CHALK_MCP_ENABLE_WRITE=1 显式开启，
+// Host 以 hostOpts.allowWrite = enableWrite 构造（enableWrite 默认 false，只读模式仍 allowWrite:false）
+check('src/mcp/server.js 以 allowWrite:false 构造 Host（R4-9：默认只读，写模式显式开启）',
+  /createHost\([^)]*allowWrite\s*:\s*false/.test(mcpText)
+  || (/allowWrite\s*:\s*enableWrite/.test(mcpText)
+    && /const enableWrite = argv\.includes\('--enable-write'\) \|\| env\.CHALK_MCP_ENABLE_WRITE === '1'/.test(mcpText)));
 const mcpMod = require(path.join(ROOT, 'src', 'mcp', 'server.js'));
 const expectTools = ['chalk_validate', 'chalk_open', 'chalk_list_objects', 'chalk_describe_object', 'chalk_read_table', 'chalk_query', 'chalk_dry_run', 'chalk_impact', 'chalk_workspace_list'];
 const toolNames = mcpMod.TOOL_DEFS.map(t => t.name).slice().sort();
