@@ -1,0 +1,203 @@
+{
+  "schema": "chalk-golden-cases/1",
+  "description": "R5-4 黄金集固定输入清单：7 套示例规则系统（examples/ 下冻结语法的全部系统）+ 固定种子 20261227 + 固定命令/查询序列。期望输出见 tests/golden/expected/<id>.json（由 tests/golden/run.js --update 仅在有意变更时重生成）。",
+  "seed": 20261227,
+  "cases": [
+    {
+      "id": "buy-item",
+      "example": "buy-item",
+      "system": "examples/buy-item/system.chalk",
+      "contentPaths": ["examples/buy-item/content.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "q-owned0", "op": "query", "sql": "SELECT player, item, quantity FROM Owned" },
+        { "id": "dry-buy-ok", "op": "dryRun", "command": "buy", "args": { "player": 1, "item": 1, "quantity": 3 } },
+        { "id": "ex-buy", "op": "execute", "command": "buy", "args": { "player": 1, "item": 1, "quantity": 3 } },
+        { "id": "q-owned1", "op": "query", "sql": "SELECT player, item, quantity FROM Owned" },
+        { "id": "dry-gold", "op": "dryRun", "command": "buy", "args": { "player": 1, "item": 2, "quantity": 1 } },
+        { "id": "ex-qty0", "op": "execute", "command": "buy", "args": { "player": 1, "item": 1, "quantity": 0 } },
+        { "id": "ex-item9", "op": "execute", "command": "buy", "args": { "player": 1, "item": 9, "quantity": 1 } },
+        { "id": "ex-conflict", "op": "execute", "command": "buy", "args": { "player": 1, "item": 1, "quantity": 1 } },
+        { "id": "t-player", "op": "table", "table": "Player" },
+        { "id": "t-inv", "op": "table", "table": "Inventory" }
+      ]
+    },
+    {
+      "id": "battle-finish",
+      "example": "battle",
+      "system": "examples/battle/system.chalk",
+      "contentPaths": ["examples/battle/content-finish.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "dry-fin0", "op": "dryRun", "command": "finish_battle", "args": { "battle": 1 } },
+        { "id": "ex-kill", "op": "execute", "command": "use_skill", "args": { "battle": 1, "actor": 1, "target": 2, "skill": 2 } },
+        { "id": "q-enemy", "op": "query", "sql": "SELECT battle, active_side FROM EnemyAlive ORDER BY active_side" },
+        { "id": "ex-fin-no", "op": "execute", "command": "finish_battle", "args": { "battle": 1 } },
+        { "id": "ex-adv", "op": "execute", "command": "advance_turn", "args": { "battle": 1 } },
+        { "id": "q-over1", "op": "query", "sql": "SELECT battle, active_side FROM BattleOver" },
+        { "id": "ex-fin", "op": "execute", "command": "finish_battle", "args": { "battle": 1 } },
+        { "id": "q-over2", "op": "query", "sql": "SELECT battle, active_side FROM BattleOver" },
+        { "id": "t-state", "op": "table", "table": "BattleState" },
+        { "id": "t-pc", "op": "table", "table": "PlayerCharacter" }
+      ]
+    },
+    {
+      "id": "battle-rollback",
+      "example": "battle",
+      "system": "examples/battle/system.chalk",
+      "contentPaths": ["examples/battle/content.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "ex-fireball", "op": "execute", "command": "use_skill", "args": { "battle": 1, "actor": 1, "target": 2, "skill": 1 } },
+        { "id": "t-pc", "op": "table", "table": "PlayerCharacter" },
+        { "id": "t-state", "op": "table", "table": "BattleState" }
+      ]
+    },
+    {
+      "id": "quest-complete",
+      "example": "quest",
+      "system": "examples/quest/system.chalk",
+      "contentPaths": ["examples/quest/content-have5.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "q-can0", "op": "query", "sql": "SELECT player, quest FROM CanAccept ORDER BY quest" },
+        { "id": "ex-accept", "op": "execute", "command": "accept_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "ex-complete", "op": "execute", "command": "complete_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "q-can1", "op": "query", "sql": "SELECT player, quest FROM CanAccept ORDER BY quest" },
+        { "id": "ex-complete-again", "op": "execute", "command": "complete_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "t-inv", "op": "table", "table": "Inventory" },
+        { "id": "t-player", "op": "table", "table": "Player" },
+        { "id": "t-pq", "op": "table", "table": "PlayerQuest" }
+      ]
+    },
+    {
+      "id": "quest-prereq",
+      "example": "quest",
+      "system": "examples/quest/system.chalk",
+      "contentPaths": ["examples/quest/content-prereq.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "q-can0", "op": "query", "sql": "SELECT player, quest FROM CanAccept ORDER BY quest" },
+        { "id": "q-miss0", "op": "query", "sql": "SELECT player, quest, prereq FROM PrereqMissing" },
+        { "id": "ex-acc1-block", "op": "execute", "command": "accept_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "ex-acc2", "op": "execute", "command": "accept_quest", "args": { "player": 1, "quest": 2 } },
+        { "id": "ex-comp2", "op": "execute", "command": "complete_quest", "args": { "player": 1, "quest": 2 } },
+        { "id": "q-can1", "op": "query", "sql": "SELECT player, quest FROM CanAccept ORDER BY quest" },
+        { "id": "q-miss1", "op": "query", "sql": "SELECT player, quest, prereq FROM PrereqMissing" },
+        { "id": "ex-acc1", "op": "execute", "command": "accept_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "ex-comp1-block", "op": "execute", "command": "complete_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "t-pq", "op": "table", "table": "PlayerQuest" }
+      ]
+    },
+    {
+      "id": "quest-bad-reward",
+      "example": "quest",
+      "system": "examples/quest/system.chalk",
+      "contentPaths": ["examples/quest/content-bad-reward.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "ex-accept", "op": "execute", "command": "accept_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "ex-complete-bad", "op": "execute", "command": "complete_quest", "args": { "player": 1, "quest": 1 } },
+        { "id": "t-inv", "op": "table", "table": "Inventory" },
+        { "id": "t-player", "op": "table", "table": "Player" },
+        { "id": "t-pq", "op": "table", "table": "PlayerQuest" }
+      ]
+    },
+    {
+      "id": "card-duel",
+      "example": "card",
+      "system": "examples/card/system.chalk",
+      "contentPaths": ["examples/card/duel.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "q-hand0", "op": "query", "sql": "SELECT cards FROM HandSize" },
+        { "id": "q-playable", "op": "query", "sql": "SELECT duel, card FROM Playable ORDER BY card" },
+        { "id": "ex-play1", "op": "execute", "command": "play", "args": { "duel": 1, "card": 1 } },
+        { "id": "t-state1", "op": "table", "table": "DuelState" },
+        { "id": "ex-play2", "op": "execute", "command": "play", "args": { "duel": 1, "card": 2 } },
+        { "id": "ex-play3-block", "op": "execute", "command": "play", "args": { "duel": 1, "card": 3 } },
+        { "id": "ex-endturn", "op": "execute", "command": "end_turn", "args": { "duel": 1 } },
+        { "id": "ex-play3", "op": "execute", "command": "play", "args": { "duel": 1, "card": 3 } },
+        { "id": "q-enem", "op": "query", "sql": "SELECT duel FROM EnemyDown" },
+        { "id": "q-hand1", "op": "query", "sql": "SELECT cards FROM HandSize" },
+        { "id": "ex-endturn-block", "op": "execute", "command": "end_turn", "args": { "duel": 1 } },
+        { "id": "ex-play1-block", "op": "execute", "command": "play", "args": { "duel": 1, "card": 1 } },
+        { "id": "t-hand", "op": "table", "table": "Hand" }
+      ]
+    },
+    {
+      "id": "mud-explore",
+      "example": "mud",
+      "system": "examples/mud/system.chalk",
+      "contentPaths": ["examples/mud/world.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "q-cango0", "op": "query", "sql": "SELECT dir FROM CanGo WHERE who = 1 ORDER BY dir" },
+        { "id": "q-locked0", "op": "query", "sql": "SELECT who, room FROM LockedFor" },
+        { "id": "ex-west-block", "op": "execute", "command": "move", "args": { "who": 1, "dir": "west" } },
+        { "id": "ex-north", "op": "execute", "command": "move", "args": { "who": 1, "dir": "north" } },
+        { "id": "ex-take", "op": "execute", "command": "take", "args": { "who": 1, "item": 101 } },
+        { "id": "q-locked1", "op": "query", "sql": "SELECT who, room FROM LockedFor" },
+        { "id": "ex-south", "op": "execute", "command": "move", "args": { "who": 1, "dir": "south" } },
+        { "id": "q-cango1", "op": "query", "sql": "SELECT dir FROM CanGo WHERE who = 1 ORDER BY dir" },
+        { "id": "ex-west", "op": "execute", "command": "move", "args": { "who": 1, "dir": "west" } },
+        { "id": "q-cango2", "op": "query", "sql": "SELECT dir FROM CanGo WHERE who = 1 ORDER BY dir" },
+        { "id": "ex-north-block", "op": "execute", "command": "move", "args": { "who": 1, "dir": "north" } },
+        { "id": "ex-take-block", "op": "execute", "command": "take", "args": { "who": 1, "item": 101 } },
+        { "id": "ex-east", "op": "execute", "command": "move", "args": { "who": 1, "dir": "east" } },
+        { "id": "q-reach", "op": "query", "sql": "SELECT COUNT(*) AS n FROM Reachable" },
+        { "id": "t-at", "op": "table", "table": "At" }
+      ]
+    },
+    {
+      "id": "pokemon-finish",
+      "example": "pokemon",
+      "system": "examples/pokemon/system.chalk",
+      "contentPaths": ["examples/pokemon/kanto-finish.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "ex-move", "op": "execute", "command": "use_move", "args": { "attacker": 1, "defender": 2, "move": 10 } },
+        { "id": "t-monster1", "op": "table", "table": "Monster" },
+        { "id": "ex-exp", "op": "execute", "command": "award_exp", "args": { "attacker": 1, "defender": 2 } },
+        { "id": "ex-exp-block", "op": "execute", "command": "award_exp", "args": { "attacker": 1, "defender": 2 } },
+        { "id": "ex-level", "op": "execute", "command": "level_up", "args": { "monster": 1 } },
+        { "id": "ex-evolve", "op": "execute", "command": "evolve", "args": { "monster": 1 } },
+        { "id": "q-maxhp", "op": "query", "sql": "SELECT monster, max_hp FROM MaxHp ORDER BY monster" },
+        { "id": "ex-level-block", "op": "execute", "command": "level_up", "args": { "monster": 1 } },
+        { "id": "t-defeated", "op": "table", "table": "Defeated" }
+      ]
+    },
+    {
+      "id": "dnd-chain",
+      "example": "dnd",
+      "system": "examples/dnd/system.chalk",
+      "contentPaths": ["examples/dnd/campaign.chalkc"],
+      "seed": 20261227,
+      "steps": [
+        { "id": "ex-01-check", "op": "execute", "command": "check", "args": { "hero": 1, "seq": 1, "dc": 12 } },
+        { "id": "ex-02-check-adv", "op": "execute", "command": "check_adv", "args": { "hero": 1, "seq": 2, "dc": 12 } },
+        { "id": "ex-03-endturn", "op": "execute", "command": "end_turn", "args": { "hero": 1 } },
+        { "id": "ex-04-stun", "op": "execute", "command": "stun", "args": { "hero": 1, "n": 1 } },
+        { "id": "ex-05-tick-stunned", "op": "execute", "command": "tick", "args": { "hero": 1, "kind": "stunned" } },
+        { "id": "ex-06-check-dis", "op": "execute", "command": "check_dis", "args": { "hero": 1, "seq": 3, "dc": 12 } },
+        { "id": "ex-07-endturn", "op": "execute", "command": "end_turn", "args": { "hero": 1 } },
+        { "id": "ex-08-cast-miss", "op": "execute", "command": "cast", "args": { "hero": 1, "spell": 3 } },
+        { "id": "ex-09-clear-miss", "op": "execute", "command": "clear_miss", "args": { "hero": 1 } },
+        { "id": "ex-10-cast-firebolt", "op": "execute", "command": "cast", "args": { "hero": 1, "spell": 1 } },
+        { "id": "ex-11-resolve", "op": "execute", "command": "resolve", "args": { "hero": 1, "target": 1 } },
+        { "id": "ex-12-endturn", "op": "execute", "command": "end_turn", "args": { "hero": 1 } },
+        { "id": "ex-13-cast-arcane", "op": "execute", "command": "cast", "args": { "hero": 1, "spell": 2 } },
+        { "id": "ex-14-resolve", "op": "execute", "command": "resolve", "args": { "hero": 1, "target": 1 } },
+        { "id": "ex-15-endturn", "op": "execute", "command": "end_turn", "args": { "hero": 1 } },
+        { "id": "ex-16-tick-poisoned", "op": "execute", "command": "tick", "args": { "hero": 1, "kind": "poisoned" } },
+        { "id": "ex-17-poison", "op": "execute", "command": "poison", "args": { "hero": 1 } },
+        { "id": "ex-18-tick-poisoned", "op": "execute", "command": "tick", "args": { "hero": 1, "kind": "poisoned" } },
+        { "id": "ex-19-clear-cond", "op": "execute", "command": "clear_condition", "args": { "hero": 1, "kind": "poisoned" } },
+        { "id": "q-total", "op": "query", "sql": "SELECT hero, seq, total FROM CheckTotal ORDER BY seq" },
+        { "id": "q-pass", "op": "query", "sql": "SELECT hero, seq FROM CheckPass ORDER BY seq" },
+        { "id": "t-hero", "op": "table", "table": "HeroState" },
+        { "id": "t-monster", "op": "table", "table": "Monster" }
+      ]
+    }
+  ]
+}

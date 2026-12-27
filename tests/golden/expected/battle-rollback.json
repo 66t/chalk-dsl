@@ -1,0 +1,589 @@
+{
+  "schema": "chalk-golden/1",
+  "id": "battle-rollback",
+  "inputs": {
+    "example": "battle",
+    "system": "examples/battle/system.chalk",
+    "contentPaths": [
+      "examples/battle/content.chalkc"
+    ],
+    "seed": 20261227
+  },
+  "validate": {
+    "ok": true,
+    "valid": true,
+    "code": null,
+    "summary": {
+      "systemVersion": "1.0",
+      "languageVersion": "0.9-r1",
+      "types": 0,
+      "enums": 0,
+      "tables": {
+        "static": 3,
+        "save": 2
+      },
+      "rules": 7,
+      "ruleRelations": 5,
+      "views": 0,
+      "constraints": 1,
+      "operations": 3,
+      "commands": 3,
+      "strata": 2,
+      "contentPack": {
+        "name": "battle",
+        "version": 1
+      }
+    }
+  },
+  "objects": [
+    {
+      "kind": "command",
+      "name": "advance_turn",
+      "module": "main",
+      "summary": "-> AdvanceTurn"
+    },
+    {
+      "kind": "command",
+      "name": "finish_battle",
+      "module": "main",
+      "summary": "-> FinishBattle"
+    },
+    {
+      "kind": "command",
+      "name": "use_skill",
+      "module": "main",
+      "summary": "-> UseSkill"
+    },
+    {
+      "kind": "constraint",
+      "name": "HpNonNegative",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "operation",
+      "name": "AdvanceTurn",
+      "module": "main",
+      "summary": "(battle:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "FinishBattle",
+      "module": "main",
+      "summary": "(battle:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "UseSkill",
+      "module": "main",
+      "summary": "(battle:Int, actor:Int, target:Int, skill:Int)"
+    },
+    {
+      "kind": "rule",
+      "name": "BattleOver",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "CanUseSkill",
+      "module": "main",
+      "summary": "1 条规则 · arity 4"
+    },
+    {
+      "kind": "rule",
+      "name": "Damage",
+      "module": "main",
+      "summary": "2 条规则 · arity 4"
+    },
+    {
+      "kind": "rule",
+      "name": "EnemyAlive",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "NextTurn",
+      "module": "main",
+      "summary": "2 条规则 · arity 4"
+    },
+    {
+      "kind": "save-table",
+      "name": "BattleState",
+      "module": "main",
+      "summary": "5 列 · KEY(battle_id)"
+    },
+    {
+      "kind": "save-table",
+      "name": "PlayerCharacter",
+      "module": "main",
+      "summary": "5 列 · KEY(battle_id,actor_id)"
+    },
+    {
+      "kind": "table",
+      "name": "Character",
+      "module": "main",
+      "summary": "7 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "Skill",
+      "module": "main",
+      "summary": "5 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "TurnNext",
+      "module": "main",
+      "summary": "3 列 · KEY(battle_id,actor_id)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ex-fireball",
+      "op": "execute",
+      "command": "use_skill",
+      "args": {
+        "battle": 1,
+        "actor": 1,
+        "target": 2,
+        "skill": 1
+      },
+      "ok": false,
+      "kind": "error",
+      "code": "E_INVARIANT",
+      "message": "约束违反: HpNonNegative",
+      "data": {
+        "constraint": "HpNonNegative",
+        "binding": {
+          "hp": -3
+        }
+      },
+      "phase": "command",
+      "revision": 0
+    },
+    {
+      "id": "t-pc",
+      "op": "table",
+      "table": "PlayerCharacter",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "battle_id",
+          "type": "Int"
+        },
+        {
+          "name": "actor_id",
+          "type": "Int"
+        },
+        {
+          "name": "side",
+          "type": "Int"
+        },
+        {
+          "name": "hp",
+          "type": "Int"
+        },
+        {
+          "name": "mp",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          0,
+          100,
+          30
+        ],
+        [
+          1,
+          2,
+          1,
+          40,
+          0
+        ]
+      ],
+      "total": 2,
+      "revision": 0
+    },
+    {
+      "id": "t-state",
+      "op": "table",
+      "table": "BattleState",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "battle_id",
+          "type": "Int"
+        },
+        {
+          "name": "turn",
+          "type": "Int"
+        },
+        {
+          "name": "mode",
+          "type": "String"
+        },
+        {
+          "name": "active_side",
+          "type": "Int"
+        },
+        {
+          "name": "active_actor",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "ACTION",
+          0,
+          1
+        ]
+      ],
+      "total": 1,
+      "revision": 0
+    }
+  ],
+  "final": {
+    "revision": 0,
+    "saveTables": {
+      "BattleState": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "battle_id",
+            "type": "Int"
+          },
+          {
+            "name": "turn",
+            "type": "Int"
+          },
+          {
+            "name": "mode",
+            "type": "String"
+          },
+          {
+            "name": "active_side",
+            "type": "Int"
+          },
+          {
+            "name": "active_actor",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            "ACTION",
+            0,
+            1
+          ]
+        ]
+      },
+      "PlayerCharacter": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "battle_id",
+            "type": "Int"
+          },
+          {
+            "name": "actor_id",
+            "type": "Int"
+          },
+          {
+            "name": "side",
+            "type": "Int"
+          },
+          {
+            "name": "hp",
+            "type": "Int"
+          },
+          {
+            "name": "mp",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            0,
+            100,
+            30
+          ],
+          [
+            1,
+            2,
+            1,
+            40,
+            0
+          ]
+        ]
+      }
+    },
+    "derived": {
+      "BattleOver": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "battle",
+            "type": "Int"
+          },
+          {
+            "name": "active_side",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "CanUseSkill": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "battle",
+            "type": "Int"
+          },
+          {
+            "name": "actor",
+            "type": "Int"
+          },
+          {
+            "name": "target",
+            "type": "Int"
+          },
+          {
+            "name": "skill",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ]
+      },
+      "Damage": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "actor",
+            "type": "Int"
+          },
+          {
+            "name": "target",
+            "type": "Int"
+          },
+          {
+            "name": "skill",
+            "type": "Int"
+          },
+          {
+            "name": "dmg",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            37
+          ],
+          [
+            1,
+            1,
+            2,
+            27
+          ],
+          [
+            1,
+            2,
+            1,
+            43
+          ],
+          [
+            1,
+            2,
+            2,
+            33
+          ],
+          [
+            2,
+            1,
+            1,
+            29
+          ],
+          [
+            2,
+            1,
+            2,
+            19
+          ],
+          [
+            2,
+            2,
+            1,
+            35
+          ],
+          [
+            2,
+            2,
+            2,
+            25
+          ]
+        ]
+      },
+      "EnemyAlive": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "battle",
+            "type": "Int"
+          },
+          {
+            "name": "active_side",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "NextTurn": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "battle",
+            "type": "Int"
+          },
+          {
+            "name": "actor",
+            "type": "Int"
+          },
+          {
+            "name": "next_actor",
+            "type": "Int"
+          },
+          {
+            "name": "next_side",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "save": {
+    "checksum": "fnv1a:06d79e9b",
+    "formatVersion": 1,
+    "bytes": 344,
+    "sha256": "9ba9347c3bb8893cb268dbc2df960636d8705bead5351b0185deff915cec2df8",
+    "actionLogCount": 0,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "document": {
+      "actionLog": [],
+      "checksum": "fnv1a:06d79e9b",
+      "contentPack": {
+        "name": "battle",
+        "version": 1
+      },
+      "format": "chalk-save",
+      "formatVersion": 1,
+      "languageVersion": "0.9-r1",
+      "revision": 0,
+      "rng": {
+        "seed": 20261227,
+        "state": 20261227
+      },
+      "schemaVersion": 1,
+      "systemVersion": "1.0",
+      "tables": {
+        "BattleState": [
+          [
+            1,
+            1,
+            "ACTION",
+            0,
+            1
+          ]
+        ],
+        "PlayerCharacter": [
+          [
+            1,
+            1,
+            0,
+            100,
+            30
+          ],
+          [
+            1,
+            2,
+            1,
+            40,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "replay": {
+    "steps": 0,
+    "revision": 0,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "tables": [
+      "BattleState",
+      "PlayerCharacter"
+    ],
+    "verified": {
+      "steps": 0,
+      "tables": [
+        "BattleState",
+        "PlayerCharacter"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}

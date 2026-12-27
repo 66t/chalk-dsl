@@ -1,0 +1,1023 @@
+{
+  "schema": "chalk-golden/1",
+  "id": "quest-prereq",
+  "inputs": {
+    "example": "quest",
+    "system": "examples/quest/system.chalk",
+    "contentPaths": [
+      "examples/quest/content-prereq.chalkc"
+    ],
+    "seed": 20261227
+  },
+  "validate": {
+    "ok": true,
+    "valid": true,
+    "code": null,
+    "summary": {
+      "systemVersion": "1.0",
+      "languageVersion": "0.9-r1",
+      "types": 0,
+      "enums": 0,
+      "tables": {
+        "static": 4,
+        "save": 4
+      },
+      "rules": 6,
+      "ruleRelations": 6,
+      "views": 0,
+      "constraints": 3,
+      "operations": 2,
+      "commands": 2,
+      "strata": 2,
+      "contentPack": {
+        "name": "quest",
+        "version": 1
+      }
+    }
+  },
+  "objects": [
+    {
+      "kind": "command",
+      "name": "accept_quest",
+      "module": "main",
+      "summary": "-> AcceptQuest"
+    },
+    {
+      "kind": "command",
+      "name": "complete_quest",
+      "module": "main",
+      "summary": "-> CompleteQuest"
+    },
+    {
+      "kind": "constraint",
+      "name": "NonNegativeGold",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "constraint",
+      "name": "NonNegativeInventory",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "constraint",
+      "name": "SingleRequirementPerQuest",
+      "module": "main",
+      "summary": "3 个目标"
+    },
+    {
+      "kind": "operation",
+      "name": "AcceptQuest",
+      "module": "main",
+      "summary": "(player:Int, quest:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "CompleteQuest",
+      "module": "main",
+      "summary": "(player:Int, quest:Int)"
+    },
+    {
+      "kind": "rule",
+      "name": "CanAccept",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "CanComplete",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "PrereqMissing",
+      "module": "main",
+      "summary": "1 条规则 · arity 3"
+    },
+    {
+      "kind": "rule",
+      "name": "QuestNotStarted",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "RequirementAbsent",
+      "module": "main",
+      "summary": "1 条规则 · arity 3"
+    },
+    {
+      "kind": "rule",
+      "name": "RequirementMissing",
+      "module": "main",
+      "summary": "1 条规则 · arity 3"
+    },
+    {
+      "kind": "save-table",
+      "name": "Inventory",
+      "module": "main",
+      "summary": "3 列 · KEY(player_id,item_id)"
+    },
+    {
+      "kind": "save-table",
+      "name": "Player",
+      "module": "main",
+      "summary": "3 列 · KEY(id)"
+    },
+    {
+      "kind": "save-table",
+      "name": "PlayerProgress",
+      "module": "main",
+      "summary": "3 列 · KEY(player_id,key)"
+    },
+    {
+      "kind": "save-table",
+      "name": "PlayerQuest",
+      "module": "main",
+      "summary": "4 列 · KEY(player_id,quest_id)"
+    },
+    {
+      "kind": "table",
+      "name": "Item",
+      "module": "main",
+      "summary": "3 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "Quest",
+      "module": "main",
+      "summary": "6 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "QuestPrereq",
+      "module": "main",
+      "summary": "2 列 · KEY(quest_id,prereq_id)"
+    },
+    {
+      "kind": "table",
+      "name": "QuestRequirement",
+      "module": "main",
+      "summary": "3 列 · KEY(quest_id,item_id)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "q-can0",
+      "op": "query",
+      "sql": "SELECT player, quest FROM CanAccept ORDER BY quest",
+      "ok": true,
+      "columns": [
+        {
+          "name": "player",
+          "type": "Int"
+        },
+        {
+          "name": "quest",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ]
+      ],
+      "total": 1,
+      "revision": 0
+    },
+    {
+      "id": "q-miss0",
+      "op": "query",
+      "sql": "SELECT player, quest, prereq FROM PrereqMissing",
+      "ok": true,
+      "columns": [
+        {
+          "name": "player",
+          "type": "Int"
+        },
+        {
+          "name": "quest",
+          "type": "Int"
+        },
+        {
+          "name": "prereq",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "total": 1,
+      "revision": 0
+    },
+    {
+      "id": "ex-acc1-block",
+      "op": "execute",
+      "command": "accept_quest",
+      "args": {
+        "player": 1,
+        "quest": 1
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "CanAccept(player, quest)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 0
+    },
+    {
+      "id": "ex-acc2",
+      "op": "execute",
+      "command": "accept_quest",
+      "args": {
+        "player": 1,
+        "quest": 2
+      },
+      "ok": true,
+      "revision": 1,
+      "result": {
+        "status": "committed",
+        "command": "accept_quest",
+        "operation": "AcceptQuest",
+        "revisionBefore": 0,
+        "revisionAfter": 1,
+        "diff": [
+          {
+            "table": "PlayerQuest",
+            "added": [
+              [
+                1,
+                2,
+                "accepted",
+                0
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-acc2@golden"
+      }
+    },
+    {
+      "id": "ex-comp2",
+      "op": "execute",
+      "command": "complete_quest",
+      "args": {
+        "player": 1,
+        "quest": 2
+      },
+      "ok": true,
+      "revision": 2,
+      "result": {
+        "status": "committed",
+        "command": "complete_quest",
+        "operation": "CompleteQuest",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "diff": [
+          {
+            "table": "Inventory",
+            "added": [
+              [
+                1,
+                3,
+                1
+              ]
+            ],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1,
+                  1
+                ],
+                "before": [
+                  1,
+                  1,
+                  2
+                ],
+                "after": [
+                  1,
+                  1,
+                  1
+                ],
+                "changes": [
+                  {
+                    "column": "quantity",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "Player",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  1,
+                  50
+                ],
+                "after": [
+                  1,
+                  1,
+                  70
+                ],
+                "changes": [
+                  {
+                    "column": "gold",
+                    "before": 50,
+                    "after": 70
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "PlayerQuest",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1,
+                  2
+                ],
+                "before": [
+                  1,
+                  2,
+                  "accepted",
+                  0
+                ],
+                "after": [
+                  1,
+                  2,
+                  "completed",
+                  1
+                ],
+                "changes": [
+                  {
+                    "column": "status",
+                    "before": "accepted",
+                    "after": "completed"
+                  },
+                  {
+                    "column": "progress",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-comp2@golden"
+      }
+    },
+    {
+      "id": "q-can1",
+      "op": "query",
+      "sql": "SELECT player, quest FROM CanAccept ORDER BY quest",
+      "ok": true,
+      "columns": [
+        {
+          "name": "player",
+          "type": "Int"
+        },
+        {
+          "name": "quest",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "total": 1,
+      "revision": 2
+    },
+    {
+      "id": "q-miss1",
+      "op": "query",
+      "sql": "SELECT player, quest, prereq FROM PrereqMissing",
+      "ok": true,
+      "columns": [
+        {
+          "name": "player",
+          "type": "Int"
+        },
+        {
+          "name": "quest",
+          "type": "Int"
+        },
+        {
+          "name": "prereq",
+          "type": "Int"
+        }
+      ],
+      "rows": [],
+      "total": 0,
+      "revision": 2
+    },
+    {
+      "id": "ex-acc1",
+      "op": "execute",
+      "command": "accept_quest",
+      "args": {
+        "player": 1,
+        "quest": 1
+      },
+      "ok": true,
+      "revision": 3,
+      "result": {
+        "status": "committed",
+        "command": "accept_quest",
+        "operation": "AcceptQuest",
+        "revisionBefore": 2,
+        "revisionAfter": 3,
+        "diff": [
+          {
+            "table": "PlayerQuest",
+            "added": [
+              [
+                1,
+                1,
+                "accepted",
+                0
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-acc1@golden"
+      }
+    },
+    {
+      "id": "ex-comp1-block",
+      "op": "execute",
+      "command": "complete_quest",
+      "args": {
+        "player": 1,
+        "quest": 1
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "CanComplete(player, quest)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 3
+    },
+    {
+      "id": "t-pq",
+      "op": "table",
+      "table": "PlayerQuest",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "player_id",
+          "type": "Int"
+        },
+        {
+          "name": "quest_id",
+          "type": "Int"
+        },
+        {
+          "name": "status",
+          "type": "String"
+        },
+        {
+          "name": "progress",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "accepted",
+          0
+        ],
+        [
+          1,
+          2,
+          "completed",
+          1
+        ]
+      ],
+      "total": 2,
+      "revision": 3
+    }
+  ],
+  "final": {
+    "revision": 3,
+    "saveTables": {
+      "Inventory": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "player_id",
+            "type": "Int"
+          },
+          {
+            "name": "item_id",
+            "type": "Int"
+          },
+          {
+            "name": "quantity",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ]
+        ]
+      },
+      "Player": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "id",
+            "type": "Int"
+          },
+          {
+            "name": "level",
+            "type": "Int"
+          },
+          {
+            "name": "gold",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            70
+          ]
+        ]
+      },
+      "PlayerProgress": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "player_id",
+            "type": "Int"
+          },
+          {
+            "name": "key",
+            "type": "String"
+          },
+          {
+            "name": "value",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "PlayerQuest": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "player_id",
+            "type": "Int"
+          },
+          {
+            "name": "quest_id",
+            "type": "Int"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "progress",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            "accepted",
+            0
+          ],
+          [
+            1,
+            2,
+            "completed",
+            1
+          ]
+        ]
+      }
+    },
+    "derived": {
+      "CanAccept": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "CanComplete": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "PrereqMissing": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          },
+          {
+            "name": "prereq",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "QuestNotStarted": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "RequirementAbsent": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          },
+          {
+            "name": "item",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "RequirementMissing": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "player",
+            "type": "Int"
+          },
+          {
+            "name": "quest",
+            "type": "Int"
+          },
+          {
+            "name": "item",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "save": {
+    "checksum": "fnv1a:84881308",
+    "formatVersion": 1,
+    "bytes": 1613,
+    "sha256": "551d015a53540c36dff830100aa70af8af1d62add06c3e3184fa73124089a979",
+    "actionLogCount": 3,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "document": {
+      "actionLog": [
+        {
+          "args": {
+            "player": 1,
+            "quest": 2
+          },
+          "command": "accept_quest",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  2,
+                  "accepted",
+                  0
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "PlayerQuest"
+            }
+          ],
+          "requestId": "ex-acc2@golden",
+          "result": "committed",
+          "revisionAfter": 1,
+          "revisionBefore": 0,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "player": 1,
+            "quest": 2
+          },
+          "command": "complete_quest",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  3,
+                  1
+                ]
+              ],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "before": [
+                    1,
+                    1,
+                    2
+                  ],
+                  "changes": [
+                    {
+                      "after": 1,
+                      "before": 2,
+                      "column": "quantity"
+                    }
+                  ],
+                  "key": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Inventory"
+            },
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    1,
+                    70
+                  ],
+                  "before": [
+                    1,
+                    1,
+                    50
+                  ],
+                  "changes": [
+                    {
+                      "after": 70,
+                      "before": 50,
+                      "column": "gold"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Player"
+            },
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    2,
+                    "completed",
+                    1
+                  ],
+                  "before": [
+                    1,
+                    2,
+                    "accepted",
+                    0
+                  ],
+                  "changes": [
+                    {
+                      "after": "completed",
+                      "before": "accepted",
+                      "column": "status"
+                    },
+                    {
+                      "after": 1,
+                      "before": 0,
+                      "column": "progress"
+                    }
+                  ],
+                  "key": [
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "PlayerQuest"
+            }
+          ],
+          "requestId": "ex-comp2@golden",
+          "result": "committed",
+          "revisionAfter": 2,
+          "revisionBefore": 1,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "player": 1,
+            "quest": 1
+          },
+          "command": "accept_quest",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  1,
+                  "accepted",
+                  0
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "PlayerQuest"
+            }
+          ],
+          "requestId": "ex-acc1@golden",
+          "result": "committed",
+          "revisionAfter": 3,
+          "revisionBefore": 2,
+          "rngDraws": []
+        }
+      ],
+      "checksum": "fnv1a:84881308",
+      "contentPack": {
+        "name": "quest",
+        "version": 1
+      },
+      "format": "chalk-save",
+      "formatVersion": 1,
+      "languageVersion": "0.9-r1",
+      "revision": 3,
+      "rng": {
+        "seed": 20261227,
+        "state": 20261227
+      },
+      "schemaVersion": 1,
+      "systemVersion": "1.0",
+      "tables": {
+        "Inventory": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ]
+        ],
+        "Player": [
+          [
+            1,
+            1,
+            70
+          ]
+        ],
+        "PlayerProgress": [],
+        "PlayerQuest": [
+          [
+            1,
+            1,
+            "accepted",
+            0
+          ],
+          [
+            1,
+            2,
+            "completed",
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "replay": {
+    "steps": 3,
+    "revision": 3,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "tables": [
+      "Inventory",
+      "Player",
+      "PlayerProgress",
+      "PlayerQuest"
+    ],
+    "verified": {
+      "steps": 3,
+      "tables": [
+        "Inventory",
+        "Player",
+        "PlayerProgress",
+        "PlayerQuest"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}

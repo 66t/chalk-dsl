@@ -1,0 +1,1302 @@
+{
+  "schema": "chalk-golden/1",
+  "id": "pokemon-finish",
+  "inputs": {
+    "example": "pokemon",
+    "system": "examples/pokemon/system.chalk",
+    "contentPaths": [
+      "examples/pokemon/kanto-finish.chalkc"
+    ],
+    "seed": 20261227
+  },
+  "validate": {
+    "ok": true,
+    "valid": true,
+    "code": null,
+    "summary": {
+      "systemVersion": "1.0",
+      "languageVersion": "0.9-r1",
+      "types": 0,
+      "enums": 1,
+      "tables": {
+        "static": 5,
+        "save": 3
+      },
+      "rules": 10,
+      "ruleRelations": 8,
+      "views": 0,
+      "constraints": 3,
+      "operations": 4,
+      "commands": 4,
+      "strata": 1,
+      "contentPack": {
+        "name": "kanto",
+        "version": 1
+      }
+    }
+  },
+  "objects": [
+    {
+      "kind": "command",
+      "name": "award_exp",
+      "module": "main",
+      "summary": "-> AwardExp"
+    },
+    {
+      "kind": "command",
+      "name": "evolve",
+      "module": "main",
+      "summary": "-> EvolveMonster"
+    },
+    {
+      "kind": "command",
+      "name": "level_up",
+      "module": "main",
+      "summary": "-> LevelUp"
+    },
+    {
+      "kind": "command",
+      "name": "use_move",
+      "module": "main",
+      "summary": "-> UseMove"
+    },
+    {
+      "kind": "constraint",
+      "name": "HpNonNegative",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "constraint",
+      "name": "HpWithinMax",
+      "module": "main",
+      "summary": "3 个目标"
+    },
+    {
+      "kind": "constraint",
+      "name": "PpNonNegative",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "enum",
+      "name": "Elem",
+      "module": "main",
+      "summary": "枚举 {electric, water, ground}"
+    },
+    {
+      "kind": "operation",
+      "name": "AwardExp",
+      "module": "main",
+      "summary": "(attacker:Int, defender:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "EvolveMonster",
+      "module": "main",
+      "summary": "(monster:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "LevelUp",
+      "module": "main",
+      "summary": "(monster:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "UseMove",
+      "module": "main",
+      "summary": "(attacker:Int, defender:Int, move:Int)"
+    },
+    {
+      "kind": "rule",
+      "name": "Attack",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "CanEvolve",
+      "module": "main",
+      "summary": "1 条规则 · arity 1"
+    },
+    {
+      "kind": "rule",
+      "name": "CanLevelUp",
+      "module": "main",
+      "summary": "1 条规则 · arity 1"
+    },
+    {
+      "kind": "rule",
+      "name": "Damage",
+      "module": "main",
+      "summary": "3 条规则 · arity 4"
+    },
+    {
+      "kind": "rule",
+      "name": "Defense",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "Effect",
+      "module": "main",
+      "summary": "1 条规则 · arity 3"
+    },
+    {
+      "kind": "rule",
+      "name": "MaxHp",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "NextMaxHp",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "save-table",
+      "name": "Defeated",
+      "module": "main",
+      "summary": "2 列 · KEY(attacker,defender)"
+    },
+    {
+      "kind": "save-table",
+      "name": "Knows",
+      "module": "main",
+      "summary": "3 列 · KEY(monster,move)"
+    },
+    {
+      "kind": "save-table",
+      "name": "Monster",
+      "module": "main",
+      "summary": "5 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "Evolve",
+      "module": "main",
+      "summary": "3 列 · KEY(from_species)"
+    },
+    {
+      "kind": "table",
+      "name": "LevelCurve",
+      "module": "main",
+      "summary": "2 列 · KEY(level)"
+    },
+    {
+      "kind": "table",
+      "name": "Move",
+      "module": "main",
+      "summary": "5 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "Species",
+      "module": "main",
+      "summary": "7 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "TypeChart",
+      "module": "main",
+      "summary": "3 列 · KEY(atk,def)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ex-move",
+      "op": "execute",
+      "command": "use_move",
+      "args": {
+        "attacker": 1,
+        "defender": 2,
+        "move": 10
+      },
+      "ok": true,
+      "revision": 1,
+      "result": {
+        "status": "committed",
+        "command": "use_move",
+        "operation": "UseMove",
+        "revisionBefore": 0,
+        "revisionAfter": 1,
+        "diff": [
+          {
+            "table": "Knows",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1,
+                  10
+                ],
+                "before": [
+                  1,
+                  10,
+                  15
+                ],
+                "after": [
+                  1,
+                  10,
+                  14
+                ],
+                "changes": [
+                  {
+                    "column": "pp",
+                    "before": 15,
+                    "after": 14
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "Monster",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  2
+                ],
+                "before": [
+                  2,
+                  3,
+                  15,
+                  0,
+                  78
+                ],
+                "after": [
+                  2,
+                  3,
+                  15,
+                  0,
+                  0
+                ],
+                "changes": [
+                  {
+                    "column": "hp",
+                    "before": 78,
+                    "after": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-move@golden"
+      }
+    },
+    {
+      "id": "t-monster1",
+      "op": "table",
+      "table": "Monster",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Int"
+        },
+        {
+          "name": "species_id",
+          "type": "Int"
+        },
+        {
+          "name": "level",
+          "type": "Int"
+        },
+        {
+          "name": "exp",
+          "type": "Int"
+        },
+        {
+          "name": "hp",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          15,
+          0,
+          65
+        ],
+        [
+          2,
+          3,
+          15,
+          0,
+          0
+        ]
+      ],
+      "total": 2,
+      "revision": 1
+    },
+    {
+      "id": "ex-exp",
+      "op": "execute",
+      "command": "award_exp",
+      "args": {
+        "attacker": 1,
+        "defender": 2
+      },
+      "ok": true,
+      "revision": 2,
+      "result": {
+        "status": "committed",
+        "command": "award_exp",
+        "operation": "AwardExp",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "diff": [
+          {
+            "table": "Defeated",
+            "added": [
+              [
+                1,
+                2
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          },
+          {
+            "table": "Monster",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  1,
+                  15,
+                  0,
+                  65
+                ],
+                "after": [
+                  1,
+                  1,
+                  15,
+                  100,
+                  65
+                ],
+                "changes": [
+                  {
+                    "column": "exp",
+                    "before": 0,
+                    "after": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-exp@golden"
+      }
+    },
+    {
+      "id": "ex-exp-block",
+      "op": "execute",
+      "command": "award_exp",
+      "args": {
+        "attacker": 1,
+        "defender": 2
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "NOT Defeated(attacker, defender)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 2
+    },
+    {
+      "id": "ex-level",
+      "op": "execute",
+      "command": "level_up",
+      "args": {
+        "monster": 1
+      },
+      "ok": true,
+      "revision": 3,
+      "result": {
+        "status": "committed",
+        "command": "level_up",
+        "operation": "LevelUp",
+        "revisionBefore": 2,
+        "revisionAfter": 3,
+        "diff": [
+          {
+            "table": "Monster",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  1,
+                  15,
+                  100,
+                  65
+                ],
+                "after": [
+                  1,
+                  1,
+                  16,
+                  0,
+                  67
+                ],
+                "changes": [
+                  {
+                    "column": "level",
+                    "before": 15,
+                    "after": 16
+                  },
+                  {
+                    "column": "exp",
+                    "before": 100,
+                    "after": 0
+                  },
+                  {
+                    "column": "hp",
+                    "before": 65,
+                    "after": 67
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-level@golden"
+      }
+    },
+    {
+      "id": "ex-evolve",
+      "op": "execute",
+      "command": "evolve",
+      "args": {
+        "monster": 1
+      },
+      "ok": true,
+      "revision": 4,
+      "result": {
+        "status": "committed",
+        "command": "evolve",
+        "operation": "EvolveMonster",
+        "revisionBefore": 3,
+        "revisionAfter": 4,
+        "diff": [
+          {
+            "table": "Monster",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  1,
+                  16,
+                  0,
+                  67
+                ],
+                "after": [
+                  1,
+                  2,
+                  16,
+                  0,
+                  67
+                ],
+                "changes": [
+                  {
+                    "column": "species_id",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-evolve@golden"
+      }
+    },
+    {
+      "id": "q-maxhp",
+      "op": "query",
+      "sql": "SELECT monster, max_hp FROM MaxHp ORDER BY monster",
+      "ok": true,
+      "columns": [
+        {
+          "name": "monster",
+          "type": "Int"
+        },
+        {
+          "name": "max_hp",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          92
+        ],
+        [
+          2,
+          80
+        ]
+      ],
+      "total": 2,
+      "revision": 4
+    },
+    {
+      "id": "ex-level-block",
+      "op": "execute",
+      "command": "level_up",
+      "args": {
+        "monster": 1
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "CanLevelUp(monster)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 4
+    },
+    {
+      "id": "t-defeated",
+      "op": "table",
+      "table": "Defeated",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "attacker",
+          "type": "Int"
+        },
+        {
+          "name": "defender",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ]
+      ],
+      "total": 1,
+      "revision": 4
+    }
+  ],
+  "final": {
+    "revision": 4,
+    "saveTables": {
+      "Defeated": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "attacker",
+            "type": "Int"
+          },
+          {
+            "name": "defender",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "Knows": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          },
+          {
+            "name": "move",
+            "type": "Int"
+          },
+          {
+            "name": "pp",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            10,
+            14
+          ],
+          [
+            2,
+            11,
+            25
+          ]
+        ]
+      },
+      "Monster": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "id",
+            "type": "Int"
+          },
+          {
+            "name": "species_id",
+            "type": "Int"
+          },
+          {
+            "name": "level",
+            "type": "Int"
+          },
+          {
+            "name": "exp",
+            "type": "Int"
+          },
+          {
+            "name": "hp",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            2,
+            16,
+            0,
+            67
+          ],
+          [
+            2,
+            3,
+            15,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "derived": {
+      "Attack": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          },
+          {
+            "name": "atk",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            106
+          ],
+          [
+            2,
+            63
+          ]
+        ]
+      },
+      "CanEvolve": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "CanLevelUp": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      },
+      "Damage": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "attacker",
+            "type": "Int"
+          },
+          {
+            "name": "defender",
+            "type": "Int"
+          },
+          {
+            "name": "move",
+            "type": "Int"
+          },
+          {
+            "name": "dmg",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            10,
+            24
+          ],
+          [
+            1,
+            1,
+            11,
+            22
+          ],
+          [
+            1,
+            1,
+            12,
+            60
+          ],
+          [
+            1,
+            2,
+            10,
+            118
+          ],
+          [
+            1,
+            2,
+            11,
+            13
+          ],
+          [
+            1,
+            2,
+            12,
+            36
+          ],
+          [
+            2,
+            1,
+            10,
+            14
+          ],
+          [
+            2,
+            1,
+            11,
+            13
+          ],
+          [
+            2,
+            1,
+            12,
+            36
+          ],
+          [
+            2,
+            2,
+            10,
+            70
+          ],
+          [
+            2,
+            2,
+            11,
+            7
+          ],
+          [
+            2,
+            2,
+            12,
+            21
+          ]
+        ]
+      },
+      "Defense": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          },
+          {
+            "name": "def",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            96
+          ],
+          [
+            2,
+            80
+          ]
+        ]
+      },
+      "Effect": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "move",
+            "type": "Int"
+          },
+          {
+            "name": "defender",
+            "type": "Int"
+          },
+          {
+            "name": "pct",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            10,
+            1,
+            50
+          ],
+          [
+            10,
+            2,
+            200
+          ],
+          [
+            11,
+            1,
+            100
+          ],
+          [
+            11,
+            2,
+            50
+          ],
+          [
+            12,
+            1,
+            200
+          ],
+          [
+            12,
+            2,
+            100
+          ]
+        ]
+      },
+      "MaxHp": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          },
+          {
+            "name": "max_hp",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            92
+          ],
+          [
+            2,
+            80
+          ]
+        ]
+      },
+      "NextMaxHp": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "monster",
+            "type": "Int"
+          },
+          {
+            "name": "max_hp",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            94
+          ],
+          [
+            2,
+            82
+          ]
+        ]
+      }
+    }
+  },
+  "save": {
+    "checksum": "fnv1a:6db03f77",
+    "formatVersion": 1,
+    "bytes": 1969,
+    "sha256": "01843ea4f060c24962da8f12c058ebba6cede4004f1bb2ed086b9ab068d6c91d",
+    "actionLogCount": 4,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "document": {
+      "actionLog": [
+        {
+          "args": {
+            "attacker": 1,
+            "defender": 2,
+            "move": 10
+          },
+          "command": "use_move",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    10,
+                    14
+                  ],
+                  "before": [
+                    1,
+                    10,
+                    15
+                  ],
+                  "changes": [
+                    {
+                      "after": 14,
+                      "before": 15,
+                      "column": "pp"
+                    }
+                  ],
+                  "key": [
+                    1,
+                    10
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Knows"
+            },
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    2,
+                    3,
+                    15,
+                    0,
+                    0
+                  ],
+                  "before": [
+                    2,
+                    3,
+                    15,
+                    0,
+                    78
+                  ],
+                  "changes": [
+                    {
+                      "after": 0,
+                      "before": 78,
+                      "column": "hp"
+                    }
+                  ],
+                  "key": [
+                    2
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Monster"
+            }
+          ],
+          "requestId": "ex-move@golden",
+          "result": "committed",
+          "revisionAfter": 1,
+          "revisionBefore": 0,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "attacker": 1,
+            "defender": 2
+          },
+          "command": "award_exp",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Defeated"
+            },
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    1,
+                    15,
+                    100,
+                    65
+                  ],
+                  "before": [
+                    1,
+                    1,
+                    15,
+                    0,
+                    65
+                  ],
+                  "changes": [
+                    {
+                      "after": 100,
+                      "before": 0,
+                      "column": "exp"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Monster"
+            }
+          ],
+          "requestId": "ex-exp@golden",
+          "result": "committed",
+          "revisionAfter": 2,
+          "revisionBefore": 1,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "monster": 1
+          },
+          "command": "level_up",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    1,
+                    16,
+                    0,
+                    67
+                  ],
+                  "before": [
+                    1,
+                    1,
+                    15,
+                    100,
+                    65
+                  ],
+                  "changes": [
+                    {
+                      "after": 16,
+                      "before": 15,
+                      "column": "level"
+                    },
+                    {
+                      "after": 0,
+                      "before": 100,
+                      "column": "exp"
+                    },
+                    {
+                      "after": 67,
+                      "before": 65,
+                      "column": "hp"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Monster"
+            }
+          ],
+          "requestId": "ex-level@golden",
+          "result": "committed",
+          "revisionAfter": 3,
+          "revisionBefore": 2,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "monster": 1
+          },
+          "command": "evolve",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    2,
+                    16,
+                    0,
+                    67
+                  ],
+                  "before": [
+                    1,
+                    1,
+                    16,
+                    0,
+                    67
+                  ],
+                  "changes": [
+                    {
+                      "after": 2,
+                      "before": 1,
+                      "column": "species_id"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "Monster"
+            }
+          ],
+          "requestId": "ex-evolve@golden",
+          "result": "committed",
+          "revisionAfter": 4,
+          "revisionBefore": 3,
+          "rngDraws": []
+        }
+      ],
+      "checksum": "fnv1a:6db03f77",
+      "contentPack": {
+        "name": "kanto",
+        "version": 1
+      },
+      "format": "chalk-save",
+      "formatVersion": 1,
+      "languageVersion": "0.9-r1",
+      "revision": 4,
+      "rng": {
+        "seed": 20261227,
+        "state": 20261227
+      },
+      "schemaVersion": 1,
+      "systemVersion": "1.0",
+      "tables": {
+        "Defeated": [
+          [
+            1,
+            2
+          ]
+        ],
+        "Knows": [
+          [
+            1,
+            10,
+            14
+          ],
+          [
+            2,
+            11,
+            25
+          ]
+        ],
+        "Monster": [
+          [
+            1,
+            2,
+            16,
+            0,
+            67
+          ],
+          [
+            2,
+            3,
+            15,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "replay": {
+    "steps": 4,
+    "revision": 4,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "tables": [
+      "Defeated",
+      "Knows",
+      "Monster"
+    ],
+    "verified": {
+      "steps": 4,
+      "tables": [
+        "Defeated",
+        "Knows",
+        "Monster"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}
