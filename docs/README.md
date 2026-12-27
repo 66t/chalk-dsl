@@ -93,7 +93,7 @@
 
 ## R4 产出（进行中，2026-12-27）
 
-> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）已落盘；Workbench MVP（R4-10）、三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
+> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）/Workbench MVP（R4-10，`/api/mode` 自描述 + 写模式 `confirm:true` 门 + 七步旅程 + 25 个 `data-testid`，`tests/workbench/e2e.js` 37/37）已落盘；三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node tests/workbench/e2e.js` → 37/37；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|

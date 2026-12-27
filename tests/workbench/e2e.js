@@ -2,19 +2,19 @@
 'use strict';
 
 /**
- * R3-8 Workbench 只读外壳 · 正式端到端测试（无浏览器 HTTP 断言 + 可选 DOM 静态检查）
+ * R3-8 只读外壳 + R4-10 Workbench MVP · 正式端到端测试（无浏览器 HTTP 断言 + 静态 DOM 契约）
  *
- * 依据：docs/spec/CHALK-R3-SUBSET.md §10、docs/HOST-API-V1.md。
+ * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md。
  * 运行：node tests/workbench/e2e.js
  *
- * 判定「只读」：
- *  - 写方法（command.execute / save.save / save.load / save.migrate / 未知方法）请求被 403 拒绝，
- *    且返回 code === 'E_WB_READONLY'；
- *  - R4-10：save.replay 为只读重放入口，已入只读白名单（不再 403）；
- *  - Host 工作区 revision 不增长、存档表仍为 0 行；
- *  - 夹具源码文件 sha256 在测试前后不变。
+ * 两个服务：
+ *  - 只读服务（tests/.tmp-wb-<pid>）：A/B/C/D/E/F 段。判定「只读」：写方法/未知方法 403 E_WB_READONLY；
+ *    GET /api/mode 自描述 mode=readonly、writeMethods=[]；Host revision 不增长；夹具 hash 不变；
+ *  - 写模式服务（tests/.tmp-wbw-<pid>，enableWrite:true + schemaVersion:2）：G 段七步旅程 HTTP 级验证
+ *    （confirm 门 → 命令 dryRun/execute 幂等与过期 revision → 存档 save/list/inspect/verify/replay →
+ *    save.load → save.migrate 预览/失败原档不变/执行 → CLI 写模式启动）。
  *
- * 零第三方依赖；夹具放在 tests/.tmp-wb-<pid>，测试结束清理。
+ * 零第三方依赖；夹具放在 tests/.tmp-wb*-<pid>，测试结束清理。
  */
 
 const fs = require('fs');
@@ -26,8 +26,18 @@ const { spawn } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WORKBENCH_DIR = path.join(ROOT, 'workbench');
 const { createWorkbenchServer } = require(path.join(WORKBENCH_DIR, 'server.js'));
+const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
 const TMP_ABS = path.join(ROOT, 'tests', `.tmp-wb-${process.pid}`);
+const TMP_W = path.join(ROOT, 'tests', `.tmp-wbw-${process.pid}`);
+
+/** R4-10 前端稳定交互元素契约（CHALK-R4-SUBSET §8.2，25 个）。 */
+const REQUIRED_TESTIDS = [
+  'rev-badge', 'mode-badge', 'objects-tree', 'table-grid', 'query-input', 'btn-query-run',
+  'command-select', 'command-form', 'btn-dry-run', 'btn-execute', 'confirm-dialog', 'confirm-accept',
+  'btn-explain', 'btn-impact', 'btn-prove', 'proof-view', 'diff-view', 'rng-view', 'log-view',
+  'save-list', 'btn-save-verify', 'btn-migrate-dry', 'btn-migrate', 'btn-replay', 'replay-view',
+];
 
 // ---------------------------------------------------------------- 夹具
 
@@ -81,6 +91,37 @@ function hashAll(dir) {
   return out;
 }
 
+function shaFile(p) {
+  return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+}
+
+// 写模式夹具：同源文件 + 迁移规格（Score.n 2→7）+ saves/ 目录
+const MIGRATION_SPEC = {
+  format: 'chalk-migrations',
+  version: 1,
+  schemas: {
+    '1': { Score: ['id', 'n'], Stash: ['id', 'v'] },
+    '2': { Score: ['id', 'n'], Stash: ['id', 'v'] },
+  },
+  migrations: [
+    {
+      from: 1, to: 2, description: 'Score.n: 2 -> 7',
+      ops: [{ op: 'mapValues', table: 'Score', column: 'n', map: { '2': 7 }, default: 0 }],
+    },
+  ],
+};
+
+function writeFixturesW() {
+  fs.mkdirSync(TMP_W, { recursive: true });
+  for (const name of Object.keys(FIXTURE_FILES)) {
+    fs.writeFileSync(path.join(TMP_W, name), FIXTURE_FILES[name], 'utf8');
+  }
+  fs.mkdirSync(path.join(TMP_W, 'migrations'), { recursive: true });
+  fs.writeFileSync(path.join(TMP_W, 'migrations', 'chalk-migrations.json'),
+    JSON.stringify(MIGRATION_SPEC, null, 2), 'utf8');
+  fs.mkdirSync(path.join(TMP_W, 'saves'), { recursive: true });
+}
+
 // ---------------------------------------------------------------- 微型 runner
 
 const tests = [];
@@ -108,7 +149,7 @@ function assertHas(haystack, needle, msg) {
 
 let port = 0;
 
-function request(reqPath, options = {}) {
+function requestOn(p, reqPath, options = {}) {
   const method = options.method || 'GET';
   const body = options.body === undefined ? null
     : (typeof options.body === 'string' ? options.body : JSON.stringify(options.body));
@@ -118,7 +159,7 @@ function request(reqPath, options = {}) {
     headers['Content-Length'] = String(Buffer.byteLength(body));
   }
   return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, method, path: reqPath, headers }, (res) => {
+    const req = http.request({ host: '127.0.0.1', port: p, method, path: reqPath, headers }, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => resolve({
@@ -133,16 +174,28 @@ function request(reqPath, options = {}) {
   });
 }
 
-async function invoke(method, input, headers) {
-  const r = await request('/api/invoke', { method: 'POST', body: { method, input }, headers });
+function request(reqPath, options = {}) {
+  return requestOn(port, reqPath, options);
+}
+
+async function invokeOn(p, method, input, headers) {
+  const r = await requestOn(p, '/api/invoke', { method: 'POST', body: { method, input }, headers });
   let json = null;
   try { json = JSON.parse(r.body); } catch (e) { json = null; }
   return { status: r.status, json, raw: r.body, headers: r.headers };
 }
 
+async function invoke(method, input, headers) {
+  return invokeOn(port, method, input, headers);
+}
+
 // ---------------------------------------------------------------- 共享上下文
 
-const ctx = { workspaceId: null, hashes: null };
+const ctx = { workspaceId: null, hashes: null, modeInfo: null };
+const wctx = {
+  port: 0, workspaceId: null, savePath: 'saves/wb.save.json', oldSavePath: 'saves/old.save.json',
+  oldHash: null, migratedChecksum: null,
+};
 
 /** 断言 Host 信封形状（apiVersion / 13 个字段）。 */
 function assertEnvelope(env, label) {
@@ -171,6 +224,38 @@ test('A01 GET / 返回 200 HTML，引用 app.js/styles.css，含只读徽标与�
   assertHas(r.body, 'id="object-tree"', '对象树容器');
   assertHas(r.body, 'id="query-input"', '查询编辑器');
   assertHas(r.body, 'id="table-select"', '表格选择器');
+  // R4-10 MVP 新增元素
+  assertHas(r.body, 'id="rev-badge"', 'revision 徽标');
+  assertHas(r.body, 'id="command-select"', '命令选择器');
+  assertHas(r.body, 'id="confirm-dialog"', '确认对话框');
+  for (const tid of REQUIRED_TESTIDS) {
+    assertHas(r.body, `data-testid="${tid}"`, `data-testid 契约: ${tid}`);
+  }
+});
+
+test('A05 只读模式 GET/HEAD /api/mode：mode=readonly、writeMethods=[]、17 个只读方法', async () => {
+  const r = await request('/api/mode');
+  assertEq(r.status, 200, 'HTTP 状态');
+  assertHas(r.headers['content-type'], 'application/json', 'Content-Type');
+  const info = JSON.parse(r.body);
+  assertEq(info.ok, true, 'ok');
+  assertEq(info.mode, 'readonly', 'mode');
+  assertEq(info.enableWrite, false, 'enableWrite');
+  assertEq(info.apiVersion, '1.0', 'apiVersion');
+  assertEq(info.writeMethods, [], '只读模式不经 /api/mode 暴露写方法');
+  assertEq(info.readonlyMethods.length, 17, 'readonlyMethods 数量');
+  for (const m of ['workspace.source', 'save.list', 'save.inspect', 'save.verify', 'save.replay', 'analyze.prove']) {
+    assert(info.readonlyMethods.includes(m), `readonlyMethods 应含 ${m}`);
+  }
+  for (const m of ['command.execute', 'save.save', 'save.load', 'save.migrate']) {
+    assert(!info.readonlyMethods.includes(m), `readonlyMethods 不得含写方法 ${m}`);
+  }
+  assert(!r.body.includes('allowWrite'), '自描述不泄露 Host 构造细节');
+  ctx.modeInfo = info;
+  const head = await request('/api/mode', { method: 'HEAD' });
+  assertEq(head.status, 200, 'HEAD 状态');
+  assertEq(head.body, '', 'HEAD 无响应体');
+  assertEq(head.headers['content-length'], String(Buffer.byteLength(r.body)), 'HEAD Content-Length 与 GET 一致');
 });
 
 test('A02 GET /app.js 与 /styles.css 返回 200 且 Content-Type 正确', async () => {
@@ -211,7 +296,7 @@ test('A03 静态路径穿越与目录列举被拒绝', async () => {
   assertEq(missing.status, 404, '未知静态资源');
 });
 
-test('A04 前端静态检查：无外部 URL、无 innerHTML、无 eval、含只读文案', async () => {
+test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invokeWrite（confirm:true）', async () => {
   const html = (await request('/')).body;
   const js = (await request('/app.js')).body;
   const css = (await request('/styles.css')).body;
@@ -224,15 +309,21 @@ test('A04 前端静态检查：无外部 URL、无 innerHTML、无 eval、含只
   assert(!/\beval\s*\(/.test(js), 'app.js 不得使用 eval');
   assert(!/new\s+Function\s*\(/.test(js), 'app.js 不得使用 new Function');
   assert(!/document\.write\s*\(/.test(js), 'app.js 不得使用 document.write');
-  // 只读徽标与只读方法引用
+  assert(!/require\s*\(/.test(js) && !/\bimport\s/.test(js), 'app.js 不得 require/import');
+  // 只读徽标与只读文案
   assertHas(html, '只读', 'HTML 含只读文案');
   assertHas(js, '只读', 'app.js 含只读文案');
-  // 前端不得引用写方法名（避免误加写入口）
-  for (const forbidden of ['command.execute', 'save.save', 'save.load', 'save.replay']) {
-    assert(!js.includes(forbidden), `app.js 不得引用写方法 ${forbidden}`);
+  // R4-10：写方法仅经 invokeWrite（统一附 HTTP 层 confirm:true）；不得直接 invoke('<写方法>')
+  assertHas(js, 'function invokeWrite(method, input)', '写方法统一入口 invokeWrite');
+  assertHas(js, 'out.confirm = true', 'invokeWrite 附 confirm:true');
+  for (const w of ['command.execute', 'save.save', 'save.load', 'save.migrate']) {
+    assertHas(js, w, `app.js 应含写入口 ${w}`);
+    assert(!js.includes(`invoke('${w}'`), `app.js 不得绕过 invokeWrite 直接 invoke('${w}')`);
+    assertHas(js, `invokeWrite('${w}'`, `写方法 ${w} 经 invokeWrite 调用`);
   }
-  // 前端只经 /api/invoke（不直连其他端点）
+  // 前端只经 /api/invoke（Host API）与 /api/mode（只读自描述），不直连其他端点
   assertHas(js, "'/api/invoke'", 'app.js 经 /api/invoke 调 Host');
+  assertHas(js, "'/api/mode'", 'app.js 经 /api/mode 发现模式');
   assert(!/XMLHttpRequest/.test(js), 'app.js 不应用 XMLHttpRequest 直连');
 });
 
@@ -413,6 +504,47 @@ test('B11 analyze.explainUnavailable 可用（只读白名单内）', async () =
   assertEq(r.json.code, 'E_COMMAND_UNKNOWN', 'code');
 });
 
+test('B12 R4 只读白名单方法抵达 Host：workspace.source/save.list/inspect/verify/replay/analyze.prove', async () => {
+  const src = await invoke('workspace.source', { workspaceId: ctx.workspaceId, module: 'app' });
+  assertEq(src.status, 200, 'workspace.source 状态');
+  assertEnvelope(src.json, 'workspace.source');
+  assertEq(src.json.ok, true, `workspace.source ok（${src.json.code}: ${src.json.message}）`);
+  assertHas(src.json.data.source, 'COMMAND Up', 'workspace.source 返回入口模块源码');
+  assertEq(src.json.data.module, 'app', 'module');
+  assertEq(src.json.data.entry, true, 'entry');
+
+  const list = await invoke('save.list', { workspaceId: ctx.workspaceId });
+  assertEq(list.status, 200, 'save.list 状态');
+  assertEnvelope(list.json, 'save.list');
+  assertEq(list.json.ok, true, `save.list ok（${list.json.code}: ${list.json.message}）`);
+  assertEq(list.json.data.saves, [], '只读夹具目录无存档');
+  assertEq(list.json.data.total, 0, 'total');
+
+  const insp = await invoke('save.inspect', { workspaceId: ctx.workspaceId, savePath: 'saves/none.save.json' });
+  assertEq(insp.status, 200, 'save.inspect 状态');
+  assertEnvelope(insp.json, 'save.inspect');
+  assertEq(insp.json.ok, false, '不存在的存档应失败');
+  assert(insp.json.code !== 'E_WB_READONLY', `save.inspect 不得报 E_WB_READONLY（${insp.json.code}）`);
+
+  const ver = await invoke('save.verify', { workspaceId: ctx.workspaceId, savePath: 'saves/none.save.json' });
+  assertEq(ver.status, 200, 'save.verify 状态');
+  assertEnvelope(ver.json, 'save.verify');
+  assert(ver.json.code !== 'E_WB_READONLY', `save.verify 不得报 E_WB_READONLY（${ver.json.code}）`);
+
+  const rep = await invoke('save.replay', { workspaceId: ctx.workspaceId, savePath: 'saves/none.save.json' });
+  assertEq(rep.status, 200, 'save.replay 状态');
+  assertEnvelope(rep.json, 'save.replay');
+  assert(rep.json.code !== 'E_WB_READONLY', `save.replay 不得报 E_WB_READONLY（${rep.json.code}）`);
+
+  const pr = await invoke('analyze.prove', { workspaceId: ctx.workspaceId, relation: 'Item', tuple: [1, 'Sword', 20] });
+  assertEq(pr.status, 200, 'analyze.prove 状态');
+  assertEnvelope(pr.json, 'analyze.prove');
+  assertEq(pr.json.ok, true, `analyze.prove ok（${pr.json.code}: ${pr.json.message}）`);
+  assertEq(pr.json.data.proven, true, 'proven');
+  assertEq(pr.json.data.proof.kind, 'fact', 'proof.kind');
+  assertEq(pr.json.data.proof.source.kind, 'table', 'proof.source.kind');
+});
+
 // ================================================================
 // C. 只读判定：写方法被 403 拒绝且不产生任何副作用
 // ================================================================
@@ -470,6 +602,25 @@ test('C02 被拒写之后：源码哈希不变、revision 仍 0、Score 表 0 �
   assertEq(q.json.ok, true, `Score 查询 ok（${q.json.code}: ${q.json.message}）`);
   assertEq(q.json.data.rows.length, 0, 'Score 表应仍为 0 行');
   assertEq(q.json.revision, 0, '查询信封 revision');
+});
+
+test('C03 只读模式写方法即使带 confirm:true 仍 403 E_WB_READONLY（白名单判定先于 confirm 门）', async () => {
+  const attempts = [
+    ['command.execute', { workspaceId: ctx.workspaceId, command: 'Up', args: { who: 1, k: 2 }, expectedRevision: 0, requestId: 'e2e-ro-c', confirm: true }],
+    ['save.save', { workspaceId: ctx.workspaceId, expectedRevision: 0, requestId: 'e2e-ro-s', savePath: 'saves/ro.save.json', confirm: true }],
+    ['save.load', { workspaceId: ctx.workspaceId, expectedRevision: 0, requestId: 'e2e-ro-l', savePath: 'saves/ro.save.json', confirm: true }],
+    ['save.migrate', { workspaceId: ctx.workspaceId, savePath: 'saves/ro.save.json', toVersion: 2, expectedRevision: 0, requestId: 'e2e-ro-m', confirm: true }],
+    ['evil.write', { workspaceId: ctx.workspaceId, confirm: true }],
+  ];
+  for (const [method, input] of attempts) {
+    const r = await invoke(method, input);
+    assertEq(r.status, 403, `${method} 应 403`);
+    assertEq(r.json.ok, false, `${method} ok`);
+    assertEq(r.json.code, 'E_WB_READONLY', `${method} code`);
+    assertEq(r.json.phase, 'workbench', `${method} phase`);
+    assert(!Object.prototype.hasOwnProperty.call(r.json, 'data'), `${method} 不应触达 Host`);
+  }
+  assert(!fs.existsSync(path.join(TMP_ABS, 'saves')), '只读模式不得创建 saves 目录');
 });
 
 // ================================================================
@@ -672,23 +823,424 @@ test('F02 Workbench 不写盘：夹具目录仅含 3 个源文件（无日志/�
 });
 
 // ================================================================
+// G. R4-10 写模式：七步旅程（独立服务 + 独立夹具根 tests/.tmp-wbw-<pid>）
+// ================================================================
+
+test('G01 写模式 GET /api/mode：mode=write、writeMethods 4 个、只读白名单与只读服务一致', async () => {
+  const r = await requestOn(wctx.port, '/api/mode');
+  assertEq(r.status, 200, 'HTTP 状态');
+  const info = JSON.parse(r.body);
+  assertEq(info.ok, true, 'ok');
+  assertEq(info.mode, 'write', 'mode');
+  assertEq(info.enableWrite, true, 'enableWrite');
+  assertEq(info.apiVersion, '1.0', 'apiVersion');
+  assertEq(info.writeMethods, ['command.execute', 'save.save', 'save.load', 'save.migrate'], 'writeMethods');
+  assertEq(info.readonlyMethods, ctx.modeInfo.readonlyMethods, '只读白名单与只读服务一致');
+});
+
+test('G02 写模式 confirm 门：写方法缺 confirm:true → 403 E_WB_CONFIRM_REQUIRED（不触达 Host）', async () => {
+  const cases = [
+    ['command.execute', { workspaceId: 'w-none', command: 'Up', args: { who: 1, k: 2 }, expectedRevision: 0, requestId: 'e2e-gate-1' }],
+    ['command.execute', { workspaceId: 'w-none', command: 'Up', args: { who: 1, k: 2 }, expectedRevision: 0, requestId: 'e2e-gate-2', confirm: false }],
+    ['command.execute', { workspaceId: 'w-none', command: 'Up', args: { who: 1, k: 2 }, expectedRevision: 0, requestId: 'e2e-gate-3', confirm: 'true' }],
+    ['save.save', { workspaceId: 'w-none', expectedRevision: 0, requestId: 'e2e-gate-4' }],
+    ['save.load', { workspaceId: 'w-none', expectedRevision: 0, requestId: 'e2e-gate-5', savePath: 'saves/wb.save.json' }],
+    ['save.migrate', { workspaceId: 'w-none', savePath: 'saves/wb.save.json', toVersion: 2, expectedRevision: 0, requestId: 'e2e-gate-6' }],
+  ];
+  for (const [method, input] of cases) {
+    const r = await invokeOn(wctx.port, method, input);
+    assertEq(r.status, 403, `${method}(${JSON.stringify(input.confirm)}) 状态`);
+    assert(r.json && typeof r.json === 'object', `${method}: JSON`);
+    assertEq(r.json.ok, false, `${method}: ok`);
+    assertEq(r.json.code, 'E_WB_CONFIRM_REQUIRED', `${method}: code`);
+    assertEq(r.json.phase, 'workbench', `${method}: phase`);
+    assert(!Object.prototype.hasOwnProperty.call(r.json, 'data'), `${method}: 不应触达 Host`);
+  }
+  const evil = await invokeOn(wctx.port, 'evil.write', { workspaceId: 'w-none', confirm: true });
+  assertEq(evil.status, 403, '未知方法状态');
+  assertEq(evil.json.code, 'E_WB_READONLY', '未知方法仍按白名单拒绝');
+});
+
+test('G03 写模式 workspace.open：revision 0、Host schemaVersion 2、跨源仍拒绝', async () => {
+  const r = await invokeOn(wctx.port, 'workspace.open', { systemPaths: ['main.chalk'], contentPaths: ['content.chalkc'] });
+  assertEq(r.status, 200, 'HTTP 状态');
+  assertEnvelope(r.json, 'workspace.open');
+  assertEq(r.json.ok, true, `open ok（${r.json.code}: ${r.json.message}）`);
+  assertEq(r.json.revision, 0, 'revision');
+  assertEq(r.json.data.schemaVersion, 2, 'schemaVersion 透传');
+  wctx.workspaceId = r.json.data.workspaceId;
+  const cross = await invokeOn(wctx.port, 'workspace.list', {}, { Origin: 'http://evil.example' });
+  assertEq(cross.status, 403, '跨源状态');
+  assertEq(cross.json.code, 'E_WB_CROSS_ORIGIN', '跨源 code');
+});
+
+test('G04 命令控制台数据源：objects.describe Up 参数 + command.dryRun 可用且不改 revision', async () => {
+  const d = await invokeOn(wctx.port, 'objects.describe', { workspaceId: wctx.workspaceId, kind: 'command', name: 'Up' });
+  assertEq(d.status, 200, 'describe 状态');
+  assertEq(d.json.ok, true, `describe ok（${d.json.code}: ${d.json.message}）`);
+  assertEq(d.json.data.operation, 'Add', 'operation');
+  assertEq(d.json.data.params.map((p) => p.name), ['who', 'k'], '参数名');
+  assertEq(d.json.data.params.map((p) => p.type), ['Int', 'Int'], '参数类型');
+  const dry = await invokeOn(wctx.port, 'command.dryRun', { workspaceId: wctx.workspaceId, command: 'Up', args: { who: 1, k: 2 } });
+  assertEq(dry.status, 200, 'dryRun 状态');
+  assertEq(dry.json.ok, true, `dryRun ok（${dry.json.code}: ${dry.json.message}）`);
+  assertEq(dry.json.data.available, true, 'available');
+  assertEq(dry.json.data.operation, 'Add', 'dryRun operation');
+  assertEq(dry.json.revision, 0, 'dryRun 不改 revision');
+});
+
+test('G05 command.execute（confirm + expectedRevision + requestId）：提交、diff、同 requestId 幂等、改参重复拒绝', async () => {
+  const input = {
+    workspaceId: wctx.workspaceId, command: 'Up', args: { who: 1, k: 2 },
+    expectedRevision: 0, requestId: 'e2e-cmd-1', confirm: true,
+  };
+  const r = await invokeOn(wctx.port, 'command.execute', input);
+  assertEq(r.status, 200, 'HTTP 状态');
+  assertEnvelope(r.json, 'command.execute');
+  assertEq(r.json.ok, true, `execute ok（${r.json.code}: ${r.json.message}）`);
+  assertEq(r.json.revision, 1, '信封 revision');
+  const res = r.json.data.result;
+  assertEq(res.status, 'committed', 'status');
+  assertEq(res.command, 'Up', 'command');
+  assertEq(res.operation, 'Add', 'operation');
+  assertEq(res.revisionBefore, 0, 'revisionBefore');
+  assertEq(res.revisionAfter, 1, 'revisionAfter');
+  assertEq(res.requestId, 'e2e-cmd-1', 'requestId 回显');
+  assertEq(res.diff, [{ table: 'Score', added: [[1, 2]], removed: [], changed: [] }], 'diff 按表分组');
+  assertEq(res.rngDraws, [], '无 RANDOM 抽取');
+
+  const again = await invokeOn(wctx.port, 'command.execute', input);
+  assertEq(again.json.ok, true, '同 requestId 重放 ok');
+  assertEq(again.json.revision, 1, '重放不推进 revision');
+  assertEq(again.json.data.result, res, '重放结果深度相等');
+
+  const dup = await invokeOn(wctx.port, 'command.execute', Object.assign({}, input, { args: { who: 2, k: 3 } }));
+  assertEq(dup.status, 200, '同 requestId 改参 HTTP 状态');
+  assertEnvelope(dup.json, 'command.execute(dup)');
+  assertEq(dup.json.ok, false, '同 requestId 改参 ok');
+  assertEq(dup.json.code, 'E_HOST_DUPLICATE_REQUEST', '同 requestId 改参 code');
+  assertEq(dup.json.revision, 1, '重复请求不推进 revision');
+});
+
+test('G06 E_STALE_REVISION：过期 expectedRevision 拒绝且无状态变化（不自动重试）', async () => {
+  const r = await invokeOn(wctx.port, 'command.execute', {
+    workspaceId: wctx.workspaceId, command: 'Up', args: { who: 9, k: 9 },
+    expectedRevision: 0, requestId: 'e2e-cmd-stale', confirm: true,
+  });
+  assertEq(r.status, 200, 'HTTP 状态');
+  assertEnvelope(r.json, 'command.execute(stale)');
+  assertEq(r.json.ok, false, 'ok');
+  assertEq(r.json.code, 'E_STALE_REVISION', 'code');
+  assertEq(r.json.data.expectedRevision, 0, 'data.expectedRevision');
+  assertEq(r.json.data.currentRevision, 1, 'data.currentRevision');
+  const q = await invokeOn(wctx.port, 'query.run', {
+    workspaceId: wctx.workspaceId, query: 'SELECT s.id AS id, s.n AS n FROM Score AS s ORDER BY id ASC',
+  });
+  assertEq(q.json.ok, true, 'Score 查询 ok');
+  assertEq(q.json.data.rows, [[1, 2]], '过期请求无状态变化');
+  assertEq(q.json.revision, 1, 'revision 仍为 1');
+});
+
+test('G07 save.save → save.list / inspect / verify / replay 全程一致', async () => {
+  const save = await invokeOn(wctx.port, 'save.save', {
+    workspaceId: wctx.workspaceId, savePath: wctx.savePath, expectedRevision: 1, requestId: 'e2e-save-1', confirm: true,
+  });
+  assertEq(save.status, 200, 'save.save 状态');
+  assertEnvelope(save.json, 'save.save');
+  assertEq(save.json.ok, true, `save.save ok（${save.json.code}: ${save.json.message}）`);
+  assertEq(save.json.data.saveId, wctx.savePath, 'saveId');
+  assertEq(save.json.data.savePath, wctx.savePath, 'savePath');
+  assertEq(save.json.data.revision, 1, 'data.revision');
+  assertEq(save.json.data.formatVersion, 1, 'formatVersion');
+  assert(/^fnv1a:[0-9a-f]{8}$/.test(save.json.data.checksum), 'checksum 形态');
+  const abs = path.join(TMP_W, wctx.savePath);
+  assert(fs.existsSync(abs), '存档已落盘');
+  const doc = JSON.parse(fs.readFileSync(abs, 'utf8'));
+  assertEq(doc.schemaVersion, 2, '存档写入 Host schemaVersion');
+  assertEq(doc.revision, 1, '存档 revision');
+  assertEq(doc.actionLog.length, 1, 'actionLog 1 条');
+  assertEq(doc.checksum, save.json.data.checksum, '存档 checksum 与返回一致');
+
+  const list = await invokeOn(wctx.port, 'save.list', { workspaceId: wctx.workspaceId });
+  assertEq(list.status, 200, 'save.list 状态');
+  assertEnvelope(list.json, 'save.list');
+  assertEq(list.json.ok, true, `save.list ok（${list.json.code}: ${list.json.message}）`);
+  const item = list.json.data.saves.find((s) => s.saveId === wctx.savePath);
+  assert(item, `save.list 应含 ${wctx.savePath}`);
+  assertEq(item.valid, true, 'valid');
+  assertEq(item.schemaVersion, 2, 'schemaVersion');
+  assertEq(item.revision, 1, 'revision');
+  assertEq(item.actionLogCount, 1, 'actionLogCount');
+  assertEq(item.checksum, save.json.data.checksum, 'checksum');
+
+  const insp = await invokeOn(wctx.port, 'save.inspect', { workspaceId: wctx.workspaceId, savePath: wctx.savePath });
+  assertEq(insp.status, 200, 'save.inspect 状态');
+  assertEnvelope(insp.json, 'save.inspect');
+  assertEq(insp.json.ok, true, `save.inspect ok（${insp.json.code}: ${insp.json.message}）`);
+  assertEq(insp.json.data.revision, 1, 'inspect revision');
+  assertEq(insp.json.data.schemaVersion, 2, 'inspect schemaVersion');
+  assertEq(insp.json.data.tables.Score, 1, 'inspect tables.Score');
+  assertEq(insp.json.data.actionLogCount, 1, 'inspect actionLogCount');
+
+  const ver = await invokeOn(wctx.port, 'save.verify', { workspaceId: wctx.workspaceId, savePath: wctx.savePath });
+  assertEq(ver.status, 200, 'save.verify 状态');
+  assertEnvelope(ver.json, 'save.verify');
+  assertEq(ver.json.ok, true, `save.verify ok（${ver.json.code}: ${ver.json.message}）`);
+  assertEq(ver.json.data.valid, true, 'valid');
+  assertEq(ver.json.data.checksumOk, true, 'checksumOk');
+  assertEq(ver.json.data.contractOk, true, 'contractOk');
+  assertEq(ver.json.data.invariantsOk, true, 'invariantsOk');
+  assertEq(ver.json.data.diagnostics, [], 'verify 无诊断');
+
+  const rep = await invokeOn(wctx.port, 'save.replay', { workspaceId: wctx.workspaceId, savePath: wctx.savePath });
+  assertEq(rep.status, 200, 'save.replay 状态');
+  assertEnvelope(rep.json, 'save.replay');
+  assertEq(rep.json.ok, true, `save.replay ok（${rep.json.code}: ${rep.json.message}）`);
+  assertEq(rep.json.data.steps, 1, 'replay steps');
+  assertEq(rep.json.data.revision, 1, 'replay revision');
+  assertEq(rep.json.data.verified.steps, 1, 'verified.steps');
+  assert(Array.isArray(rep.json.data.verified.tables) && rep.json.data.verified.tables.includes('Score'), 'verified.tables');
+  for (const k of ['rng', 'revision', 'actionLog', 'factsPerStep']) {
+    assertEq(rep.json.data.verified[k], true, `verified.${k}`);
+  }
+});
+
+test('G08 第二次命令推进 revision=2 → save.load 确认门与回载（替换当前实例）', async () => {
+  const ex2 = await invokeOn(wctx.port, 'command.execute', {
+    workspaceId: wctx.workspaceId, command: 'Up', args: { who: 2, k: 3 },
+    expectedRevision: 1, requestId: 'e2e-cmd-2', confirm: true,
+  });
+  assertEq(ex2.status, 200, 'execute2 状态');
+  assertEnvelope(ex2.json, 'command.execute(2)');
+  assertEq(ex2.json.ok, true, `execute2 ok（${ex2.json.code}: ${ex2.json.message}）`);
+  assertEq(ex2.json.revision, 2, 'revision 2');
+  assertEq(ex2.json.data.result.diff, [{ table: 'Score', added: [[2, 3]], removed: [], changed: [] }], 'diff2');
+
+  const noConfirm = await invokeOn(wctx.port, 'save.load', {
+    workspaceId: wctx.workspaceId, savePath: wctx.savePath, expectedRevision: 2, requestId: 'e2e-load-0',
+  });
+  assertEq(noConfirm.status, 403, 'save.load 缺 confirm 状态');
+  assertEq(noConfirm.json.code, 'E_WB_CONFIRM_REQUIRED', 'save.load 缺 confirm code');
+
+  const load = await invokeOn(wctx.port, 'save.load', {
+    workspaceId: wctx.workspaceId, savePath: wctx.savePath, expectedRevision: 2, requestId: 'e2e-load-1', confirm: true,
+  });
+  assertEq(load.status, 200, 'save.load 状态');
+  assertEnvelope(load.json, 'save.load');
+  assertEq(load.json.ok, true, `save.load ok（${load.json.code}: ${load.json.message}）`);
+  assertEq(load.json.revision, 1, 'load 后信封 revision 回到 1');
+  assertEq(load.json.data.revision, 1, 'data.revision');
+  assertEq(load.json.data.saveId, wctx.savePath, 'saveId');
+  assertEq(load.json.data.summary.tables.Score, 1, 'Score 1 行');
+  assertEq(load.json.data.summary.actionLogCount, 1, 'actionLogCount');
+
+  const q = await invokeOn(wctx.port, 'query.run', {
+    workspaceId: wctx.workspaceId, query: 'SELECT s.id AS id, s.n AS n FROM Score AS s ORDER BY id ASC',
+  });
+  assertEq(q.json.data.rows, [[1, 2]], '当前实例数据已回到存档状态');
+  const wl = await invokeOn(wctx.port, 'workspace.list', {});
+  const w = wl.json.data.workspaces.find((x) => x.workspaceId === wctx.workspaceId);
+  assertEq(w.revision, 1, 'workspace.list revision 1');
+});
+
+test('G09 save.migrate：旧档列表/校验 → dryRun 预览 → 失败原档不变 → 执行 → 迁后校验/重放', async () => {
+  const wbAbs = path.join(TMP_W, wctx.savePath);
+  const oldAbs = path.join(TMP_W, wctx.oldSavePath);
+  const doc = JSON.parse(fs.readFileSync(wbAbs, 'utf8'));
+  doc.schemaVersion = 1;
+  doc.revision = 0;
+  doc.actionLog = [];
+  doc.rng = { seed: 0, state: 0 };
+  doc.tables.Score = [[1, 2]];
+  const body = {};
+  for (const k of Object.keys(doc)) if (k !== 'checksum') body[k] = doc[k];
+  doc.checksum = checksumOf(body);
+  fs.writeFileSync(oldAbs, JSON.stringify(doc), 'utf8');
+  wctx.oldHash = shaFile(oldAbs);
+
+  const list0 = await invokeOn(wctx.port, 'save.list', { workspaceId: wctx.workspaceId });
+  assertEq(list0.json.ok, true, 'save.list ok');
+  const oldItem = list0.json.data.saves.find((s) => s.saveId === wctx.oldSavePath);
+  assert(oldItem, `列表应含 ${wctx.oldSavePath}`);
+  assertEq(oldItem.valid, false, '旧档未迁移前 valid:false');
+  assertEq(oldItem.schemaVersion, 1, '旧档 schemaVersion 1');
+  assertEq(oldItem.error && oldItem.error.code, 'E_MIGRATION_REQUIRED', '旧档 error.code');
+  assertEq(oldItem.checksum, doc.checksum, '旧档 checksum');
+
+  const insp0 = await invokeOn(wctx.port, 'save.inspect', { workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath });
+  assertEq(insp0.json.ok, true, `inspect 旧档 ok（${insp0.json.code}: ${insp0.json.message}）`);
+  assertEq(insp0.json.data.schemaVersion, 1, 'inspect schemaVersion 1');
+  assertEq(insp0.json.data.revision, 0, 'inspect revision 0');
+
+  const ver0 = await invokeOn(wctx.port, 'save.verify', { workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath });
+  assertEq(ver0.status, 200, 'verify 旧档状态');
+  assertEq(ver0.json.ok, true, 'verify 对无效存档仍 ok:true');
+  assertEq(ver0.json.data.valid, false, 'verify valid:false');
+  assert(ver0.json.data.diagnostics.some((d) => d.code === 'E_MIGRATION_REQUIRED'), 'verify 诊断含 E_MIGRATION_REQUIRED');
+
+  const dryGate = await invokeOn(wctx.port, 'save.migrate', {
+    workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath, toVersion: 2, dryRun: true,
+    expectedRevision: 1, requestId: 'e2e-mig-gate',
+  });
+  assertEq(dryGate.status, 403, 'dryRun 缺 confirm 状态');
+  assertEq(dryGate.json.code, 'E_WB_CONFIRM_REQUIRED', 'dryRun 缺 confirm code');
+
+  const dry = await invokeOn(wctx.port, 'save.migrate', {
+    workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath, toVersion: 2, dryRun: true,
+    expectedRevision: 1, requestId: 'e2e-mig-dry', confirm: true,
+  });
+  assertEq(dry.status, 200, 'dryRun 状态');
+  assertEnvelope(dry.json, 'save.migrate(dryRun)');
+  assertEq(dry.json.ok, true, `dryRun ok（${dry.json.code}: ${dry.json.message}）`);
+  assertEq(dry.json.data.result, 'dry-run', 'result');
+  assertEq(dry.json.data.fromVersion, 1, 'fromVersion');
+  assertEq(dry.json.data.toVersion, 2, 'toVersion');
+  assertEq(dry.json.data.steps.length, 1, 'steps 长度');
+  assertEq(dry.json.data.steps[0].from, 1, 'step.from');
+  assertEq(dry.json.data.steps[0].to, 2, 'step.to');
+  assertEq(dry.json.data.steps[0].ops, ['mapValues'], 'step.ops');
+  assert(/^fnv1a:[0-9a-f]{8}$/.test(dry.json.data.checksum), 'dryRun 目标 checksum');
+  assertEq(shaFile(oldAbs), wctx.oldHash, 'dryRun 不改原档');
+  assertEq(JSON.parse(fs.readFileSync(oldAbs, 'utf8')).schemaVersion, 1, 'dryRun 后原档 schemaVersion 仍 1');
+
+  const bad = await invokeOn(wctx.port, 'save.migrate', {
+    workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath, toVersion: 1, dryRun: false,
+    expectedRevision: 1, requestId: 'e2e-mig-bad', confirm: true,
+  });
+  assertEq(bad.status, 200, '失败迁移状态');
+  assertEnvelope(bad.json, 'save.migrate(bad)');
+  assertEq(bad.json.ok, false, '失败迁移 ok');
+  assertEq(bad.json.code, 'E_MIGRATION_VERSION', '失败迁移 code');
+  assertEq(bad.json.data.toVersion, 1, 'data.toVersion');
+  assertEq(bad.json.data.expectedVersion, 2, 'data.expectedVersion');
+  assertEq(shaFile(oldAbs), wctx.oldHash, '失败迁移不改原档');
+
+  const mig = await invokeOn(wctx.port, 'save.migrate', {
+    workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath, toVersion: 2, dryRun: false,
+    expectedRevision: 1, requestId: 'e2e-mig-1', confirm: true,
+  });
+  assertEq(mig.status, 200, 'migrate 状态');
+  assertEnvelope(mig.json, 'save.migrate');
+  assertEq(mig.json.ok, true, `migrate ok（${mig.json.code}: ${mig.json.message}）`);
+  assertEq(mig.json.data.result, 'migrated', 'result');
+  assertEq(mig.json.data.fromVersion, 1, 'fromVersion');
+  assertEq(mig.json.data.toVersion, 2, 'toVersion');
+  assertEq(mig.json.data.steps.length, 1, 'steps');
+  assertEq(mig.json.data.checksum, dry.json.data.checksum, '执行与预览 checksum 一致');
+  assertEq(mig.json.revision, 1, '迁移不改工作区 revision');
+  wctx.migratedChecksum = mig.json.data.checksum;
+  const docAfter = JSON.parse(fs.readFileSync(oldAbs, 'utf8'));
+  assertEq(docAfter.schemaVersion, 2, '迁移后 schemaVersion 2');
+  assertEq(docAfter.tables.Score, [[1, 7]], 'mapValues: n 2 -> 7');
+  assertEq(docAfter.revision, 0, '迁移不改 revision');
+  assertEq(docAfter.actionLog, [], '历史日志原样保留');
+  assertEq(docAfter.checksum, wctx.migratedChecksum, '落盘 checksum 与返回一致');
+
+  const migAgain = await invokeOn(wctx.port, 'save.migrate', {
+    workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath, toVersion: 2, dryRun: false,
+    expectedRevision: 1, requestId: 'e2e-mig-1', confirm: true,
+  });
+  assertEq(migAgain.json.ok, true, '同 requestId 幂等 ok');
+  assertEq(migAgain.json.data.checksum, wctx.migratedChecksum, '幂等返回同一 checksum');
+
+  const list1 = await invokeOn(wctx.port, 'save.list', { workspaceId: wctx.workspaceId });
+  const oldItem1 = list1.json.data.saves.find((s) => s.saveId === wctx.oldSavePath);
+  assert(oldItem1, '迁后列表仍含 old.save.json');
+  assertEq(oldItem1.valid, true, '迁后 valid:true');
+  assertEq(oldItem1.schemaVersion, 2, '迁后 schemaVersion 2');
+  assertEq(oldItem1.checksum, wctx.migratedChecksum, '迁后列表 checksum');
+
+  const ver1 = await invokeOn(wctx.port, 'save.verify', { workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath });
+  assertEq(ver1.json.ok, true, '迁后 verify ok');
+  assertEq(ver1.json.data.valid, true, '迁后 verify valid');
+
+  // 迁后 replay：表数据被 mapValues 改写且历史日志为空 → 如实报告 E_SAVE_REPLAY_MISMATCH（规范 §3：历史日志不重写，不是迁移缺陷）
+  const rep1 = await invokeOn(wctx.port, 'save.replay', { workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath });
+  assertEq(rep1.status, 200, '迁后 replay HTTP 状态');
+  assertEnvelope(rep1.json, 'save.replay(migrated)');
+  assertEq(rep1.json.ok, false, '迁后 replay ok');
+  assertEq(rep1.json.code, 'E_SAVE_REPLAY_MISMATCH', '迁后 replay code');
+  assertEq(rep1.json.data.reason, 'final-save-tables', 'replay 不一致原因');
+  assertEq(rep1.json.data.step, 0, 'replay 不一致步号');
+  assertEq(rep1.json.data.totalSteps, 0, 'replay totalSteps');
+  assertEq(rep1.json.data.expected, { Score: [[1, 7]], Stash: [] }, 'replay expected（存档数据：迁移后 Score 1 行）');
+  assertEq(rep1.json.data.actual, { Score: [], Stash: [] }, 'replay actual（重放重建出的空表）');
+
+  const insp1 = await invokeOn(wctx.port, 'save.inspect', { workspaceId: wctx.workspaceId, savePath: wctx.oldSavePath });
+  assertEq(insp1.json.ok, true, '迁后 inspect ok');
+  assertEq(insp1.json.data.schemaVersion, 2, '迁后 inspect schemaVersion 2');
+  assertEq(insp1.json.data.tables.Score, 1, '迁后 inspect tables.Score');
+});
+
+test('G10 CLI --enable-write --schema-version 2：写模式启动与自描述；非法版本非 0 退出', async () => {
+  const cli = await startCli(['--root', TMP_ABS, '--port', '0', '--enable-write', '--schema-version', '2']);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assertHas(cli.getOutput(), '写模式', 'stdout 标明写模式');
+    assertHas(cli.getOutput(), '系统契约版本: 2', 'stdout 打印系统契约版本');
+    const mode = await requestOn(cli.port, '/api/mode');
+    assertEq(mode.status, 200, '/api/mode 状态');
+    const info = JSON.parse(mode.body);
+    assertEq(info.mode, 'write', 'mode');
+    assertEq(info.writeMethods, ['command.execute', 'save.save', 'save.load', 'save.migrate'], 'writeMethods');
+    const gated = await invokeOn(cli.port, 'save.save', {
+      workspaceId: 'w', expectedRevision: 0, requestId: 'e2e-cli-gate',
+    });
+    assertEq(gated.status, 403, 'CLI 写模式缺 confirm 状态');
+    assertEq(gated.json.code, 'E_WB_CONFIRM_REQUIRED', 'CLI 写模式缺 confirm code');
+  } finally {
+    try { cli.child.kill(); } catch (e) { /* ignore */ }
+    await new Promise((resolve) => {
+      const t = setTimeout(resolve, 2000);
+      cli.child.once('exit', () => { clearTimeout(t); resolve(); });
+    });
+  }
+
+  const run = (args) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join('workbench', 'server.js'), ...args], {
+      cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let err = '';
+    child.stderr.on('data', (c) => { err += c.toString('utf8'); });
+    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* ignore */ } }, 8000);
+    child.on('exit', (code) => { clearTimeout(timer); resolve({ code, err }); });
+  });
+  const bad = await run(['--root', TMP_ABS, '--schema-version', '0']);
+  assert(bad.code !== 0, `--schema-version 0 应非 0 退出，实际 ${bad.code}`);
+  assertHas(bad.err, 'schema-version', '非法版本提示');
+});
+
+// ================================================================
+
+function cleanupDirs() {
+  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  try { fs.rmSync(TMP_W, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+}
 
 async function main() {
   writeFixtures();
+  writeFixturesW();
   ctx.hashes = hashAll(TMP_ABS);
 
   let wb;
+  let wbw;
   try {
     wb = await createWorkbenchServer({ root: TMP_ABS, port: 0 });
+    wbw = await createWorkbenchServer({ root: TMP_W, port: 0, enableWrite: true, schemaVersion: 2 });
   } catch (e) {
     console.log(`FAIL - 启动 Workbench 服务失败: ${e && e.message}`);
     console.log(`WORKBENCH-E2E total=0 passed=0 failed=1`);
-    try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+    cleanupDirs();
     process.exit(1);
   }
   port = wb.port;
-  assert(port > 0, '服务端口');
+  wctx.port = wbw.port;
+  assert(port > 0, '只读服务端口');
   assert(wb.url === `http://127.0.0.1:${port}`, `监听 URL: ${wb.url}`);
+  assert(wctx.port > 0, '写模式服务端口');
+  assert(wbw.url === `http://127.0.0.1:${wctx.port}`, `写模式监听 URL: ${wbw.url}`);
+  assert(wb.enableWrite === false, '只读服务 enableWrite');
+  assert(wbw.enableWrite === true, '写模式服务 enableWrite');
 
   let idx = 0;
   for (const t of tests) {
@@ -707,7 +1259,8 @@ async function main() {
   }
 
   try { await wb.close(); } catch (e) { /* ignore */ }
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  try { await wbw.close(); } catch (e) { /* ignore */ }
+  cleanupDirs();
 
   console.log(`WORKBENCH-E2E total=${passed + failed} passed=${passed} failed=${failed}`);
   if (failed > 0) {
@@ -719,6 +1272,6 @@ async function main() {
 main().catch((e) => {
   console.log(`FAIL - 未捕获错误: ${e && e.stack ? e.stack : e}`);
   console.log(`WORKBENCH-E2E total=${passed + failed} passed=${passed} failed=${failed + 1}`);
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+  cleanupDirs();
   process.exit(1);
 });

@@ -6,7 +6,8 @@
  * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md。
  *
  * 边界（硬约束）：
- *  - 后端只做两件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
+ *  - 后端只做三件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
+ *    GET /api/mode 只读自描述（当前模式与白名单，不含任何写能力）；
  *  - 默认只读：READONLY_METHODS 17 个只读/会话方法（R3 11 个 + R4 新增 workspace.source、
  *    save.list、save.inspect、save.verify、analyze.prove 与只读重放 save.replay）；
  *  - 白名单外的任何方法（含写方法在只读模式下、未知方法）一律 403 E_WB_READONLY，且**不**调用 Host；
@@ -16,7 +17,8 @@
  *  - 默认只读模式 Host 以 allowWrite:false 构造，作为第二道防线；
  *  - 仅监听 127.0.0.1；不写任何文件、不写日志文件（只 stdout/stderr）；无第三方依赖。
  *
- * 用法：node workbench/server.js --root <dir> --port <n> [--enable-write]
+ * 用法：node workbench/server.js --root <dir> --port <n> [--enable-write] [--schema-version <n>]
+ *       --schema-version 透传 Host 当前系统契约版本（缺省 1），用于迁移链路联调/演示。
  */
 
 const http = require('http');
@@ -199,9 +201,11 @@ function normalizePort(value) {
 
 /**
  * 启动 Workbench 只读服务。
- * @param {{root?:string, rootDir?:string, port?:number|string, enableWrite?:boolean}} options
+ * @param {{root?:string, rootDir?:string, port?:number|string, enableWrite?:boolean,
+ *          schemaVersion?:number}} options
  *        root/rootDir：Host 工作区沙箱根（默认 process.cwd()）；port：缺省 8787，0 表示临时端口；
- *        enableWrite：true 时开启写模式（Host allowWrite:true + WRITE_METHODS 需 confirm:true）
+ *        enableWrite：true 时开启写模式（Host allowWrite:true + WRITE_METHODS 需 confirm:true）；
+ *        schemaVersion：可选，透传 Host 当前系统契约版本（>=1 安全整数；缺省沿用 Host 默认 1）
  * @returns {Promise<{server:object, port:number, url:string, root:string, host:object,
  *                    readonlyMethods:string[], writeMethods:string[], enableWrite:boolean,
  *                    close:()=>Promise<void>}>}
@@ -226,8 +230,15 @@ function createWorkbenchServer(options = {}) {
   }
 
   const enableWrite = options.enableWrite === true;
+  const hostOpts = { rootDir, allowWrite: enableWrite };
+  if (options.schemaVersion != null) {
+    if (!Number.isSafeInteger(options.schemaVersion) || options.schemaVersion < 1) {
+      return Promise.reject(new Error(`schemaVersion 非法: ${options.schemaVersion}（需为 >=1 的安全整数）`));
+    }
+    hostOpts.schemaVersion = options.schemaVersion;
+  }
   // 第二道防线：只读模式 Host 以 allowWrite:false 构造（写方法在 Host 侧也会被 E_PERMISSION_DENIED 拒绝）
-  const host = createHost({ rootDir, allowWrite: enableWrite });
+  const host = createHost(hostOpts);
 
   async function handleInvoke(req, res) {
     if (!isSameOrigin(req)) {
@@ -304,6 +315,29 @@ function createWorkbenchServer(options = {}) {
       return sendJson(res, 400, wbErr('E_WB_PATH', '非法请求路径'));
     }
 
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/mode') {
+      // R4-10：只读自描述（不含任何写能力），前端据此显示只读/可写徽标并启用写入口
+      const info = {
+        ok: true,
+        mode: enableWrite ? 'write' : 'readonly',
+        enableWrite,
+        readonlyMethods: READONLY_METHODS.slice(),
+        writeMethods: enableWrite ? WRITE_METHODS.slice() : [],
+        apiVersion: API_VERSION,
+      };
+      if (req.method === 'HEAD') {
+        const buf = Buffer.from(JSON.stringify(info), 'utf8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Length': String(buf.length),
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        return res.end();
+      }
+      return sendJson(res, 200, info);
+    }
+
     if (req.method === 'GET' || req.method === 'HEAD') {
       const resolved = resolveStaticPath(req.url);
       if (resolved.error) {
@@ -371,13 +405,22 @@ function createWorkbenchServer(options = {}) {
 
 // ---------------------------------------------------------------- CLI
 
-const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write]
-  --root <dir>     Host 工作区沙箱根目录（缺省为当前目录）
-  --port <n>       监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
-  --enable-write   开启写模式：放行 command.execute/save.save/save.load/save.migrate，
-                   每次调用须在 input 中带 confirm:true（缺省只读）
+const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write] [--schema-version <n>]
+  --root <dir>          Host 工作区沙箱根目录（缺省为当前目录）
+  --port <n>            监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
+  --enable-write        开启写模式：放行 command.execute/save.save/save.load/save.migrate，
+                        每次调用须在 input 中带 confirm:true（缺省只读）
+  --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
 仅监听 ${HOST_BIND}；缺省只读模式。
 `;
+
+function parseSchemaVersionArg(value) {
+  if (value == null || value === '') throw new Error('--schema-version 需要版本号');
+  if (!/^\d+$/.test(String(value))) throw new Error(`schema-version 非法: ${value}`);
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 1) throw new Error(`schema-version 非法: ${value}`);
+  return n;
+}
 
 function parsePortArg(value) {
   if (value == null || value === '') throw new Error('--port 需要端口号');
@@ -388,7 +431,7 @@ function parsePortArg(value) {
 }
 
 function parseArgv(argv) {
-  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false };
+  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') {
@@ -403,6 +446,10 @@ function parseArgv(argv) {
       out.port = parsePortArg(a.slice('--port='.length));
     } else if (a === '--enable-write') {
       out.enableWrite = true;
+    } else if (a === '--schema-version') {
+      out.schemaVersion = parseSchemaVersionArg(argv[++i]);
+    } else if (a.startsWith('--schema-version=')) {
+      out.schemaVersion = parseSchemaVersionArg(a.slice('--schema-version='.length));
     } else if (a === '--help' || a === '-h') {
       out.help = true;
     } else {
@@ -424,11 +471,14 @@ if (require.main === module) {
     process.stdout.write(USAGE);
     process.exit(0);
   }
-  createWorkbenchServer({ root: args.root, port: args.port, enableWrite: args.enableWrite }).then((wb) => {
+  const bootOpts = { root: args.root, port: args.port, enableWrite: args.enableWrite };
+  if (args.schemaVersion != null) bootOpts.schemaVersion = args.schemaVersion;
+  createWorkbenchServer(bootOpts).then((wb) => {
     process.stdout.write(wb.enableWrite
       ? `CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: ${wb.url}\n`
       : `CHALK Workbench 只读服务已启动: ${wb.url}\n`);
     process.stdout.write(`工作区根目录: ${wb.root}\n`);
+    if (args.schemaVersion != null) process.stdout.write(`系统契约版本: ${args.schemaVersion}\n`);
     const shutdown = () => {
       wb.close().then(() => process.exit(0), () => process.exit(1));
     };

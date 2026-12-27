@@ -294,6 +294,8 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 - 显式写模式：启动 `--enable-write`（或 `createWorkbenchServer({enableWrite:true})`）：Host 以 `allowWrite:true` 构造，白名单追加 4 个写方法（`command.execute`、`save.save`、`save.load`、`save.migrate`）；只读/会话白名单不变。
 - 写方法 HTTP 层确认：`POST /api/invoke` 的 input 必须带 `confirm === true`，否则 403 `E_WB_CONFIRM_REQUIRED`（不触达 Host）；通过后剥离 `confirm` 字段再转发 Host（Host 仍校验 `expectedRevision`/`requestId` 等）。
 - 只读白名单始终追加新增只读方法：`workspace.source`、`save.list`、`save.inspect`、`save.verify`、`analyze.prove`，以及只读重放 `save.replay`（§4.2/§8.2 存档面板与三端一致性 §11 均要求 Workbench 可读重放；`READONLY_METHODS` 由 11 → 17；`WRITE_METHODS` 4 个独立常量 `command.execute`/`save.save`/`save.load`/`save.migrate`，默认不启用。规范回写见 R4.md 偏差项）。
+- 模式自描述（R4-10 回写）：`GET/HEAD /api/mode` 返回 `200` JSON `{ok:true, mode:'readonly'|'write', enableWrite, readonlyMethods, writeMethods, apiVersion:'1.0'}`；只读模式 `mode:'readonly'` 且 `writeMethods:[]`，写模式 `mode:'write'` 且 `writeMethods` 为 4 个写方法；不得含 `allowWrite` 等 Host 构造细节字段。前端据此渲染 `mode-badge` 并决定写入口是否可用；该端点与 `POST /api/invoke` 同受同源校验约束。
+- 契约版本透传（R4-10 回写，偏差）：`createWorkbenchServer({schemaVersion})` / CLI `--schema-version <n>`（`n` 为 ≥1 安全整数，非法值启动失败非 0 退出）经 Host 选项透传 `createHost` 的 `schemaVersion`（缺省沿用 Host 默认 1），用于在 Workbench 内联调「`dryRun` 预览 → 执行 → 迁后 `verify`/`list`/`inspect`」正向迁移链路；与 R4-9 MCP `CHALK_SCHEMA_VERSION` 同口径，仅运维/联调配置，不改 Host API 协议面。
 - 服务仅监听 `127.0.0.1`、同源校验、`Content-Type: application/json`、请求体 ≤ 1 MiB、无 CORS 头；静态文件路径白名单（沿用 R3）。
 
 ### 8.2 MVP 功能（七步旅程对应）

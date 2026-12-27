@@ -160,10 +160,12 @@ const wbRequires = [...wbText.matchAll(/require\(['"]([^'"]+)['"]\)/g)].map(m =>
 check('workbench/server.js 仅 require Host API 与 Node 内置模块',
   JSON.stringify(wbRequires) === JSON.stringify(['../src/host/api.js', 'fs', 'http', 'path']), wbRequires);
 // R4-10：默认只读仍以 allowWrite:false 语义构造 Host；写模式经 --enable-write 显式开启（allowWrite: enableWrite）
+// R4-10 实现回写：Host 选项先聚合为 hostOpts（可选透传 schemaVersion 供迁移联调），再 createHost(hostOpts)
 check('workbench/server.js 以 allowWrite:false 构造 Host 且仅绑定 127.0.0.1',
   (/createHost\([^)]*allowWrite\s*:\s*false/.test(wbText)
     || (/const enableWrite = options\.enableWrite === true;/.test(wbText)
-      && /createHost\(\{ rootDir, allowWrite: enableWrite \}\)/.test(wbText)))
+      && /const hostOpts = \{ rootDir, allowWrite: enableWrite \};/.test(wbText)
+      && /createHost\(hostOpts\)/.test(wbText)))
   && /127\.0\.0\.1/.test(wbText));
 const wbMod = require(path.join(ROOT, 'workbench', 'server.js'));
 // 规范 §10：workspace.close 属会话收尾，白名单可含；写方法（command.execute / save.*）一律不得进入白名单

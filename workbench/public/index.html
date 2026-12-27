@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CHALK Workbench · 只读外壳</title>
+<title>CHALK Workbench · MVP</title>
 <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
     <h1>CHALK Workbench</h1>
-    <span id="readonly-badge" class="badge badge-readonly" title="全部数据经只读 Host API 获取，不提供保存/执行/迁移入口">只读模式</span>
+    <span id="readonly-badge" data-testid="mode-badge" class="badge badge-readonly" title="只读模式：数据经只读 Host API 获取，不提供保存/执行/迁移入口">只读模式</span>
+    <span id="rev-badge" data-testid="rev-badge" class="badge badge-rev" title="当前工作区实例 revision">revision —</span>
   </div>
   <div id="ws-status" class="status">未打开工作区</div>
 </header>
@@ -18,7 +19,7 @@
 <main id="app" class="layout">
   <div class="col col-left">
     <section class="panel" id="panel-workspace">
-      <h2>工作区</h2>
+      <h2>1. 工作区</h2>
       <div class="row">
         <label for="input-system">系统文件（相对工作区根）</label>
         <input id="input-system" type="text" value="main.chalk" spellcheck="false" autocomplete="off" />
@@ -39,14 +40,36 @@
       <div id="workspace-list" class="list"></div>
     </section>
 
+    <section class="panel" id="panel-command">
+      <h2>4. 命令控制台</h2>
+      <div class="row">
+        <label for="command-select">命令</label>
+        <select id="command-select" data-testid="command-select"></select>
+        <button id="btn-command-refresh" type="button">刷新命令</button>
+      </div>
+      <div id="command-form" data-testid="command-form" class="result">
+        <div class="hint">打开工作区后选择命令，表单按参数类型生成。</div>
+      </div>
+      <div class="row buttons">
+        <button id="btn-dry-run" data-testid="btn-dry-run" type="button">检查可用性</button>
+        <button id="btn-execute" data-testid="btn-execute" type="button" class="danger">执行（需确认）</button>
+      </div>
+      <div id="command-message" class="message" aria-live="polite"></div>
+      <div id="dryrun-view" class="result"></div>
+      <h3>执行结果</h3>
+      <div id="diff-view" data-testid="diff-view" class="result"><div class="hint">尚无执行结果（diff 按表分组 added / removed / changed）</div></div>
+      <div id="rng-view" data-testid="rng-view" class="result"></div>
+      <div id="log-view" data-testid="log-view" class="result"></div>
+    </section>
+
     <section class="panel" id="panel-tree">
-      <h2>对象树</h2>
+      <h2>2. 对象树</h2>
       <div class="row buttons">
         <input id="object-filter" type="text" placeholder="按名称/类别过滤" spellcheck="false" autocomplete="off" />
         <button id="btn-refresh-objects" type="button">刷新</button>
       </div>
       <div id="objects-meta" class="meta"></div>
-      <div id="object-tree" class="result"></div>
+      <div id="object-tree" data-testid="objects-tree" class="result"></div>
       <div class="row buttons">
         <button id="btn-objects-more" type="button" class="hidden">加载更多</button>
       </div>
@@ -73,16 +96,16 @@
         <button id="btn-table-next" type="button">下一页</button>
       </div>
       <div id="table-message" class="message" aria-live="polite"></div>
-      <div id="table-result" class="result"></div>
+      <div id="table-result" data-testid="table-grid" class="result"></div>
     </section>
 
     <section class="panel" id="panel-query">
-      <h2>查询编辑器</h2>
+      <h2>3. 查询编辑器</h2>
       <div class="row">
-        <textarea id="query-input" rows="4" spellcheck="false" autocomplete="off" placeholder="SELECT ... FROM ..."></textarea>
+        <textarea id="query-input" data-testid="query-input" rows="4" spellcheck="false" autocomplete="off" placeholder="SELECT ... FROM ..."></textarea>
       </div>
       <div class="row buttons">
-        <button id="btn-query-run" type="button" class="primary">运行查询</button>
+        <button id="btn-query-run" data-testid="btn-query-run" type="button" class="primary">运行查询</button>
         <button id="btn-query-more" type="button">下一页</button>
         <label for="query-limit">每页</label>
         <input id="query-limit" type="text" value="100" size="4" spellcheck="false" autocomplete="off" />
@@ -90,11 +113,73 @@
       <div id="query-message" class="message" aria-live="polite"></div>
       <div id="query-result" class="result"></div>
     </section>
+
+    <section class="panel" id="panel-analyze">
+      <h2>5. 解释 / 影响 / 证明</h2>
+      <div class="row buttons">
+        <button id="btn-explain" data-testid="btn-explain" type="button">不可用解释</button>
+        <label for="impact-target">影响目标</label>
+        <input id="impact-target" type="text" placeholder="如 Score" spellcheck="false" autocomplete="off" />
+        <button id="btn-impact" data-testid="btn-impact" type="button">影响分析</button>
+      </div>
+      <div id="explain-view" class="result"></div>
+      <div id="impact-view" class="result"></div>
+      <div class="row buttons">
+        <label for="prove-relation">证明关系</label>
+        <input id="prove-relation" type="text" placeholder="如 High" spellcheck="false" autocomplete="off" />
+        <label for="prove-tuple">元组</label>
+        <input id="prove-tuple" type="text" placeholder="如 1, 2" spellcheck="false" autocomplete="off" />
+        <button id="btn-prove" data-testid="btn-prove" type="button">证明</button>
+      </div>
+      <div id="proof-view" data-testid="proof-view" class="result"><div class="hint">选择关系与元组后点击「证明」查看证明树。</div></div>
+    </section>
+
+    <section class="panel" id="panel-save">
+      <h2>6. 存档面板</h2>
+      <div class="row">
+        <label for="save-path">存档路径（相对工作区根）</label>
+        <input id="save-path" type="text" value="saves/wb.save.json" spellcheck="false" autocomplete="off" />
+        <button id="btn-save-refresh" type="button">刷新存档列表</button>
+      </div>
+      <div class="row buttons">
+        <button id="btn-save-inspect" type="button">查看元数据</button>
+        <button id="btn-save-verify" data-testid="btn-save-verify" type="button">校验存档</button>
+        <button id="btn-replay" data-testid="btn-replay" type="button">重放验证</button>
+      </div>
+      <div class="row buttons">
+        <label for="migrate-to">迁移目标版本</label>
+        <input id="migrate-to" type="text" value="2" size="4" spellcheck="false" autocomplete="off" />
+        <button id="btn-migrate-dry" data-testid="btn-migrate-dry" type="button">迁移预览（dryRun）</button>
+        <button id="btn-migrate" data-testid="btn-migrate" type="button" class="danger">执行迁移（需确认）</button>
+      </div>
+      <div class="row buttons">
+        <button id="btn-save-snapshot" data-testid="btn-save-snapshot" type="button" class="danger">保存快照（需确认）</button>
+        <button id="btn-save-load" data-testid="btn-save-load" type="button" class="danger">载入存档（需确认）</button>
+      </div>
+      <div id="save-message" class="message" aria-live="polite"></div>
+      <h3>存档列表</h3>
+      <div id="save-list" data-testid="save-list" class="list"><div class="hint">打开工作区后点击「刷新存档列表」（save.list）。</div></div>
+      <div id="save-inspect-view" class="result"></div>
+      <div id="save-verify-view" class="result"></div>
+      <div id="migrate-view" class="result"></div>
+      <div id="replay-view" data-testid="replay-view" class="result"></div>
+    </section>
   </div>
 </main>
 
+<div id="confirm-dialog" data-testid="confirm-dialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-box">
+    <h2 id="confirm-title">确认写操作</h2>
+    <div id="confirm-summary" class="result"></div>
+    <div class="row buttons modal-actions">
+      <button id="confirm-accept" data-testid="confirm-accept" type="button" class="danger">确认</button>
+      <button id="confirm-cancel" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
 <footer class="footer">
-  <span>只读外壳：所有数据经 Host API v1（/api/invoke）获取；白名单外方法（command.execute、save.* 等）一律 403。</span>
+  <span>边界：所有数据经同源 Host API（/api/invoke）获取；默认只读模式（写方法一律 403），启动加 --enable-write 进入可写模式，写方法每次须经确认对话框（confirm:true）且带 expectedRevision 与 requestId。</span>
 </footer>
 
 <script src="/app.js"></script>
