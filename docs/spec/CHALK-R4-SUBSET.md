@@ -350,6 +350,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 - 写对比：三端各自独立工作区（相同种子/初始状态）执行同一命令（相同 args、`expectedRevision`、`requestId`）→ 结果 `diff`/`rngDraws`/新 `revision`/`actionLog` 深度相等；过期 revision 三端同报 `E_STALE_REVISION` 且无状态变化；
 - 只读不改 revision：任意只读调用前后 revision、instanceId、数据表不变；
 - 统一错误结构：三端 `--json`/`structuredContent`/HTTP 响应均为 13 字段信封（Workbench 透传 Host 信封；MCP 加 `tool` 等附加字段但 13 字段齐备），错误码一致（如无 `ORDER BY` 的 `LIMIT` 查询、未知命令、未定义表/列、约束违反）。
+- 实现登记（R4-11 回写）：`tests/consistency/run.js` 为独立入口（`CONSISTENCY total=18 passed=18 failed=0`，CONS-01…CONS-18），由 `docs/phase-reports/verify-r4.mjs` 调用。写模式 MCP 写工具经 elicitation accept 后纳入四端写对比（`execute_command`/`save_snapshot` 与 CLI `run --execute`/`--save-out`、Workbench `command.execute`/`save.save`（`confirm:true`）、Host 直调的结果与存档字节深度相等）；`save.migrate` 以 CLI `save migrate --schema-version 2` 与 Workbench/Host `schemaVersion:2` 三面对照（dryRun / 执行 / 迁后 verify·inspect，dryRun 不改原档字节）。MCP 工具面维持 R3 冻结的 9 个只读工具 + R4-9 追加的 4 个写工具，不新增只读工具：`analyze.explainUnavailable`/`analyze.prove`/`save.list`/`save.inspect`/`save.verify`/`save.replay` 比较 CLI/Workbench/Host 三面，测试断言 MCP 工具清单（写模式 13 个）不含上述方法（`workspace.source` 由 MCP `source` 资源提供，不作为工具）。CLI 每次调用为一次性进程：分页游标绑定 Host/workspace/instance，跨进程复用旧游标一律 `E_HOST_STALE_CURSOR`（测试显式断言）；`save inspect`/`save verify` 不加载工作区状态，CLI 信封 `revision=0`，与长驻实例对比时仅忽略信封 `revision`，`data` 逐字段一致。
 
 ## 12. 错误码覆盖（R4-5）
 

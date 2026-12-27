@@ -15,8 +15,16 @@ const USAGE = `CHALK R1 CLI（全部调用经 Host API）
   node src/cli.js dry-run  ...（同 run --dry-run）
   node src/cli.js execute  ...（同 run --execute）
   node src/cli.js save     --system <...> --content <...> --out <save.json> [--expected-revision N] [--request-id ID] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js save list    --system <...> --content <...> [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js save inspect --system <...> --content <...> (--save <save.json> | --save-id ID) [--seed N] [--json]
+  node src/cli.js save verify  --system <...> --content <...> (--save <save.json> | --save-id ID) [--seed N] [--json]
+  node src/cli.js save migrate --system <...> --content <...> (--save <save.json> | --save-id ID) --to-version N [--dry-run] [--expected-revision N] [--request-id ID] [--schema-version N] [--seed N] [--json]
   node src/cli.js load     --system <...> --content <...> --save <save.json> [--json]
   node src/cli.js replay   --system <...> --content <...> --save <save.json> [--json]
+  node src/cli.js explain  --system <...> --content <...> --command <verb> [--args '<json>'] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js impact   --system <...> --content <...> --target <kind:name|name> [--queries '<json array>'] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js prove    --system <...> --content <...> --relation <name> --tuple '<json array>' [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js source   --system <...> --content <...> [--module <name>] [--save-in save.json] [--seed N] [--json]
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 `;
@@ -89,6 +97,23 @@ function shortHash(text) {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return h.toString(16).padStart(8, '0');
+}
+
+function saveRefInput(flags) {
+  if (typeof flags.save === 'string' && flags.save) return { savePath: flags.save };
+  if (typeof flags['save-id'] === 'string' && flags['save-id']) return { saveId: flags['save-id'] };
+  throw new Error('需要 --save <save.json> 或 --save-id <存档 id>');
+}
+
+function parseJsonArrayFlag(raw, name) {
+  let v;
+  try {
+    v = JSON.parse(String(raw == null ? '' : raw));
+  } catch (e) {
+    throw new Error(`--${name} 不是合法 JSON 数组: ${e.message}`);
+  }
+  if (!Array.isArray(v)) throw new Error(`--${name} 必须是 JSON 数组`);
+  return v;
 }
 
 function requireModel(flags) {
@@ -172,9 +197,17 @@ function humanOutput(cmd, env, ctx) {
     } else {
       console.log(JSON.stringify(d));
     }
-  } else if (cmd === 'save') {
+  } else if (cmd === 'save' && !ctx.sub) {
     console.log(`saved: ${env.data.savePath}`);
     console.log(`revision=${env.data.revision} checksum=${env.data.checksum} formatVersion=${env.data.formatVersion}`);
+  } else if (cmd === 'explain') {
+    if (env.ok) console.log(`available: ${env.data.command} -> ${env.data.operation}`);
+    else if (env.kind === 'unavailable') {
+      console.log(`UNAVAILABLE (${env.data && env.data.failedGoal ? env.data.failedGoal : env.data && env.data.failedStage || 'unknown'})`);
+      console.log(JSON.stringify(env.data, null, 2));
+    } else {
+      console.log(`ERROR ${env.code}: ${env.message}`);
+    }
   } else if (cmd === 'load') {
     console.log(`loaded: ${env.data.saveId} instance=${env.data.instanceId} revision=${env.data.revision}`);
     console.log(`tables: ${JSON.stringify(env.data.summary.tables)} actionLog=${env.data.summary.actionLogCount}`);
@@ -193,15 +226,22 @@ function finish(env, flags, cmd, ctx = {}) {
 }
 
 function main(argv) {
-  const { cmd, flags } = parseArgv(argv);
+  const { cmd, flags, positional } = parseArgv(argv);
   if (flags.help || !cmd) {
     console.log(USAGE);
     return flags.help ? 0 : 1;
   }
   const root = typeof flags.root === 'string' ? flags.root : process.cwd();
-  const host = createHost({ rootDir: root, allowWrite: flags['read-only'] ? false : true });
+  let host = null;
   let wsId = null;
   try {
+    const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
+    if (flags['schema-version'] != null) {
+      const sv = parseIntFlag(flags['schema-version'], 'schema-version', null);
+      if (sv == null || sv < 1) throw new Error(`--schema-version 必须是 >=1 的整数: ${flags['schema-version']}`);
+      hostOpts.schemaVersion = sv;
+    }
+    host = createHost(hostOpts);
     if (cmd === 'validate') {
       const paths = requireModel(flags);
       const env = host.invoke('workspace.validate', paths);
@@ -290,6 +330,45 @@ function main(argv) {
       return finish(env, flags, cmd);
     }
     if (cmd === 'save') {
+      const sub = positional[0];
+      if (sub === 'list') {
+        const opened = openWorkspace(host, flags);
+        if (!opened.ok) return finish(opened, flags, cmd, { sub });
+        wsId = opened.workspaceId;
+        const input = { workspaceId: wsId };
+        if (flags.limit != null) input.limit = parseIntFlag(flags.limit, 'limit', 100);
+        if (typeof flags.cursor === 'string') input.cursor = flags.cursor;
+        return finish(host.invoke('save.list', input), flags, cmd, { sub });
+      }
+      if (sub === 'inspect' || sub === 'verify') {
+        const ref = saveRefInput(flags);
+        const opened = openWorkspace(host, Object.assign({}, flags, { 'save-in': undefined }));
+        if (!opened.ok) return finish(opened, flags, cmd, { sub });
+        wsId = opened.workspaceId;
+        const method = sub === 'inspect' ? 'save.inspect' : 'save.verify';
+        return finish(host.invoke(method, Object.assign({ workspaceId: wsId }, ref)), flags, cmd, { sub });
+      }
+      if (sub === 'migrate') {
+        const ref = saveRefInput(flags);
+        if (flags['to-version'] == null) throw new Error('save migrate 需要 --to-version <n>');
+        const toVersion = parseIntFlag(flags['to-version'], 'to-version', null);
+        if (toVersion == null || toVersion < 1) throw new Error(`--to-version 必须是 >=1 的整数: ${flags['to-version']}`);
+        const dryRun = flags['dry-run'] === true || flags['dry-run'] === 'true';
+        const opened = openWorkspace(host, Object.assign({}, flags, { 'save-in': undefined }));
+        if (!opened.ok) return finish(opened, flags, cmd, { sub });
+        wsId = opened.workspaceId;
+        const rev = parseIntFlag(flags['expected-revision'], 'expected-revision', opened.data.revision);
+        const requestId = typeof flags['request-id'] === 'string' && flags['request-id']
+          ? flags['request-id']
+          : `cli_migrate_${toVersion}_r${rev}${dryRun ? '_dry' : ''}`;
+        const input = Object.assign({ workspaceId: wsId }, ref, {
+          toVersion, dryRun, expectedRevision: rev, requestId,
+        });
+        return finish(host.invoke('save.migrate', input), flags, cmd, { sub });
+      }
+      if (sub !== undefined) {
+        throw new Error(`未知 save 子命令: ${sub}（支持 list|inspect|verify|migrate，或省略子命令以 --out 执行 save.save）`);
+      }
       if (typeof flags.out !== 'string' || !flags.out) throw new Error('save 需要 --out <save.json>');
       const opened = openWorkspace(host, flags);
       if (!opened.ok) return finish(opened, flags, cmd);
@@ -322,11 +401,49 @@ function main(argv) {
       const env = host.invoke('save.replay', { workspaceId: wsId, savePath: p });
       return finish(env, flags, cmd);
     }
+    if (cmd === 'explain') {
+      if (typeof flags.command !== 'string' || !flags.command) throw new Error('explain 需要 --command <命令动词>');
+      const args = parseJsonFlag(flags.args, 'args');
+      const opened = openWorkspace(host, flags);
+      if (!opened.ok) return finish(opened, flags, cmd);
+      wsId = opened.workspaceId;
+      const env = host.invoke('analyze.explainUnavailable', { workspaceId: wsId, command: flags.command, args });
+      return finish(env, flags, cmd);
+    }
+    if (cmd === 'impact') {
+      if (typeof flags.target !== 'string' || !flags.target) throw new Error('impact 需要 --target <kind:name 或 name>');
+      const opened = openWorkspace(host, flags);
+      if (!opened.ok) return finish(opened, flags, cmd);
+      wsId = opened.workspaceId;
+      const input = { workspaceId: wsId, target: flags.target };
+      if (flags.queries !== undefined) input.queries = parseJsonArrayFlag(flags.queries, 'queries');
+      return finish(host.invoke('analyze.impact', input), flags, cmd);
+    }
+    if (cmd === 'prove') {
+      if (typeof flags.relation !== 'string' || !flags.relation) throw new Error('prove 需要 --relation <关系名>');
+      if (flags.tuple === undefined) throw new Error('prove 需要 --tuple <json array>');
+      const tuple = parseJsonArrayFlag(flags.tuple, 'tuple');
+      const opened = openWorkspace(host, flags);
+      if (!opened.ok) return finish(opened, flags, cmd);
+      wsId = opened.workspaceId;
+      const input = { workspaceId: wsId, relation: flags.relation, tuple };
+      if (flags.limit != null) input.limit = parseIntFlag(flags.limit, 'limit', 200);
+      if (typeof flags.cursor === 'string') input.cursor = flags.cursor;
+      return finish(host.invoke('analyze.prove', input), flags, cmd);
+    }
+    if (cmd === 'source') {
+      const opened = openWorkspace(host, flags);
+      if (!opened.ok) return finish(opened, flags, cmd);
+      wsId = opened.workspaceId;
+      const input = { workspaceId: wsId };
+      if (typeof flags.module === 'string') input.module = flags.module;
+      return finish(host.invoke('workspace.source', input), flags, cmd);
+    }
     return finish(cliError('E_ARG_TYPE', `未知命令: ${cmd}\n\n${USAGE}`), flags, cmd);
   } catch (e) {
     return finish(cliError('E_ARG_TYPE', e.message), flags, cmd);
   } finally {
-    closeWorkspace(host, wsId);
+    if (host) closeWorkspace(host, wsId);
   }
 }
 

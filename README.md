@@ -2,8 +2,8 @@
 
 CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一门语言描述 **静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程**，由解释器直接装载并解释执行，再通过统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。
 
-> 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 进行中（R4-1…R4-10 已落盘：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/MCP 受控写 33 项全绿；R4-5 错误码覆盖矩阵已落盘：104 码、212/212 全绿、`CONFORMANCE 485/485`；R4-10 Workbench MVP 已落盘：`/api/mode` 自描述、`--enable-write` 写模式 `confirm:true` 门、七步旅程 + 25 个 `data-testid`、`tests/workbench/e2e.js` 37/37；三端一致性与独立审查待做，见 [R4 报告](docs/phase-reports/R4.md)）**。
-> R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式（R4-10：`/api/mode` 自描述、`confirm:true` 门、七步旅程 + 25 个 `data-testid`、E2E 37/37）已落盘；三端一致性在 R4-11 推进中。
+> 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 进行中（R4-1…R4-10 已落盘：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/MCP 受控写 33 项全绿；R4-5 错误码覆盖矩阵已落盘：104 码、212/212 全绿、`CONFORMANCE 485/485`；R4-10 Workbench MVP 已落盘：`/api/mode` 自描述、`--enable-write` 写模式 `confirm:true` 门、七步旅程 + 25 个 `data-testid`、`tests/workbench/e2e.js` 37/37；R4-11 三端一致性已落盘：CLI 扩展 `save list/inspect/verify/migrate` + `explain`/`impact`/`prove`/`source`/`--schema-version`，`tests/consistency/run.js` CONS-01…CONS-18 18/18；独立审查与关闭待做，见 [R4 报告](docs/phase-reports/R4.md)）**。
+> R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式（R4-10：`/api/mode` 自描述、`confirm:true` 门、七步旅程 + 25 个 `data-testid`、E2E 37/37）已落盘；三端一致性（R4-11：CLI/Workbench/MCP/Host 四端对比 18 项全绿）已落盘。
 > 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)。
 
 ## 四个交付物
@@ -24,13 +24,14 @@ node tests/run.js
 # 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 29 + R3 规范示例 14 + Host API v1 契约 119（总 273 passed / 0 failed）
 node tests/conformance/run.js
 
-# R3 语言层单测（模板/卫生/模块/诊断/上限 49 项）、MCP（33 项：只读 23 + 受控写 10）、Workbench 只读 E2E（24 项）
+# R3 语言层单测（模板/卫生/模块/诊断/上限 49 项）、MCP（33 项：只读 23 + 受控写 10）、Workbench E2E（37 项：只读 + 写模式七步旅程）
 node tests/r3/run.js
 node tests/mcp/run.js
 node tests/workbench/e2e.js
 
-# R4 套件：存档/迁移/重放/并发/影响/证明 209 项；性能基准；静态扫描（0 命中）
+# R4 套件：存档/迁移/重放/并发/影响/证明 209 项；三端一致性 18 项；性能基准；静态扫描（0 命中）
 node tests/r4/run.js
+node tests/consistency/run.js
 node tests/perf-bench.js
 node scripts/scan-no-game-terms.js
 node scripts/scan-no-game-terms.js --self-test
@@ -59,11 +60,11 @@ node src/cli.js validate --system examples/quest/system.chalk --content examples
 
 已核实的仓库事实（2026-12-27 实测）：
 
-- `src/` 共 20 个文件、9,451 行（物理行数，R4-9 后实测）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 54 项全部通过；`tests/conformance/` 6 个文件共 1,377 行、273 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119）；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 209 项全部通过；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 2,854 行（R4-10 后实测）。
+- `src/` 共 20 个文件、9,566 行（物理行数，R4-11 后实测）：`src/cli.js`（434 行）+ `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 54 项全部通过；`tests/conformance/` 6 个文件共 1,377 行、273 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119）；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`tests/consistency/run.js` 18 项（R4-11 后：CONS-01…CONS-18，四端一致性）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 209 项全部通过；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 2,854 行（R4-10 后实测）。
 - R1 已具备：静态表/存档表分离、内容包装载契约、单表与 `JOIN` 查询（`WHERE`/`ORDER BY`/`LIMIT`）、分层规则（正递归 + 分层否定）、约束、`COMMAND` 一一映射、操作事务/回滚、确定性整数 `RANDOM`、diff/动作日志、存档/校验和/读档/重放、统一 Host API 包络、CLI `--json`。
 - R3 新增：装载期元语言——`TEMPLATE`/`APPLY` 模板（`$param` 完整名字参数、只生成语言构造）、卫生改名 `<Orig>__<Tpl>_<n>`（调用方与被调同名不互相捕获、参数注入名不改名）、`MODULE`/`IMPORT`/`EXPORT` 模块系统（入口级 DAG、单次装载、循环 `E_MODULE_CYCLE`、导出可见性）、展开诊断（生成物 span 固定在 APPLY 调用点、`related` 带展开帧与模板声明、9 个 `E_MODULE_*`/`E_TEMPLATE_*` 码）、深度 ≤16/模板体 ≤200 语句/总顶层声明 ≤2000 上限；Host API v1 冻结（`API_VERSION='1.0'`、15 方法含 `workspace.list`、`analyze.impact`、13 字段信封）；MCP 只读骨架（stdio JSON-RPC 2026-07-28 无状态、9 个只读工具、只读资源、无写工具注册）；Workbench 只读外壳（对象树带模块标注、只读表格分页、查询编辑器与诊断、写方法 403 `E_WB_READONLY`）。
 - R3 明确未实现：写工具/MCP 受控写、Workbench 执行命令/存档管理、存档迁移链、重放硬化、revision 并发控制、`analyze.prove`、`analyze.impact` 在依赖图静态闭包之外的命令/视图/规则明细扩展（R4）、性能基准与索引；MCP 只读工具集不含 `explain`（见 `docs/phase-reports/R3.md` §6 偏差 #6）。
-- R4 已落地（进行中）：存档 `schemaVersion` 与固定装载校验顺序、迁移链（6 op/`schemas` 声明/每跳校验和/`dryRun`/失败不改原档）、重放 `diff-facts` 与 `diffReport`、`expectedRevision` 并发控制与幂等、Host API 只追加至 21 方法（`workspace.source`/`save.list`/`save.inspect`/`save.verify`/`save.migrate`/`analyze.prove` + `analyze.impact` 追加 `upstream`/`affectedConstraints`/`queries`）、等值索引与 JOIN 哈希连接、静态扫描（`SCAN PASS files=25 hits=0`）、MCP 受控写（默认只读 9 工具；`--enable-write` 或 `CHALK_MCP_ENABLE_WRITE=1` 追加 4 写工具；elicitation 逐次确认 + HMAC `requestState` + 一次性 nonce + JSONL 审计 15 字段 + 限额 + 注入告警 + 协议版本校验）；`source` 资源改走 Host `workspace.source`（MCP 无直接 fs 读取）、Workbench MVP（默认只读白名单 17 方法；`--enable-write` 追加 4 写方法且每次写调用须 `confirm:true` 否则 403 `E_WB_CONFIRM_REQUIRED`；`GET/HEAD /api/mode` 自描述；`--schema-version` 透传 Host 契约版本；七步旅程与 25 个 `data-testid`；`tests/workbench/e2e.js` 37/37）。
+- R4 已落地（进行中）：存档 `schemaVersion` 与固定装载校验顺序、迁移链（6 op/`schemas` 声明/每跳校验和/`dryRun`/失败不改原档）、重放 `diff-facts` 与 `diffReport`、`expectedRevision` 并发控制与幂等、Host API 只追加至 21 方法（`workspace.source`/`save.list`/`save.inspect`/`save.verify`/`save.migrate`/`analyze.prove` + `analyze.impact` 追加 `upstream`/`affectedConstraints`/`queries`）、等值索引与 JOIN 哈希连接、静态扫描（`SCAN PASS files=25 hits=0`）、MCP 受控写（默认只读 9 工具；`--enable-write` 或 `CHALK_MCP_ENABLE_WRITE=1` 追加 4 写工具；elicitation 逐次确认 + HMAC `requestState` + 一次性 nonce + JSONL 审计 15 字段 + 限额 + 注入告警 + 协议版本校验）；`source` 资源改走 Host `workspace.source`（MCP 无直接 fs 读取）、Workbench MVP（默认只读白名单 17 方法；`--enable-write` 追加 4 写方法且每次写调用须 `confirm:true` 否则 403 `E_WB_CONFIRM_REQUIRED`；`GET/HEAD /api/mode` 自描述；`--schema-version` 透传 Host 契约版本；七步旅程与 25 个 `data-testid`；`tests/workbench/e2e.js` 37/37）；三端一致性（R4-11：CLI 新增 `save list/inspect/verify/migrate`、`explain`/`impact`/`prove`/`source` 与 `--schema-version` 透传，`tests/consistency/run.js` 以同夹具同种子对比 CLI/Workbench/MCP/Host 的 validate/objects/table.read/query.run/dryRun/explain/impact/prove/source、写命令 diff 与存档字节、过期 revision、统一错误信封及 `save migrate`，18/18；MCP 无 explain/prove/save.* 只读工具、CLI 一次性进程游标语义见 R4 报告 §6 偏差 20–21）。
 - R2 新增：`GROUP BY`/`HAVING`/`UNION`、`FROM` 派生表、聚合（`COUNT`/`SUM`/`MIN`/`MAX`/`PRODUCT`，含空集口径 A）、`IN`/`EXISTS`/标量子查询（含相关）、`VIEW` 与递归视图（最小不动点）、视图/规则统一 SCC 求值计划、查询嵌入规则/操作、结构化查询 API（`columns[].type`、`total`/`truncated`/`nextCursor`/`elapsedMs`、结果行上限）、`objects.*`/`table.read` 识别视图、嵌套深度护栏（上限 200，`E_PARSE_UNEXPECTED`/`E_EVAL_LIMIT`）；`prototypes/workbench-query/` 为查询组件原型（非生产，仅经 Host API）。
 - R2 明确未实现：`UNION ALL`/`INTERSECT`/`EXCEPT`/`AVG`、DML/DDL、NULL、外连接、窗口函数、`WITH RECURSIVE` 糖、`LIKE`/`BETWEEN`/参数化查询、性能优化/索引；模板/宏/模块、内置 PHASE/事件触发、集合效果/upsert、迁移链、`prove/impact`、Workbench/MCP 生产代码。
 - R1 明确未实现：`GROUP BY/HAVING`、聚合、子查询、视图、`UNION`、集合效果/upsert、内置 PHASE/事件触发、模板/宏/模块、迁移链、`prove/impact`、性能优化、Workbench/MCP 生产代码（其中查询类能力已在 R2 补齐）。

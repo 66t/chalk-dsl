@@ -93,11 +93,11 @@
 
 ## R4 产出（进行中，2026-12-27）
 
-> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）/Workbench MVP（R4-10，`/api/mode` 自描述 + 写模式 `confirm:true` 门 + 七步旅程 + 25 个 `data-testid`，`tests/workbench/e2e.js` 37/37）已落盘；三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node tests/workbench/e2e.js` → 37/37；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
+> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）/Workbench MVP（R4-10，`/api/mode` 自描述 + 写模式 `confirm:true` 门 + 七步旅程 + 25 个 `data-testid`，`tests/workbench/e2e.js` 37/37）/三端一致性（R4-11，CLI 扩展 `save list/inspect/verify/migrate` + `explain`/`impact`/`prove`/`source`/`--schema-version`，`tests/consistency/run.js` CONS-01…CONS-18 18/18）已落盘；独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node tests/workbench/e2e.js` → 37/37；`node tests/consistency/run.js` → 18/18；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v1.0-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、错误码（§12） |
+| [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v1.0-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、三端一致性（§11）、错误码（§12） |
 | [adr/0017-R4-host-api-additive.md](adr/0017-R4-host-api-additive.md) | Accepted | Host API 只追加扩展（15 → 21 方法，不改 R3 冻结语义） |
 | [adr/0018-R4-mcp-controlled-write.md](adr/0018-R4-mcp-controlled-write.md) | Accepted | MCP 受控写（默认只读、显式开启、逐次 elicitation 确认、HMAC requestState、审计、限额） |
 | [phase-reports/R4.md](phase-reports/R4.md) | **进行中（2026-12-27 开工）** | R4 WBS/验收/自验快照/偏差登记；终稿待 R4-12 |
@@ -106,6 +106,7 @@
 | [tests/r4/run.js](../tests/r4/run.js) | 209 项全过 | 存档/迁移/重放/并发/只读 Host/影响/证明 |
 | [tests/mcp/run.js](../tests/mcp/run.js) | 33 项全过 | 只读 23 + 受控写 10（W01–W09/W99） |
 | [tests/conformance/error-codes.js](../tests/conformance/error-codes.js) | 212 项全过 | 104 码正反例 + 静态提取/文档一致性/形态守卫；已接入 `tests/conformance/run.js` |
+| [tests/consistency/run.js](../tests/consistency/run.js) | 18 项全过 | R4-11 三端一致性：CLI/Workbench/MCP/Host 同夹具同种子 CONS-01…CONS-18（独立入口） |
 | [scripts/scan-no-game-terms.js](../scripts/scan-no-game-terms.js) | 完成 | 静态扫描 0 命中；`--self-test` 16/16 |
 
 ## 归档
