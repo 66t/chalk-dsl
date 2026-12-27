@@ -4,7 +4,7 @@ CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一�
 
 > 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 完成并内部关闭（R4-1…R4-11 全部落盘并通过全量回归：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/104 码错误码矩阵 `CONFORMANCE 485/485`/MCP 受控写 33/33/Workbench MVP 37/37/三端一致性 18/18；R4-12 自验 `verify-r4.mjs` 73/73 + 独立审查 `R4-REVIEW.md`（首轮不通过：A01 中 + A02–A04 低）→ 返工 `R4-REWORK.md` → 独立关闭复审 `R4-CLOSURE-REVIEW.md` 通过，见 [R4 报告](docs/phase-reports/R4.md)）**。
 > R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式（R4-10：`/api/mode` 自描述、`confirm:true` 门、七步旅程 + 25 个 `data-testid`、E2E 37/37）已落盘；三端一致性（R4-11：CLI/Workbench/MCP/Host 四端对比 18 项全绿）已落盘；R4 审查→返工→关闭复审闭环完成。
-> 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)、[R4 报告](docs/phase-reports/R4.md)、[R4 审查](docs/phase-reports/R4-REVIEW.md)、[R4 返工](docs/phase-reports/R4-REWORK.md)、[R4 关闭复审](docs/phase-reports/R4-CLOSURE-REVIEW.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)、[R4](docs/spec/CHALK-R4-SUBSET.md)；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)。
+> 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)、[R4 报告](docs/phase-reports/R4.md)、[R4 审查](docs/phase-reports/R4-REVIEW.md)、[R4 返工](docs/phase-reports/R4-REWORK.md)、[R4 关闭复审](docs/phase-reports/R4-CLOSURE-REVIEW.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)、[R4](docs/spec/CHALK-R4-SUBSET.md)；**v1.0 总纲规范**：[CHALK-SPEC-v1.0](docs/spec/CHALK-SPEC-v1.0.md)（R5-3 冻结：164 条款 + 勘误 E-01…E-10 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)；R5 进展：[R5 报告](docs/phase-reports/R5.md)。
 
 ## 四个交付物
 
@@ -21,8 +21,11 @@ CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一�
 # R1 全量回归（当前 54 passed / 0 failed / 0 skipped；R2 不破坏 R1 冻结语义）
 node tests/run.js
 
-# 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 29 + R3 规范示例 14 + Host API v1 契约 119 + 错误码矩阵 212（总 485 passed / 0 failed）
+# 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 29 + R3 规范示例 14 + Host API v1 契约 119 + 错误码矩阵 212 + 规范 v1.0 校验 22（总 507 passed / 0 failed）
 node tests/conformance/run.js
+
+# 规范 v1.0 单独校验（冻结标记 + 条款/互查表完整 + 256 条证据 + 19 个逐字示例块）
+node tests/conformance/spec-v1.0.js
 
 # R3 语言层单测（模板/卫生/模块/诊断/上限 49 项）、MCP（33 项：只读 23 + 受控写 10）、Workbench E2E（37 项：只读 + 写模式七步旅程）
 node tests/r3/run.js
@@ -90,7 +93,7 @@ workbench/                   R3 Workbench 只读外壳（原生前端，无依�
   public/                    index.html / app.js / styles.css
 tests/
   run.js                     R1 全量回归（54 项）
-  conformance/               一致性入口 run.js + spec-examples / matrix / api + r3-spec-examples / host-v1 / error-codes（485 项）
+  conformance/               一致性入口 run.js + spec-examples / matrix / api + r3-spec-examples / host-v1 / error-codes / spec-v1.0（507 项）
   r3/run.js                  R3 语言层单测（49 项）
   mcp/run.js                 MCP 协议/只读 + 受控写测试（33 项）
   r4/run.js                  R4 存档/迁移/重放/并发/影响/证明测试（214 项）
