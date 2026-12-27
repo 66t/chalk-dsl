@@ -50,7 +50,7 @@
 | 规范校验（`tests/conformance/spec-v0.1.js`） | 22/22 | 性能基准（`tests/perf-bench.js`） | 通过（含 1 万/10 万行档） |
 | 静态扫描 | `SCAN PASS files=25 hits=0`，自测 16/16 | 三案例演示 | 48 步 / 291 断言（seed=20261227） |
 | verify-r1 / r2 / r3 | 52/52、27/27、49/49 | verify-r4 / r5 | 73/73、64/64 |
-| verify-r0（历史收口自验，2026-12-28 校准） | 7/7 | 文档本地链接 | 0 断链 |
+| verify-r0（历史收口自验，2026-12-28 校准） | 7/7 | 文档本地链接 | 251 条链接中仅 1 处模板占位符 `{...}`（HOST-API-V1），无真实断链 |
 
 附加证据：`docs/phase-reports/composition-probe/run.js` 输出
 `effective attack: [[1,138],[2,80],[3,500],[4,250]]`、`can attack before: [[1],[2],[3],[4]]`、`stun committed: true revision: 1`、`can attack after: [[2],[3],[4]]`。
