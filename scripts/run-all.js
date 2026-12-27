@@ -10,7 +10,7 @@
  * - 用法：
  *     node scripts/run-all.js                 默认：紧凑输出（每套件一行 PASS/FAIL + 摘要末行）
  *     node scripts/run-all.js --verbose       打印每个套件的全部输出
- *     node scripts/run-all.js --with-verify   追加 R1–R4 阶段自验脚本（verify-r1..r4.mjs，内部会复跑部分套件）
+ *     node scripts/run-all.js --with-verify   追加阶段自验脚本（verify-r1..r5.mjs，内部会复跑部分套件）
  */
 
 const path = require('path');
@@ -38,7 +38,7 @@ const SUITES = [
 ];
 
 if (WITH_VERIFY) {
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of [1, 2, 3, 4, 5]) {
     SUITES.push({ name: `R${n} 阶段自验脚本`, script: `docs/phase-reports/verify-r${n}.mjs` });
   }
 }

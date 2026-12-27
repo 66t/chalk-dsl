@@ -251,6 +251,7 @@ function main() {
 
   let passed = 0;
   let failed = 0;
+  let doubleFail = 0;
   let totalSteps = 0;
   const failures = [];
 
@@ -270,6 +271,7 @@ function main() {
       }
       if (runA.text !== runB.text) {
         failed++;
+        doubleFail++;
         failures.push({ id: def.id, reason: `双跑不一致（A13 确定性失败）\n${firstDiffLines(runB.text, runA.text, 6)}` });
         console.log(`FAIL - ${def.id} :: 双跑输出不一致`);
         continue;
@@ -311,7 +313,7 @@ function main() {
     try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
   }
 
-  console.log(`GOLDEN cases=${manifest.cases.length} steps=${totalSteps} passed=${passed} failed=${failed} doubleRun=byte-identical`);
+  console.log(`GOLDEN cases=${manifest.cases.length} steps=${totalSteps} passed=${passed} failed=${failed} doubleRun=${doubleFail ? 'MISMATCH' : 'byte-identical'}`);
   if (failed > 0) {
     for (const f of failures) {
       console.log(`  - ${f.id}: ${f.reason}`);

@@ -113,9 +113,9 @@
 | [tests/consistency/run.js](../tests/consistency/run.js) | 18 项全过 | R4-11 三端一致性：CLI/Workbench/MCP/Host 同夹具同种子 CONS-01…CONS-18（独立入口） |
 | [scripts/scan-no-game-terms.js](../scripts/scan-no-game-terms.js) | 完成 | 静态扫描 0 命中；`--self-test` 16/16 |
 
-## R5 产出（R5-0…R5-7 已完成，R5-8 进行中，2026-12-27）
+## R5 产出（R5 完成并内部关闭，2026-12-27）
 
-> 阶段目标：三端验收、打包与 v1.0 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-7 已完成，R5-8（自验脚本 + 独立审查→返工→关闭复审）进行中；详见 [phase-reports/R5.md](phase-reports/R5.md)。
+> 阶段目标：三端验收、打包与 v1.0 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-8 全部完成：R5-8（`verify-r5.mjs` 自验 + 独立审查 `R5-REVIEW.md` → 返工 `R5-REWORK.md` → 关闭复审 `R5-CLOSURE-REVIEW.md`）已闭环；详见 [phase-reports/R5.md](phase-reports/R5.md)。
 > **验收口径**：A1–A17 通过；A18 部分通过（真实第三方 AI 客户端联调未完成，按 LIM-09 / R6 `BL-35` 登记）；v1.0 退出判定待项目方书面裁决。
 
 | 文档/产物 | 状态 | 说明 |
@@ -123,15 +123,19 @@
 | [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | **v1.0 冻结（R5-3）** | 唯一规范性总纲：164 条编号条款（SCO/LEX/TYP/MDL/PKG/RULE/CON/OP/QRY/VW/MOD/TPL/RUN/SAVE/HOST/ERR/MCP/WB/NFR）、勘误表 E-01…E-10、已知限制 LIM-01…LIM-12、6 模型 19 个逐字执行示例块、条款↔测试互查表（256 条证据）；`SPEC-VERSION: 1.0` / `FROZEN: 2026-12-27` |
 | [tests/conformance/spec-v1.0.js](../tests/conformance/spec-v1.0.js) | 22 项全过 | 冻结标记 + 条款编号/互查表完整 + 证据可解析 + 逐字示例执行；已接入 `tests/conformance/run.js`（总 507） |
 | [tests/golden/](../tests/golden) | **黄金集（R5-4）** | `cases.json`（7 套示例 10 用例/106 步，固定 `seed=20261227`）+ `expected/`（10 份固定期望输出，含存档 `sha256` + 完整存档文档）+ `run.js`（每用例独立双跑字节一致；`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`） |
-| [scripts/run-all.js](../scripts/run-all.js) | **一条命令全量回归（R5-4）** | 顺序执行 14 个套件/门禁（含三端一致性 18、黄金集、扫描 0 命中、三案例演示），末行 `FULL-REGRESSION PASS suites=14 passed=14 failed=0`；`--with-verify` 追加 verify-r1..r4（18 项） |
+| [scripts/run-all.js](../scripts/run-all.js) | **一条命令全量回归（R5-4）** | 顺序执行 14 个套件/门禁（含三端一致性 18、黄金集、扫描 0 命中、三案例演示），末行 `FULL-REGRESSION PASS suites=14 passed=14 failed=0`；`--with-verify` 追加 verify-r1..r5（19 项） |
 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) | **Workbench 用户手册 v1.0（R5-5）** | 启动/打包（D11=B 本地 Web，零构建；源码启动 + 打包目录 + `MANIFEST.json`/启动脚本）、只读/可写模式与安全边界、界面导览、§6.6 七步旅程操作（buy-item 示例）、错误排查、已知限制 |
 | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | **§6.6 手测记录 + 模板（R5-5）** | 真实 Chrome（headless=new + CDP）七步旅程 26/26 通过 + 8 张截图 [screenshots/workbench-v1.0/](screenshots/workbench-v1.0/)；E2E 复跑与打包冒烟记录；可复用空白手测模板 |
-| [scripts/package-workbench.js](../scripts/package-workbench.js) | **Workbench 打包（R5-5）** | 复制最小运行集 + `bin/` 启动脚本 + `MANIFEST.json`（逐文件 sha256）并做真实启动冒烟：`PACK PASS` + `PACK SMOKE mode=readonly`（字节数与 `filesDigest` 随 `README.md`/手册更新变化，完整性命包内 `MANIFEST.json`；`dist/` 为生成物不入库） |
+| [scripts/package-workbench.js](../scripts/package-workbench.js) | **Workbench 打包（R5-5）** | 复制最小运行集 + `bin/` 启动脚本 + `MANIFEST.json`（逐文件 sha256）并做真实启动冒烟：`PACK PASS` + `PACK SMOKE mode=readonly`（字节数与 `filesDigest` 随 `README.md`/手册更新变化，完整性以包内 `MANIFEST.json` 为准；`dist/` 为生成物不入库） |
 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md) | **MCP 接入说明（R5-6）** | 2026-07-28 无状态协议面、环境变量表、9 只读 + 4 写工具清单与结果信封、资源、MRTR/`elicitation` 逐次确认与审计、安全与限额、第三方客户端配置形态与兼容性限制、排查表 |
 | [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) | **MCP 联调日志（R5-6）** | 真实 stdio 子进程两段会话（默认只读 17 帧 / `--enable-write` 13 帧 + 审计 9 行）逐帧实测；§6.7 场景对照；真实第三方 AI 客户端**未完成**的尝试记录与 LIM-09 登记 |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | **验收记录 A1–A18（R5-7）** | 一键复验 + 总表（A1–A17 通过；A18 部分通过）+ A1–A18 逐条验收条件/命令/实测输出/结论 + LIM-01…LIM-12 对照 + 未完成项与处置（owner：运行时+QA；R6 `BL-35`；签字 `BL-40`） |
 | [RELEASE-NOTES-v1.0.md](RELEASE-NOTES-v1.0.md) | **v1.0 发布说明（R5-7）** | 版本/冻结日/运行环境、交付内容、快速开始、验收结论与发布判定（候选发布，待项目方裁决接受 LIM-09 或延期补测）、已知限制、兼容性注意、v1.1 backlog 指向、证据索引 |
-| [phase-reports/R5.md](phase-reports/R5.md) | 进行中（R5-0…R5-7 完成） | R5 WBS 与状态、三案例/跨类型/规范 v1.0/黄金集与全量回归/Workbench 打包与手测/MCP 接入与联调/验收与发布材料证据、已知限制与偏差登记；§7 审查与关闭待 R5-8 |
+| [phase-reports/R5.md](phase-reports/R5.md) | **完成（2026-12-27 关闭）** | R5 WBS 与状态、三案例/跨类型/规范 v1.0/黄金集与全量回归/Workbench 打包与手测/MCP 接入与联调/验收与发布材料/R5-8 自验与关闭证据、已知限制与偏差登记；§7 审查（`R5-REVIEW.md`）→ 返工（`R5-REWORK.md`）→ 独立关闭复审（`R5-CLOSURE-REVIEW.md`，通过）闭环 |
+| [phase-reports/verify-r5.mjs](phase-reports/verify-r5.mjs) | 可复跑脚本（R5-8） | 实跑 `run-all.js --verbose` 与 `verify-r4.mjs`（级联 r1–r3）+ 规范冻结/LIM/E/§22、黄金集、run-all 接入、三案例与跨类型、Workbench 打包/手册/手测/截图、MCP 文档与测试计数、验收/发布/backlog 口径、收尾状态、A01–A07 回归锁定（7 条）、边界与临时文件检查（共 64 项）；`R5 SELF-CHECK: 64 passed, 0 failed` |
+| [phase-reports/R5-REVIEW.md](phase-reports/R5-REVIEW.md) | 首轮独立审查（有条件通过） | 阻断 0/高 0/中 0/低 7（A01 打包字节归属、A02 ACCEPTANCE 存档路径、A03 发布说明花括号通配、A04 LIM 表头/转述、A05 A13 限定、A06 `--with-verify` 计数、A07 golden 摘要行无条件打印） |
+| [phase-reports/R5-REWORK.md](phase-reports/R5-REWORK.md) | 返工记录 | A01–A07 逐项处置、`verify-r5.mjs` 增补 7 条回归锁定（检查 57 → 64）、复跑结果与无退化确认；关闭复审新发现 A08/A09 处置 |
+| [phase-reports/R5-CLOSURE-REVIEW.md](phase-reports/R5-CLOSURE-REVIEW.md) | 独立关闭复审（通过关闭） | R5-REVIEW A01–A07 逐项复核全部关闭；新发现 A08/A09（低级，不阻断，已在 R5-8 终稿处理）；独立复跑基线、遗留与关闭建议 |
 
 ## 归档
 

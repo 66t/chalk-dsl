@@ -148,9 +148,9 @@
 | 2 只读闭环：list_objects → describe → validate → query → dry_run → impact，revision 不变、无写工具 | 会话 A #5–#12、#17：全程 revision 0；`execute_command` 在只读模式 `E_MCP_UNKNOWN_TOOL`；dry-run 不可用 `gold >= (price * quantity)` 与可用绑定 `{gold:50,price:10}` 均与 Host 一致 | 通过 |
 | 3 写审批：默认不可用；开启后逐次确认；未确认不执行；确认后返回 diff/随机/新 revision；`requestId` 重放 | 会话 B：能力缺失拒绝、`input_required`、`decline` 未执行、`accept` 后 `committed` + diff + revision 0→1、重放 `nonce_used`、过期 `E_STALE_REVISION`、审计 9 行 | 通过（协议/安全面；真实客户端面见 §5） |
 | 4 安全：越界路径、未开放工具（shell/fs/network）、超大结果、恶意文件内容指令 | 路径穿越 → `E_MCP_RESOURCE_NOT_FOUND`；只读模式写工具 → `E_MCP_UNKNOWN_TOOL`；无 shell/fs/network 工具；超大结果/行/调用/求值上限由 `tests/mcp/run.js` 覆盖（`E_MCP_RESULT_TOO_LARGE`/`E_MCP_LIMIT_EXCEEDED`）；提示注入标注 `E_MCP_UNTRUSTED_CONTENT` 由 `tests/mcp/run.js` 覆盖 | 通过（自动化套件 + 本轮负例） |
-| 5 真实客户端：≥1 个真实 AI 客户端完成「只读排查 → 草案 → 确认执行」并留日志 | **未完成**（§5） | 未完成 → LIM-09 登记 |
+| 5 真实客户端：≥1 个真实 AI 客户端完成「只读排查 → 草案 → 确认执行」并留日志 | **未完成**（§5） | 未完成 → LIM-09 登记，R6 `BL-35` 跟踪 |
 
-`node tests/mcp/run.js` 复跑：`MCP-TESTS total=33 passed=33 failed=0`（含 R3 只读 22 项与 R4-9 受控写 W01–W11；见 `docs/phase-reports/R4.md` 与 R5-4 全量回归）。
+`node tests/mcp/run.js` 复跑：`MCP-TESTS total=33 passed=33 failed=0`（只读 23：MCP-01…MCP-23；受控写 10：W01–W09、W99；见 `docs/phase-reports/R4.md` 与 R5-4 全量回归）。
 
 ## 5. 真实第三方 AI 客户端：尝试记录与诚实边界
 
@@ -158,7 +158,7 @@
 
 1. **客户端可得性检查（2026-12-27，本机）**：`which claude codex cursor cline windsurf` 均无结果；`%LOCALAPPDATA%\Programs` 未见 Claude Desktop / Cursor；VS Code 已安装扩展列表中无 MCP 客户端扩展（仅主题/工具类扩展）；本机装有 Trae CN，但未发现已配置、已登录且可交互驱动 MCP 的工具/模型会话，未修改其配置。
 2. **协议兼容性事实**（本轮实测，见 §2 #3/#4）：CHALK MCP 按 ADR-0013 冻结为 **2026-07-28 无状态协议**，不实现 `initialize`（`-32601`），且写审批依赖 MRTR `input_required` + `elicitation/create` 与客户端 `clientCapabilities.elicitation` 声明。主流桌面/CLI 客户端当前按 `initialize` 握手与 2024-11-05/2025-06-18 等版本发起会话，**在协议层即无法完成握手**；即使强行接入，也无法完成 elicit 确认回路。
-3. **因此 A18 的“真实客户端”一项按 LIM-09 如实登记为已知限制**：本轮以「真实 stdio 子进程 + 逐行 JSON-RPC 文本帧」的独立驱动（非进程内调用）覆盖协议/工具/审批/审计/负例全链路，并保留可复现记录；真实客户端联调所需的协议适配（如 `initialize` 兼容层/双协议）属于新需求，R5 功能冻结，登记至 `docs/phase-reports/R6.md`（v1.1 backlog），不在 R5 修改协议。
+3. **因此 A18 的“真实客户端”一项按 LIM-09 如实登记为已知限制**：本轮以「真实 stdio 子进程 + 逐行 JSON-RPC 文本帧」的独立驱动（非进程内调用）覆盖协议/工具/审批/审计/负例全链路，并保留可复现记录；真实客户端联调所需的协议适配（如 `initialize` 兼容层/双协议）属于新需求，R5 功能冻结，登记至 `docs/phase-reports/R6.md`（v1.1 backlog，条目 `BL-35`），不在 R5 修改协议。
 4. **后续补测方法**（具备兼容客户端时，可直接套用）：
    - 启动 `CHALK_ROOT=<ws> node src/mcp/server.js --enable-write`，在客户端配置 `mcpServers.chalk`（见 [MCP-INTEGRATION.md](MCP-INTEGRATION.md) §8）；
    - 记录：①客户端/版本/协议版本；②`server/discover` 与 `tools/list` 响应；③只读排查帧（open/query/dry_run）；④AI 给出的修改草案文本；⑤`input_required` 与用户点击确认的截图/帧；⑥`executed` 结果与 `<ws>/.chalk-audit/mcp-audit.jsonl` 对应行；⑦若握手失败，保存客户端报错原文并追加到本节。

@@ -9,7 +9,7 @@
 
 ```powershell
 node scripts/run-all.js               # 14 套件/门禁
-node scripts/run-all.js --with-verify # 追加 verify-r1..r4，共 18 项（约 51 s）
+node scripts/run-all.js --with-verify # 追加 verify-r1..r5，共 19 项（约 60 s）
 ```
 
 实测（`node scripts/run-all.js` 全量输出，2026-12-27）：
@@ -33,7 +33,7 @@ CHALK 全量回归（v1.0 冻结）  套件 14 项
 FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 ```
 
-`--with-verify`（R5-4 实测记录）：追加 `verify-r1..r4` 全部 0 失败，末行 `FULL-REGRESSION PASS suites=18 passed=18 failed=0 elapsedMs=51159`；R5-8 起接入 `verify-r5.mjs` 后项数随脚本登记为准（见 `R5.md` §5 R5-8）。
+`--with-verify`：R5-4 时追加 `verify-r1..r4` 实测 18 项全部 0 失败（`FULL-REGRESSION PASS suites=18 passed=18 failed=0 elapsedMs=51159`）；R5-8 起接入 `verify-r5.mjs` 后共 **19 项**（`verify-r1..r5`），R5-8 实跑结果见 `docs/phase-reports/R5.md` §5 R5-8。
 
 ## 1. 总表
 
@@ -51,7 +51,7 @@ FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 | A10 跨类型回归 | R5 | **通过** | `tests/examples/run.js` 12/12（card/dnd/mud/pokemon）；`SCAN PASS files=25 hits=0` |
 | A11 可解释 | R4 | **通过** | CLI `explain`/`impact`/`prove` 实测输出；`tests/r4/run.js` 214/214；三端一致性 CONS |
 | A12 规范一致 | R5 | **通过** | `tests/conformance/spec-v1.0.js` 22/22：冻结标记 + 164 条款 + 256 证据 + 19 示例块 |
-| A13 确定性与跨平台 | R4（R1 预验收） | **通过** | `tests/golden/run.js` → 10 用例/106 步，独立双跑字节一致；固定 `seed=20261227` |
+| A13 确定性与跨平台 | R4（R1 预验收） | **通过（仅 Windows 10 实测）** | `tests/golden/run.js` → 10 用例/106 步，独立双跑字节一致；固定 `seed=20261227`；跨平台换环境复跑未做（LIM-12，见 §4） |
 | A14 工程提交物 | R5 | **通过** | `node scripts/run-all.js` → 14/14；本文件 A1–A18 逐条实测输出 |
 | A15 实现形态 | R1（R5 复核） | **通过** | 解释器直解；`src/` 无 Compiler/IR/字节码命名（grep 0 命中）；无编译产物/依赖目录 |
 | A16 Host API 与三端一致 | R4 | **通过** | `tests/consistency/run.js` 18/18（CLI/Workbench/MCP/Host 同查询/命令/分析/错误码/revision） |
@@ -137,14 +137,14 @@ node src/cli.js validate --system tests/.tmp-acc/static.chalk --content tests/.t
 静态表 `Item` 不出现在存档 `tables` 中；读档时静态表来自内容包。校验与篡改拒绝：
 
 ```powershell
-node src/cli.js save verify --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --save tests/.tmp-acc/buy2.save.json --json
+node src/cli.js save verify --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --save tests/.tmp-acc/buy.save.json --json
 ```
 
 ```json
-{"ok":true,"kind":null,"code":null,"message":null,"data":{"saveId":"tests/.tmp-acc/buy2.save.json","valid":true,"checksumOk":true,"contractOk":true,"invariantsOk":true,"diagnostics":[]},"revision":0,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
+{"ok":true,"kind":null,"code":null,"message":null,"data":{"saveId":"tests/.tmp-acc/buy.save.json","valid":true,"checksumOk":true,"contractOk":true,"invariantsOk":true,"diagnostics":[]},"revision":0,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
 ```
 
-（`buy2.save.json` 为 `buy.save.json` 的同字节副本；下方 A6 命令的等价复检对 `buy.save.json` 得到 `valid:true,checksumOk:true,contractOk:true,invariantsOk:true`。）篡改/迁移/契约负例由 `tests/r4/run.js` 覆盖（`R4: 214/214 passed`；见 `docs/phase-reports/R4.md`）。
+（复验对象即 A6 的 `execute --save-out tests/.tmp-acc/buy.save.json` 所落盘的同一文件。）篡改/迁移/契约负例由 `tests/r4/run.js` 覆盖（`R4: 214/214 passed`；见 `docs/phase-reports/R4.md`）。
 
 ### A3 查询特性 — 通过
 
@@ -231,10 +231,10 @@ node src/cli.js execute --system examples/buy-item/system.chalk --content exampl
 ```
 
 ```json
-{"ok":true,"kind":null,"code":null,"message":null,"data":{"result":{"status":"committed","diff":[{"table":"Inventory","added":[[1,1,2]],"removed":[],"changed":[]},{"table":"Player","added":[],"removed":[],"changed":[{"key":[1],"before":[1,1,50],"after":[1,1,30],"changes":[{"column":"gold","before":50,"after":30}]}]}],"rngDraws":[],"requestId":"acc-buy-1","command":"buy","operation":"BuyItem","revisionBefore":0,"revisionAfter":1},"saved":{"saveId":"tests/.tmp-acc/buy2.save.json","savePath":"tests/.tmp-acc/buy2.save.json","checksum":"fnv1a:068a06b3","revision":1,"formatVersion":1}},"revision":1,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
+{"ok":true,"kind":null,"code":null,"message":null,"data":{"result":{"status":"committed","diff":[{"table":"Inventory","added":[[1,1,2]],"removed":[],"changed":[]},{"table":"Player","added":[],"removed":[],"changed":[{"key":[1],"before":[1,1,50],"after":[1,1,30],"changes":[{"column":"gold","before":50,"after":30}]}]}],"rngDraws":[],"requestId":"acc-buy-1","command":"buy","operation":"BuyItem","revisionBefore":0,"revisionAfter":1},"saved":{"saveId":"tests/.tmp-acc/buy.save.json","savePath":"tests/.tmp-acc/buy.save.json","checksum":"fnv1a:068a06b3","revision":1,"formatVersion":1}},"revision":1,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
 ```
 
-（复验时 `--save-out` 用 `buy2.save.json`，上方输出为真实复验输出。）
+（`saved.savePath` 即 A2 `save verify` 的复验对象；`replay` 与 A11 `prove` 亦读取该存档。）
 
 ```powershell
 node src/cli.js replay --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --save tests/.tmp-acc/buy.save.json --json
@@ -391,7 +391,7 @@ node scripts/run-all.js    # 末行 FULL-REGRESSION PASS suites=14 passed=14 fai
 FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 ```
 
-`node scripts/run-all.js --with-verify` → `FULL-REGRESSION PASS suites=18 passed=18 failed=0`（R1 52、R2 27、R3 49、R4 73 全 0 失败）。本文件即逐条验收记录；全部条目均有命令与实测输出，或明确登记为已知限制/未完成子项（仅 A18 真实客户端子项，见 §1 诚实声明），无「未验证」占位。
+`node scripts/run-all.js --with-verify` → 19 项（14 套件 + `verify-r1..r5.mjs`；R1 52、R2 27、R3 49、R4 73、R5 见 `docs/phase-reports/R5.md` §5 R5-8；R5-4 时 18 项实测 `FULL-REGRESSION PASS suites=18 passed=18 failed=0`）。本文件即逐条验收记录；全部条目均有命令与实测输出，或明确登记为已知限制/未完成子项（A18 真实客户端子项见 §1 诚实声明；A13 换环境复跑见 §4），无「未验证」占位。
 
 ### A15 实现形态 — 通过
 
@@ -438,7 +438,7 @@ PACK PASS files=53 bytes=645648 out=dist/chalk-workbench-v1.0 filesDigest=f05b3c
 PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200
 ```
 
-> 说明：打包包含 `README.md` 与手册，字节数/`filesDigest` 随文档更新变化；验收以退出码 0 + 末两行（`PACK PASS` 与 `PACK SMOKE`）为准，`dist/` 为生成物不入库（打包后已清理）。R5-5 提交时实测为 53 文件 / 643,269 字节（`R5.md` §5）。
+> 说明：打包包含 `README.md` 与手册，字节数/`filesDigest` 随文档更新变化；验收以退出码 0 + 末两行（`PACK PASS` 与 `PACK SMOKE`）为准，`dist/` 为生成物不入库（打包后已清理）。本文件实测基线为 R5-6 提交（`1917303`），上行为该基线实跑值（645,648 字节 / `f05b3c54…`）；按提交态对应：R5-5（`7aa443a`）53 文件 / 644,671 字节、R5-6（`1917303`）645,648 字节、R5-7（`94a1362`）646,610 字节（`filesDigest=e708424d7f506b5c…`、`manifestSha256=b5284b60e5d002ed…`）；R5-8 及之后随 `README.md` 更新再次变化，以当次实跑为准。
 
 真实浏览器手测：`docs/WORKBENCH-HANDTEST.md` → `HANDTEST PASS checks=26 passed=26 failed=0`，§6.6 七步全部通过，截图 8 张：`docs/screenshots/workbench-v1.0/01-workspace-objects.png` … `08-migrate.png`；用户手册 `docs/WORKBENCH-MANUAL.md`。无绕过 COMMAND 的改存档入口：对象树/表格无编辑控件（手测 S1 计数 0）、写操作全部经确认对话框 + `confirm:true`，静态只读/白名单由服务端强制。
 
@@ -466,7 +466,7 @@ MCP-TESTS total=33 passed=33 failed=0
 
 ## 3. 已知限制对照（LIM-01…LIM-12）
 
-| 编号 | 限制摘要（规范 §21 冻结原文） | R5 补证/对应 |
+| 编号 | 限制摘要（R5 压缩转述；冻结原文见规范 §21） | R5 补证/对应 |
 |---|---|---|
 | LIM-01 | 查询无 NULL/外连接/窗口/UNION ALL/INTERSECT/EXCEPT/AVG/LIKE/BETWEEN/IS/参数化/ORDER BY 1 | R2 围栏；`R6.md` BL-01/02 |
 | LIM-02 | 结果行 ≤100000、`evalLimit` 200000、嵌套 200，超限 `E_EVAL_LIMIT` | `tests/conformance` 507/507；`tests/r4` |
@@ -481,7 +481,7 @@ MCP-TESTS total=33 passed=33 failed=0
 | LIM-11 | 性能基线非 SLA；无索引/查询优化器 | `PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7`；`tests/r4` |
 | LIM-12 | 仅本地文件系统工作区与本地存档目录 | `tests/consistency` 18/18；无网络传输（MCP 仅 stdio，`R6.md` BL-32） |
 
-> 规范 v1.0 处于冻结状态，LIM-09/LIM-10 的措辞保留冻结原文（写作「待 R5 补证」口径）；本表为 R5-5/R5-6 补证后的对照说明，不修改冻结规范。
+> 规范 v1.0 处于冻结状态，LIM-09/LIM-10 的措辞保留冻结原文（写作「待 R5 补证」口径）；本表为压缩转述（非逐字引用），R5-5/R5-6 补证后的对照说明见右列，不修改冻结规范。
 
 ## 4. 未完成项与处置
 
@@ -489,6 +489,7 @@ MCP-TESTS total=33 passed=33 failed=0
 |---|---|---|---|---|
 | A18「至少 1 个真实 AI 客户端联调记录」 | 未完成 | (1) v1.0 冻结 MCP 协议为 2026-07-28 无状态、不实现 `initialize`，主流 2024/2025 客户端无法握手（实测 `-32601`）；(2) 本机无可用/已登录的第三方 MCP 客户端 | 按 `LIM-09` 登记为已知限制；`R6.md` 新增 `BL-35`（协议互操作/兼容层，须先有 ADR）；发布由项目方书面裁决（接受已知限制发布或延期补测） | 运行时 + QA |
 | 外部独立评审 / 项目方签字 | 未进行 | 内部独立子代理复核不等于项目方签字 | `R6.md` BL-40；R5 退出判定待项目方签字 | PM / 项目方 |
+| A13 跨平台「换环境复跑记录」（Linux/macOS） | 未做 | 本轮全部实测仅在 Windows 10（19045）+ PowerShell 7.5 完成；无第二套环境可用 | 按 `LIM-12` 登记为已知限制（`RELEASE-NOTES-v1.0.md` §5 已注明）；如需多平台矩阵，进 `R6.md` 维护规则跟踪 | QA / 发布执行 |
 
 ## 5. 复验脚本
 

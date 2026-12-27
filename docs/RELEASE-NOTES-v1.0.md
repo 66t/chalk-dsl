@@ -107,7 +107,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 | LIM-07 | 单写者模型（`E_HOST_CONCURRENT_WRITE`），无多进程写锁/事务隔离级别 |
 | LIM-08 | 迁移仅 6 种 op，无自定义代码迁移 |
 | LIM-09 | **MCP 真实第三方客户端联调未完成**；只读工具不含 explain/source/存档只读族（`R6.md` BL-35） |
-| LIM-10 | Workbench 仅 `127.0.0.1`、单用户、无认证；手测文档可作迁移模板 |
+| LIM-10 | Workbench 仅 `127.0.0.1`、单用户、无认证；手测清单为模板（规范 §21 LIM-10 原文口径）；页面功能以七步旅程为限 |
 | LIM-11 | 性能基线非 SLA；无索引/查询优化器 |
 | LIM-12 | 仅本地文件系统；无远程存储/网络同步 |
 
@@ -130,8 +130,8 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 | 验收 A1–A18 逐条实测 | [docs/ACCEPTANCE.md](ACCEPTANCE.md) |
 | 冻结规范 | [docs/spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) |
 | 阶段报告 R0–R5 | `docs/phase-reports/R0.md` … `R5.md` |
-| 审查与返工记录 | `docs/phase-reports/R{1,2,3,4}-{REVIEW,REWORK,CLOSURE-REVIEW}.md` |
+| 审查与返工记录 | R1：`R1-AUDIT-REPORT.md` / `R1-REWORK.md`；R2：`R2-AUDIT-REPORT.md` / `R2-REWORK.md` / `R2-CLOSURE-REVIEW.md`；R3：`R3-REVIEW.md` / `R3-REWORK.md` / `R3-CLOSURE-REVIEW.md`；R4：`R4-REVIEW.md` / `R4-REWORK.md` / `R4-CLOSURE-REVIEW.md`；R5：`R5-REVIEW.md` / `R5-REWORK.md` / `R5-CLOSURE-REVIEW.md`（均位于 `docs/phase-reports/`） |
 | 自验脚本 | `docs/phase-reports/verify-r0.mjs` … `verify-r5.mjs` |
 | Workbench 手册 / 手测 / 截图 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)、[WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md)、`docs/screenshots/workbench-v1.0/`（8 张） |
 | MCP 接入 / 联调日志 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md)、[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) |
-| 一键回归 | `node scripts/run-all.js`（14 套件）/ `--with-verify`（追加 verify-r1..r5） |
+| 一键回归 | `node scripts/run-all.js`（14 套件）/ `--with-verify`（追加 verify-r1..r5（19 项）） |
