@@ -56,7 +56,11 @@ node docs/phase-reports/verify-r2.mjs
 node docs/phase-reports/verify-r3.mjs
 node docs/phase-reports/verify-r4.mjs
 
-# 手动启动 Workbench 只读外壳（仅监听 127.0.0.1）
+# R5-5 打包 Workbench（生成 dist/chalk-workbench-v1.0 + MANIFEST.json + 启动冒烟）
+node scripts/package-workbench.js
+
+# 手动启动 Workbench（仅监听 127.0.0.1；只读缺省，写操作加 --enable-write）
+# 用户手册 / 打包说明 / 七步旅程手测与截图：docs/WORKBENCH-MANUAL.md、docs/WORKBENCH-HANDTEST.md
 node workbench/server.js --root examples/buy-item --port 8787
 
 # 三案例最小闭环示例（R1 有效语法）
@@ -72,7 +76,7 @@ node src/cli.js validate --system examples/quest/system.chalk --content examples
 
 已核实的仓库事实（2026-12-27 实测）：
 
-- `src/` 共 20 个文件、10,158 行（物理行数，2026-12-27 实测，R4 后未改动）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 56 项全部通过；`tests/conformance/` 8 个文件共 2,810 行、507 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119、error-codes 212、spec-v1.0 22）；`tests/golden/`（R5-4：`cases.json` 10 个固定用例/106 步 + `expected/` 10 份期望文件 + `run.js`）`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`tests/consistency/run.js` 18 项（R4-11 后：CONS-01…CONS-18，四端一致性）、`tests/examples/run.js` 12 项（R5-2）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 214 项全部通过（R4-12 返工后）；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 3,063 行（2026-12-27 实测）；`node scripts/run-all.js` → `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（R5-4 后，`--with-verify` 18/18）；`node docs/phase-reports/verify-r4.mjs` → `R4 SELF-CHECK: 73 passed, 0 failed`。
+- `src/` 共 20 个文件、10,158 行（物理行数，2026-12-27 实测，R4 后未改动）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 56 项全部通过；`tests/conformance/` 8 个文件共 2,810 行、507 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119、error-codes 212、spec-v1.0 22）；`tests/golden/`（R5-4：`cases.json` 10 个固定用例/106 步 + `expected/` 10 份期望文件 + `run.js`）`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`tests/consistency/run.js` 18 项（R4-11 后：CONS-01…CONS-18，四端一致性）、`tests/examples/run.js` 12 项（R5-2）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 214 项全部通过（R4-12 返工后）；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 3,063 行（2026-12-27 实测）；`node scripts/run-all.js` → `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（R5-4 后，`--with-verify` 18/18）；`node scripts/package-workbench.js` → `PACK PASS files=53 bytes=643269 out=dist/chalk-workbench-v1.0` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200`（R5-5）；`node docs/phase-reports/verify-r4.mjs` → `R4 SELF-CHECK: 73 passed, 0 failed`。
 - R1 已具备：静态表/存档表分离、内容包装载契约、单表与 `JOIN` 查询（`WHERE`/`ORDER BY`/`LIMIT`）、分层规则（正递归 + 分层否定）、约束、`COMMAND` 一一映射、操作事务/回滚、确定性整数 `RANDOM`、diff/动作日志、存档/校验和/读档/重放、统一 Host API 包络、CLI `--json`。
 - R3 新增：装载期元语言——`TEMPLATE`/`APPLY` 模板（`$param` 完整名字参数、只生成语言构造）、卫生改名 `<Orig>__<Tpl>_<n>`（调用方与被调同名不互相捕获、参数注入名不改名）、`MODULE`/`IMPORT`/`EXPORT` 模块系统（入口级 DAG、单次装载、循环 `E_MODULE_CYCLE`、导出可见性）、展开诊断（生成物 span 固定在 APPLY 调用点、`related` 带展开帧与模板声明、9 个 `E_MODULE_*`/`E_TEMPLATE_*` 码）、深度 ≤16/模板体 ≤200 语句/总顶层声明 ≤2000 上限；Host API v1 冻结（`API_VERSION='1.0'`、15 方法含 `workspace.list`、`analyze.impact`、13 字段信封）；MCP 只读骨架（stdio JSON-RPC 2026-07-28 无状态、9 个只读工具、只读资源、无写工具注册）；Workbench 只读外壳（对象树带模块标注、只读表格分页、查询编辑器与诊断、写方法 403 `E_WB_READONLY`）。
 - R3 明确未实现：写工具/MCP 受控写、Workbench 执行命令/存档管理、存档迁移链、重放硬化、revision 并发控制、`analyze.prove`、`analyze.impact` 在依赖图静态闭包之外的命令/视图/规则明细扩展（R4）、性能基准与索引；MCP 只读工具集不含 `explain`（见 `docs/phase-reports/R3.md` §6 偏差 #6）。
@@ -82,7 +86,7 @@ node src/cli.js validate --system examples/quest/system.chalk --content examples
 - R1 明确未实现：`GROUP BY/HAVING`、聚合、子查询、视图、`UNION`、集合效果/upsert、内置 PHASE/事件触发、模板/宏/模块、迁移链、`prove/impact`、性能优化、Workbench/MCP 生产代码（其中查询类能力已在 R2 补齐）。
 - 旧 M0–M4 源码与 61 项测试已归档到 `archive/legacy-chalk-m0-m4/`，迁移映射见 [docs/phase-reports/R1-LEGACY-TEST-MAPPING.md](docs/phase-reports/R1-LEGACY-TEST-MAPPING.md)（改写 31 / 替代 11 / 后置 16 / 废弃 3，无静默删除）。
 - `examples/buy-item`、`examples/battle`、`examples/quest` 为 R1 三必验案例（R5-1 补齐失败/回滚/重放夹具与各自 README）；`examples/card`、`examples/dnd`、`examples/mud`、`examples/pokemon` 原为 M0–M4 legacy 旧语法，**R5-2 已全部改写为冻结子集语法**并与三案例同引擎运行（共 7 套规则系统，索引见 [examples/README.md](examples/README.md)，回归 `node tests/examples/run.js` 12/12）。
-- R5 进展（进行中）：R5-0 基线/文档清理、R5-1 三案例完整版（`scripts/demo-three-cases.js` 48 步/291 断言）、R5-2 跨类型回归（12/12）、R5-3 规范 v1.0（164 条款/22 项校验，conformance 507/507）、R5-4 黄金集与一条命令全量回归（`tests/golden/` + `scripts/run-all.js` 14/14）已完成；R5-5…R5-8 进行中，见 [docs/phase-reports/R5.md](docs/phase-reports/R5.md)。
+- R5 进展（进行中）：R5-0 基线/文档清理、R5-1 三案例完整版（`scripts/demo-three-cases.js` 48 步/291 断言）、R5-2 跨类型回归（12/12）、R5-3 规范 v1.0（164 条款/22 项校验，conformance 507/507）、R5-4 黄金集与一条命令全量回归（`tests/golden/` + `scripts/run-all.js` 14/14）、R5-5 Workbench 打包/用户手册/七步旅程手测（`scripts/package-workbench.js` 53 文件/643,269 字节 + `PACK SMOKE`；`docs/WORKBENCH-MANUAL.md`、`docs/WORKBENCH-HANDTEST.md`；真实 Chrome 手测 26/26 + 8 张截图 `docs/screenshots/workbench-v1.0/`）已完成；R5-6…R5-8 进行中，见 [docs/phase-reports/R5.md](docs/phase-reports/R5.md)。
 
 ## 目录结构
 
@@ -96,8 +100,8 @@ src/                        解析/求值实现（R1 + R2 + R3；解释器直解
   persist/                   save / replay（存档、校验和、影子表重放）
   host/                      api.js（Host API v1；API_VERSION='1.0'，21 方法 = R3 冻结 15 + R4 追加 6；语言/存档版本仍 0.9-r1）
   mcp/                       server.js（MCP 2026-07-28：默认只读 9 工具 + 只读资源；--enable-write 追加 4 写工具（elicitation/HMAC/nonce/审计/限额））
-workbench/                   R3 Workbench 只读外壳（原生前端，无依赖无构建；仅经 Host API）
-  server.js                  静态服务 + POST /api/invoke 只读白名单（其余 403 E_WB_READONLY）；仅监听 127.0.0.1
+workbench/                   R4 Workbench MVP（原生前端，无依赖无构建；仅经 Host API；R5-5 打包见 scripts/package-workbench.js）
+  server.js                  静态服务 + POST /api/invoke（默认只读 17 方法白名单；--enable-write 追加 4 写方法且须 confirm:true）+ GET /api/mode；仅监听 127.0.0.1
   public/                    index.html / app.js / styles.css
 tests/
   run.js                     R1 全量回归（56 项）
@@ -122,10 +126,13 @@ docs/
   spec/CHALK-R2-SUBSET.md    R2 冻结子集（v0.9-draft9：查询 Must、视图/递归、查询 API、错误码）
   spec/CHALK-R1-SUBSET.md    R1-M0 冻结子集（语法/语义/错误码/Host API/存档重放）
   spec/CHALK-SPEC-v0.9.md    v0.9 语义规范（draft9，同步 R2 冻结与审查返工）
+  WORKBENCH-MANUAL.md        R5-5 Workbench 用户手册（启动/打包/模式与安全/界面/七步旅程/排查/已知限制）
+  WORKBENCH-HANDTEST.md      R5-5 §6.6 七步手测记录（真实 Chrome 26/26）+ E2E 复跑 + 可复用空白手测模板
+  screenshots/workbench-v1.0/  R5-5 手测截图 8 张（01–08）
   research/                  R0 研究产出（01–13 + fixtures）
   adr/                       ADR-0001…0018（全部 Accepted；ADR-0016 为 R3 Host API v1 冻结；ADR-0017/0018 为 R4 Host 只追加与 MCP 受控写）
   phase-reports/             R0/R1/R2/R3/R4 报告、审查与返工记录、verify-r0/1/2/3/4 脚本
-scripts/                     run-all.js（一条命令全量回归入口）、scan-no-game-terms.js（静态扫描：游戏术语/引擎边界/MCP·Workbench 依赖围栏）、demo-three-cases.js（R5-1 三案例演示）
+scripts/                     run-all.js（一条命令全量回归入口）、package-workbench.js（R5-5 Workbench 打包 + 启动冒烟）、scan-no-game-terms.js（静态扫描：游戏术语/引擎边界/MCP·Workbench 依赖围栏）、demo-three-cases.js（R5-1 三案例演示）
 archive/
   legacy-chalk-m0-m4/        M0–M4 legacy 源码 + 61 项旧测试（只读基线）
   legacy-drpg-maker-2026-12-26.zip   旧 DRPG MAKER 只读快照
@@ -142,7 +149,8 @@ saves/                       CLI 手动保存输出目录（临时冒烟文件�
 6. **[R1 阶段报告](docs/phase-reports/R1.md)**：8 项验收、真实输出、已知限制与 R2+ backlog。
 7. **[R1 冻结子集](docs/spec/CHALK-R1-SUBSET.md)**：R1 到底支持什么、不支持什么。
 8. **[项目企划书](docs/GRL-PROJECT-PLAN.md)**：§0 决策摘要、§5 阶段计划、§5.12 防跑偏机制。
-9. **[文档索引](docs/README.md)**：区分当前主文档、R0/R1/R2/R3 产出、legacy 基线与需求原文。
+9. **[Workbench 用户手册](docs/WORKBENCH-MANUAL.md)**：启动/打包（D11=B 本地 Web）、只读/可写模式与安全、界面、§6.6 七步旅程操作与排查。
+10. **[文档索引](docs/README.md)**：区分当前主文档、R0/R1/R2/R3 产出、legacy 基线与需求原文。
 
 ## 下一步
 

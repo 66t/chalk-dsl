@@ -19,3 +19,6 @@ tests/shots/*.json
 
 # MCP 受控写审计日志（运行时生成）
 .chalk-audit/
+
+# R5-5 Workbench 打包输出（生成物）
+dist/
