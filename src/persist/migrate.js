@@ -313,7 +313,7 @@ function migrateSaveData(options) {
       from: hop.from,
       to: hop.to,
       description: hop.description || '',
-      ops: hop.ops.map(o => (o && o.op) || '').sort(),
+      ops: hop.ops.map(o => (o && o.op) || ''),
       checksum: doc.checksum,
     });
   }

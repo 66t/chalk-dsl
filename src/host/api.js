@@ -1425,7 +1425,8 @@ class Host {
         limit,
         evalLimit: runtime.evalLimit,
       });
-      const nextCursor = res.truncated ? encodeCursor(ws, res.nodes) : null;
+      // 仅当本页确实比续页起点多展开了节点才返回游标，避免同游标自环永不收敛
+      const nextCursor = (res.truncated && res.nodes > offset) ? encodeCursor(ws, res.nodes) : null;
       return this._ok({
         proven: res.proven,
         relation: input.relation,
@@ -1616,8 +1617,24 @@ class Host {
       if (ws.busy) throw hostErr('E_HOST_CONCURRENT_WRITE', '实例正有写操作进行中');
       ws.busy = true;
       try {
-        const specPath = this._resolveReadPath(this.migrationsPath);
-        const spec = parseMigrationSpec(fs.readFileSync(specPath.abs, 'utf8'));
+        let specText;
+        try {
+          const specPath = this._resolveReadPath(this.migrationsPath);
+          specText = fs.readFileSync(specPath.abs, 'utf8');
+        } catch (e) {
+          if (e instanceof ChalkError) {
+            if (e.code === 'E_ARG_MISSING') {
+              throw new ChalkError('E_MIGRATION_FORMAT', `迁移规格文件不存在: ${this.migrationsPath}`, { phase: 'save' });
+            }
+            if (e.phase !== 'save' && e.phase !== 'load') {
+              throw new ChalkError(e.code, e.message, { phase: 'save', data: e.data, related: e.related });
+            }
+          } else {
+            throw new ChalkError('E_MIGRATION_FORMAT', `迁移规格文件无法读取: ${this.migrationsPath}`, { phase: 'save' });
+          }
+          throw e;
+        }
+        const spec = parseMigrationSpec(specText);
         const saveObj = parseSave(fs.readFileSync(ref.abs, 'utf8'));
         const result = migrateSaveData({
           model: ws.model, save: saveObj, spec, toVersion: input.toVersion, schemaVersion: this.schemaVersion,

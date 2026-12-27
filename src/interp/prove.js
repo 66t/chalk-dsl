@@ -226,24 +226,24 @@ function proveNode(relation, tuple, state, path) {
   const model = state.model;
   const key = relation + '\u0000' + JSON.stringify(tuple);
   if (path.has(key)) {
-    if (!consume(state)) return { node: truncatedNode(relation, tuple), cyclic: false };
-    return { node: { kind: 'cycle', relation, tuple: tuple.slice() }, cyclic: true };
+    if (!consume(state)) return { node: truncatedNode(relation, tuple) };
+    return { node: { kind: 'cycle', relation, tuple: tuple.slice() } };
   }
   const kind = relKind(model, relation);
 
   if (kind === 'table' || kind === 'save-table') {
     const t = model.tables[relation];
-    if (!consume(state)) return { node: truncatedNode(relation, tuple), cyclic: false };
+    if (!consume(state)) return { node: truncatedNode(relation, tuple) };
     const source = { kind, row: tuple.slice() };
     if (t.span) source.span = t.span;
-    return { node: { kind: 'fact', relation, tuple: tuple.slice(), source }, cyclic: false };
+    return { node: { kind: 'fact', relation, tuple: tuple.slice(), source } };
   }
   if (kind === 'view') {
     const v = model.views[relation];
-    if (!consume(state)) return { node: truncatedNode(relation, tuple), cyclic: false };
+    if (!consume(state)) return { node: truncatedNode(relation, tuple) };
     const source = { kind: 'view', row: tuple.slice() };
     if (v.span) source.span = v.span;
-    return { node: { kind: 'fact', relation, tuple: tuple.slice(), source }, cyclic: false };
+    return { node: { kind: 'fact', relation, tuple: tuple.slice(), source } };
   }
   if (kind !== 'rule') return null;
 
@@ -257,7 +257,7 @@ function proveNode(relation, tuple, state, path) {
     if (!consume(state)) {
       state.nodes = lastSnapshot;
       path.delete(key);
-      return { node: truncatedNode(relation, tuple), cyclic: false };
+      return { node: truncatedNode(relation, tuple) };
     }
     const seq = planSequence(rule, binding);
     const solved = runSequence(seq, 0, binding, [], state, path);
@@ -266,7 +266,12 @@ function proveNode(relation, tuple, state, path) {
       continue;
     }
     const childNodes = solved.children.map(c => c.node);
-    const cyclic = solved.children.length > 0 && solved.children.every(c => c.cyclic === true);
+    // 规范 §6.3：分支仅由循环支持且无基础推导时不算证明 → 回滚该分支并尝试下一条规则
+    const cyclicOnly = childNodes.length > 0 && childNodes.every(c => c.kind === 'cycle');
+    if (cyclicOnly) {
+      state.nodes = lastSnapshot;
+      continue;
+    }
     const plainBinding = {};
     for (const k of Object.keys(solved.binding)) plainBinding[k] = solved.binding[k];
     const node = {
@@ -278,11 +283,11 @@ function proveNode(relation, tuple, state, path) {
       children: childNodes,
     };
     path.delete(key);
-    return { node, cyclic };
+    return { node };
   }
   state.nodes = lastSnapshot;
   path.delete(key);
-  if (state.truncated) return { node: truncatedNode(relation, tuple), cyclic: false };
+  if (state.truncated) return { node: truncatedNode(relation, tuple) };
   return null;
 }
 
@@ -313,9 +318,12 @@ function proveTuple(options) {
     return { proven: true, proof: truncatedNode(relation, tupleArr), nodes: 0, truncated: true };
   }
   const found = proveNode(relation, tupleArr, state, path);
-  if (!found || found.cyclic) {
-    state.truncated = true;
-    return { proven: true, proof: truncatedNode(relation, tupleArr), nodes: state.nodes, truncated: true };
+  if (!found) {
+    if (state.truncated) {
+      return { proven: true, proof: truncatedNode(relation, tupleArr), nodes: state.nodes, truncated: true };
+    }
+    // proven 为真说明关系已由求值成立，此处仅防御性兜底（不伪称截断）
+    return { proven: true, proof: null, nodes: state.nodes, truncated: false };
   }
   return { proven: true, proof: found.node, nodes: state.nodes, truncated: state.truncated };
 }

@@ -256,6 +256,16 @@ test('A05 只读模式 GET/HEAD /api/mode：mode=readonly、writeMethods=[]、17
   assertEq(head.status, 200, 'HEAD 状态');
   assertEq(head.body, '', 'HEAD 无响应体');
   assertEq(head.headers['content-length'], String(Buffer.byteLength(r.body)), 'HEAD Content-Length 与 GET 一致');
+
+  // 规范 §8.1：/api/mode 与 /api/invoke 同受同源校验约束（跨源 GET/HEAD 一律 403）
+  const cross = await request('/api/mode', { headers: { Origin: 'http://evil.example' } });
+  assertEq(cross.status, 403, '跨源 GET /api/mode 状态');
+  assertEq(JSON.parse(cross.body).code, 'E_WB_CROSS_ORIGIN', '跨源 GET /api/mode code');
+  const crossHead = await request('/api/mode', { method: 'HEAD', headers: { Origin: 'http://evil.example' } });
+  assertEq(crossHead.status, 403, '跨源 HEAD /api/mode 状态');
+  const sameOrigin = await request('/api/mode', { headers: { Origin: `http://127.0.0.1:${port}` } });
+  assertEq(sameOrigin.status, 200, '同源 GET /api/mode 状态');
+  assertEq(JSON.parse(sameOrigin.body).mode, 'readonly', '同源 GET /api/mode mode');
 });
 
 test('A02 GET /app.js 与 /styles.css 返回 200 且 Content-Type 正确', async () => {

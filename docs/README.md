@@ -91,19 +91,23 @@
 | [src/mcp/server.js](../src/mcp/server.js) | 生产代码 | MCP 只读骨架（stdio JSON-RPC 2026-07-28，无第三方依赖） |
 | [workbench/](../workbench) | 生产代码 | Workbench 只读外壳（`server.js` + `public/{index.html,app.js,styles.css}`） |
 
-## R4 产出（进行中，2026-12-27）
+## R4 产出（完成并关闭，2026-12-27）
 
-> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）/Workbench MVP（R4-10，`/api/mode` 自描述 + 写模式 `confirm:true` 门 + 七步旅程 + 25 个 `data-testid`，`tests/workbench/e2e.js` 37/37）/三端一致性（R4-11，CLI 扩展 `save list/inspect/verify/migrate` + `explain`/`impact`/`prove`/`source`/`--schema-version`，`tests/consistency/run.js` CONS-01…CONS-18 18/18）已落盘；独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node tests/workbench/e2e.js` → 37/37；`node tests/consistency/run.js` → 18/18；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
+> 总体状态：**R4 完成**：R4-1…R4-11 全部落盘并通过全量回归（存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与 `analyze.prove`/性能与索引/静态扫描 `SCAN PASS files=25 hits=0`/104 码错误码矩阵 212/212/MCP 受控写 33/33/Workbench MVP 37/37/三端一致性 CONS-01…CONS-18 18/18）；R4-12 自验 `verify-r4.mjs` 73/73 + 独立审查 `R4-REVIEW.md`（首轮不通过：A01 中 + A02–A04 低）→ 返工 `R4-REWORK.md` → 独立关闭复审 `R4-CLOSURE-REVIEW.md`（通过关闭，B01/B02 低级非阻断已落字）闭环。最终快照：`node tests/r4/run.js` → 214/214；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node tests/mcp/run.js` → 33/33；`node tests/workbench/e2e.js` → 37/37；`node tests/consistency/run.js` → 18/18；`node docs/phase-reports/verify-r3.mjs` → 49/49；`node docs/phase-reports/verify-r4.mjs` → 73/73。详见 [phase-reports/R4.md](phase-reports/R4.md)。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
 | [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v1.0-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、三端一致性（§11）、错误码（§12） |
 | [adr/0017-R4-host-api-additive.md](adr/0017-R4-host-api-additive.md) | Accepted | Host API 只追加扩展（15 → 21 方法，不改 R3 冻结语义） |
 | [adr/0018-R4-mcp-controlled-write.md](adr/0018-R4-mcp-controlled-write.md) | Accepted | MCP 受控写（默认只读、显式开启、逐次 elicitation 确认、HMAC requestState、审计、限额） |
-| [phase-reports/R4.md](phase-reports/R4.md) | **进行中（2026-12-27 开工）** | R4 WBS/验收/自验快照/偏差登记；终稿待 R4-12 |
+| [phase-reports/R4.md](phase-reports/R4.md) | **完成（2026-12-27 关闭）** | R4 WBS/验收/自验最终结果/偏差登记；§7 审查（R4-REVIEW）→ 返工（R4-REWORK）→ 独立关闭复审（R4-CLOSURE-REVIEW，通过）闭环 |
+| [phase-reports/R4-REVIEW.md](phase-reports/R4-REVIEW.md) | 首轮独立审查（不通过） | 阻断 0/高 0/中 1（A01 `analyze.prove` 循环分支 + `nextCursor` 自环）/低 3（A02 `/api/mode` 同源、A03 迁移 `ops` 顺序、A04 规格缺失 phase） |
+| [phase-reports/R4-REWORK.md](phase-reports/R4-REWORK.md) | 返工完成 | A01–A04 整改 + 测试固化（R4 214/214、E2E A05 +5 断言）+ 全量回归无退化 |
+| [phase-reports/R4-CLOSURE-REVIEW.md](phase-reports/R4-CLOSURE-REVIEW.md) | 独立关闭复审（通过关闭） | A01–A04 独立探针复核均已关闭；新发现 B01/B02 低级非阻断已落字；15 组回归全绿 |
+| [phase-reports/verify-r4.mjs](phase-reports/verify-r4.mjs) | 可复跑脚本 | 全量套件 + 形态/边界/全部件 + Host API 只追加 + R4 契约 + 文档/规范同步 + 收尾状态；`R4 SELF-CHECK: 73 passed, 0 failed` |
 | [phase-reports/R4-PERF.md](phase-reports/R4-PERF.md) | 完成 | 性能基准与索引/哈希连接对照口径 |
 | [phase-reports/R4-ERROR-CODES.md](phase-reports/R4-ERROR-CODES.md) | 完成 | 错误码覆盖矩阵（104 码：定义来源 / 正例 / 反例 / 覆盖层级；由 tests/conformance/error-codes.js 注册表生成） |
-| [tests/r4/run.js](../tests/r4/run.js) | 209 项全过 | 存档/迁移/重放/并发/只读 Host/影响/证明 |
+| [tests/r4/run.js](../tests/r4/run.js) | 214 项全过 | 存档/迁移/重放/并发/只读 Host/影响/证明（R4-12 返工新增循环证明与规格缺失断言） |
 | [tests/mcp/run.js](../tests/mcp/run.js) | 33 项全过 | 只读 23 + 受控写 10（W01–W09/W99） |
 | [tests/conformance/error-codes.js](../tests/conformance/error-codes.js) | 212 项全过 | 104 码正反例 + 静态提取/文档一致性/形态守卫；已接入 `tests/conformance/run.js` |
 | [tests/consistency/run.js](../tests/consistency/run.js) | 18 项全过 | R4-11 三端一致性：CLI/Workbench/MCP/Host 同夹具同种子 CONS-01…CONS-18（独立入口） |

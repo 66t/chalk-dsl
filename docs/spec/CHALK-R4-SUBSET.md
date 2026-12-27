@@ -116,7 +116,7 @@ R4 交付（对应 `docs/GRL-PROJECT-PLAN.md` §5.6 W29–W38）：
 
 - 迁移只转换存档表数据与表结构；`revision`、`rng`、`actionLog`、`systemVersion`、`contentPack`、`format`、`formatVersion`、`languageVersion` 保持不变；`schemaVersion` 更新为目标版本。
 - **历史日志不重写**：`actionLog` 原样保留（审计记录不可篡改）。因此改变表结构的迁移后，`save.replay` 可能因历史日志与当前模型/表数据不再对应而报告 `E_SAVE_REPLAY_MISMATCH`（如实报告，不是迁移缺陷；文档与测试须明示）。
-- **每跳**：应用该条迁移的 ops → 更新 `schemaVersion = to` → 重算 `checksum` → 记录步骤 `{ from, to, description, ops: [...op 名], checksum }`。校验和仅对当前文档（不含 `checksum`）计算。
+- **每跳**：应用该条迁移的 ops → 更新 `schemaVersion = to` → 重算 `checksum` → 记录步骤 `{ from, to, description, ops: [...op 名（按该跳执行顺序）], checksum }`。校验和仅对当前文档（不含 `checksum`）计算。
 - 输入迁移前校验（`validateSaveEnvelope`）：顶层对象、未知顶层字段、`format`/`formatVersion`/`languageVersion`/`systemVersion`/`contentPack`/`tables`/`rng`/`revision`/`actionLog`/`checksum` 形状、`schemaVersion` 类型、`checksum` 匹配、`rng` 契约、`actionLog` 结构与 revision 连续性；此阶段不套用当前模型表契约（源版本模型可能不同）。输入不合法按对应 `E_SAVE_*`/`E_MIGRATION_FORMAT` 报错。
 - 终点校验：迁移完成后，若 `toVersion === Host.schemaVersion`，用当前模型执行 `validateSave(model, migrated, { schemaVersion: toVersion })`（完整契约/不变量）；若 `toVersion !== Host.schemaVersion` → `E_MIGRATION_VERSION`（不能产出与当前契约不符的存档）。
 - 失败不改原档：所有变换在内存副本上进行；任何一步失败（`E_MIGRATION_*`/`E_SAVE_*`）都不写盘。写盘仅在全部校验通过后以「临时文件 + `renameSync`」原子替换原文件。
@@ -127,10 +127,10 @@ R4 交付（对应 `docs/GRL-PROJECT-PLAN.md` §5.6 W29–W38）：
 
 - `E_MIGRATION_NO_PATH`：无可达迁移路径（规范已有）。
 - `E_MIGRATION_REQUIRED`：加载/打开/重放时存档 `schemaVersion` 与当前契约不符（需先迁移）。
-- `E_MIGRATION_FORMAT`：迁移规格文件格式非法（含 JSON 解析失败、重复 `from`、版本非法）。
+- `E_MIGRATION_FORMAT`：迁移规格文件格式非法（含 JSON 解析失败、重复 `from`、版本非法、规格文件不存在/不可读）。
 - `E_MIGRATION_OP`：迁移操作非法或执行失败（未知 op、未知表/列、列已存在、默认值类型不符、删 key 列等）。
 - `E_MIGRATION_VERSION`：请求的 `toVersion` 与当前系统契约版本不一致（无法产出可加载存档）。
-- `phase` 统一为 `'save'`（迁移规格文件解析/装载错误可用 `'load'`；Host `save.migrate` 都归入 `'save'`）。
+- `phase` 统一为 `'save'`（迁移规格文件解析/装载错误可用 `'load'`；Host `save.migrate` 的规格装载与迁移执行错误都归入 `'save'`；存档路径本身不存在等与 `save.load`/`save.verify` 共用的存档入参错误沿用 `'host'`，如 `E_ARG_MISSING`）。
 
 ## 4. 重放硬化（R4-3）
 
@@ -210,7 +210,7 @@ R4 交付（对应 `docs/GRL-PROJECT-PLAN.md` §5.6 W29–W38）：
     - 基础事实节点 `{ kind:'fact', relation, tuple, source:{ kind:'table'|'save-table'|'view', row:[...], span? } }`
     - 循环截断节点 `{ kind:'cycle', relation, tuple }`（递归证明遇到已在当前路径上的同一 `relation+tuple` 时不再展开，标记为循环支持；若某分支只能循环支持且无基础推导，则该分支不算证明）
   - `nodes`：实际展开节点数；`truncated`: 是否因 `limit` 截断（截断时仍有合法 `proof` 结构，未展开子树以 `{ kind:'truncated', relation, tuple }` 占位）；`nextCursor`：截断时非空。
-- 续页口径（R4 实现基线回写，偏差登记）：不保存中间遍历栈；持有 `cursor` 的续页请求以「已展开节点数 `o`」作为新起点，内部把 `limit` 放大为 `min(2000, limit + o)` 做确定性重算，直至某页 `truncated:false`（`nodes` 为完整展开总数）；因此每页都返回带截断占位的完整前缀证明，客户端取最后一次 `truncated:false` 的结果即完整证明。
+- 续页口径（R4 实现基线回写，偏差登记）：不保存中间遍历栈；持有 `cursor` 的续页请求以「已展开节点数 `o`」作为新起点，内部把 `limit` 放大为 `min(2000, limit + o)` 做确定性重算，直至某页 `truncated:false`（`nodes` 为完整展开总数）；因此每页都返回带截断占位的完整前缀证明，客户端取最后一次 `truncated:false` 的结果即完整证明。搜索必须收敛：仅靠循环支持且无基础推导的分支不算证明，搜索会跳过该分支继续尝试其余规则；搜索穷尽即 `truncated:false` 且 `nextCursor:null`；仅当本页确实比续页起点多展开了节点（`nodes > 起点`）时才返回非空 `nextCursor`，不得出现同一游标无限重复。客户端须以 `nextCursor:null` 作为终止条件：`truncated:true` 表示搜索期间 `limit` 曾被命中（可能来自随后被回滚的分支）；若返回证明已完整（树内无 `{kind:'truncated'}` 占位）且 `nextCursor:null`，应以该页完整 `proof` 为准。
 - 规则节点构造：对关系 R 的每个规则（按 id 升序），将规则头参数（变量名）与 `tuple` 统一绑定（头参数中重复变量要求 tuple 对应位置值相等，否则跳过），然后按 `solveGoals` 同等语义（正原子按书写顺序、赋值/比较/EXISTS/IN/否定）搜索满足体部目标的绑定；正原子为规则关系时递归证明其元组，为表/视图时记录事实节点。搜索受 `limit`（节点数）与模型 `evalLimit` 双重约束；超 `evalLimit` → `E_EVAL_LIMIT`。
 - 否定目标不产生子节点，但必须按 `solveGoals` 语义验证无匹配（否则该分支失败）。
 - 错误：未定义关系 → `E_SEM_UNDEFINED`；`tuple` 非数组 → `E_ARG_TYPE`；元数不符 → `E_ARG_TYPE`；`relation` 缺失 → `E_ARG_MISSING`。

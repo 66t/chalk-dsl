@@ -99,6 +99,21 @@ const MIG_SYSTEM = `MODULE mig
 SAVE TABLE ScoreV2 { KEY(id) id Int, points String, rank Int };
 `;
 
+// 递归证明夹具：纯循环分支在前、基础规则在后；互递归；以及混合（事实 + 循环）分支
+const PROVE_CYCLE_SRC = `MODULE pc
+TABLE Base { KEY(id) id Int };
+RULE Reach(id) { Reach(id) }
+RULE Reach(id) { Base(id) }
+RULE A(id) { B(id) }
+RULE B(id) { A(id) }
+RULE A(id) { Base(id) }
+RULE Self(id) { Base(id), Self(id) }
+RULE Self(id) { Base(id) }
+`;
+const PROVE_CYCLE_CONTENT = `CONTENT PACK "pc" VERSION 1;
+Base: (1);
+`;
+
 // ---------- 存档夹具（v1：表 Score(id, pts)） ----------
 function v1Body(extra) {
   return Object.assign({
@@ -154,6 +169,8 @@ function main() {
     write('mod/app.chalk', MOD_APP);
     write('mod/lib.chalk', MOD_LIB);
     write('mig/system.chalk', MIG_SYSTEM);
+    const pcRel = write('prove/cycle.chalk', PROVE_CYCLE_SRC);
+    const pcContentRel = write('prove/cycle.chalkc', PROVE_CYCLE_CONTENT);
 
     // =====================================================================
     // A. 基础：方法表 / workspace.open / workspace.source
@@ -475,6 +492,57 @@ function main() {
       const after = host.invoke('table.read', { workspaceId: wsId, name: 'Score' });
       check('R4-PRV-22', isOk(after) && after.data.revision === before.data.revision &&
         same(after.data.rows, before.data.rows) && after.data.revision === 3, J(after && after.data && after.data.revision));
+
+      // 仅循环支持且无基础推导的分支不算证明（规范 §6.3）：跳过该分支取后置基础规则
+      const pcBefore = [readText('prove/cycle.chalk'), readText('prove/cycle.chalkc')];
+      const hpc = createHost({ rootDir: ROOT });
+      const opc = hpc.invoke('workspace.open', { systemPaths: [pcRel], contentPaths: [pcContentRel] });
+      const wsPc = opc && opc.data && opc.data.workspaceId;
+      const reach = hpc.invoke('analyze.prove', { workspaceId: wsPc, relation: 'Reach', tuple: [1] });
+      const rp = reach && reach.data && reach.data.proof;
+      check('R4-PRV-23', isOk(reach) && reach.data.proven === true && rp && rp.kind === 'rule' &&
+        rp.relation === 'Reach' && Array.isArray(rp.children) && rp.children.length === 1 &&
+        rp.children[0].kind === 'fact' && rp.children[0].relation === 'Base' && same(rp.children[0].tuple, [1]) &&
+        reach.data.nodes === 2 && reach.data.truncated === false && reach.data.nextCursor === null &&
+        J(rp).indexOf('"kind":"truncated"') < 0, J(reach && reach.data));
+
+      const mut = hpc.invoke('analyze.prove', { workspaceId: wsPc, relation: 'A', tuple: [1] });
+      const mp = mut && mut.data && mut.data.proof;
+      check('R4-PRV-24', isOk(mut) && mut.data.proven === true && mp && mp.kind === 'rule' &&
+        mp.relation === 'A' && mp.children.length === 1 && mp.children[0].kind === 'fact' &&
+        mp.children[0].relation === 'Base' && same(mp.children[0].tuple, [1]) &&
+        mut.data.nodes === 2 && mut.data.truncated === false && mut.data.nextCursor === null,
+        J(mut && mut.data));
+
+      const self = hpc.invoke('analyze.prove', { workspaceId: wsPc, relation: 'Self', tuple: [1] });
+      const sp = self && self.data && self.data.proof;
+      check('R4-PRV-25', isOk(self) && self.data.proven === true && sp && sp.kind === 'rule' &&
+        sp.relation === 'Self' && sp.children.length === 2 &&
+        sp.children[0].kind === 'fact' && sp.children[0].relation === 'Base' &&
+        sp.children[1].kind === 'cycle' && sp.children[1].relation === 'Self' && same(sp.children[1].tuple, [1]) &&
+        Object.keys(sp.children[1]).sort().join(',') === 'kind,relation,tuple' &&
+        self.data.nodes === 3 && self.data.truncated === false && self.data.nextCursor === null,
+        J(self && self.data));
+
+      const rt1 = hpc.invoke('analyze.prove', { workspaceId: wsPc, relation: 'Reach', tuple: [1], limit: 1 });
+      let rtCur = rt1 && rt1.data && rt1.data.nextCursor;
+      let rtLast = rt1;
+      let rtRounds = 0;
+      while (rtLast && isOk(rtLast) && rtLast.data.truncated && rtCur && rtRounds < 5) {
+        rtLast = hpc.invoke('analyze.prove', { workspaceId: wsPc, relation: 'Reach', tuple: [1], limit: 1, cursor: rtCur });
+        const nextCur = rtLast && rtLast.data && rtLast.data.nextCursor;
+        rtCur = nextCur === rtCur ? null : nextCur;
+        rtRounds++;
+      }
+      const rtProof = rtLast && rtLast.data && rtLast.data.proof;
+      check('R4-PRV-26', isOk(rt1) && rt1.data.truncated === true &&
+        typeof rt1.data.nextCursor === 'string' && rtRounds >= 1 && rtRounds <= 4 &&
+        isOk(rtLast) && rtLast.data.truncated === false && rtLast.data.nextCursor === null &&
+        rtProof && rtProof.kind === 'rule' && rtProof.children[0].kind === 'fact' &&
+        rtProof.children[0].relation === 'Base' && rtLast.data.nodes === 2 &&
+        same([readText('prove/cycle.chalk'), readText('prove/cycle.chalkc')], pcBefore),
+        J({ rounds: rtRounds, first: rt1 && rt1.data && { n: rt1.data.nodes, t: rt1.data.truncated },
+          last: rtLast && rtLast.data && { n: rtLast.data.nodes, t: rtLast.data.truncated } }));
     });
 
     // =====================================================================
@@ -943,7 +1011,7 @@ function main() {
         dry.data.toVersion === 2 && dry.data.formatVersion === 1 &&
         Array.isArray(dry.data.steps) && dry.data.steps.length === 1 &&
         dry.data.steps[0].from === 1 && dry.data.steps[0].to === 2 &&
-        same(dry.data.steps[0].ops, ['addColumn', 'mapValues', 'renameColumn', 'renameTable']) &&
+        same(dry.data.steps[0].ops, ['renameTable', 'renameColumn', 'mapValues', 'addColumn']) &&
         dry.data.steps[0].description === 'rename + map points + add rank' &&
         typeof dry.data.steps[0].checksum === 'string' &&
         dry.data.checksum === dry.data.steps[0].checksum, J(dry && dry.data));
@@ -1099,6 +1167,17 @@ function main() {
       });
       check('R4-MIG-30', isOk(migOld) && migOld.data.result === 'migrated' &&
         JSON.parse(readText('mig/oldsv.save.json')).schemaVersion === 2, J(migOld && migOld.data));
+
+      // 迁移规格文件缺失：phase 归一为 'save' 的 E_MIGRATION_FORMAT（规范 §3.3）
+      writeJson('mig/miss.save.json', seal(v1Body()));
+      const MNone = openMig(P('mig/does-not-exist.json'));
+      const missSpec = MNone.h.invoke('save.migrate', {
+        workspaceId: MNone.wsId, savePath: P('mig/miss.save.json'), toVersion: 2,
+        dryRun: true, expectedRevision: 0, requestId: 'miss-1',
+      });
+      check('R4-MIG-31', !isOk(missSpec) && codeOf(missSpec) === 'E_MIGRATION_FORMAT' &&
+        missSpec.phase === 'save' && String(missSpec.message).indexOf('迁移规格文件不存在') >= 0,
+        J({ code: missSpec && missSpec.code, phase: missSpec && missSpec.phase, msg: missSpec && missSpec.message }));
     });
 
     // =====================================================================

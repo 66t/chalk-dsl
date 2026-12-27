@@ -188,6 +188,13 @@ function isSameOrigin(req) {
   return o.hostname === '127.0.0.1' || o.hostname === 'localhost';
 }
 
+/** 同源校验的统一拒绝逻辑：跨源时写 403 E_WB_CROSS_ORIGIN 并返回 true。 */
+function rejectCrossOrigin(req, res) {
+  if (isSameOrigin(req)) return false;
+  sendJson(res, 403, wbErr('E_WB_CROSS_ORIGIN', '拒绝跨源请求（仅同源可用）'));
+  return true;
+}
+
 function normalizePort(value) {
   if (value == null || value === '') return DEFAULT_PORT;
   const n = typeof value === 'number' ? value : Number(value);
@@ -241,9 +248,7 @@ function createWorkbenchServer(options = {}) {
   const host = createHost(hostOpts);
 
   async function handleInvoke(req, res) {
-    if (!isSameOrigin(req)) {
-      return sendJson(res, 403, wbErr('E_WB_CROSS_ORIGIN', '拒绝跨源请求（仅同源可用）'));
-    }
+    if (rejectCrossOrigin(req, res)) return;
     let raw;
     try {
       raw = await readBody(req);
@@ -316,6 +321,8 @@ function createWorkbenchServer(options = {}) {
     }
 
     if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/mode') {
+      // 规范 §8.1：/api/mode 与 /api/invoke 同受同源校验约束
+      if (rejectCrossOrigin(req, res)) return;
       // R4-10：只读自描述（不含任何写能力），前端据此显示只读/可写徽标并启用写入口
       const info = {
         ok: true,

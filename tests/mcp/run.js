@@ -1414,7 +1414,7 @@ test('MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移�
     assertEq(dsc.data.steps.length, 1);
     assertEq(dsc.data.steps[0].from, 1);
     assertEq(dsc.data.steps[0].to, 2);
-    assertEq(dsc.data.steps[0].ops, ['addColumn', 'mapValues', 'renameColumn', 'renameTable']);
+    assertEq(dsc.data.steps[0].ops, ['renameTable', 'renameColumn', 'mapValues', 'addColumn']);
     assert(fs.readFileSync(dryAbs).equals(dryBytes), 'dry-run 不得改写存档');
     assert(/^[0-9a-f]{16}$/.test(dsc.approvalId), `approvalId: ${dsc.approvalId}`);
     assertEq(dsc.data.approvalId, dsc.approvalId);
