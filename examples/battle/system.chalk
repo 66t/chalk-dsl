@@ -94,6 +94,20 @@ RULE NextTurn(battle, actor, next_actor, next_side) {
     next_hp > 0
 }
 
+# 目标死亡后的状态更新（由 BattleState 数据列表达，不设内置 PHASE）：
+# 当前行动者已阵亡（hp <= 0）时由 advance_turn 跳过；敌方全灭（无存活者）时可 finish_battle 收尾。
+RULE EnemyAlive(battle, active_side) {
+    BattleState(battle, _, _, active_side, _)
+    PlayerCharacter(battle, _, side, hp, _)
+    side <> active_side
+    hp > 0
+}
+
+RULE BattleOver(battle, active_side) {
+    BattleState(battle, _, "ACTION", active_side, _)
+    NOT EXISTS EnemyAlive(battle, active_side)
+}
+
 OPERATION UseSkill(battle: Int, actor: Int, target: Int, skill: Int) {
     REQUIRES {
         CanUseSkill(battle, actor, target, skill)
@@ -121,3 +135,41 @@ OPERATION UseSkill(battle: Int, actor: Int, target: Int, skill: Int) {
 
 COMMAND use_skill(battle: Int, actor: Int, target: Int, skill: Int)
     -> UseSkill(battle, actor, target, skill)
+
+OPERATION AdvanceTurn(battle: Int) {
+    REQUIRES {
+        BattleState(battle, turn, "ACTION", active_side, active_actor)
+        PlayerCharacter(battle, active_actor, _, active_hp, _)
+        active_hp <= 0
+        NextTurn(battle, active_actor, next_actor, next_side)
+    }
+    WHERE {
+        new_turn = turn + 1
+    }
+    EFFECTS {
+        set BattleState(battle) {
+            turn = new_turn,
+            active_actor = next_actor,
+            active_side = next_side
+        }
+    }
+}
+
+OPERATION FinishBattle(battle: Int) {
+    REQUIRES {
+        BattleOver(battle, active_side)
+        BattleState(battle, turn, "ACTION", active_side, _)
+    }
+    WHERE {
+        new_turn = turn + 1
+    }
+    EFFECTS {
+        set BattleState(battle) {
+            mode = "FINISHED",
+            turn = new_turn
+        }
+    }
+}
+
+COMMAND advance_turn(battle: Int) -> AdvanceTurn(battle)
+COMMAND finish_battle(battle: Int) -> FinishBattle(battle)

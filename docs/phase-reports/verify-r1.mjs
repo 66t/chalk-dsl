@@ -101,13 +101,13 @@ const cases = {
   },
   battle: {
     system: 'examples/battle/system.chalk', content: 'examples/battle/content.chalkc',
-    pack: 'battle', summary: { tables: { static: 3, save: 2 }, rules: 5, ruleRelations: 3, constraints: 1, operations: 1, commands: 1, strata: 1 },
+    pack: 'battle', summary: { tables: { static: 3, save: 2 }, rules: 7, ruleRelations: 5, constraints: 1, operations: 3, commands: 3, strata: 2 },
     command: 'use_skill', args: { battle: 1, actor: 1, target: 2, skill: 2 },
     saveTables: ['BattleState', 'PlayerCharacter'],
   },
   quest: {
     system: 'examples/quest/system.chalk', content: 'examples/quest/content.chalkc',
-    pack: 'quest', summary: { tables: { static: 3, save: 4 }, rules: 5, ruleRelations: 5, constraints: 3, operations: 2, commands: 2, strata: 2 },
+    pack: 'quest', summary: { tables: { static: 4, save: 4 }, rules: 6, ruleRelations: 6, constraints: 3, operations: 2, commands: 2, strata: 2 },
     command: 'accept_quest', args: { player: 1, quest: 1 },
     saveTables: ['Inventory', 'Player', 'PlayerProgress', 'PlayerQuest'],
   },

@@ -17,6 +17,12 @@ TABLE QuestRequirement {
     KEY (quest_id, item_id)
 }
 
+TABLE QuestPrereq {
+    quest_id  Int
+    prereq_id Int
+    KEY (quest_id, prereq_id)
+}
+
 TABLE Item {
     id    Int PRIMARY KEY
     name  String
@@ -57,11 +63,18 @@ RULE QuestNotStarted(player, quest) {
     NOT EXISTS PlayerQuest(player, quest, _, _)
 }
 
+RULE PrereqMissing(player, quest, prereq) {
+    Player(player, _, _)
+    QuestPrereq(quest, prereq)
+    NOT EXISTS PlayerQuest(player, prereq, "completed", _)
+}
+
 RULE CanAccept(player, quest) {
     Player(player, level, _)
     Quest(quest, _, min_level, _, _, _)
     level >= min_level
     QuestNotStarted(player, quest)
+    NOT EXISTS PrereqMissing(player, quest, _)
 }
 
 RULE RequirementMissing(player, quest, item) {

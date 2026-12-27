@@ -323,12 +323,15 @@ test('three example models load with expected summaries', () => {
   assertEq(modelSummary(buy).commands, 1);
   assertEq(modelSummary(buy).operations, 1);
   assertEq(modelSummary(buy).constraints, 2);
-  assertEq(modelSummary(battle).rules, 5);
-  assertEq(modelSummary(battle).ruleRelations, 3);
+  assertEq(modelSummary(battle).rules, 7);
+  assertEq(modelSummary(battle).ruleRelations, 5);
   assertEq(modelSummary(battle).constraints, 1);
-  assertEq(modelSummary(battle).operations, 1);
-  assertEq(modelSummary(battle).commands, 1);
-  assertEq(modelSummary(quest).ruleRelations, 5);
+  assertEq(modelSummary(battle).operations, 3);
+  assertEq(modelSummary(battle).commands, 3);
+  assertEq(modelSummary(battle).strata, 2);
+  assertEq(modelSummary(quest).tables, { static: 4, save: 4 });
+  assertEq(modelSummary(quest).rules, 6);
+  assertEq(modelSummary(quest).ruleRelations, 6);
   assertEq(modelSummary(quest).strata, 2);
   assertEq(modelSummary(quest).constraints, 3);
   assertEq(modelSummary(quest).operations, 2);
@@ -708,6 +711,102 @@ PlayerProgress: ;
   assertEq(raw.actionLog.length, 1);
   assertEq(raw.revision, 1);
   closeWs(host, ws);
+});
+
+// R5-1：三案例扩展（battle 消耗 MP / 击杀收尾；quest 前置任务 / 等级门槛）
+function openCase(host, caseName, contentFile, extra = {}) {
+  return hostOk(host.invoke('workspace.open', Object.assign({
+    systemPaths: [`examples/${caseName}/system.chalk`],
+    contentPaths: [`examples/${caseName}/${contentFile}`],
+  }, extra)));
+}
+
+test('R5-1: battle fireball mp cost; kill -> advance_turn -> finish_battle (no built-in PHASE)', () => {
+  const host = newHost();
+  const wsMp = openCase(host, 'battle', 'content-mp.chalkc').data.workspaceId;
+  const fb = hostOk(execute(host, wsMp, 'use_skill', { battle: 1, actor: 1, target: 2, skill: 1 }, 0, 'r5-b-mp'));
+  assertEq(fb.revision, 1);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: wsMp, name: 'PlayerCharacter' })).data.rows,
+    [[1, 1, 0, 100, 20], [1, 2, 1, 7, 0]]);
+  closeWs(host, wsMp);
+
+  const ws = openCase(host, 'battle', 'content-finish.chalkc').data.workspaceId;
+  const un0 = execute(host, ws, 'finish_battle', { battle: 1 }, 0, 'r5-b-f0');
+  assertEq(un0.kind, 'unavailable');
+  assertEq(un0.revision, 0);
+  const kill = hostOk(execute(host, ws, 'use_skill', { battle: 1, actor: 1, target: 2, skill: 2 }, 0, 'r5-b-kill'));
+  assertEq(kill.revision, 1);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'BattleState' })).data.rows, [[1, 2, 'ACTION', 1, 2]]);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'PlayerCharacter' })).data.rows,
+    [[1, 1, 0, 100, 30], [1, 2, 1, 0, 0]]);
+  assertEq(query(host, ws, 'SELECT battle, active_side FROM EnemyAlive').data.rows, [[1, 1]]);
+  // 阵亡者即使轮到行动也不可用（CanUseSkill 的 actor_hp > 0）
+  const unDead = execute(host, ws, 'use_skill', { battle: 1, actor: 2, target: 1, skill: 2 }, 1, 'r5-b-dead');
+  assertEq(unDead.kind, 'unavailable');
+  assert(unDead.data.failedGoal && unDead.data.failedGoal.includes('CanUseSkill'), `failedGoal=${unDead.data.failedGoal}`);
+  assertEq(unDead.revision, 1);
+  const un1 = execute(host, ws, 'finish_battle', { battle: 1 }, 1, 'r5-b-f1');
+  assertEq(un1.kind, 'unavailable');
+  assert(un1.data.failedGoal && un1.data.failedGoal.includes('BattleOver'), `failedGoal=${un1.data.failedGoal}`);
+  assertEq(un1.revision, 1);
+  const adv = hostOk(execute(host, ws, 'advance_turn', { battle: 1 }, 1, 'r5-b-adv'));
+  assertEq(adv.revision, 2);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'BattleState' })).data.rows, [[1, 3, 'ACTION', 0, 1]]);
+  assertEq(query(host, ws, 'SELECT battle, active_side FROM BattleOver').data.rows, [[1, 0]]);
+  const fin = hostOk(execute(host, ws, 'finish_battle', { battle: 1 }, 2, 'r5-b-fin'));
+  assertEq(fin.revision, 3);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'BattleState' })).data.rows, [[1, 4, 'FINISHED', 0, 1]]);
+  assertEq(query(host, ws, 'SELECT battle, active_side FROM BattleOver').data.rows, []);
+  const savePath = tmpPath('r5-battle-finish.save.json');
+  hostOk(host.invoke('save.save', { workspaceId: ws, expectedRevision: 3, requestId: 'r5-b-save', savePath }));
+  const rp = hostOk(host.invoke('save.replay', { workspaceId: ws, savePath }));
+  assertEq(rp.data.steps, 3);
+  assertEq(rp.data.revision, 3);
+  closeWs(host, ws);
+});
+
+test('R5-1: quest prereq gate unlock and level gate', () => {
+  const host = newHost();
+  const ws = openCase(host, 'quest', 'content-prereq.chalkc').data.workspaceId;
+  assertEq(query(host, ws, 'SELECT player, quest FROM CanAccept ORDER BY quest').data.rows, [[1, 2]]);
+  assertEq(query(host, ws, 'SELECT player, quest, prereq FROM PrereqMissing').data.rows, [[1, 1, 2]]);
+  const blocked = execute(host, ws, 'accept_quest', { player: 1, quest: 1 }, 0, 'r5-q-1');
+  assertEq(blocked.kind, 'unavailable');
+  assertEq(blocked.revision, 0);
+  hostOk(execute(host, ws, 'accept_quest', { player: 1, quest: 2 }, 0, 'r5-q-2'));
+  const comp2 = hostOk(execute(host, ws, 'complete_quest', { player: 1, quest: 2 }, 1, 'r5-q-3'));
+  assertEq(comp2.revision, 2);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'Player' })).data.rows, [[1, 1, 70]]);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'Inventory' })).data.rows, [[1, 1, 1], [1, 3, 1]]);
+  assertEq(query(host, ws, 'SELECT player, quest FROM CanAccept ORDER BY quest').data.rows, [[1, 1]]);
+  assertEq(query(host, ws, 'SELECT player, quest, prereq FROM PrereqMissing').data.rows, []);
+  hostOk(execute(host, ws, 'accept_quest', { player: 1, quest: 1 }, 2, 'r5-q-4'));
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: ws, name: 'PlayerQuest' })).data.rows,
+    [[1, 1, 'accepted', 0], [1, 2, 'completed', 1]]);
+  closeWs(host, ws);
+
+  const low = `CONTENT PACK "quest" VERSION 1;
+Item: (1, "Potion", 10), (2, "Sword", 100);
+Quest: (1, "Veteran", 2, 50, 2, 1);
+QuestRequirement: (1, 1, 1);
+QuestPrereq: ;
+Player: (1, 1, 50);
+Inventory: (1, 1, 1);
+PlayerQuest: ;
+PlayerProgress: ;
+`;
+  const lp = writeTmp('r5-quest-lowlevel.chalkc', low);
+  const wl = hostOk(host.invoke('workspace.open', {
+    systemPaths: ['examples/quest/system.chalk'], contentPaths: [lp],
+  })).data.workspaceId;
+  assertEq(query(host, wl, 'SELECT player, quest FROM CanAccept').data.rows, []);
+  assertEq(query(host, wl, 'SELECT player, quest, prereq FROM PrereqMissing').data.rows, []);
+  const lowRes = execute(host, wl, 'accept_quest', { player: 1, quest: 1 }, 0, 'r5-q-low');
+  assertEq(lowRes.kind, 'unavailable');
+  assert(lowRes.data.failedGoal && lowRes.data.failedGoal.includes('CanAccept'), `failedGoal=${lowRes.data.failedGoal}`);
+  assertEq(lowRes.revision, 0);
+  assertEq(hostOk(host.invoke('table.read', { workspaceId: wl, name: 'PlayerQuest' })).data.rows, []);
+  closeWs(host, wl);
 });
 
 // ============================================================================
