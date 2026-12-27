@@ -12,6 +12,16 @@
 |---|---|---|
 | [manual/index.html](manual/index.html) | **新增（2026-12-27）** | 面向使用者的单页网页教程（W3C 技术报告版式：顶栏、侧栏全文目录、状态框、注释/警告框、表格与代码高亮、移动端抽屉目录；单文件零外部资源）：14 章覆盖快速开始、语言核心（类型/表/规则/约束/操作）、查询与视图、模块与模板、工作区/存档/重放/迁移、四个入口（CLI/Workbench/MCP/Host API）、错误诊断、酒馆悬赏完整实战、LIM-01…LIM-12 边界与语法速查；示例取自仓库并经实跑核对 |
 
+## 技术纪录片（20 分钟教学视频）
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [../video/chalk-documentary-1080p.mp4](../video/chalk-documentary-1080p.mp4) | **成片（2026-12-27）** | 《重新思考游戏开发：一种面向游戏规则的声明式语言》；20:00、1920×1080、30 FPS、H.264 High/yuv420p + AAC 48 kHz 立体声、141.7 MB；78 个动态分镜 + 中文普通话旁白 + 中文字幕（[SRT](../video/chalk-documentary.srt)），以 `examples/battle` 实跑为主线，严格区分「语言 / 解释器 / 运行时」三层与已实现/未实现能力 |
+| [VIDEO-RESEARCH.md](VIDEO-RESEARCH.md) | **研究报告** | 源码调查：目录与规模、DSL 语法与语义、Parser/Sema/Interpreter/Runtime 实际流程、7 套真实执行案例、Workbench/MCP/CLI 工具面、与经典编译器架构的差异及未实现功能 |
+| [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md) | **20 分钟解说词** | 78 段旁白、章节目标、时间码、术语与画面依据；`video/script.js` 为唯一事实源 |
+| [VIDEO-STORYBOARD.md](VIDEO-STORYBOARD.md) | **完整分镜表** | 逐镜头时间码 / 旁白 / 屏幕内容 / 动效与状态起止 / 源码或实跑依据 |
+| `video/`（工程源码） | **可复现工程** | `script.js`（分镜与旁白）、`kit.js` + `scenes/*.js`（78 个 Canvas 动态图形）、`build.js`（分段并发渲染 + ffmpeg 混流）、`tts.py`（edge-tts）、`audio_mix.py`（程序化配乐）、`export-docs.js`（导出解说词/分镜表）；`video/build/` 与 `video/*.mp4` 为本地生成物，按 `.gitignore` 不入库 |
+
 ## 需求输入
 
 | 文档 | 说明 |

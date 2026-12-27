@@ -28,3 +28,9 @@ tests/book/.tmp-*/
 
 # R5-5 Workbench 打包输出（生成物）
 dist/
+
+# 视频生成物（体积大，可由 video/build.js / tts.py / export-docs.js 重建）
+video/node_modules/
+video/build/
+video/audio/
+video/*.mp4
