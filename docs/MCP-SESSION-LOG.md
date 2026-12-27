@@ -1,0 +1,182 @@
+# CHALK MCP 联调日志（R5-6 / A18）
+
+> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md` LIM-09。
+> 接入说明：[MCP-INTEGRATION.md](MCP-INTEGRATION.md)。
+> 本文件 §1–§4 为 **2026-12-27 真实 stdio 子进程会话**的实测记录（非手写示意）；§5 如实记录真实第三方 AI 客户端的尝试结果与边界。
+
+## 1. 概览
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-12-27 |
+| 环境 | Windows 10.0.19045；Node.js v24.18.0 |
+| 被测进程 | `node src/mcp/server.js`（子进程真实拉起，stdio 帧逐行收发，非进程内函数调用） |
+| 夹具 | 复制 `examples/buy-item/`（`system.chalk` + `content.chalkc`）到 `tests/.tmp-mcp-r5-<pid>/ws/`（`CHALK_ROOT` 指向该目录），临时目录运行后删除 |
+| 驱动 | 一次性 Node 驱动 `tests/.tmp-mcp-session.js`（记录逐帧响应，运行后已删除、不入库）；仓库内自动化套件仍为 `tests/mcp/run.js`（33 项） |
+| 会话 A | 默认只读：`CHALK_ROOT=<ws> node src/mcp/server.js` — 17 个请求帧，退出码 0 |
+| 会话 B | 写模式：`CHALK_ROOT=<ws> node src/mcp/server.js --enable-write` — 13 个请求帧 + 审计 9 行，退出码 0 |
+| 结论 | 协议发现 / 只读闭环 / 写审批（未声明能力拒绝、拒绝确认、确认执行、防重放、过期 revision）/ 安全负例 **全部通过**；**真实第三方 AI 客户端联调未完成**（原因与证据见 §5，按 LIM-09 登记） |
+
+两个会话的 stderr 启动行：
+
+```
+[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=<...>\tests\.tmp-mcp-r5-<pid>\ws allowWrite=false tools=9 audit=off
+[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=<...>\tests\.tmp-mcp-r5-<pid>\ws allowWrite=true tools=13 audit=.chalk-audit/mcp-audit.jsonl
+```
+
+> 下方帧为真实响应的**节选**：省去重复的 `content[0].text`（与 `structuredContent` 等价的 JSON 文本）、超长 `requestState` 签名与部分资源枚举；`…` 表示省略。时间/requestState/nonce 每次运行都会变化，其余字段可复现。
+
+## 2. 会话 A：默认只读
+
+请求 `_meta` 固定为 `{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"r5-6-session-driver","version":"1.0.0"}}`（下文简写 `_meta`）。
+
+| # | 帧 | 请求 | 结果摘要 |
+|---|---|---|---|
+| 1 | `server/discover` | id=1 | `protocolVersion=2026-07-28`，`serverInfo={chalk-mcp,1.0.0}`，`capabilities={tools:{listChanged:false},resources:{subscribe:false,listChanged:false}}` |
+| 2 | `tools/list` | id=2 | 恰好 9 个只读工具，无写工具 |
+| 3 | `initialize`（兼容性探测） | id=3 | `-32601 Method not found`（`E_MCP_UNKNOWN_METHOD`） |
+| 4 | `tools/list` + 版本 `2025-06-18` | id=4 | `-32602 UnsupportedProtocolVersionError`（`expected 2026-07-28, got 2025-06-18`） |
+| 5 | `chalk_open` | id=5 | `ws_1` / `inst_1` / revision 0，系统 1.0 / 语言 0.9-r1，内容包 buy-item v1 |
+| 6 | `chalk_validate` | id=6 | `valid=true`，静态表 1、存档表 2、规则 1、约束 2、操作 1、命令 1 |
+| 7 | `chalk_list_objects`（`kinds=[table,save-table,operation,command]`） | id=7 | 5 个对象（Item / Player / Inventory / BuyItem / buy），`total=5` |
+| 8 | `chalk_describe_object`（operation `BuyItem`） | id=8 | 参数 `player/item/quantity:Int`、`requiresRefs=[price,gold]`、效果 `set Player` + `add Inventory`、位置 `system.chalk:36:1` |
+| 9 | `chalk_query`（Player 汇总） | id=9 | 列 `id:Int,gold:Int`，行 `[[1,50]]`，`rowCount=1`，`total=1`，`revision=0` |
+| 10 | `chalk_dry_run` buy(1,1,**6**) | id=10 | `ok=false`，`code=UNAVAILABLE`，`failedStage=requires`，`failedGoal="gold >= (price * quantity)"`，`revision=0` |
+| 11 | `chalk_dry_run` buy(1,1,**2**) | id=11 | `ok=true`，`available=true`，`bindings={gold:50,price:10}`，`wouldDrawRng=false`，`revision=0` |
+| 12 | `chalk_impact`（Player） | id=12 | `affectedOperations=[BuyItem]`、`affectedCommands=[buy]`、`affectedConstraints=[NonNegativeGold]`，`revision=0` |
+| 13 | `resources/list` | id=13 | 11 个资源：`summary`、`objects`、8 个 `object/{kind}/{name}`、`source/main` |
+| 14 | `resources/read` `summary` | id=14 | `contents[0]` JSON 文本（`workspaceId/revision/systemFile/contentFile/modules/summary/contentTrust:"untrusted-data"`） |
+| 15 | `resources/read` 路径穿越 `source/..%2F..%2Fetc%2Fpasswd` | id=15 | `-32602 E_MCP_RESOURCE_NOT_FOUND`（`reason="未知模块: ../../etc/passwd"`） |
+| 16 | `tools/call execute_command`（只读模式） | id=16 | `-32602 Unknown tool: execute_command`（`E_MCP_UNKNOWN_TOOL`） |
+| 17 | `chalk_workspace_list` | id=17 | `ws_1` 仍 revision 0（只读过程 revision 未变化） |
+
+关键帧原文（节选）：
+
+```json
+// #1 server/discover（id=1）
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","protocolVersion":"2026-07-28","serverInfo":{"name":"chalk-mcp","version":"1.0.0"},"capabilities":{"tools":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false}}}}
+
+// #2 tools/list（id=2，仅列名）
+["chalk_validate","chalk_open","chalk_list_objects","chalk_describe_object","chalk_read_table","chalk_query","chalk_dry_run","chalk_impact","chalk_workspace_list"]
+
+// #3 initialize（id=3）
+{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found: initialize","data":{"code":"E_MCP_UNKNOWN_METHOD","method":"initialize"}}}
+
+// #4 版本不匹配（id=4）
+{"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"UnsupportedProtocolVersionError: expected 2026-07-28, got 2025-06-18","data":{"expected":"2026-07-28","got":"2025-06-18"}}}
+
+// #10 dry_run 不可用（id=10，structuredContent 节选）
+{"ok":false,"kind":"unavailable","code":"UNAVAILABLE","message":"前置条件不满足","data":{"available":false,"status":"unavailable","failedStage":"requires","failedGoal":"gold >= (price * quantity)","wouldDrawRng":false},"revision":0,"workspaceId":"ws_1","phase":"command","apiVersion":"1.0","tool":"chalk_dry_run","contentTrust":"untrusted-data"}
+
+// #15 资源路径穿越（id=15）
+{"jsonrpc":"2.0","id":15,"error":{"code":-32602,"message":"Resource not found: chalk://workspace/ws_1/source/..%2F..%2Fetc%2Fpasswd","data":{"code":"E_MCP_RESOURCE_NOT_FOUND","uri":"chalk://workspace/ws_1/source/..%2F..%2Fetc%2Fpasswd","reason":"未知模块: ../../etc/passwd","hostCode":"E_ARG_TYPE"}}}
+
+// #16 只读模式调用写工具（id=16）
+{"jsonrpc":"2.0","id":16,"error":{"code":-32602,"message":"Unknown tool: execute_command","data":{"code":"E_MCP_UNKNOWN_TOOL","tool":"execute_command"}}}
+```
+
+## 3. 会话 B：`--enable-write` 受控写
+
+启动 `node src/mcp/server.js --enable-write`，`_meta` 带 `clientCapabilities:{"elicitation":{"form":{}}}`（除“未声明能力”一帧用空能力）。
+
+| # | 帧 | 关键参数 | 结果摘要 |
+|---|---|---|---|
+| 1 | `tools/list` | — | 13 个工具：9 只读 + `execute_command` / `save_snapshot` / `load_save` / `migrate_save` |
+| 2 | `chalk_open` | `newInstance:true` | 新实例 `ws_1`，revision 0 |
+| 3 | `execute_command` | 能力未声明 elicitation | `E_APPROVAL_REQUIRED`（`client_capability_missing`），未执行，审计 `approval_rejected` |
+| 4 | `execute_command` 首调 | buy(1,1,2)、`expectedRevision:0`、`requestId:"r5-6-buy-1"` | `resultType:"input_required"`，`elicitation/create`（`requestId:"elicit_26b7ecbcc791"`）+ 签名 `requestState`；revision 仍 0 |
+| 5 | 同参重试 | `decision:"decline"` | `E_APPROVAL_REQUIRED`（`reason:"declined"`），未执行，nonce 已消费 |
+| 6 | `execute_command` 首调（新确认） | 同参 | 新的 `input_required`（`elicit_5cdf69830a29`、新 `requestState`） |
+| 7 | 同参重试 | `decision:"accept"` | `ok=true`，`status:"committed"`，`revision 0 → 1`，diff：Inventory `added [[1,1,2]]`、Player `changed key [1] gold 50 → 30`，`rngDraws=[]`，`approvalId:"edbea64350560685"` |
+| 8 | 重放 #7 的 `requestState` | 同上 | `E_APPROVAL_REQUIRED`（`reason:"nonce_used"`），未再执行，revision 仍 1 |
+| 9 | `execute_command` 新 `requestId:"r5-6-buy-stale"` | `expectedRevision:0`（已过期） | `E_STALE_REVISION`（`expectedRevision:0, currentRevision:1`），不发放 `requestState`，审计 `denied` |
+| 10 | `chalk_query` Player | — | `[[1,30]]`，revision 1 |
+| 11 | `chalk_query` Inventory | — | `[[1,1,2]]`，revision 1 |
+| 12 | `save_snapshot` 首调 | `savePath:"saves/mcp-session.save.json"`、`expectedRevision:1`、`requestId:"r5-6-save-1"` | `input_required`（`elicit_5336d7e28c2b`，“Confirm write: SAVE SNAPSHOT … overwrite=no”） |
+| 13 | `save_snapshot` 重试 | `decision:"accept"` | `ok=true`，`saveId/savePath:"saves/mcp-session.save.json"`，`checksum:"fnv1a:189d41c4"`，`revision:1`，`formatVersion:1`；磁盘出现 `saves/mcp-session.save.json` |
+
+关键帧原文（节选）：
+
+```json
+// #3 客户端未声明 elicitation（structuredContent 节选）
+{"ok":false,"kind":"error","code":"E_APPROVAL_REQUIRED","message":"写工具需要客户端声明 elicitation 能力，当前客户端未声明，写操作未执行","data":{"reason":"client_capability_missing","tool":"execute_command"},"revision":0,"workspaceId":"ws_1","phase":"mcp","tool":"execute_command","contentTrust":"untrusted-data"}
+
+// #4 首调 → input_required（result 节选，requestState 已截断）
+{"jsonrpc":"2.0","id":4,"result":{"resultType":"input_required","inputRequests":[{"type":"elicitation/create","requestId":"elicit_26b7ecbcc791","mode":"form","message":"Confirm write: COMMAND buy at revision 0 (command=buy args={item=1, player=1, quantity=2}). dry-run available (operation=BuyItem, wouldDrawRng=false); state changes atomically only after approval.","requestedSchema":{"type":"object","properties":{"decision":{"type":"string","enum":["accept","decline"]}},"required":["decision"]}}],"requestState":"v1.<base64url payload>.<HMAC-SHA256 签名…>"}}
+
+// #5 decline 重试（structuredContent 节选）
+{"ok":false,"kind":"error","code":"E_APPROVAL_REQUIRED","message":"写操作未获用户确认: declined（写操作未执行）","data":{"reason":"declined","tool":"execute_command"},"revision":0,"workspaceId":"ws_1","phase":"mcp","tool":"execute_command","contentTrust":"untrusted-data"}
+
+// #7 accept 重试 → 执行（structuredContent 节选）
+{"ok":true,"kind":null,"code":null,"message":null,"data":{"result":{"status":"committed","diff":[{"table":"Inventory","added":[[1,1,2]],"removed":[],"changed":[]},{"table":"Player","added":[],"removed":[],"changed":[{"key":[1],"before":[1,1,50],"after":[1,1,30],"changes":[{"column":"gold","before":50,"after":30}]}]}],"rngDraws":[],"requestId":"r5-6-buy-1","command":"buy","operation":"BuyItem","revisionBefore":0,"revisionAfter":1},"approvalId":"edbea64350560685"},"revision":1,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0","tool":"execute_command","contentTrust":"untrusted-data","approvalId":"edbea64350560685"}
+
+// #8 重放同一 requestState（structuredContent 节选）
+{"ok":false,"kind":"error","code":"E_APPROVAL_REQUIRED","message":"写操作确认校验失败: nonce_used（写操作未执行）","data":{"reason":"nonce_used","tool":"execute_command"},"revision":1,"workspaceId":"ws_1","phase":"mcp","tool":"execute_command","contentTrust":"untrusted-data"}
+
+// #9 过期 expectedRevision（structuredContent 节选）
+{"ok":false,"kind":"error","code":"E_STALE_REVISION","message":"expectedRevision=0，当前 revision=1","data":{"expectedRevision":0,"currentRevision":1},"revision":1,"workspaceId":"ws_1","phase":"command","tool":"execute_command","contentTrust":"untrusted-data"}
+
+// #13 save_snapshot accept（structuredContent 节选）
+{"ok":true,"kind":null,"code":null,"message":null,"data":{"saveId":"saves/mcp-session.save.json","savePath":"saves/mcp-session.save.json","checksum":"fnv1a:189d41c4","revision":1,"formatVersion":1,"approvalId":"c75a526bf29fec56"},"revision":1,"workspaceId":"ws_1","phase":null,"apiVersion":"1.0","tool":"save_snapshot","contentTrust":"untrusted-data","approvalId":"c75a526bf29fec56"}
+```
+
+### 3.1 审计日志（`<ws>/.chalk-audit/mcp-audit.jsonl`，共 9 行）
+
+| # | 时间（UTC） | action | tool | requestId | expectedRevision | revisionBefore→After | ok | code | approvalId |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 03:21:33.993 | `approval_rejected` | execute_command | r5-6-buy-1 | 0 | 0→0 | false | E_APPROVAL_REQUIRED | — |
+| 2 | 03:21:33.995 | `approval_requested` | execute_command | r5-6-buy-1 | 0 | 0→0 | null | — | — |
+| 3 | 03:21:33.996 | `declined` | execute_command | r5-6-buy-1 | 0 | 0→0 | false | E_APPROVAL_REQUIRED | `57a68022547d1738` |
+| 4 | 03:21:33.997 | `approval_requested` | execute_command | r5-6-buy-1 | 0 | 0→0 | null | — | — |
+| 5 | 03:21:33.999 | `executed` | execute_command | r5-6-buy-1 | 0 | 0→1 | true | — | `edbea64350560685` |
+| 6 | 03:21:34.000 | `approval_rejected` | execute_command | r5-6-buy-1 | 0 | 1→1 | false | E_APPROVAL_REQUIRED | `edbea64350560685`（nonce_used） |
+| 7 | 03:21:34.001 | `denied` | execute_command | r5-6-buy-stale | 0 | 1→1 | false | E_STALE_REVISION | — |
+| 8 | 03:21:34.004 | `approval_requested` | save_snapshot | r5-6-save-1 | 1 | 1→1 | null | — | — |
+| 9 | 03:21:34.006 | `executed` | save_snapshot | r5-6-save-1 | 1 | 1→1 | true | — | `c75a526bf29fec56` |
+
+审计行完整字段示例（第 5 行）：
+
+```json
+{"time":"2026-12-27T03:21:33.999Z","action":"executed","tool":"execute_command","hostMethod":"command.execute","workspaceId":"ws_1","requestId":"r5-6-buy-1","expectedRevision":0,"revisionBefore":0,"revisionAfter":1,"argsDigest":"sha256:a87da3152cc8daa377d6dba200ffeca545a2a2fae2b6a11238207a1555e83ca3","nonceDigest":"edbea64350560685e95a992572ae8fe97cfa33063d60df2507b75959ecb53b5a","approvalId":"edbea64350560685","ok":true,"kind":null,"code":null}
+```
+
+## 4. §6.7 验收场景对照
+
+| §6.7 场景 | 证据 | 结论 |
+|---|---|---|
+| 1 握手与发现：协议握手；工具/资源/提示词 schema | `server/discover`、`tools/list`（9/13 工具，含 `inputSchema` 与 `additionalProperties:false`）、`resources/list`（11 资源）；2026-07-28 无状态协议无 `initialize`/提示词概念（`initialize` → `-32601`，版本不符 → `-32602`） | 通过（按 2026-07-28 协议面） |
+| 2 只读闭环：list_objects → describe → validate → query → dry_run → impact，revision 不变、无写工具 | 会话 A #5–#12、#17：全程 revision 0；`execute_command` 在只读模式 `E_MCP_UNKNOWN_TOOL`；dry-run 不可用 `gold >= (price * quantity)` 与可用绑定 `{gold:50,price:10}` 均与 Host 一致 | 通过 |
+| 3 写审批：默认不可用；开启后逐次确认；未确认不执行；确认后返回 diff/随机/新 revision；`requestId` 重放 | 会话 B：能力缺失拒绝、`input_required`、`decline` 未执行、`accept` 后 `committed` + diff + revision 0→1、重放 `nonce_used`、过期 `E_STALE_REVISION`、审计 9 行 | 通过（协议/安全面；真实客户端面见 §5） |
+| 4 安全：越界路径、未开放工具（shell/fs/network）、超大结果、恶意文件内容指令 | 路径穿越 → `E_MCP_RESOURCE_NOT_FOUND`；只读模式写工具 → `E_MCP_UNKNOWN_TOOL`；无 shell/fs/network 工具；超大结果/行/调用/求值上限由 `tests/mcp/run.js` 覆盖（`E_MCP_RESULT_TOO_LARGE`/`E_MCP_LIMIT_EXCEEDED`）；提示注入标注 `E_MCP_UNTRUSTED_CONTENT` 由 `tests/mcp/run.js` 覆盖 | 通过（自动化套件 + 本轮负例） |
+| 5 真实客户端：≥1 个真实 AI 客户端完成「只读排查 → 草案 → 确认执行」并留日志 | **未完成**（§5） | 未完成 → LIM-09 登记 |
+
+`node tests/mcp/run.js` 复跑：`MCP-TESTS total=33 passed=33 failed=0`（含 R3 只读 22 项与 R4-9 受控写 W01–W11；见 `docs/phase-reports/R4.md` 与 R5-4 全量回归）。
+
+## 5. 真实第三方 AI 客户端：尝试记录与诚实边界
+
+**结论：本轮未取得真实第三方 AI 客户端联调日志，不伪造。** 具体事实：
+
+1. **客户端可得性检查（2026-12-27，本机）**：`which claude codex cursor cline windsurf` 均无结果；`%LOCALAPPDATA%\Programs` 未见 Claude Desktop / Cursor；VS Code 已安装扩展列表中无 MCP 客户端扩展（仅主题/工具类扩展）；本机装有 Trae CN，但未发现已配置、已登录且可交互驱动 MCP 的工具/模型会话，未修改其配置。
+2. **协议兼容性事实**（本轮实测，见 §2 #3/#4）：CHALK MCP 按 ADR-0013 冻结为 **2026-07-28 无状态协议**，不实现 `initialize`（`-32601`），且写审批依赖 MRTR `input_required` + `elicitation/create` 与客户端 `clientCapabilities.elicitation` 声明。主流桌面/CLI 客户端当前按 `initialize` 握手与 2024-11-05/2025-06-18 等版本发起会话，**在协议层即无法完成握手**；即使强行接入，也无法完成 elicit 确认回路。
+3. **因此 A18 的“真实客户端”一项按 LIM-09 如实登记为已知限制**：本轮以「真实 stdio 子进程 + 逐行 JSON-RPC 文本帧」的独立驱动（非进程内调用）覆盖协议/工具/审批/审计/负例全链路，并保留可复现记录；真实客户端联调所需的协议适配（如 `initialize` 兼容层/双协议）属于新需求，R5 功能冻结，登记至 `docs/phase-reports/R6.md`（v1.1 backlog），不在 R5 修改协议。
+4. **后续补测方法**（具备兼容客户端时，可直接套用）：
+   - 启动 `CHALK_ROOT=<ws> node src/mcp/server.js --enable-write`，在客户端配置 `mcpServers.chalk`（见 [MCP-INTEGRATION.md](MCP-INTEGRATION.md) §8）；
+   - 记录：①客户端/版本/协议版本；②`server/discover` 与 `tools/list` 响应；③只读排查帧（open/query/dry_run）；④AI 给出的修改草案文本；⑤`input_required` 与用户点击确认的截图/帧；⑥`executed` 结果与 `<ws>/.chalk-audit/mcp-audit.jsonl` 对应行；⑦若握手失败，保存客户端报错原文并追加到本节。
+
+## 6. 复现方式
+
+```bash
+# 1) 准备夹具（复制示例即可，勿在原示例目录写入）
+cp -r examples/buy-item /tmp/chalk-mcp-ws
+
+# 2) 只读会话（手工逐行输入 JSON 帧，示例帧见 MCP-INTEGRATION.md §9）
+CHALK_ROOT=/tmp/chalk-mcp-ws node src/mcp/server.js
+
+# 3) 写模式会话（同目录；审计写到 /tmp/chalk-mcp-ws/.chalk-audit/mcp-audit.jsonl）
+CHALK_ROOT=/tmp/chalk-mcp-ws node src/mcp/server.js --enable-write
+
+# 4) 自动化协议/安全/审批套件
+node tests/mcp/run.js     # 期望 MCP-TESTS total=33 passed=33 failed=0
+```
+
+> 本轮一次性驱动脚本 `tests/.tmp-mcp-session.js` 与临时夹具 `tests/.tmp-mcp-r5-<pid>/` 已按仓库清理规则删除，不随仓库发布；日志中的请求/响应帧、审计行与文件状态为删除前实测留存。

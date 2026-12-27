@@ -115,7 +115,7 @@
 
 ## R5 产出（进行中，2026-12-27）
 
-> 阶段目标：三端验收、打包与 v1.0 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-5 已完成，详见 [phase-reports/R5.md](phase-reports/R5.md)。
+> 阶段目标：三端验收、打包与 v1.0 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-6 已完成，详见 [phase-reports/R5.md](phase-reports/R5.md)。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
@@ -126,7 +126,9 @@
 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) | **Workbench 用户手册 v1.0（R5-5）** | 启动/打包（D11=B 本地 Web，零构建；源码启动 + 打包目录 + `MANIFEST.json`/启动脚本）、只读/可写模式与安全边界、界面导览、§6.6 七步旅程操作（buy-item 示例）、错误排查、已知限制 |
 | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | **§6.6 手测记录 + 模板（R5-5）** | 真实 Chrome（headless=new + CDP）七步旅程 26/26 通过 + 8 张截图 [screenshots/workbench-v1.0/](screenshots/workbench-v1.0/)；E2E 复跑与打包冒烟记录；可复用空白手测模板 |
 | [scripts/package-workbench.js](../scripts/package-workbench.js) | **Workbench 打包（R5-5）** | 复制最小运行集 + `bin/` 启动脚本 + `MANIFEST.json`（逐文件 sha256）并做真实启动冒烟：`PACK PASS files=53 bytes=643269` + `PACK SMOKE mode=readonly`（`dist/` 为生成物不入库） |
-| [phase-reports/R5.md](phase-reports/R5.md) | 进行中 | R5 WBS 与状态、三案例/跨类型/规范 v1.0/黄金集与全量回归/Workbench 打包与手测证据、已知限制与偏差登记 |
+| [MCP-INTEGRATION.md](MCP-INTEGRATION.md) | **MCP 接入说明（R5-6）** | 2026-07-28 无状态协议面、环境变量表、9 只读 + 4 写工具清单与结果信封、资源、MRTR/`elicitation` 逐次确认与审计、安全与限额、第三方客户端配置形态与兼容性限制、排查表 |
+| [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) | **MCP 联调日志（R5-6）** | 真实 stdio 子进程两段会话（默认只读 17 帧 / `--enable-write` 13 帧 + 审计 9 行）逐帧实测；§6.7 场景对照；真实第三方 AI 客户端**未完成**的尝试记录与 LIM-09 登记 |
+| [phase-reports/R5.md](phase-reports/R5.md) | 进行中 | R5 WBS 与状态、三案例/跨类型/规范 v1.0/黄金集与全量回归/Workbench 打包与手测/MCP 接入与联调证据、已知限制与偏差登记 |
 
 ## 归档
 

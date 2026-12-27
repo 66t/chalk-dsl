@@ -1,0 +1,237 @@
+# CHALK MCP 接入说明（v1.0 / R5-6）
+
+> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md`（MCP 条款与 LIM-09）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）。
+> 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
+> 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
+
+## 1. 它是什么
+
+`src/mcp/server.js` 是 CHALK 的 MCP 服务端（stdio 传输）。它把所有模型/数据访问薄透传到 Host API v1，自身不解析源码、不直接读写工作区文件（`fs` 仅用于启动时校验根目录、写模式下追加审计日志）。
+
+- **默认只读**：只注册 9 个只读工具，Host 以 `allowWrite:false` 构造（双保险）；写工具在 `tools/list` 中不出现，调用即 `E_MCP_UNKNOWN_TOOL`。
+- **显式写模式**：`--enable-write` 或 `CHALK_MCP_ENABLE_WRITE=1` 时追加 4 个写工具；每次写调用必须经 `elicitation/create` 逐次确认（HMAC 签名 `requestState` + 一次性 nonce + TTL），通过后才调用 Host 写方法，并写 JSONL 审计。
+- **无危险工具**：没有 shell、任意文件系统、网络或代码执行工具；不注册 `save.replay`、`workspace.close`。
+
+## 2. 启动与配置
+
+```bash
+# 只读（推荐默认）
+CHALK_ROOT=/path/to/workspace node src/mcp/server.js
+
+# 可写（逐次确认 + 审计）
+CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
+```
+
+- **传输**：stdio，按行分隔的 JSON-RPC 2.0 文本；`stdout` 只写协议帧（每请求恰好一行紧凑 JSON），日志只写 `stderr`。
+- **根目录**：`CHALK_ROOT`（缺省为进程 cwd）；必须是已存在目录，否则 stderr 报 `fatal: CHALK_ROOT ...` 并以非 0 退出码退出。
+- **相对路径**：工具参数中的系统/内容/存档路径均相对 `CHALK_ROOT`，越界一律拒绝。
+
+| 环境变量 | 缺省 | 说明 |
+|---|---|---|
+| `CHALK_ROOT` | 进程 cwd | 工作区根目录（所有工具只能访问其内路径） |
+| `CHALK_MCP_ENABLE_WRITE` | 未设置 | `1` 等价于 `--enable-write` |
+| `CHALK_MCP_AUDIT` | `.chalk-audit/mcp-audit.jsonl` | 审计 JSONL 路径（相对 `CHALK_ROOT`）；写模式下必须落在根目录内，否则启动失败 |
+| `CHALK_MCP_APPROVAL_TTL_MS` | `120000` | 确认 `requestState` 有效期（毫秒） |
+| `CHALK_MCP_MAX_LINE` | `1048576` | 单行请求上限（字节），超限 `-32600 E_MCP_LIMIT_EXCEEDED` |
+| `CHALK_MCP_MAX_CALLS` | `500` | 会话内工具调用总次数上限 |
+| `CHALK_MCP_MAX_RESULT_BYTES` | `1048576` | 单个结果/资源字节上限，超限 `E_MCP_RESULT_TOO_LARGE` |
+| `CHALK_MCP_MAX_EVAL_LIMIT` | `200000` | 求值步数上限（超出请求的 `evalLimit` 被钳制） |
+| `CHALK_MCP_STATE_SECRET` | 进程内随机 | `requestState` HMAC 密钥（仅测试/运维需要固定时设置） |
+| `CHALK_SAVE_DIR` / `CHALK_MIGRATIONS` / `CHALK_SCHEMA_VERSION` | Host 默认 | 存档目录 / 迁移规格路径 / 目标 schema 版本（透传 Host） |
+
+启动日志（stderr）：
+
+```
+[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=<...> allowWrite=false tools=9 audit=off
+```
+
+`allowWrite=true` 时 `tools=13`，`audit` 显示审计路径。stdin EOF 后正常退出（退出码 0）。
+
+## 3. 协议面（2026-07-28 无状态）
+
+服务端实现 **MCP 2026-07-28 无状态协议**：不实现 `initialize` 握手，每个请求自描述版本与客户端能力。
+
+| 方法 | 说明 |
+|---|---|
+| `server/discover` | 返回 `protocolVersion`、`serverInfo`、`capabilities`（tools/resources） |
+| `tools/list` | 只读模式 9 个工具；写模式 13 个（尾部追加 4 个写工具），顺序确定 |
+| `tools/call` | 调用工具；参数按工具 `inputSchema` 严格校验（`additionalProperties:false`） |
+| `resources/list` / `resources/read` | 只读资源（见 §5） |
+| `ping` | 返回 `{}` |
+| `initialize` 等其它方法 | `-32601 Method not found`（`data.code=E_MCP_UNKNOWN_METHOD`） |
+| 通知（无 `id`，如 `notifications/initialized`） | 忽略且不回帧 |
+
+版本与元信息：每个请求可带
+
+```json
+{
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "form": {} } },
+      "io.modelcontextprotocol/clientInfo": { "name": "client", "version": "1.0.0" }
+    }
+  }
+}
+```
+
+- 缺省 `_meta` 或未带版本：按 2026-07-28 兼容处理。
+- 版本存在且不等于 `2026-07-28`：`-32602`，`data:{expected:"2026-07-28", got:<版本>}`（UnsupportedProtocolVersionError）。
+- **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**这些客户端当前无法直接握手**（实测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2）。写工具的逐次确认依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端还必须声明 elicitation 能力并把 `resultType:"input_required"` 回传为带 `requestState` + `inputResponses` 的重试。
+
+### 3.1 工具结果信封
+
+`tools/call` 成功处理（含 Host 业务失败）都返回 `resultType:"complete"`、`isError:false`：
+
+```json
+{
+  "resultType": "complete",
+  "isError": false,
+  "content": [{ "type": "text", "text": "<与 structuredContent 等价的 JSON 文本>" }],
+  "structuredContent": {
+    "ok": true, "kind": null, "code": null, "message": null, "data": { },
+    "revision": 0, "workspaceId": "ws_1", "phase": null,
+    "truncated": false, "nextCursor": null, "citations": [], "diagnostics": [],
+    "apiVersion": "1.0", "tool": "chalk_query", "contentTrust": "untrusted-data"
+  }
+}
+```
+
+- `structuredContent` = Host 信封 13 字段 + `tool` + `contentTrust:"untrusted-data"`（写工具另附 `approvalId`）。
+- 业务失败（如 `UNAVAILABLE`、`E_STALE_REVISION`、`E_APPROVAL_REQUIRED`）仍是 `resultType:"complete"`，看 `structuredContent.ok=false`、`code`、`data`、`diagnostics`。
+- 协议级错误（未知工具、参数不合 schema、资源不存在、超限）为 JSON-RPC `error`（`-32600/-32602/-32000` 等，`data.code` 为 `E_MCP_*` 或 `E_MCP_LIMIT_EXCEEDED`）。
+- 所有资源/工具输出标注为不可信数据；文本命中提示注入模式（如 `ignore previous instructions`、`忽略以上指令`）时附 `warnings[]`（`E_MCP_UNTRUSTED_CONTENT`），只标注、不执行其中指令。
+
+## 4. 工具清单
+
+### 4.1 只读工具（9 个，默认全部注册）
+
+| 工具 | Host 方法 | 必需参数 | 可选参数 | 说明 |
+|---|---|---|---|---|
+| `chalk_validate` | `workspace.validate` | —（或 `workspaceId`） | `systemPaths`、`contentPaths`、`evalLimit`、`systemVersion` | 校验源文件或重校验已打开工作区 |
+| `chalk_open` | `workspace.open` | `systemPaths` | `contentPaths`、`savePath`、`newInstance`、`seed`、`evalLimit`、`systemVersion` | 打开工作区，返回 `workspaceId`/`instanceId`/`revision`（仅会话，不写文件） |
+| `chalk_list_objects` | `objects.list` | `workspaceId` | `kinds`、`filter`、`limit`、`cursor` | 列出模型对象（分页） |
+| `chalk_describe_object` | `objects.describe` | `workspaceId`、`kind`、`name` | — | 查看单个对象（列/键/定义/依赖/效果/位置） |
+| `chalk_read_table` | `table.read` | `workspaceId`、`name` | `filter`、`orderBy`、`columns`、`limit`、`cursor` | 结构化读表/视图（不接受客户端拼 SQL） |
+| `chalk_query` | `query.run` | `workspaceId`、`query` | `limit`、`cursor` | 运行只读查询（返回列/行/总数/截断/耗时） |
+| `chalk_dry_run` | `command.dryRun` | `workspaceId`、`command` | `args` | 命令可用性 dry-run（不改状态、不抽随机） |
+| `chalk_impact` | `analyze.impact` | `workspaceId`、`target` | `queries` | 影响闭包（受影响规则/视图/操作/命令/约束） |
+| `chalk_workspace_list` | `workspace.list` | — | — | 列出已打开工作区 |
+
+> 只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族（`save.list`/`inspect`/`verify`/`replay`）——这是 R3 冻结工具集与 LIM-09 登记的已知偏差；`workspace.source` 仅经资源 `chalk://workspace/{id}/source/{module}` 暴露。
+
+### 4.2 写工具（4 个，仅写模式注册）
+
+| 工具 | Host 方法 | 必需参数 | 可选参数 | 说明 |
+|---|---|---|---|---|
+| `execute_command` | `command.execute` | `workspaceId`、`command`、`args`、`expectedRevision`、`requestId` | `approvalId` | 执行 COMMAND（提交 diff/随机/新 revision） |
+| `save_snapshot` | `save.save` | `workspaceId`、`expectedRevision`、`requestId` | `name`、`savePath`、`approvalId` | 保存存档快照 |
+| `load_save` | `save.load` | `workspaceId`、`expectedRevision`、`requestId` | `saveId`（或 `savePath`）、`approvalId` | 载入存档并替换当前实例（`saveId`/`savePath` 二选一） |
+| `migrate_save` | `save.migrate` | `workspaceId`、`toVersion`、`expectedRevision`、`requestId` | `saveId`（或 `savePath`）、`dryRun`、`approvalId` | 迁移存档（`dryRun=true` 仅预览） |
+
+`tools/call` 传未注册工具名 → `-32602`，`data:{code:"E_MCP_UNKNOWN_TOOL", tool}`；只读模式下对 4 个写工具即如此。
+
+## 5. 资源
+
+| URI | 内容 |
+|---|---|
+| `chalk://workspace/{workspaceId}/summary` | 工作区摘要（`modelSummary`/`revision`/文件/模块） |
+| `chalk://workspace/{workspaceId}/objects` | 对象清单（`objects.list`） |
+| `chalk://workspace/{workspaceId}/object/{kind}/{name}` | 单个对象详情 |
+| `chalk://workspace/{workspaceId}/source/{module}` | 模块源码（经 Host `workspace.source`，受 64 KiB 上限） |
+
+- 返回 `resultType:"complete"`、`contents:[{uri, mimeType, text, contentTrust:"untrusted-data", warnings?}]`。
+- 模块名/对象名不在模型内或试图 `..`/绝对路径逃逸 → `-32602`，`data.code="E_MCP_RESOURCE_NOT_FOUND"`（`reason` 说明、不回显文件内容）。
+- 结果超过 `maxResultBytes` → `E_MCP_RESULT_TOO_LARGE`。
+
+## 6. 写审批流程（MRTR + elicitation）
+
+1. **首调（不带 `requestState`/`inputResponses`）**：服务端先做 Host 前置摘要（工作区存在、`expectedRevision` 是否过期、dry-run 可用性）；
+   - 前置失败（如过期 revision）→ 直接返回业务错误（如 `E_STALE_REVISION`），不发放 `requestState`，审计 `denied`；
+   - 客户端 `_meta["io.modelcontextprotocol/clientCapabilities"]` 未声明 `elicitation` → `E_APPROVAL_REQUIRED`（`data.reason="client_capability_missing"`），审计 `approval_rejected`；
+   - 通过 → 返回 `resultType:"input_required"`，`inputRequests:[{type:"elicitation/create", requestId:"elicit_<nonce12>", mode:"form", message:"Confirm write: ...", requestedSchema:{decision: accept|decline}}]` 与 `requestState`（`v1.<base64url payload>.<HMAC-SHA256 签名>`，载荷含 `tool/argsDigest/workspaceId/expectedRevision/requestId/nonce/exp`），审计 `approval_requested`。此调用**不改变状态**。
+2. **重试（同参数 + `requestState` + `inputResponses`）**：校验签名、TTL、工具与参数摘要一致、nonce 未用过；`inputResponses:[{requestId:"elicit_<nonce12>", action:"accept", content:{decision:"accept"}}]`。
+   - `decision:"decline"` → `E_APPROVAL_REQUIRED`（`data.reason="declined"`），审计 `declined`；nonce 被消费。
+   - 缺 `inputResponses`、签名篡改、工具/参数被改、过期、重放 → `E_APPROVAL_REQUIRED`，`data.reason` 分别为 `response_missing`/`state_invalid`/`state_mismatch`/`state_expired`/`nonce_used` 等。
+   - 全部通过 → 消费 nonce → 检查审计可写 → 调用 Host 写方法（附 `approvalId`）→ 追加审计 `executed`（`ok`/`code`/`revisionBefore`/`revisionAfter`）→ 返回结果。审计写失败拒绝执行（`E_MCP_AUDIT_FAILED`）。
+
+审计 JSONL 字段（每行一条）：`time`、`action`（`approval_requested`/`approval_rejected`/`declined`/`executed`/`denied`）、`tool`、`hostMethod`、`workspaceId`、`requestId`、`expectedRevision`、`revisionBefore`、`revisionAfter`、`argsDigest`、`nonceDigest`、`approvalId`、`ok`、`kind`、`code`。
+
+真实逐帧示例见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §3。
+
+## 7. 安全边界与限额
+
+- 默认只读 + Host `allowWrite:false` 双保险；写工具默认不注册。
+- 无 shell / 任意 fs / 网络 / 代码执行工具；不提供直接改存档表的入口（写存档只能经 `execute_command` 的事务效果或 `save_snapshot`）。
+- 工作区边界：所有路径相对 `CHALK_ROOT`，含 `..`/绝对路径/编码穿越一律拒绝；写模式审计路径也必须落在根目录内。
+- 确认不可绕过：`requestState` 绑定工具、参数摘要、`workspaceId`、`expectedRevision`、`requestId`；改任一参数即 `state_mismatch`；nonce 一次性；TTL 120 s（可配）。
+- 单写者并发：`expectedRevision` 过期直接拒绝（`E_STALE_REVISION`）；同一 `requestId` 幂等/改参拒绝由 Host 执行层保证。
+- 输出按不可信数据处理（`contentTrust:"untrusted-data"`）；提示注入模式只告警、不执行。
+- 限额：单行 1 MiB、结果 1 MiB、求值 200000 步、调用 500 次/会话、TTL 120 s（见 §2 表，均可经环境变量收紧）。
+
+## 8. 接入第三方 AI 客户端（配置形态）
+
+标准 MCP stdio 客户端通常用如下配置形态（以 JSON 为例）：
+
+```json
+{
+  "mcpServers": {
+    "chalk": {
+      "command": "node",
+      "args": ["<repo>/src/mcp/server.js"],
+      "env": {
+        "CHALK_ROOT": "<workspace-dir>"
+      }
+    }
+  }
+}
+```
+
+写模式在 `args` 追加 `"--enable-write"`（或 `env.CHALK_MCP_ENABLE_WRITE="1"`）。
+
+> **v1.0 兼容性限制（如实登记，LIM-09）**：上述配置只是形态示例。主流客户端（Claude Desktop / Cursor / VS Code / 同类工具）当前按 `initialize` 握手与 2024-11-05/2025-06-18 等协议版本启动会话，而 CHALK v1.0 冻结为 2026-07-28 无状态协议（不实现 `initialize`，`-32601`），且写工具依赖 MRTR `input_required` + `elicitation/create` 与客户端 elicitation 能力声明。因此**这些客户端目前不能直接完成握手与写审批**；R5-6 本轮实测未取得真实第三方 AI 客户端联调记录（证据与尝试见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2、§5）。要接入，需要客户端升级/适配 2026-07-28 或后续版本在 R6 立项适配层（见 `docs/phase-reports/R6.md`）。
+
+## 9. 手工联调（最小 stdio 客户端）
+
+```bash
+# 终端 A：启动服务（只读）
+CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
+```
+
+在终端 B 或脚本中按行写入 JSON-RPC 帧（每行一个 JSON）；例如：
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"chalk_open","arguments":{"systemPaths":["system.chalk"],"contentPaths":["content.chalkc"]},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"chalk_query","arguments":{"workspaceId":"ws_1","query":"SELECT p.id AS id, p.gold AS gold FROM Player AS p ORDER BY id ASC"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+```
+
+写模式需 `--enable-write`，并在 `_meta["io.modelcontextprotocol/clientCapabilities"]` 声明 `{"elicitation":{"form":{}}}`；首调得到 `input_required`，按 §6 重试。
+
+完整可复现的只读/写两段会话见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
+
+## 10. 常见错误与排查
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 客户端报告 `Method not found: initialize` | 客户端按旧协议握手，本服务 2026-07-28 无状态 | 见 §8 兼容性限制；仅支持 2026-07-28 的客户端可接入 |
+| `UnsupportedProtocolVersionError: expected 2026-07-28, got X` | 请求 `_meta` 带了其它版本 | 去掉版本 `_meta` 或改为 `2026-07-28` |
+| `Unknown tool: execute_command` | 只读模式未注册写工具 | 需要写能力时以 `--enable-write` 启动并逐次确认 |
+| `E_APPROVAL_REQUIRED` / `client_capability_missing` | 客户端未声明 elicitation 能力 | 在 `_meta` 声明 `clientCapabilities.elicitation` |
+| `E_APPROVAL_REQUIRED` + `state_invalid`/`state_mismatch` | `requestState` 被篡改，或重试时改了参数 | 用首调返回的 `requestState` 原样重试，参数保持一致 |
+| `E_APPROVAL_REQUIRED` + `nonce_used`/`state_expired` | 重放已消费的确认，或超过 120 s | 重新首调获取新的 `requestState` |
+| `E_STALE_REVISION` | `expectedRevision` 与当前 revision 不符 | 先查询/刷新 revision，重新起草后再确认 |
+| `E_MCP_AUDIT_FAILED` | 审计不可写或越界 | 检查 `CHALK_MCP_AUDIT` 是否在 `CHALK_ROOT` 内且可写 |
+| `E_MCP_RESOURCE_NOT_FOUND` | 资源 URI 的对象/模块不存在或路径穿越 | 先 `resources/list` 取合法 URI |
+| `E_MCP_LIMIT_EXCEEDED` / `E_MCP_RESULT_TOO_LARGE` | 单行/结果超限 | 分页或调大对应上限（见 §2） |
+| 启动即退出、stderr `fatal: CHALK_ROOT ...` | 根目录不存在/不是目录 | 设置有效 `CHALK_ROOT` |
+
+## 11. 已知限制（v1.0）
+
+1. **真实第三方 AI 客户端联调未完成**（LIM-09）：本机无可用、已登录、支持 2026-07-28 无状态协议 + MRTR elicitation 的第三方客户端；协议面以 `tests/mcp/run.js`（33 项）与真实 stdio 子进程会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)）验证。不伪造客户端日志。
+2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`），常见 2024/2025 协议客户端无法直接接入（R6 backlog 立项评估适配）。
+3. **只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族**：R3 冻结工具集 9 个；`workspace.source` 仅经资源读取（与规范 LIM-09 一致）。
+4. **单工作区进程内会话**：无跨进程共享；写模式单写者（`expectedRevision` 乐观并发），不做锁服务。
+5. **无认证/加密**：stdio 本地进程边界即信任边界；不做多用户/远程传输（HTTP 未实现）。
+6. **审计仅追加 JSONL**：不做日志轮转、签名链或远程汇聚；审计不可写时写入一律拒绝（fail-closed）。
