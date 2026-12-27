@@ -91,7 +91,7 @@ HANDTEST PASS checks=26 passed=26 failed=0
 | `node scripts/package-workbench.js` | `PACK PASS files=53 bytes=643269 out=dist/chalk-workbench-v1.0 filesDigest=3481513d5e6056b0… manifestSha256=d7e55fa7929cbd32…` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200` |
 | `node scripts/run-all.js` | `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（14 套件含 Workbench E2E、三端一致性、黄金集、静态扫描、三案例演示） |
 
-> 打包目录为生成物（`dist/` 已入 `.gitignore`，不提交）；同一提交重复打包 `filesDigest` 稳定一致（53 文件 / 643,269 字节）。
+> 打包目录为生成物（`dist/` 已入 `.gitignore`，不提交）；同一提交重复打包 `filesDigest` 稳定一致（R5-5 时为 53 文件 / 643,269 字节）。打包包含 `README.md` 与 `docs/WORKBENCH-MANUAL.md`，文档更新后 `bytes`/`filesDigest`/`manifestSha256` 随之变化（R5-7 复跑为 `files=53 bytes=645648 … filesDigest=f05b3c543dd822c7 …`）；验收以退出码 0 + `PACK PASS` + `PACK SMOKE mode=readonly …` 为准，完整性以产物内 `MANIFEST.json` 为准。
 
 ## 4. 手测模板（可复用）
 
