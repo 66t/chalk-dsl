@@ -290,10 +290,10 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 
 ### 8.1 运行模式
 
-- 默认**只读**（保持 R3 语义与 24 项 E2E 不变）：白名单 11 个只读/会话方法；写方法一律 403 `E_WB_READONLY`（不触达 Host）。
+- 默认**只读**（保持 R3 语义，E2E 随 R4 增补）：白名单 17 个只读/会话方法（见下）；写方法一律 403 `E_WB_READONLY`（不触达 Host）。
 - 显式写模式：启动 `--enable-write`（或 `createWorkbenchServer({enableWrite:true})`）：Host 以 `allowWrite:true` 构造，白名单追加 4 个写方法（`command.execute`、`save.save`、`save.load`、`save.migrate`）；只读/会话白名单不变。
 - 写方法 HTTP 层确认：`POST /api/invoke` 的 input 必须带 `confirm === true`，否则 403 `E_WB_CONFIRM_REQUIRED`（不触达 Host）；通过后剥离 `confirm` 字段再转发 Host（Host 仍校验 `expectedRevision`/`requestId` 等）。
-- 只读白名单始终追加新增只读方法：`workspace.source`、`save.list`、`save.inspect`、`save.verify`、`analyze.prove`（`READONLY_METHODS` 由 11 → 16；`WRITE_METHODS` 4 个独立常量，默认不启用）。
+- 只读白名单始终追加新增只读方法：`workspace.source`、`save.list`、`save.inspect`、`save.verify`、`analyze.prove`，以及只读重放 `save.replay`（§4.2/§8.2 存档面板与三端一致性 §11 均要求 Workbench 可读重放；`READONLY_METHODS` 由 11 → 17；`WRITE_METHODS` 4 个独立常量 `command.execute`/`save.save`/`save.load`/`save.migrate`，默认不启用。规范回写见 R4.md 偏差项）。
 - 服务仅监听 `127.0.0.1`、同源校验、`Content-Type: application/json`、请求体 ≤ 1 MiB、无 CORS 头；静态文件路径白名单（沿用 R3）。
 
 ### 8.2 MVP 功能（七步旅程对应）

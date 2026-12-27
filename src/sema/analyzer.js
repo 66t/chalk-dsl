@@ -1023,23 +1023,23 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
   return model;
 }
 
-function validateValue(v, table, col, model, rowNode, codePrefix = 'E_CONTENT') {
+function validateValue(v, table, col, model, rowNode, typeCode = 'E_CONTENT_TYPE') {
   const expected = col.type;
   if (v.kind === 'Lit') {
     if (v.type !== expected) {
-      err(`${codePrefix}_TYPE`, `表 ${table.name}.${col.name} 期望 ${expected}，实际 ${v.type}`, rowNode);
+      err(typeCode, `表 ${table.name}.${col.name} 期望 ${expected}，实际 ${v.type}`, rowNode);
     }
     return v.value;
   }
   if (v.kind === 'EnumLit') {
     const owner = model.enumValueType[v.name];
-    if (!owner) err(`${codePrefix}_TYPE`, `未知枚举值 @${v.name}`, rowNode);
+    if (!owner) err(typeCode, `未知枚举值 @${v.name}`, rowNode);
     if (owner !== expected) {
-      err(`${codePrefix}_TYPE`, `表 ${table.name}.${col.name} 期望 ${expected}，实际 ${owner}`, rowNode);
+      err(typeCode, `表 ${table.name}.${col.name} 期望 ${expected}，实际 ${owner}`, rowNode);
     }
     return v.name;
   }
-  err(`${codePrefix}_TYPE`, '内容包只允许字面量', rowNode);
+  err(typeCode, '内容包只允许字面量', rowNode);
   return null;
 }
 

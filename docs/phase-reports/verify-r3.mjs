@@ -159,8 +159,12 @@ const wbText = read('workbench/server.js');
 const wbRequires = [...wbText.matchAll(/require\(['"]([^'"]+)['"]\)/g)].map(m => m[1]).sort();
 check('workbench/server.js 仅 require Host API 与 Node 内置模块',
   JSON.stringify(wbRequires) === JSON.stringify(['../src/host/api.js', 'fs', 'http', 'path']), wbRequires);
+// R4-10：默认只读仍以 allowWrite:false 语义构造 Host；写模式经 --enable-write 显式开启（allowWrite: enableWrite）
 check('workbench/server.js 以 allowWrite:false 构造 Host 且仅绑定 127.0.0.1',
-  /createHost\([^)]*allowWrite\s*:\s*false/.test(wbText) && /127\.0\.0\.1/.test(wbText));
+  (/createHost\([^)]*allowWrite\s*:\s*false/.test(wbText)
+    || (/const enableWrite = options\.enableWrite === true;/.test(wbText)
+      && /createHost\(\{ rootDir, allowWrite: enableWrite \}\)/.test(wbText)))
+  && /127\.0\.0\.1/.test(wbText));
 const wbMod = require(path.join(ROOT, 'workbench', 'server.js'));
 // 规范 §10：workspace.close 属会话收尾，白名单可含；写方法（command.execute / save.*）一律不得进入白名单
 // R4：save.replay 在 Workbench 为只读重放入口（§4.2/§8.2）；会话收尾 workspace.close 亦属只读壳

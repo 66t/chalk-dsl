@@ -2,7 +2,7 @@
 
 CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一门语言描述 **静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程**，由解释器直接装载并解释执行，再通过统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。
 
-> 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 进行中（R4-1…R4-9 已落盘：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/MCP 受控写 33 项全绿；Workbench MVP、三端一致性、错误码矩阵与独立审查待做，见 [R4 报告](docs/phase-reports/R4.md)）**。
+> 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 进行中（R4-1…R4-9 已落盘：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/MCP 受控写 33 项全绿；R4-5 错误码覆盖矩阵已落盘：104 码、212/212 全绿、`CONFORMANCE 485/485`；Workbench MVP、三端一致性与独立审查待做，见 [R4 报告](docs/phase-reports/R4.md)）**。
 > R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式与三端一致性在 R4-10/R4-11 推进中。
 > 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)。
 

@@ -8,8 +8,9 @@
  * 运行：node tests/workbench/e2e.js
  *
  * 判定「只读」：
- *  - 写方法（command.execute / save.save / save.load / save.replay / 未知方法）请求被 403 拒绝，
+ *  - 写方法（command.execute / save.save / save.load / save.migrate / 未知方法）请求被 403 拒绝，
  *    且返回 code === 'E_WB_READONLY'；
+ *  - R4-10：save.replay 为只读重放入口，已入只读白名单（不再 403）；
  *  - Host 工作区 revision 不增长、存档表仍为 0 行；
  *  - 夹具源码文件 sha256 在测试前后不变。
  *
@@ -428,7 +429,6 @@ test('C01 写方法与未知方法一律 403 + E_WB_READONLY（不调用 Host）
     ['save.load', {
       workspaceId: ctx.workspaceId, expectedRevision: 0, requestId: 'e2e-load-1', savePath: 'wbtest.save.json',
     }],
-    ['save.replay', { workspaceId: ctx.workspaceId, savePath: 'wbtest.save.json' }],
     ['evil.write', { workspaceId: ctx.workspaceId, anything: true }],
     ['', { workspaceId: ctx.workspaceId }],
   ];
@@ -445,6 +445,12 @@ test('C01 写方法与未知方法一律 403 + E_WB_READONLY（不调用 Host）
     assert(!Object.prototype.hasOwnProperty.call(r.json, 'data'), `${method}: 不应带 Host data`);
     assert(!Object.prototype.hasOwnProperty.call(r.json, 'revision'), `${method}: 不应带 Host revision`);
   }
+  // R4-10：save.replay 属只读重放，已进入只读白名单（会触达 Host 并以 Host 信封返回错误，不再 403）
+  const replay = await invoke('save.replay', { workspaceId: ctx.workspaceId, savePath: 'wbtest.save.json' });
+  assertEq(replay.status, 200, 'save.replay 应放行到 Host（HTTP 200）');
+  assert(replay.json && typeof replay.json === 'object', 'save.replay: 响应应为 JSON 信封');
+  assertEq(replay.json.apiVersion, '1.0', 'save.replay: apiVersion');
+  assert(replay.json.code !== 'E_WB_READONLY', 'save.replay 不得再报 E_WB_READONLY');
   // 保存路径没有被创建（save.save 未触达 Host）
   assert(!fs.existsSync(path.join(TMP_ABS, 'wbtest.save.json')), '被拒的 save.save 不得落盘');
 });
@@ -499,7 +505,7 @@ test('D01 非法 JSON / 缺 method / 错误类型 / 过大请求体 → 400/413'
     body: JSON.stringify({ method: 'workspace.list', input: { pad: 'x'.repeat(1024 * 1024 + 64) } }),
   });
   assertEq(huge.status, 413, '过大请求体状态');
-  assertEq(JSON.parse(huge.body).code, 'E_WB_TOO_LARGE', '过大请求体 code');
+  assertEq(JSON.parse(huge.body).code, 'E_WB_LIMIT', '过大请求体 code（R4-5 统一为 E_WB_LIMIT）');
 });
 
 test('D02 跨源请求被拒绝（403），无 CORS 通配头', async () => {

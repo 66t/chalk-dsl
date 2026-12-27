@@ -1,18 +1,22 @@
 'use strict';
 
 /**
- * CHALK R3-8 Workbench 只读外壳 · 本地 HTTP 服务
+ * CHALK Workbench · 本地 HTTP 服务（R3-8 只读外壳 → R4-10 MVP 写模式）
  *
- * 依据：docs/spec/CHALK-R3-SUBSET.md §10、docs/HOST-API-V1.md。
+ * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md。
  *
  * 边界（硬约束）：
  *  - 后端只做两件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
- *  - 白名单外的任何方法（含 command.execute、save.save/load/replay、未知方法）一律 403，
- *    返回 code:'E_WB_READONLY'，且**不**调用 Host；
- *  - Host 以 createHost({ rootDir, allowWrite:false }) 构造，作为第二道防线；
+ *  - 默认只读：READONLY_METHODS 17 个只读/会话方法（R3 11 个 + R4 新增 workspace.source、
+ *    save.list、save.inspect、save.verify、analyze.prove 与只读重放 save.replay）；
+ *  - 白名单外的任何方法（含写方法在只读模式下、未知方法）一律 403 E_WB_READONLY，且**不**调用 Host；
+ *  - 写模式（--enable-write / createWorkbenchServer({enableWrite:true})）：放行 WRITE_METHODS 4 个
+ *    （command.execute / save.save / save.load / save.migrate），HTTP 层要求 input.confirm === true，
+ *    否则 403 E_WB_CONFIRM_REQUIRED；confirm 在转发 Host 前剥离；Host 以 allowWrite:true 构造；
+ *  - 默认只读模式 Host 以 allowWrite:false 构造，作为第二道防线；
  *  - 仅监听 127.0.0.1；不写任何文件、不写日志文件（只 stdout/stderr）；无第三方依赖。
  *
- * 用法：node workbench/server.js --root <dir> --port <n>
+ * 用法：node workbench/server.js --root <dir> --port <n> [--enable-write]
  */
 
 const http = require('http');
@@ -26,12 +30,17 @@ const HOST_BIND = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 const MAX_BODY = 1024 * 1024; // 1 MiB
 
-/** 只读白名单（15 个 Host 方法中的 11 个只读/会话方法）；服务端为权威判定点。 */
+/**
+ * 只读白名单（17 个只读/会话 Host 方法）；服务端为权威判定点。
+ * R3 11 个 + R4 追加 workspace.source / save.list / save.inspect / save.verify / analyze.prove /
+ * save.replay（只读重放，R4 §4.2/§8.2；规范回写见 CHALK-R4-SUBSET.md §8.1）。
+ */
 const READONLY_METHODS = Object.freeze([
   'workspace.validate',
   'workspace.open',
   'workspace.close',
   'workspace.list',
+  'workspace.source',
   'objects.list',
   'objects.describe',
   'table.read',
@@ -39,8 +48,22 @@ const READONLY_METHODS = Object.freeze([
   'command.dryRun',
   'analyze.explainUnavailable',
   'analyze.impact',
+  'analyze.prove',
+  'save.list',
+  'save.inspect',
+  'save.verify',
+  'save.replay',
 ]);
 const READONLY_SET = new Set(READONLY_METHODS);
+
+/** 写方法白名单（仅写模式启用；HTTP 层须 input.confirm === true）。 */
+const WRITE_METHODS = Object.freeze([
+  'command.execute',
+  'save.save',
+  'save.load',
+  'save.migrate',
+]);
+const WRITE_SET = new Set(WRITE_METHODS);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -74,17 +97,6 @@ function sendJson(res, status, obj) {
   res.end(buf);
 }
 
-function sendText(res, status, text) {
-  const buf = Buffer.from(text, 'utf8');
-  res.writeHead(status, {
-    'Content-Type': 'text/plain; charset=utf-8',
-    'Content-Length': String(buf.length),
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
-  });
-  res.end(buf);
-}
-
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -96,7 +108,7 @@ function readBody(req) {
       if (size > MAX_BODY) {
         settled = true;
         const err = new Error('请求体过大');
-        err.code = 'E_WB_TOO_LARGE';
+        err.code = 'E_WB_LIMIT';
         reject(err);
         return;
       }
@@ -187,10 +199,12 @@ function normalizePort(value) {
 
 /**
  * 启动 Workbench 只读服务。
- * @param {{root?:string, rootDir?:string, port?:number|string}} options
- *        root/rootDir：Host 工作区沙箱根（默认 process.cwd()）；port：缺省 8787，0 表示临时端口
+ * @param {{root?:string, rootDir?:string, port?:number|string, enableWrite?:boolean}} options
+ *        root/rootDir：Host 工作区沙箱根（默认 process.cwd()）；port：缺省 8787，0 表示临时端口；
+ *        enableWrite：true 时开启写模式（Host allowWrite:true + WRITE_METHODS 需 confirm:true）
  * @returns {Promise<{server:object, port:number, url:string, root:string, host:object,
- *                    readonlyMethods:string[], close:()=>Promise<void>}>}
+ *                    readonlyMethods:string[], writeMethods:string[], enableWrite:boolean,
+ *                    close:()=>Promise<void>}>}
  */
 function createWorkbenchServer(options = {}) {
   const rootDir = path.resolve(options.root != null ? options.root
@@ -211,8 +225,9 @@ function createWorkbenchServer(options = {}) {
     return Promise.reject(new Error(`工作区根不是目录: ${rootDir}`));
   }
 
-  // 第二道防线：只读 Host（写方法在 Host 侧也会被 E_PERMISSION_DENIED 拒绝）
-  const host = createHost({ rootDir, allowWrite: false });
+  const enableWrite = options.enableWrite === true;
+  // 第二道防线：只读模式 Host 以 allowWrite:false 构造（写方法在 Host 侧也会被 E_PERMISSION_DENIED 拒绝）
+  const host = createHost({ rootDir, allowWrite: enableWrite });
 
   async function handleInvoke(req, res) {
     if (!isSameOrigin(req)) {
@@ -222,9 +237,9 @@ function createWorkbenchServer(options = {}) {
     try {
       raw = await readBody(req);
     } catch (e) {
-      const tooLarge = e && e.code === 'E_WB_TOO_LARGE';
+      const tooLarge = e && e.code === 'E_WB_LIMIT';
       return sendJson(res, tooLarge ? 413 : 400,
-        wbErr(tooLarge ? 'E_WB_TOO_LARGE' : 'E_ARG_TYPE', (e && e.message) || '读取请求体失败'));
+        wbErr(tooLarge ? 'E_WB_LIMIT' : 'E_ARG_TYPE', (e && e.message) || '读取请求体失败'));
     }
     let body;
     try {
@@ -248,14 +263,29 @@ function createWorkbenchServer(options = {}) {
     }
 
     // 白名单判定在调用 Host 之前：不在白名单内的方法绝不会触达 Host
-    if (!READONLY_SET.has(method)) {
+    const isWrite = WRITE_SET.has(method);
+    if (!isWrite && !READONLY_SET.has(method)) {
       return sendJson(res, 403, wbErr('E_WB_READONLY',
-        `只读模式拒绝方法: ${method}（Workbench 只允许只读 Host 方法）`));
+        `Workbench 拒绝方法: ${method}（不在允许的白名单内）`));
+    }
+    let forwarded = input;
+    if (isWrite) {
+      if (!enableWrite) {
+        return sendJson(res, 403, wbErr('E_WB_READONLY',
+          `只读模式拒绝写方法: ${method}（使用 --enable-write 开启写模式）`));
+      }
+      if (input.confirm !== true) {
+        return sendJson(res, 403, wbErr('E_WB_CONFIRM_REQUIRED',
+          `写方法 ${method} 需要 HTTP 层确认：input.confirm === true`));
+      }
+      // 剥离 confirm 后再转发 Host（Host 仍校验 expectedRevision/requestId 等）
+      forwarded = Object.assign({}, input);
+      delete forwarded.confirm;
     }
 
     let env;
     try {
-      env = host.invoke(method, input);
+      env = host.invoke(method, forwarded);
     } catch (e) {
       return sendJson(res, 500, wbErr('E_WB_INTERNAL', '调用 Host 时发生内部错误'));
     }
@@ -271,19 +301,19 @@ function createWorkbenchServer(options = {}) {
     try {
       pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     } catch (e) {
-      return sendText(res, 400, '非法请求路径');
+      return sendJson(res, 400, wbErr('E_WB_PATH', '非法请求路径'));
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       const resolved = resolveStaticPath(req.url);
       if (resolved.error) {
-        return sendText(res, resolved.status, resolved.error);
+        return sendJson(res, resolved.status, wbErr('E_WB_PATH', resolved.error));
       }
       let buf;
       try {
         buf = fs.readFileSync(resolved.abs);
       } catch (e) {
-        return sendText(res, 404, '静态文件不存在');
+        return sendJson(res, 404, wbErr('E_WB_PATH', '静态文件不存在'));
       }
       res.writeHead(200, {
         'Content-Type': MIME[resolved.ext] || 'application/octet-stream',
@@ -321,7 +351,9 @@ function createWorkbenchServer(options = {}) {
         url,
         root: rootDir,
         host,
+        enableWrite,
         readonlyMethods: READONLY_METHODS.slice(),
+        writeMethods: enableWrite ? WRITE_METHODS.slice() : [],
         close: () => new Promise((done) => {
           // 关闭残留的内存工作区（只动内存会话，不写盘）
           try {
@@ -339,10 +371,12 @@ function createWorkbenchServer(options = {}) {
 
 // ---------------------------------------------------------------- CLI
 
-const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>]
-  --root <dir>   Host 工作区沙箱根目录（缺省为当前目录）
-  --port <n>     监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
-仅监听 ${HOST_BIND}；只读模式。
+const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write]
+  --root <dir>     Host 工作区沙箱根目录（缺省为当前目录）
+  --port <n>       监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
+  --enable-write   开启写模式：放行 command.execute/save.save/save.load/save.migrate，
+                   每次调用须在 input 中带 confirm:true（缺省只读）
+仅监听 ${HOST_BIND}；缺省只读模式。
 `;
 
 function parsePortArg(value) {
@@ -354,7 +388,7 @@ function parsePortArg(value) {
 }
 
 function parseArgv(argv) {
-  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false };
+  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') {
@@ -367,6 +401,8 @@ function parseArgv(argv) {
       out.port = parsePortArg(argv[++i]);
     } else if (a.startsWith('--port=')) {
       out.port = parsePortArg(a.slice('--port='.length));
+    } else if (a === '--enable-write') {
+      out.enableWrite = true;
     } else if (a === '--help' || a === '-h') {
       out.help = true;
     } else {
@@ -388,8 +424,10 @@ if (require.main === module) {
     process.stdout.write(USAGE);
     process.exit(0);
   }
-  createWorkbenchServer({ root: args.root, port: args.port }).then((wb) => {
-    process.stdout.write(`CHALK Workbench 只读服务已启动: ${wb.url}\n`);
+  createWorkbenchServer({ root: args.root, port: args.port, enableWrite: args.enableWrite }).then((wb) => {
+    process.stdout.write(wb.enableWrite
+      ? `CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: ${wb.url}\n`
+      : `CHALK Workbench 只读服务已启动: ${wb.url}\n`);
     process.stdout.write(`工作区根目录: ${wb.root}\n`);
     const shutdown = () => {
       wb.close().then(() => process.exit(0), () => process.exit(1));
@@ -405,6 +443,7 @@ if (require.main === module) {
 module.exports = {
   createWorkbenchServer,
   READONLY_METHODS,
+  WRITE_METHODS,
   DEFAULT_PORT,
   PUBLIC_DIR,
 };

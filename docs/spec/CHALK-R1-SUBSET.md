@@ -174,7 +174,7 @@ row         := "(" literal { "," literal } ")" ;
 | Host | `E_HOST_UNKNOWN_WORKSPACE`、`E_HOST_PATH_OUTSIDE_WORKSPACE`、`E_HOST_STALE_CURSOR`、`E_HOST_DUPLICATE_REQUEST`、`E_HOST_CONCURRENT_WRITE`、`E_PERMISSION_DENIED`、`E_INTERNAL` |
 
 - `UNAVAILABLE` 不是错误：`ok:false, kind:"unavailable"`，带 `failedStage`/`failedGoal`。
-- 本清单每个错误码在 `src/` 中有可达抛出点；`E_CONTENT_DUPLICATE` 已并入 `E_CONTENT_KEY`（内容行重复即功能键重复），R1 不单列。
+- 本清单每个错误码在 `src/` 中有可达抛出点；原「内容行重复」旧码已从冻结清单删除并并入 `E_CONTENT_KEY`（内容行重复即功能键重复），R1 不单列。
 - 诊断结构遵循 `SPEC-DIAG-001`；不返回堆栈/敏感绝对路径。
 
 ---

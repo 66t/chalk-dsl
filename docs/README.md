@@ -93,7 +93,7 @@
 
 ## R4 产出（进行中，2026-12-27）
 
-> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）已落盘；错误码矩阵（R4-5）、Workbench MVP（R4-10）、三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 273/273；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
+> 总体状态：**R4 进行中**：存档硬化（R4-1）/迁移链（R4-2）/重放硬化（R4-3）/revision 并发（R4-4）/影响扩展与 `analyze.prove`（R4-6）/性能与索引（R4-7）/静态扫描（R4-8，`SCAN PASS files=25 hits=0`）/MCP 受控写（R4-9，`tests/mcp/run.js` 33/33）/错误码覆盖矩阵（R4-5，104 码，`tests/conformance/error-codes.js` 212/212）已落盘；Workbench MVP（R4-10）、三端一致性（R4-11）与独立审查关闭（R4-12）在推进中。阶段快照：`node tests/r4/run.js` → 209/209；`node tests/run.js` → 54/54；`node tests/conformance/run.js` → 485/485；`node tests/conformance/error-codes.js` → 212/212；`node docs/phase-reports/verify-r3.mjs` → 49/49。详见 [phase-reports/R4.md](phase-reports/R4.md)。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
@@ -102,8 +102,10 @@
 | [adr/0018-R4-mcp-controlled-write.md](adr/0018-R4-mcp-controlled-write.md) | Accepted | MCP 受控写（默认只读、显式开启、逐次 elicitation 确认、HMAC requestState、审计、限额） |
 | [phase-reports/R4.md](phase-reports/R4.md) | **进行中（2026-12-27 开工）** | R4 WBS/验收/自验快照/偏差登记；终稿待 R4-12 |
 | [phase-reports/R4-PERF.md](phase-reports/R4-PERF.md) | 完成 | 性能基准与索引/哈希连接对照口径 |
+| [phase-reports/R4-ERROR-CODES.md](phase-reports/R4-ERROR-CODES.md) | 完成 | 错误码覆盖矩阵（104 码：定义来源 / 正例 / 反例 / 覆盖层级；由 tests/conformance/error-codes.js 注册表生成） |
 | [tests/r4/run.js](../tests/r4/run.js) | 209 项全过 | 存档/迁移/重放/并发/只读 Host/影响/证明 |
 | [tests/mcp/run.js](../tests/mcp/run.js) | 33 项全过 | 只读 23 + 受控写 10（W01–W09/W99） |
+| [tests/conformance/error-codes.js](../tests/conformance/error-codes.js) | 212 项全过 | 104 码正反例 + 静态提取/文档一致性/形态守卫；已接入 `tests/conformance/run.js` |
 | [scripts/scan-no-game-terms.js](../scripts/scan-no-game-terms.js) | 完成 | 静态扫描 0 命中；`--self-test` 16/16 |
 
 ## 归档
