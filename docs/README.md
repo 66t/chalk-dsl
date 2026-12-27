@@ -22,6 +22,12 @@
 | [VIDEO-STORYBOARD.md](VIDEO-STORYBOARD.md) | **完整分镜表** | 逐镜头时间码 / 旁白 / 屏幕内容 / 动效与状态起止 / 源码或实跑依据 |
 | `video/`（工程源码） | **可复现工程** | `script.js`（分镜与旁白）、`kit.js` + `scenes/*.js`（78 个 Canvas 动态图形）、`build.js`（分段并发渲染 + ffmpeg 混流）、`tts.py`（edge-tts）、`audio_mix.py`（程序化配乐）、`export-docs.js`（导出解说词/分镜表）；`video/build/` 与 `video/*.mp4` 为本地生成物，按 `.gitignore` 不入库 |
 
+## 项目管理视角论文
+
+| 文档 | 状态 | 说明 |
+|---|---|---|
+| [CHALK-PROJECT-MANAGEMENT-PAPER.md](CHALK-PROJECT-MANAGEMENT-PAPER.md) / [.docx](CHALK-PROJECT-MANAGEMENT-PAPER.docx) | **新增（2026-12-27）** | 面向项目经理的治理研究论文（约 8 千字，7 章 + 摘要/参考文献）：问题诊断（规则与代码耦合、文档漂移、复用失效、协作边界模糊、存档风险）、三层分离治理模型与四类声明式制品职责、四道自动化门禁、RACI 矩阵、七步变更流程、版本契约与发布检查单、两个变更场景演练、实测收益与预期收益分界、7 项风险登记与缓解；不展开解释器实现 |
+
 ## 需求输入
 
 | 文档 | 说明 |

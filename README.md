@@ -171,6 +171,7 @@ saves/                       CLI 手动保存输出目录（临时冒烟文件�
 13. **[CHALK 语言之书](docs/CHALK-BOOK.md)**：面向使用者的全书（5 部 16 章）；第 15 章「酒馆悬赏」是可实跑的完整案例（`node tests/book/verify-book.js` → `BOOK-VERIFY pass=22 fail=0`）。
 14. **[CHALK 语言使用手册（网页教程）](docs/manual/index.html)**：W3C 技术报告版式的单页教程（侧栏目录、状态框、规范引用与可复跑示例）；14 章覆盖快速开始、语言核心（表/规则/约束/操作）、查询与视图、模块与模板、存档重放与迁移、四个入口、错误诊断、酒馆悬赏实战、边界与语法速查（`docs/manual/index.html`，零外部资源，可直接双击打开）。
 15. **[技术纪录片《重新思考游戏开发：一种面向游戏规则的声明式语言》](video/chalk-documentary-1080p.mp4)**：20:00 / 1920×1080 / 30 FPS / H.264 + AAC 中文普通话旁白与中文字幕（[SRT](video/chalk-documentary.srt)）；78 个动态分镜覆盖「DSL 描述规则 → 解释器理解并执行 → 运行时成为游戏系统」三层叙事，核心案例为 `examples/battle` 实跑。配套：[项目研究报告](docs/VIDEO-RESEARCH.md)、[完整解说词](docs/VIDEO-SCRIPT.md)、[分镜表](docs/VIDEO-STORYBOARD.md)，可复现视频工程见 `video/`（`script.js` 唯一事实源、`scenes/*.js` 动态图形、`build.js` 渲染合成、`tts.py` 旁白、`audio_mix.py` 配乐、`export-docs.js` 文档导出）。
+16. **[项目管理视角论文：面向游戏开发项目治理的规则声明式化研究](docs/CHALK-PROJECT-MANAGEMENT-PAPER.md)**：围绕「解决什么问题、如何解决、如何落地使用」展开，给出三层分离治理模型、RACI 角色矩阵、七步变更流程、版本契约与质量门禁清单、两类变更场景演练、实证收益与风险登记；[Word 版](docs/CHALK-PROJECT-MANAGEMENT-PAPER.docx) 可直接提交审阅。
 
 ## 下一步
 
