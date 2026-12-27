@@ -169,6 +169,7 @@ saves/                       CLI 手动保存输出目录（临时冒烟文件�
 11. **[验收记录](docs/ACCEPTANCE.md)** 与 **[v1.0 发布说明](docs/RELEASE-NOTES-v1.0.md)**：A1–A18 逐条实测、已知限制对照、发布判定与未完成项处置。
 12. **[文档索引](docs/README.md)**：区分当前主文档、R0–R5 产出、legacy 基线与需求原文。
 13. **[CHALK 语言之书](docs/CHALK-BOOK.md)**：面向使用者的全书（5 部 16 章）；第 15 章「酒馆悬赏」是可实跑的完整案例（`node tests/book/verify-book.js` → `BOOK-VERIFY pass=22 fail=0`）。
+14. **[CHALK 语言使用手册（网页教程）](docs/manual/index.html)**：W3C 技术报告版式的单页教程（侧栏目录、状态框、规范引用与可复跑示例）；14 章覆盖快速开始、语言核心（表/规则/约束/操作）、查询与视图、模块与模板、存档重放与迁移、四个入口、错误诊断、酒馆悬赏实战、边界与语法速查（`docs/manual/index.html`，零外部资源，可直接双击打开）。
 
 ## 下一步
 
