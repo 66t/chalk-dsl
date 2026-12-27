@@ -9,7 +9,7 @@
  * （启动打包后的 workbench/server.js → GET /api/mode 与 GET / 校验）。
  *
  * 用法：node scripts/package-workbench.js [--out <dir>] [--no-smoke] [--json]
- *   --out <dir>  输出目录（缺省 dist/chalk-workbench-v1.0；相对仓库根解析）
+ *   --out <dir>  输出目录（缺省 dist/chalk-workbench-v0.1；相对仓库根解析）
  *   --no-smoke   跳过打包后启动冒烟
  *   --json       以 JSON 输出结果摘要
  *
@@ -23,9 +23,9 @@ const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGE_NAME = 'chalk-workbench';
-const PACKAGE_VERSION = '1.0.0';
+const PACKAGE_VERSION = '0.1.0';
 const MANIFEST_SCHEMA = 'chalk-workbench-package/1';
-const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-v1.0`;
+const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-v0.1`;
 
 /** 运行所需文件集合（目录递归 / 单文件），按相对仓库根的 POSIX 路径输出。 */
 const INCLUDE_DIRS = ['src', 'workbench', 'examples'];

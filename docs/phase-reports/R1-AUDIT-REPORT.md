@@ -44,7 +44,7 @@
   - 第 143–146 行：效果错误、提交前检查、同 `(workspaceId, instanceId, requestId)` 幂等；
   - 第 183–186 行：写方法必须带 `expectedRevision` + `requestId`，游标绑定三元组；
   - 第 190–197 行：存档格式、校验和与重放口径。
-- `docs/spec/CHALK-SPEC-v0.9.md`：
+- `docs/spec/CHALK-SPEC-v0.1-draft.md`：
   - `SPEC-RULE-004`（第 139 行）、`SPEC-RULE-007`（第 142 行）；
   - `SPEC-SAVE-005`（第 93 行：提交前必须检查全部存档表功能键唯一性，违反则回滚）；
   - `SPEC-TYPE-008`（第 72 行：比较运算符列表与 Bool 比较规则）。

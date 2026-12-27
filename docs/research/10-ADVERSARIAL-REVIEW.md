@@ -3,7 +3,7 @@
 > 状态：R0 工作稿 v1.2（2026-12-27 整改复核：同步 ADR-0015/D6/O-5/08 v0.5/09 v0.2，补 R0-10 覆盖清单，降级 D11 历史证据）
 > 对应计划：R0-10
 > 性质：**模拟对抗评审（文档自审）**，不是外部独立评审；结论基于本仓库现有文档，不虚构外部评审意见或实测结果。
-> 评审范围：`docs/research/01`–`09`、`11`–`13`、`docs/spec/CHALK-SPEC-v0.9.md`、`docs/adr/0001`–`0015`。
+> 评审范围：`docs/research/01`–`09`、`11`–`13`、`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/adr/0001`–`0015`。
 > 约束：本轮只修订文档；不改 `src/`、`tests/`，不新增 `workbench/` 生产代码。
 
 ---
@@ -44,14 +44,14 @@
 - **攻击**：原 `SPEC-QUERY-016` 同时写“`COUNT=0`、`SUM=0`、`PRODUCT=1`”与“无分组行”，读者无法判断无 `GROUP BY` 的空输入到底返回 1 行还是 0 行；`MIN/MAX` 的“目标不成立”在独立 `SELECT` 中没有对应语义。
 - **证据**：规范 §6.2（修订前）。
 - **处理**：拆分四种情形——有 `GROUP BY` 空输入 0 行；无 `GROUP BY` 聚合查询空输入 1 行（`COUNT=0/SUM=0/PRODUCT=1`）；独立 `SELECT` 空集 `MIN/MAX` 报 `E_EVAL_EMPTY_MINMAX`；规则/约束/`REQUIRES` 内空集聚合使目标不成立。`O-5` 含 `AVG`。
-- **状态**：已关闭。项目方 2026-12-27 确认 **采用 A**；`AVG` 不在 R1 实现、推迟到 R2 再定（规范 `SPEC-QUERY-002`/`SPEC-QUERY-016` v0.9-draft5）。
+- **状态**：已关闭。项目方 2026-12-27 确认 **采用 A**；`AVG` 不在 R1 实现、推迟到 R2 再定（规范 `SPEC-QUERY-002`/`SPEC-QUERY-016` v0.1-draft5）。
 
 ### AR-04 集合效果与 `add` 键冲突/累加未定，影响 R1 纵切（严重度：高，已关闭）
 
 - **攻击**：案例一重复购买同一物品时 `add Inventory(player, item, quantity)` 会撞功能键；案例三 `CompleteQuest` 需要按多个需求物品逐行扣减、再给奖励物品累加，单个 `set`/`add` 无法在单事务中表达。若不做声明式集合效果，要么任务完成变成非原子多步，要么要引入过程体（与 D2 冲突）。
 - **证据**：文档 9 §1.6 B-1、§3.6 Q-1/Q-3/Q-4（整改后 v0.2 已改为已决结论）；规范 `SPEC-SAVE-003` 与 `O-2`、`O-3`。
-- **处理**：v0.9 明确 `add` 键冲突失败、不隐式累加；将“声明式集合效果/upsert”列为 Must 候补并在 `O-2`/`O-3` 跟踪。**ADR-0015（2026-12-27 批准）**：R1 只做单行效果，显式测试“重复购买不累加/报错”；`set/del` 恰 1 行；同键重复写失败；集合效果与 upsert 不进 v1.0 初始范围，R2 前另立 ADR。
-- **状态**：已关闭。ADR-0015 Accepted（2026-12-27，三项全部批准）；规范 v0.9-draft5 已同步，并澄清“一个 `set` 效果可更新同一行多列，仍只算一次 `(表,键)` 写入”（`SPEC-SAVE-004`/`SPEC-TX-012`），避免案例二/三为多列更新触发 `E_EFFECT_CONFLICT`；R1 按 `SPEC-TX-012/013/014` 与 `SPEC-SAVE-003/004` 验收。
+- **处理**：v0.1-draft 明确 `add` 键冲突失败、不隐式累加；将“声明式集合效果/upsert”列为 Must 候补并在 `O-2`/`O-3` 跟踪。**ADR-0015（2026-12-27 批准）**：R1 只做单行效果，显式测试“重复购买不累加/报错”；`set/del` 恰 1 行；同键重复写失败；集合效果与 upsert 不进 v0.1 初始范围，R2 前另立 ADR。
+- **状态**：已关闭。ADR-0015 Accepted（2026-12-27，三项全部批准）；规范 v0.1-draft5 已同步，并澄清“一个 `set` 效果可更新同一行多列，仍只算一次 `(表,键)` 写入”（`SPEC-SAVE-004`/`SPEC-TX-012`），避免案例二/三为多列更新触发 `E_EFFECT_CONFLICT`；R1 按 `SPEC-TX-012/013/014` 与 `SPEC-SAVE-003/004` 验收。
 
 ### AR-05 「无 NULL」下缺失值不能隐式当 0（严重度：中）
 
@@ -71,14 +71,14 @@
 
 - **攻击**：文档 9 原稿 `COMMAND BuyItem(...) -> BuyItem(...)` 在同一模块声明同名命令与操作；文档 6 用 `COMMAND buy -> BuyItem`。两种写法不一致，符号解析与错误提示会含糊。
 - **证据**：文档 6 §2.2、文档 9 §1.4/§2.4/§3.4（修订前）；规范 `O-15`。
-- **处理**：文档 9 命令统一改为 `buy` / `use_skill` / `accept_quest` / `complete_quest`；规范新增 `SPEC-OP-004`（不同符号种类，v0.9 暂定同模块不得同名），最终命名空间规则由 `O-15` 关闭。
+- **处理**：文档 9 命令统一改为 `buy` / `use_skill` / `accept_quest` / `complete_quest`；规范新增 `SPEC-OP-004`（不同符号种类，v0.1-draft 暂定同模块不得同名），最终命名空间规则由 `O-15` 关闭。
 - **状态**：已修复（示例与规范暂定条款）；命名空间最终方案待 `O-15`。
 
 ### AR-08 PHASE 有范围蔓延风险（严重度：中，已关闭）
 
 - **攻击**：三个案例都能用「存档表 + 规则 + 操作效果」表达回合与任务状态，PHASE 未被证明必要；但规范保留 `SPEC-PHASE-001/002`，实现者可能提前为它做状态机与存档字段，偏离 R1 最小纵切。
 - **证据**：文档 9 v0.2 §2.6 BT-3、§5；规范 §8；`O-7`。
-- **处理**：ADR-0015（2026-12-27 批准）定：v1.0 删除内置 PHASE，无隐式当前阶段/自动推进/存档字段；阶段由存档表 + 规则/约束 + 操作显式表达。规范 v0.9-draft5、文档 2/3/4/5/9/11/13 已同步；案例二用普通数据列 `mode`，不再叫 `phase`。
+- **处理**：ADR-0015（2026-12-27 批准）定：v0.1 删除内置 PHASE，无隐式当前阶段/自动推进/存档字段；阶段由存档表 + 规则/约束 + 操作显式表达。规范 v0.1-draft5、文档 2/3/4/5/9/11/13 已同步；案例二用普通数据列 `mode`，不再叫 `phase`。
 - **状态**：已关闭。ADR-0015 Accepted（2026-12-27）；`O-7` 关闭；R1 不实现 PHASE。
 
 ### AR-09 `save.load` 后 revision 语义未定（严重度：中，已关闭）
@@ -138,7 +138,7 @@
 
 | 文件 | 修改 |
 |---|---|
-| `docs/spec/CHALK-SPEC-v0.9.md` | 重写 `SPEC-QUERY-016`；新增 `SPEC-QUERY-020`、`SPEC-RULE-013`、`SPEC-TX-010/011`、`SPEC-OP-004`；`SPEC-DIAG-002` 增补 `E_AMBIGUOUS_BINDING`；待决表新增 `O-16/O-17`；变更记录加 `v0.9-draft2`。整改（draft5）：`SPEC-TYPE-008`、`SPEC-TX-012` 多列 `set` 澄清、`E_HOST_*`、`SPEC-PERSIST-001` Accepted、空集聚合边界 |
+| `docs/spec/CHALK-SPEC-v0.1-draft.md` | 重写 `SPEC-QUERY-016`；新增 `SPEC-QUERY-020`、`SPEC-RULE-013`、`SPEC-TX-010/011`、`SPEC-OP-004`；`SPEC-DIAG-002` 增补 `E_AMBIGUOUS_BINDING`；待决表新增 `O-16/O-17`；变更记录加 `v0.1-draft2`。整改（draft5）：`SPEC-TYPE-008`、`SPEC-TX-012` 多列 `set` 澄清、`E_HOST_*`、`SPEC-PERSIST-001` Accepted、空集聚合边界 |
 | `docs/research/01`–`04`、`06` | 整改：清除已决事项的旧“待决/提议/累加/待定”表述，统一 ADR-0002/0006/0010/0015、O-5=A、D11=B 与规范锚点 |
 | `docs/research/08-REFERENCE-RESEARCH.md` | 整改为 v0.5：纠正五组来源、五组×清单覆盖矩阵、借鉴等级/决策映射、未检索 backlog，不再声称五组全覆盖 |
 | `docs/research/06-CANDIDATE-LANGUAGE-DESIGNS.md` | `RULE Affordable` 改为安全闭关系 `RULE Owned` |
@@ -157,7 +157,7 @@
 |---|---|---|---|
 | R-1 | 集合效果/upsert 最终语义 | O-2/O-3、AR-04 | **已关闭决策**：ADR-0015 Accepted（2026-12-27）——R1 不纳入单行之外的集合效果/upsert；R2 前另立 ADR 冻结语义 |
 | R-2 | 空集聚合/AVG 最终确认 | O-5、AR-03 | **已关闭**：2026-12-27 确认采用 A；`AVG` 推迟 R2、R1 不实现 |
-| R-3 | PHASE 去留 | O-7、AR-08 | **已关闭**：ADR-0015 Accepted（2026-12-27）——v1.0 删除 PHASE；R1 不实现 |
+| R-3 | PHASE 去留 | O-7、AR-08 | **已关闭**：ADR-0015 Accepted（2026-12-27）——v0.1 删除 PHASE；R1 不实现 |
 | R-4 | `save.load` revision | O-17、AR-09 | **已关闭决策**：ADR-0015 Accepted（保留存档 revision、更换 `instanceId`）+ 规范 `SPEC-PERSIST-008`；R1 需测试向量验证 |
 | R-5 | D13 MCP 真实宿主联调 | AR-10 | 选型已关闭（ADR-0013 Accepted，锁定 2026-07-28）；R3/R4 做 `server/discover`/tools 联调 |
 | R-6 | D11 技术验证 | AR-11 | 选型已关闭（ADR-0011 Accepted，B 本地 Web）；**历史原型+44 项安全用例当前不可复跑**（原型/脚本已删），只能作历史记录；剩余目录浏览 API/兼容矩阵/虚拟滚动在 R2 前；若需可复跑门禁证据须重建夹具 |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHALK 语言使用手册 — v1.0</title>
+<title>CHALK 语言使用手册 — v0.1</title>
 <meta name="description" content="CHALK 语言官方使用教程：从第一个程序、规则与事务、查询与视图，到存档重放与四个运行入口。">
 <style>
 :root{
@@ -401,7 +401,7 @@ pre.plain{white-space:pre}
     </a>
     <nav class="top-nav" aria-label="站内导航">
       <a class="active" href="#top">使用手册</a>
-      <a href="../spec/CHALK-SPEC-v1.0.md">语言规范</a>
+      <a href="../spec/CHALK-SPEC-v0.1.md">语言规范</a>
       <a href="../CHALK-BOOK.md">语言之书</a>
       <a href="../../examples/README.md">示例模型</a>
     </nav>
@@ -509,7 +509,7 @@ pre.plain{white-space:pre}
   <main>
     <div class="doc-front" id="docFront">
       <p class="breadcrumb">
-        <a href="#top">CHALK 标准文档</a><span class="sep">›</span>使用手册与教程<span class="sep">›</span>v1.0
+        <a href="#top">CHALK 标准文档</a><span class="sep">›</span>使用手册与教程<span class="sep">›</span>v0.1
       </p>
       <p class="doc-kicker">CHALK 标准文档 · 教程<span class="badge">非规范性</span></p>
       <h1>CHALK 语言使用手册</h1>
@@ -517,11 +517,11 @@ pre.plain{white-space:pre}
       <dl class="doc-meta">
         <div><dt>版本</dt><dd>1.0（SPEC-VERSION 1.0）</dd></div>
         <div><dt>发布日期</dt><dd>2026 年 12 月 27 日</dd></div>
-        <div><dt>文档状态</dt><dd>v1.0 候选发布 · 使用教程</dd></div>
+        <div><dt>文档状态</dt><dd>v0.1 开发基线 · 使用教程</dd></div>
         <div><dt>运行环境</dt><dd>Node.js 22 LTS+ · 零第三方依赖</dd></div>
       </dl>
       <div class="status-box">
-        <p><strong>关于本教程。</strong>本文件面向 CHALK 语言的使用者，按“先跑起来 → 语言核心 → 查询与元语言 → 运行与工具 → 完整实战”的顺序讲解 v1.0 的用法。文中概念与边界均以规范为准；规范性定义见 <a href="../spec/CHALK-SPEC-v1.0.md">《CHALK 语言规范 v1.0》</a>（164 条条款 + 勘误 E-01…E-13，2026-12-27 冻结）与 <a href="../spec/CHALK-R4-SUBSET.md">R4 子集</a>。</p>
+        <p><strong>关于本教程。</strong>本文件面向 CHALK 语言的使用者，按“先跑起来 → 语言核心 → 查询与元语言 → 运行与工具 → 完整实战”的顺序讲解 v0.1 的用法。文中概念与边界均以规范为准；规范性定义见 <a href="../spec/CHALK-SPEC-v0.1.md">《CHALK 语言规范 v0.1》</a>（164 条条款 + 勘误 E-01…E-13，2026-12-27 冻结）与 <a href="../spec/CHALK-R4-SUBSET.md">R4 子集</a>。</p>
         <p>示例取自仓库 <code>examples/</code> 与 <a href="../CHALK-BOOK.md">《CHALK 语言之书》</a>，可用仓库自带的 <code>src/cli.js</code> 直接复跑。文中的命令除特别说明外均在仓库根目录执行。</p>
       </div>
       <div class="path-grid" aria-label="阅读路径">
@@ -558,7 +558,7 @@ pre.plain{white-space:pre}
       <p>一个 CHALK 系统由两份文件组成：<code>system.chalk</code> 描述“世界是什么样”（表、类型、规则、约束、操作、命令、视图），<code>content.chalkc</code> 描述“这个世界里现在有什么”（各表的初始行）。解释器直接装载并解释执行：<strong>没有编译阶段，没有 IR、字节码或目标代码产物</strong>。</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>维度</th><th>v1.0 的口径</th></tr></thead>
+          <thead><tr><th>维度</th><th>v0.1 的口径</th></tr></thead>
           <tbody>
             <tr><td>程序单位</td><td><code>system.chalk</code>（规则）+ <code>content.chalkc</code>（数据）；可经模块拆分为多个文件</td></tr>
             <tr><td>值类型</td><td><code>Int</code>、<code>Float</code>、<code>String</code>、<code>Bool</code> 与用户声明的 <code>ENUM</code>；<strong>没有 NULL</strong></td></tr>
@@ -567,7 +567,7 @@ pre.plain{white-space:pre}
             <tr><td>查询</td><td>类 SQL 的只读 <code>SELECT</code>：内连接、分组聚合、<code>UNION</code>、子查询、<code>ORDER BY</code>/<code>LIMIT</code>；<code>VIEW</code> 起名复用</td></tr>
             <tr><td>确定性</td><td>唯一随机源 <code>RANDOM(lo, hi)</code>（mulberry32），只在 <code>WHERE</code>；存档记录种子、抽取与全部写操作，可逐步重放对账</td></tr>
             <tr><td>入口</td><td>CLI、Workbench、MCP、Host API 四个入口共用同一个 Host API（<code>API_VERSION 1.0</code>，21 个方法）</td></tr>
-            <tr><td>版本</td><td>语言 v1.0 候选发布，规范于 2026-12-27 冻结；已知边界见第 14 章</td></tr>
+            <tr><td>版本</td><td>语言 0.1 开发基线（非正式发布），规范于 2026-12-27 冻结；已知边界见第 14 章</td></tr>
           </tbody>
         </table>
       </div>
@@ -697,7 +697,7 @@ TABLE Item {
       <p><strong>空白只是分隔符，分号可选。</strong>每条声明或块结束的 <code>;</code> 可写可不写；规则体、约束体、效果列表里以换行或逗号分隔的目标大多也可写可不写。列声明之间用空白或逗号分隔都合法：<code>id Int PRIMARY KEY, name String</code> 与分行写法等价。</p>
 
       <h3 id="s3-2"><span class="subnum">3.2</span>类型与值</h3>
-      <p>v1.0 只有五种值类型，表列类型只能从这五种里选（写未声明的类型名报 <code class="err">E_TYPE_UNKNOWN</code>）：</p>
+      <p>v0.1 只有五种值类型，表列类型只能从这五种里选（写未声明的类型名报 <code class="err">E_TYPE_UNKNOWN</code>）：</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>类型</th><th>说明</th><th>例子</th></tr></thead>
@@ -710,7 +710,7 @@ TABLE Item {
           </tbody>
         </table>
       </div>
-      <p>没有 <code>NULL</code>，没有对象、数组、日期时间，也没有可实例化的结构体。<code>TYPE 名称;</code> 在 v1.0 中只把名字登记进类型表，<strong>不产生可构造的值</strong>（LIM-03）。要表达复合数据，就建一张表——一行就是一条记录。</p>
+      <p>没有 <code>NULL</code>，没有对象、数组、日期时间，也没有可实例化的结构体。<code>TYPE 名称;</code> 在 v0.1 中只把名字登记进类型表，<strong>不产生可构造的值</strong>（LIM-03）。要表达复合数据，就建一张表——一行就是一条记录。</p>
 
       <h3 id="s3-3"><span class="subnum">3.3</span>比较与算术</h3>
       <div class="table-wrap">
@@ -1186,7 +1186,7 @@ ORDER BY p.id ASC, inv.item_id ASC</code></pre>
           </tbody>
         </table>
       </div>
-      <p>没有 <code>AVG</code>：平均值依赖浮点舍入，会破坏确定性，v1.0 不提供。聚合只允许出现在查询最外层的 <code>SELECT</code> 列表、<code>HAVING</code>、<code>ORDER BY</code>；出现在 <code>WHERE</code>、<code>JOIN ON</code>、<code>GROUP BY</code>、聚合实参内部、规则、约束、操作里一律报 <code class="err">E_SEM_AGG_POSITION</code>。</p>
+      <p>没有 <code>AVG</code>：平均值依赖浮点舍入，会破坏确定性，v0.1 不提供。聚合只允许出现在查询最外层的 <code>SELECT</code> 列表、<code>HAVING</code>、<code>ORDER BY</code>；出现在 <code>WHERE</code>、<code>JOIN ON</code>、<code>GROUP BY</code>、聚合实参内部、规则、约束、操作里一律报 <code class="err">E_SEM_AGG_POSITION</code>。</p>
       <p>设有一张 <code>Sale(id Int PRIMARY KEY, kind String, price Int)</code> 表，下面按类别汇总：</p>
       <pre data-file="查询示例" data-lang="sql"><code>SELECT kind, COUNT(*) AS n, SUM(price) AS total
 FROM Sale
@@ -1507,8 +1507,8 @@ node src/cli.js save migrate --system system.chalk --content content.chalkc \
           <li>存档只记录身份字段 <code>systemVersion</code>、<code>contentPack{name,version}</code>、<code>languageVersion</code>、<code>schemaVersion</code>；<strong>不记录规则正文或静态表行</strong>。</li>
           <li><code>save.replay</code> 始终用<strong>当前模型</strong>（当前规则 + 当前内容包初始行）重放存档日志。</li>
           <li>因此：<strong>改了规则必须提升 <code>systemVersion</code>；改了内容包初始行必须提升 <code>contentPack.version</code></strong>。否则契约校验不会拦截，差异只会在查询结果或重放时的 <code class="err">E_SAVE_REPLAY_MISMATCH</code> 暴露。</li>
-          <li><code>checksum</code> 是 FNV-1a，用于防意外损坏与单字段篡改，<strong>不是密钥签名</strong>。防伪造需在宿主层自行加签名——这是 v1.0 的边界。</li>
-          <li>把规则/静态表摘要写进存档（<code>modelDigest</code>）列入 v1.1 backlog（R6）。</li>
+          <li><code>checksum</code> 是 FNV-1a，用于防意外损坏与单字段篡改，<strong>不是密钥签名</strong>。防伪造需在宿主层自行加签名——这是 v0.1 的边界。</li>
+          <li>把规则/静态表摘要写进存档（<code>modelDigest</code>）列入 v0.2 backlog（R6）。</li>
         </ul>
       </div>
 
@@ -1638,7 +1638,7 @@ console.log(METHODS.join(', '));</code></pre>
           </tbody>
         </table>
       </div>
-      <p>写方法（<code>command.execute</code>、<code>save.save</code>、<code>save.load</code>、<code>save.migrate</code>）必须带 <code>expectedRevision</code> 与 <code>requestId</code>；只读 Host（<code>allowWrite:false</code>）调用写方法返回 <code class="err">E_PERMISSION_DENIED</code>。兼容性承诺：v1.0 内方法名、信封字段、既有错误码不删不改，新增只能追加方法或追加可选字段。求值期错误经 Host 返回时，<code>diagnostics[0]</code> 保留触发点的 <code>file/line/col/related/phase</code>（查询表达式为 <code>&lt;query&gt;</code>，命令/规则为源文件真实行列），<code>E_EVAL_LIMIT</code> 的 <code>data</code> 附归因字段（见 12.4 节）。</p>
+      <p>写方法（<code>command.execute</code>、<code>save.save</code>、<code>save.load</code>、<code>save.migrate</code>）必须带 <code>expectedRevision</code> 与 <code>requestId</code>；只读 Host（<code>allowWrite:false</code>）调用写方法返回 <code class="err">E_PERMISSION_DENIED</code>。兼容性承诺：v0.1 内方法名、信封字段、既有错误码不删不改，新增只能追加方法或追加可选字段。求值期错误经 Host 返回时，<code>diagnostics[0]</code> 保留触发点的 <code>file/line/col/related/phase</code>（查询表达式为 <code>&lt;query&gt;</code>，命令/规则为源文件真实行列），<code>E_EVAL_LIMIT</code> 的 <code>data</code> 附归因字段（见 12.4 节）。</p>
 
       <!-- ============================== 12 ============================== -->
       <h2 id="s12"><span class="secnum">12</span>错误与诊断</h2>
@@ -1930,7 +1930,7 @@ node src/cli.js replay      --system system.chalk --content content.chalkc --sav
 
       <!-- ============================== 14 ============================== -->
       <h2 id="s14"><span class="secnum">14</span>边界与速查</h2>
-      <p class="lead">知道一门语言不做什么，和知道它做什么同样重要。本章列出 v1.0 的明确边界、语法速查与延伸阅读。</p>
+      <p class="lead">知道一门语言不做什么，和知道它做什么同样重要。本章列出 v0.1 的明确边界、语法速查与延伸阅读。</p>
 
       <h3 id="s14-1"><span class="subnum">14.1</span>已知限制（LIM-01…LIM-12）</h3>
       <div class="table-wrap compact">
@@ -1952,7 +1952,7 @@ node src/cli.js replay      --system system.chalk --content content.chalkc --sav
           </tbody>
         </table>
       </div>
-      <p>另外，v1.0 没有内置的“阶段/事件/时间”概念（LIM-06）：回合、战斗是否结束、待结算状态等一律用数据列（如 <code>BattleState</code>、<code>enemy_hp = 0</code>）加规则表达。这不是缺陷，而是把游戏循环留给宿主显式驱动——需要自动触发时，由外层程序在每次提交后重新查询规则关系再决定下一步命令。</p>
+      <p>另外，v0.1 没有内置的“阶段/事件/时间”概念（LIM-06）：回合、战斗是否结束、待结算状态等一律用数据列（如 <code>BattleState</code>、<code>enemy_hp = 0</code>）加规则表达。这不是缺陷，而是把游戏循环留给宿主显式驱动——需要自动触发时，由外层程序在每次提交后重新查询规则关系再决定下一步命令。</p>
 
       <h3 id="s14-2"><span class="subnum">14.2</span>语法速查</h3>
       <p>完整定义见规范与各子集；下面是面向读者的合并摘要（<strong>以规范为准</strong>）。关键字：<code>TABLE SAVE TYPE ENUM KEY PRIMARY RULE CONSTRAINT OPERATION COMMAND REQUIRES WHERE EFFECTS SELECT DISTINCT FROM JOIN ON ORDER BY ASC DESC LIMIT AS NOT EXISTS IN AND OR GROUP HAVING UNION VIEW MODULE IMPORT EXPORT TEMPLATE APPLY BEGIN END CONTENT PACK VERSION</code>；效果动词 <code>add del set</code> 与布尔字面量 <code>true false</code>；匿名变量 <code>_</code>；枚举字面量 <code>@name</code>；模板参数 <code>$name</code>。</p>
@@ -2010,7 +2010,7 @@ row         := "(" literal { "," literal } ")" ;</code></pre>
         <table>
           <thead><tr><th>文档</th><th>内容</th></tr></thead>
           <tbody>
-            <tr><td><a href="../spec/CHALK-SPEC-v1.0.md">CHALK-SPEC-v1.0.md</a></td><td>语言总纲规范（164 条款 + 勘误 E-01…E-13 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）</td></tr>
+            <tr><td><a href="../spec/CHALK-SPEC-v0.1.md">CHALK-SPEC-v0.1.md</a></td><td>语言总纲规范（164 条款 + 勘误 E-01…E-13 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）</td></tr>
             <tr><td><a href="../spec/CHALK-R4-SUBSET.md">CHALK-R4-SUBSET.md</a></td><td>R4 冻结子集：存档/迁移/重放/并发/证明/影响/性能/静态扫描的精确契约</td></tr>
             <tr><td><a href="../CHALK-BOOK.md">CHALK-BOOK.md</a></td><td>《CHALK 语言之书》5 部 16 章：设计者手记、动手、常见错误与练习</td></tr>
             <tr><td><a href="../HOST-API-V1.md">HOST-API-V1.md</a></td><td>Host API v1 冻结契约：21 方法、13 字段信封、8 字段诊断、全部错误码</td></tr>
@@ -2018,7 +2018,7 @@ row         := "(" literal { "," literal } ")" ;</code></pre>
             <tr><td><a href="../MCP-INTEGRATION.md">MCP-INTEGRATION.md</a></td><td>MCP 工具清单、协议版本对齐与客户端配置</td></tr>
             <tr><td><a href="../../examples/README.md">examples/README.md</a></td><td>7 套规则系统索引：三必验案例 + 四套跨类型示例</td></tr>
             <tr><td><a href="../phase-reports/AUDIT-P0.md">AUDIT-P0.md</a></td><td>导师视角审计 P0 整改：诊断定位、<code>evalLimit</code> 校验、规模上限与版本契约</td></tr>
-            <tr><td><a href="../phase-reports/R6.md">R6.md</a></td><td>v1.1 backlog（真实 MCP 客户端联调、<code>modelDigest</code>、求值优化等）</td></tr>
+            <tr><td><a href="../phase-reports/R6.md">R6.md</a></td><td>v0.2 backlog（真实 MCP 客户端联调、<code>modelDigest</code>、求值优化等）</td></tr>
           </tbody>
         </table>
       </div>
@@ -2030,9 +2030,9 @@ row         := "(" literal { "," literal } ")" ;</code></pre>
     </article>
 
     <footer class="doc-footer">
-      <p>CHALK 语言使用手册 v1.0 · 2026 年 12 月 27 日 · 使用教程（非规范性文档）。规范性定义以《CHALK 语言规范 v1.0》为准；教程与规范不一致处，以规范为准。</p>
+      <p>CHALK 语言使用手册 v0.1 · 2026 年 12 月 27 日 · 使用教程（非规范性文档）。规范性定义以《CHALK 语言规范 v0.1》为准；教程与规范不一致处，以规范为准。</p>
       <nav aria-label="页脚链接">
-        <a href="../spec/CHALK-SPEC-v1.0.md">语言规范</a>
+        <a href="../spec/CHALK-SPEC-v0.1.md">语言规范</a>
         <a href="../CHALK-BOOK.md">语言之书</a>
         <a href="../../README.md">仓库首页</a>
         <a href="#top">回到顶部</a>

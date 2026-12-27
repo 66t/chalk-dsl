@@ -5,7 +5,7 @@
 > 审查日期：2026-12-27
 > 审查性质：**内部文档审查**（妙手/CatPaw + 只读子智能体专项交叉核查 + R0-8 专项复核）；**不是外部独立评审**，不替代项目方代表评审与签字。
 > 审查依据：`docs/GRL-PROJECT-PLAN.md` §5.2（R0-1…R0-13、9 项验收）、§5.9（统一门禁）、§5.12.7（验收会）、§5.13（A1–A18）、§7.2/§7.3；`docs/requirements/需求文本A-项目目标与研究方向.txt`。
-> 审查对象：`docs/research/01`–`13`、`docs/research/README.md`、`docs/spec/CHALK-SPEC-v0.9.md`、`docs/adr/0001`–`0015`、`docs/adr/README.md`、`docs/phase-reports/R0.md`、`docs/README.md`。
+> 审查对象：`docs/research/01`–`13`、`docs/research/README.md`、`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/adr/0001`–`0015`、`docs/adr/README.md`、`docs/phase-reports/R0.md`、`docs/README.md`。
 > 审查方式：只读核对 + 条款/行号交叉比对；审查期间未修改被审文档、未写 `src/`/`tests/`/`workbench/`、未联网复核参考页面、未重跑生产测试。
 
 ---
@@ -14,7 +14,7 @@
 
 **结论：不通过（R0 仍不具备门禁评审条件，不得进入 R1 生产实现）。**
 
-【事实】R0 已形成较完整的研究与决策底稿：R0-1…R0-13 均有对应文档；ADR-0001…0015 状态为 Accepted；规范为 v0.9-draft4；D10=A（SQL 风）、D11=B（本地 Web）、D13 锁定 MCP 2026-07-28、O-5=A 等已落纸；整体叙述也如实声明 R0 未完成。这些都是有效进展。
+【事实】R0 已形成较完整的研究与决策底稿：R0-1…R0-13 均有对应文档；ADR-0001…0015 状态为 Accepted；规范为 v0.1-draft4；D10=A（SQL 风）、D11=B（本地 Web）、D13 锁定 MCP 2026-07-28、O-5=A 等已落纸；整体叙述也如实声明 R0 未完成。这些都是有效进展。
 
 【事实】但对照计划 §5.2 的 9 项验收与 §5.9 门禁，当前存在 **5 组阻断性问题**：
 
@@ -61,7 +61,7 @@
 ### B-02 规范与研究稿对已决事项未同步（多处自相矛盾）
 
 - **事实（样例，均可在原文核对）**：
-  - `docs/spec/CHALK-SPEC-v0.9.md:46` 写「ADR-0015 提议」、`:73` 将 D6 标为【待决】、`:229` 写「ADR-0015 提议」；同文 `:264–280` 的 O 表已将 O-7/O-8 等列为已决（ADR-0015/ADR-0006 Accepted）。
+  - `docs/spec/CHALK-SPEC-v0.1-draft.md:46` 写「ADR-0015 提议」、`:73` 将 D6 标为【待决】、`:229` 写「ADR-0015 提议」；同文 `:264–280` 的 O 表已将 O-7/O-8 等列为已决（ADR-0015/ADR-0006 Accepted）。
   - `docs/research/02-DOMAIN-MODEL.md:27` 仍写「D6 待拍板」。
   - `docs/research/03-RULE-MODEL.md:118–123`、`:172`、`:347` 仍把空集聚合/AVG 列为【待决】；`:219` 仍将批量效果列为【待决】；`:263` 仍写 `// 或 set/累加，语义待语法确定`。
   - `docs/research/04-EXECUTION-SEMANTICS.md:184` 仍把约束违反分类列为【待决】；`:350` 写「ADR-0015 提议已定」；`:67` 写动作日志「可选持久化」，与 `SPEC-PERSIST-001`（规范 `:229` 要求动作日志）不符。
@@ -177,14 +177,14 @@
 ## 10. 整改复核（2026-12-27，内部复核；不替代外部独立评审）
 
 > 性质：对 §3 五组 Must 的整改复核，由妙手/CatPaw 自查 + 只读扫描完成，**不是外部独立评审**；不修改 §1–§9 的原始审查发现。
-> 范围：`docs/research/01`–`13`、`docs/research/fixtures/mcp/`、`docs/spec/CHALK-SPEC-v0.9.md`、`docs/phase-reports/R0.md`、`docs/README.md`、`docs/research/README.md`。本轮仍只写 `docs/`，不改 `src/`/`tests/`/`workbench/`，未重跑生产测试、未重新联网复核外部页面。
+> 范围：`docs/research/01`–`13`、`docs/research/fixtures/mcp/`、`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/phase-reports/R0.md`、`docs/README.md`、`docs/research/README.md`。本轮仍只写 `docs/`，不改 `src/`/`tests/`/`workbench/`，未重跑生产测试、未重新联网复核外部页面。
 
 ### 10.1 Must 项整改对照
 
 | 编号 | 原整改要求 | 已做整改/证据锚点 | 内部复核状态 | 未闭合/限制 |
 |---|---|---|---|---|
 | B-01 | 覆盖矩阵、借鉴等级/D 映射、修正来源、披露 backlog | `08-REFERENCE-RESEARCH.md` v0.5：纠正“五组”来源为需求文本 A 第 422–441 行；新增五组×计划清单覆盖矩阵（完成/页面级/未获取原文/未检索）；补借鉴等级+理由+D1–D14 映射；补未检索 backlog（第五组、宏模板组等 0 项）；明确不称五组全覆盖 | **部分关闭** | 仍有未检索项与未获取原文（Prolog、Soufflé、RBG、Machinations/BoardGame.io/OpenSpiel、LLVM/Lua/Wasm/JVM/BEAM、Navicat/DataGrip/DBeaver 等）；需项目方/独立评审书面接受 backlog 后收口 |
-| B-02 | 清理规范/研究稿中与已决事项矛盾的“待决/提议/二选一/累加/upsert”等 | 规范升至 v0.9-draft5（清旧状态、Bool 比较、空集聚合边界、`del` 多命中、多列 `set` 澄清、`E_HOST_*`）；01/02/03/04/06 清理已决旧状态；10 同步；13 对齐；针对性扫描旧表述只余历史追溯/明确排除说明 | **内部复核：关闭（文档层）** | 仍有未决 O-6/9/10/11/15/16 等（非 B-02 已决事项），由 R1-M0/后续评审；待独立评审确认 |
+| B-02 | 清理规范/研究稿中与已决事项矛盾的“待决/提议/二选一/累加/upsert”等 | 规范升至 v0.1-draft5（清旧状态、Bool 比较、空集聚合边界、`del` 多命中、多列 `set` 澄清、`E_HOST_*`）；01/02/03/04/06 清理已决旧状态；10 同步；13 对齐；针对性扫描旧表述只余历史追溯/明确排除说明 | **内部复核：关闭（文档层）** | 仍有未决 O-6/9/10/11/15/16 等（非 B-02 已决事项），由 R1-M0/后续评审；待独立评审确认 |
 | B-03 | 三案例重写为 R1 可执行子集、变量绑定、补 diff/约束/回滚、六类适配性分析 | `09-THREE-CASE-SEMANTIC-DRAFTS.md` v0.2：三案例所有变量绑定、`next_actor` 改为静态 `TurnNext`+两条 `NextTurn`、去除 `...`/占位；案例一去 `alive` 列、案例三 R1 子集为每任务 1 需求且用 `SingleRequirementPerQuest` 约束；补 diff/约束/回滚/重放验证；新增 §4 六类游戏适配性分析（明示只覆盖有限 R1 切片） | **内部复核：关闭（文档层）** | 均为纸面推演，不是已运行验证；集合效果/多需求/多目标延后 R2；需独立评审走查 |
 | B-04 | Host API/MCP 契约同步、写字段、工具名、分页/错误/revision | `12` v0.3 与 `13` v0.2 对齐：`open_workspace`/`validate_workspace`/`list_objects`/`describe_object`/`read_table`/`save_*` 等一一对应；所有工具除 `open_workspace` 外显式 `workspaceId`；四个写方法统一 `expectedRevision`+`requestId`；`save.load` 含 `expectedRevision`/`requestId`；`prove`/`replay`/`save.list` 等分页字段；包络补 `kind/workspaceId/phase/apiVersion`；错误族统一 `E_HOST_*`/`E_PERMISSION_*`/`E_APPROVAL_REQUIRED` 并加方法—错误映射；规范 `SPEC-DIAG-002` 同步 | **内部复核：关闭（文档层）** | 方法名/字段仍是草案，需 R1-M0 冻结；真实三端联调在 R3/R4 |
 | B-05 | 补 MCP mock fixture；降级不可复跑证据；R0 报告补锚点/命令/真实输出 | 新增 `docs/research/fixtures/mcp/` 12 个 JSON（`server/discover` 请求/响应、`tools/list`、`read_table`/`query` 的 `tools/call`、`execute_command` MRTR `input_required`→重试→结果、`E_STALE_REVISION`、未知工具错误）+ README（声明非官方 schema 验证、requestState 为占位）；`10`/`11` 将 D11 原型与 44 项安全用例降级为“历史实测、当前不可复跑”；`R0.md` 增补证据锚点/命令/输出摘要列 | **部分关闭** | D11 的 44 项与无构建前端原型仍不可复跑（脚本/原型已删）；fixtures 仅为示意，未过官方 schema；需独立评审决定是否接受历史记录或要求重建验证脚本 |

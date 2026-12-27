@@ -2,8 +2,8 @@
 'use strict';
 
 // R5 自验脚本：一条命令跑全量回归（scripts/run-all.js --verbose）并解析各套件结果，
-// 校验 R5 全部交付产物（规范 v1.0 / 三案例 / 跨类型 / 黄金集 / 全量回归入口 / Workbench 打包与手测 /
-// MCP 接入与联调 / 验收记录 / 发布说明 / v1.1 backlog）、文档口径一致性与 R5 报告收尾状态。
+// 校验 R5 全部交付产物（规范 v0.1 / 三案例 / 跨类型 / 黄金集 / 全量回归入口 / Workbench 打包与手测 /
+// MCP 接入与联调 / 验收记录 / 发布说明 / v0.2 backlog）、文档口径一致性与 R5 报告收尾状态。
 // 运行：node docs/phase-reports/verify-r5.mjs
 // 维护提示：
 // - 下列常量随冻结面变化需同步维护：§22 互查表 164 行（≥160 行带文本锚）、LIM 12 行、E 13 行、
@@ -65,7 +65,7 @@ has(/\[matrix\] total=94 passed=94 failed=0 features=13 coverageFailures=0/, 'R2
 has(/\[r3-spec-examples\] total=14 passed=14 failed=0/, 'R3 规范示例 14/14');
 has(/\[host-v1\] total=119 passed=119 failed=0/, 'Host API v1 契约 119/119');
 has(/\[error-codes\] total=212 passed=212 failed=0/, '错误码矩阵 212/212');
-has(/\[spec-v1.0\] total=22 passed=22 failed=0/, 'R5-3 规范 v1.0 校验 22/22（冻结标记/条款/互查表/逐字示例）');
+has(/\[spec-v0.1\] total=22 passed=22 failed=0/, 'R5-3 规范 v0.1 校验 22/22（冻结标记/条款/互查表/逐字示例）');
 has(/R3-TESTS total=49 passed=49 failed=0/, 'R3 语言层 49/49');
 has(/R4: 215\/215 passed/, 'R4 内核 215/215');
 has(/MCP-TESTS total=33 passed=33 failed=0/, 'MCP 33/33（只读 23 + 受控写 10）');
@@ -84,11 +84,11 @@ check('verify-r4.mjs 在 R5 冻结下全过（0 failed；含级联 verify-r1..r3
   v4.status === 0 && !!v4m && v4m[2] === '0', v4m ? v4m[0] : v4.stdout.slice(-300));
 
 // ---------- 2. R5 产物存在性与关键契约 ----------
-check('规范 v1.0 存在且冻结标记正确（SPEC-VERSION: 1.0 / FROZEN: 2026-12-27）',
-  exists('docs/spec/CHALK-SPEC-v1.0.md')
-  && /SPEC-VERSION:\s*1\.0/.test(read('docs/spec/CHALK-SPEC-v1.0.md'))
-  && /FROZEN:\s*2026-12-27/.test(read('docs/spec/CHALK-SPEC-v1.0.md')));
-const spec = read('docs/spec/CHALK-SPEC-v1.0.md');
+check('规范 v0.1 存在且冻结标记正确（SPEC-VERSION: 0.1 / FROZEN: 2026-12-27）',
+  exists('docs/spec/CHALK-SPEC-v0.1.md')
+  && /SPEC-VERSION:\s*0\.1/.test(read('docs/spec/CHALK-SPEC-v0.1.md'))
+  && /FROZEN:\s*2026-12-27/.test(read('docs/spec/CHALK-SPEC-v0.1.md')));
+const spec = read('docs/spec/CHALK-SPEC-v0.1.md');
 const limIds = Array.from({ length: 12 }, (_, i) => `LIM-${String(i + 1).padStart(2, '0')}`);
 check('规范 §21 已知限制 LIM-01…LIM-12 齐全（每项一行）',
   limIds.every(id => new RegExp(`^\\| ${id} \\|`, 'm').test(spec)), limIds.filter(id => !new RegExp(`^\\| ${id} \\|`, 'm').test(spec)));
@@ -101,8 +101,8 @@ const sec22WithEv = sec22Rows.filter(l => l.includes('::'));
 check('规范含条款↔测试互查表（§22）：164 条条款行，其中 ≥160 行带 `路径 :: 文本` 证据',
   spec.indexOf('## 22. 条款↔测试互查表') > 0 && sec22Rows.length === 164 && sec22WithEv.length >= 160,
   `rows=${sec22Rows.length} withEvidence=${sec22WithEv.length}`);
-check('tests/conformance/spec-v1.0.js 存在且已接入 conformance 入口',
-  exists('tests/conformance/spec-v1.0.js') && /spec-v1\.0/.test(read('tests/conformance/run.js')));
+check('tests/conformance/spec-v0.1.js 存在且已接入 conformance 入口',
+  exists('tests/conformance/spec-v0.1.js') && /spec-v0\.1/.test(read('tests/conformance/run.js')));
 
 check('黄金集：cases.json 10 个用例 + expected/ 10 份期望文件 + run.js',
   exists('tests/golden/cases.json') && exists('tests/golden/run.js')
@@ -128,12 +128,12 @@ check('Workbench 交付：打包脚本 + 用户手册 + 手测记录 + 8 张截�
   exists('scripts/package-workbench.js') && exists('docs/WORKBENCH-MANUAL.md') && exists('docs/WORKBENCH-HANDTEST.md')
   && Array.from({ length: 8 }, (_, i) => String(i + 1).padStart(2, '0'))
     .every(n => {
-      const dir = path.join(ROOT, 'docs/screenshots/workbench-v1.0');
+      const dir = path.join(ROOT, 'docs/screenshots/workbench-v0.1');
       if (!fs.existsSync(dir)) return false;
       const f = fs.readdirSync(dir).find(x => x.startsWith(`${n}-`) && x.endsWith('.png'));
       return !!f && fs.statSync(path.join(dir, f)).size > 50000;
     }),
-  fs.existsSync(path.join(ROOT, 'docs/screenshots/workbench-v1.0')) ? fs.readdirSync(path.join(ROOT, 'docs/screenshots/workbench-v1.0')) : 'no screenshots dir');
+  fs.existsSync(path.join(ROOT, 'docs/screenshots/workbench-v0.1')) ? fs.readdirSync(path.join(ROOT, 'docs/screenshots/workbench-v0.1')) : 'no screenshots dir');
 const manual = read('docs/WORKBENCH-MANUAL.md');
 const handtest = read('docs/WORKBENCH-HANDTEST.md');
 check('手册含七步旅程与打包/模式说明；手测记录含 26/26 与 PACK 输出',
@@ -177,23 +177,23 @@ check('ACCEPTANCE.md 诚实声明：A1–A17 通过、A18 部分通过、不声�
 check('ACCEPTANCE.md 含 LIM-01…LIM-12 对照表与未完成项处置（owner）',
   limIds.every(id => acc.includes(id)) && /未完成项与处置/.test(acc) && /Owner/.test(acc) && /运行时 \+ QA|运行时\+QA/.test(acc));
 
-check('RELEASE-NOTES-v1.0.md 存在：候选发布（待项目方签字）、交付内容、快速开始、发布判定、兼容性、证据索引',
-  exists('docs/RELEASE-NOTES-v1.0.md'));
-const rel = read('docs/RELEASE-NOTES-v1.0.md');
-check('RELEASE-NOTES-v1.0.md 口径：候选发布 / A18 部分通过 / LIM-09 / BL-35 / BL-40 / v1.1 backlog',
-  /候选发布/.test(rel) && /部分通过/.test(rel) && /LIM-09/.test(rel) && /BL-35/.test(rel) && /BL-40/.test(rel)
+check('RELEASE-NOTES-v0.1.md 存在：0.1 开发基线（非正式发布）、交付内容、快速开始、验收结论、兼容性、证据索引',
+  exists('docs/RELEASE-NOTES-v0.1.md'));
+const rel = read('docs/RELEASE-NOTES-v0.1.md');
+check('RELEASE-NOTES-v0.1.md 口径：开发基线 / 不是正式发布 / A18 部分通过 / LIM-09 / BL-35 / BL-40 / v0.2 backlog',
+  /开发基线/.test(rel) && /不是正式发布/.test(rel) && /部分通过/.test(rel) && /LIM-09/.test(rel) && /BL-35/.test(rel) && /BL-40/.test(rel)
   && /R6\.md/.test(rel) && /项目方/.test(rel) && /兼容性注意/.test(rel) && /证据索引/.test(rel));
 
 const r6 = read('docs/phase-reports/R6.md');
 const blRows = lines(r6).filter(l => /^\|\s*BL-\d+\s*\|/.test(l));
-check('R6.md（v1.1 backlog）含 BL-35 与 BL-40 条目（当前 24 条，含复盘整改 BL-50…BL-55）',
+check('R6.md（v0.2 backlog）含 BL-35 与 BL-40 条目（当前 24 条，含复盘整改 BL-50…BL-55）',
   /^\|\s*BL-35\s*\|/m.test(r6) && /^\|\s*BL-40\s*\|/m.test(r6) && blRows.length === 24
   && ['BL-50', 'BL-51', 'BL-52', 'BL-53', 'BL-54', 'BL-55'].every(id => new RegExp('^\\|\\s*' + id + '\\s*\\|', 'm').test(r6)), blRows.length);
 
 check('R5.md 已同步 R5-7 验收与发布材料（ACCEPTANCE / RELEASE-NOTES 引用）',
   /R5-7/.test(read('docs/phase-reports/R5.md'))
   && /docs\/ACCEPTANCE\.md/.test(read('docs/phase-reports/R5.md'))
-  && /docs\/RELEASE-NOTES-v1\.0\.md/.test(read('docs/phase-reports/R5.md')));
+  && /docs\/RELEASE-NOTES-v0\.1\.md/.test(read('docs/phase-reports/R5.md')));
 
 // ---------- 4. R5 报告与索引收尾状态（finalize 后应全过） ----------
 const r5md = read('docs/phase-reports/R5.md');
@@ -212,10 +212,10 @@ check('R5-CLOSURE-REVIEW.md 存在（关闭复审，含通过/关闭结论）',
 
 const rootReadme = read('README.md');
 check('README.md 同步 R5 产物与收尾（ACCEPTANCE / RELEASE-NOTES / verify-r5 / R5 报告）',
-  ['docs/ACCEPTANCE.md', 'docs/RELEASE-NOTES-v1.0.md', 'verify-r5.mjs', 'docs/phase-reports/R5.md'].every(s => rootReadme.includes(s)));
+  ['docs/ACCEPTANCE.md', 'docs/RELEASE-NOTES-v0.1.md', 'verify-r5.mjs', 'docs/phase-reports/R5.md'].every(s => rootReadme.includes(s)));
 const docsReadme = read('docs/README.md');
 check('docs/README.md 同步 R5 产物与收尾（ACCEPTANCE / RELEASE-NOTES / R5-REVIEW / R5-REWORK / R5-CLOSURE-REVIEW / verify-r5）',
-  ['ACCEPTANCE.md', 'RELEASE-NOTES-v1.0.md', 'R5-REVIEW.md', 'R5-REWORK.md', 'R5-CLOSURE-REVIEW.md', 'verify-r5.mjs'].every(s => docsReadme.includes(s))
+  ['ACCEPTANCE.md', 'RELEASE-NOTES-v0.1.md', 'R5-REVIEW.md', 'R5-REWORK.md', 'R5-CLOSURE-REVIEW.md', 'verify-r5.mjs'].every(s => docsReadme.includes(s))
   && !/R5-0…R5-7 已完成，R5-8 进行中/.test(docsReadme));
 
 // ---------- 4b. 返工项回归锁定（R5-REVIEW A01–A07） ----------

@@ -31,7 +31,7 @@ const crypto = require('crypto');
 const { createHost, API_VERSION } = require('../host/api.js');
 
 const PROTOCOL_VERSION = '2026-07-28';
-const SERVER_INFO = { name: 'chalk-mcp', version: '1.0.0' };
+const SERVER_INFO = { name: 'chalk-mcp', version: '0.1.0' };
 
 const WORKSPACE_URI_PREFIX = 'chalk://workspace/';
 

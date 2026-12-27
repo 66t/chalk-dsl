@@ -1,6 +1,6 @@
-# CHALK MCP 接入说明（v1.0 / R5-6）
+# CHALK MCP 接入说明（v0.1 / R5-6）
 
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）。
+> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）。
 > 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
@@ -191,7 +191,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 写模式在 `args` 追加 `"--enable-write"`（或 `env.CHALK_MCP_ENABLE_WRITE="1"`）。
 
-> **v1.0 兼容性限制（如实登记，LIM-09）**：上述配置只是形态示例。主流客户端（Claude Desktop / Cursor / VS Code / 同类工具）当前按 `initialize` 握手与 2024-11-05/2025-06-18 等协议版本启动会话，而 CHALK v1.0 冻结为 2026-07-28 无状态协议（不实现 `initialize`，`-32601`），且写工具依赖 MRTR `input_required` + `elicitation/create` 与客户端 elicitation 能力声明。因此**这些客户端目前不能直接完成握手与写审批**；R5-6 本轮实测未取得真实第三方 AI 客户端联调记录（证据与尝试见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2、§5）。要接入，需要客户端升级/适配 2026-07-28 或后续版本在 R6 立项适配层（见 `docs/phase-reports/R6.md`）。
+> **v0.1 兼容性限制（如实登记，LIM-09）**：上述配置只是形态示例。主流客户端（Claude Desktop / Cursor / VS Code / 同类工具）当前按 `initialize` 握手与 2024-11-05/2025-06-18 等协议版本启动会话，而 CHALK v0.1 冻结为 2026-07-28 无状态协议（不实现 `initialize`，`-32601`），且写工具依赖 MRTR `input_required` + `elicitation/create` 与客户端 elicitation 能力声明。因此**这些客户端目前不能直接完成握手与写审批**；R5-6 本轮实测未取得真实第三方 AI 客户端联调记录（证据与尝试见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2、§5）。要接入，需要客户端升级/适配 2026-07-28 或后续版本在 R6 立项适配层（见 `docs/phase-reports/R6.md`）。
 
 ## 9. 手工联调（最小 stdio 客户端）
 
@@ -230,7 +230,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 | `E_MCP_LIMIT_EXCEEDED` / `E_MCP_RESULT_TOO_LARGE` | 单行/结果超限 | 分页或调大对应上限（见 §2） |
 | 启动即退出、stderr `fatal: CHALK_ROOT ...` | 根目录不存在/不是目录 | 设置有效 `CHALK_ROOT` |
 
-## 11. 已知限制（v1.0）
+## 11. 已知限制（v0.1）
 
 1. **真实第三方 AI 客户端联调未完成**（LIM-09）：本机无可用、已登录、支持 2026-07-28 无状态协议 + MRTR elicitation 的第三方客户端；协议面以 `tests/mcp/run.js`（33 项）与真实 stdio 子进程会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)）验证。不伪造客户端日志。
 2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端无法直接接入（R6 backlog 立项评估适配）。

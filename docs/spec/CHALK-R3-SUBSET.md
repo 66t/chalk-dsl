@@ -1,8 +1,8 @@
 # CHALK R3 子集冻结（元语言 · 模块 · Host API v1 · 只读外壳）
 
-> 版本：**v1.0-draft1（R3 实现基线）**
+> 版本：**v0.1-draft1（R3 实现基线）**
 > 状态：R3 范围基线，实现与测试以此为准；R3 审查如提出口径变更，按返工记录回写本文件并升 draft 号。
-> 上位文档：`docs/spec/CHALK-SPEC-v0.9.md`（draft9）、`docs/spec/CHALK-R2-SUBSET.md`（v0.9-draft9）。
+> 上位文档：`docs/spec/CHALK-SPEC-v0.1-draft.md`（draft9）、`docs/spec/CHALK-R2-SUBSET.md`（v0.1-draft9）。
 > R3 不改变 R1/R2 已冻结的语义；本文件只**增量**定义 R3 新增内容。冲突时以本文件 R3 增量为准，其余回落 R2/R1 文件。
 
 ## 1. 范围与围栏

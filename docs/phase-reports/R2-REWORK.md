@@ -28,7 +28,7 @@ node docs/phase-reports/verify-r2.mjs
 ```
 
 - 特性矩阵 78 → 92（返工 A01–A06）+ 2（复审 A11/A13）＝ 94 例；API 契约 25 → 28（返工 A03/A04/A05）+ 1（复审 A11）＝ 29；规范示例 17 项不变。
-- 规范：`CHALK-R2-SUBSET.md` / `CHALK-SPEC-v0.9.md` 升至 `v0.9-draft9`（含复审 A11–A14 口径回填）。
+- 规范：`CHALK-R2-SUBSET.md` / `CHALK-SPEC-v0.1-draft.md` 升至 `v0.1-draft9`（含复审 A11–A14 口径回填）。
 
 ---
 
@@ -97,7 +97,7 @@ node docs/phase-reports/verify-r1.mjs → R1 SELF-CHECK: 52 passed, 0 failed
 
 | 编号 | 严重度 | 事实 | 处置 |
 |---|---|---|---|
-| A15 | 低 | `R2-REWORK.md` A14 行与 `R2.md` §6 称「每条/27 行均回显证据」措辞过度（12 行为纯布尔/存在性断言，仅回显名称）；`CHALK-SPEC-v0.9.md` 头部仍写「审查返工 A01–A10」 | 两处改为「数字类检查项回显证据（ok 1–8、12–15、26–27）」（范围仍不准确，已由 §5.2 C01 最终校正）；规范头部改为「审查返工与复审整改 A01–A14 口径澄清」 |
+| A15 | 低 | `R2-REWORK.md` A14 行与 `R2.md` §6 称「每条/27 行均回显证据」措辞过度（12 行为纯布尔/存在性断言，仅回显名称）；`CHALK-SPEC-v0.1-draft.md` 头部仍写「审查返工 A01–A10」 | 两处改为「数字类检查项回显证据（ok 1–8、12–15、26–27）」（范围仍不准确，已由 §5.2 C01 最终校正）；规范头部改为「审查返工与复审整改 A01–A14 口径澄清」 |
 | A16 | 低 | 派生表嵌套约 3000+ 层时解析器栈溢出归 `E_EVAL_LIMIT`（`phase=load`），§7 将回退写在「求值层」与阶段略有出入 | `CHALK-R2-SUBSET.md` §7 改为「若仍因实现栈限制溢出（解析或求值阶段），统一归为 `E_EVAL_LIMIT`，不得回落为 `E_INTERNAL`」 |
 
 A15/A16 为文档/措辞级修订，不涉及代码与测试语义；修订后四条命令仍如上实跑全绿（只改 md，无需改代码）。
@@ -109,6 +109,6 @@ A15/A16 为文档/措辞级修订，不涉及代码与测试语义；修订后�
 | 编号 | 严重度 | 事实 | 处置 | 复验证据 |
 |---|---|---|---|---|
 | C01 | 低 | `R2.md` §6、`R2-REWORK.md` A14/§5.1 称「数字类检查项 ok 1–8、12–15、26–27 回显数字证据」与实跑不符：实际回显数字的是 ok 1–6、26、27；ok 7、8、12、14 打印空数组 `[[]]`，ok 13、15 打印 require 列表；其余为纯文本 | `R2.md` §6、本记录 A14 行与 §5.1 A15 行改为逐段准确描述：「ok 1–6、26、27 回显被校验数字；ok 7、8、12–15 回显存在性/依赖匹配结果（`[[]]` 或 require 列表）；其余为纯文本断言」 | 逐行比对 `node docs/phase-reports/verify-r2.mjs` 输出（27 行）与修订后文字一致 |
-| C02 | 低 | `CHALK-R2-SUBSET.md` §7 (b) 示例「`a + a + …` 平铺 200 项可解析、201 项拒绝」+「与上下文无关、边界一致」易误读：括号类解析期计数确为各上下文 200/201；但平铺 `+` 链位于查询 `WHERE` 比较内（条件整体为表达式根，比较占 1 层）时边界为 199/200，置于 `SELECT` 项或规则 RHS 才是 200/201（实现严格符合 (b) 规则文字） | `CHALK-R2-SUBSET.md` §7 (b) 与 `CHALK-SPEC-v0.9.md` draft9 行补一句：括号类解析期计数各上下文一致（200/201）；AST 深度边界取决于表达式在 AST 中的实际层级（`WHERE` 内平铺链 199/200，`SELECT` 项或规则 RHS 200/201） | 复核探针：`SELECT` 项 200→ok、201→`E_PARSE_UNEXPECTED`；规则 RHS 200→ok、201→`E_PARSE_UNEXPECTED`；`WHERE (chain)=1` 与 `WHERE chain=1` 均为 199→ok、200→`E_PARSE_UNEXPECTED` |
+| C02 | 低 | `CHALK-R2-SUBSET.md` §7 (b) 示例「`a + a + …` 平铺 200 项可解析、201 项拒绝」+「与上下文无关、边界一致」易误读：括号类解析期计数确为各上下文 200/201；但平铺 `+` 链位于查询 `WHERE` 比较内（条件整体为表达式根，比较占 1 层）时边界为 199/200，置于 `SELECT` 项或规则 RHS 才是 200/201（实现严格符合 (b) 规则文字） | `CHALK-R2-SUBSET.md` §7 (b) 与 `CHALK-SPEC-v0.1-draft.md` draft9 行补一句：括号类解析期计数各上下文一致（200/201）；AST 深度边界取决于表达式在 AST 中的实际层级（`WHERE` 内平铺链 199/200，`SELECT` 项或规则 RHS 200/201） | 复核探针：`SELECT` 项 200→ok、201→`E_PARSE_UNEXPECTED`；规则 RHS 200→ok、201→`E_PARSE_UNEXPECTED`；`WHERE (chain)=1` 与 `WHERE chain=1` 均为 199→ok、200→`E_PARSE_UNEXPECTED` |
 
 C01/C02 仅涉文档措辞，不涉代码/测试语义；修订后 `tests/run.js`、`tests/conformance/run.js`、`verify-r2.mjs` 仍全绿（见 `R2-CLOSURE-REVIEW.md` §2 原实跑记录与 `R2.md` §6）。

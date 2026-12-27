@@ -34,3 +34,9 @@ video/node_modules/
 video/build/
 video/audio/
 video/*.mp4
+
+# 外部工具的临时工程文件（Miora 画布等，不属于仓库）
+*.miora
+
+# CLI 手动冒烟输出目录
+/saves/

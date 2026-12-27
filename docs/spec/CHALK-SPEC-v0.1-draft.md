@@ -1,8 +1,8 @@
-# CHALK Language Specification v0.9（R0 草案）
+# CHALK Language Specification v0.1-draft（R0 草案）
 
-> 状态：**Draft v0.9-draft9 / R0 整改 + R1 冻结同步 + R1 审查返工 + R2 查询层冻结同步 + R2 审查返工（2026-12-27）**
+> 状态：**Draft v0.1-draft9 / R0 整改 + R1 冻结同步 + R1 审查返工 + R2 查询层冻结同步 + R2 审查返工（2026-12-27）**
 > 性质：语义规范草案。语法外观已由 D10 选定候选 A（SQL 风，ADR-0010 Accepted）；R1 具体关键字/词法/错误码/存档与重放口径已冻结于 `docs/spec/CHALK-R1-SUBSET.md`，R2 查询层（聚合/分组/HAVING/UNION/子查询/视图与递归视图/查询 API 字段）已冻结于 `docs/spec/CHALK-R2-SUBSET.md`；R1 实现与自验见 `docs/phase-reports/R1.md`，R2 实现与自验见 `docs/phase-reports/R2.md`；语法章仍以候选 A 示意。
-> 本稿已按项目方 2026-12-27 确认的 ADR-0002…0015 更新：R1 只做单行效果且不累加/不 upsert、`save.load` 保留存档 revision、v1.0 移除 PHASE、空集聚合采用 A（AVG 推迟 R2）；R0 整改已清除规范内残留的旧状态并统一 Bool 比较/错误族。R0 已于 2026-12-27 自验通过收口；R1 语义内核纵切已实现并自验通过，项目方另行确认待定。R2 查询层（R2-1…R2-8）已按 `CHALK-R2-SUBSET.md` 实现并自验（draft9 同步：含审查返工与复审整改 A01–A14 口径澄清：`SELECT *` 列名、统一 SCC 求值顺序、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度两道口径与统一边界、聚合实参内非相关标量子查询）；R3+ 能力（模板/宏/模块、迁移链等）仍未实现，按冻结子集后置。
+> 本稿已按项目方 2026-12-27 确认的 ADR-0002…0015 更新：R1 只做单行效果且不累加/不 upsert、`save.load` 保留存档 revision、v0.1 移除 PHASE、空集聚合采用 A（AVG 推迟 R2）；R0 整改已清除规范内残留的旧状态并统一 Bool 比较/错误族。R0 已于 2026-12-27 自验通过收口；R1 语义内核纵切已实现并自验通过，项目方另行确认待定。R2 查询层（R2-1…R2-8）已按 `CHALK-R2-SUBSET.md` 实现并自验（draft9 同步：含审查返工与复审整改 A01–A14 口径澄清：`SELECT *` 列名、统一 SCC 求值顺序、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度两道口径与统一边界、聚合实参内非相关标量子查询）；R3+ 能力（模板/宏/模块、迁移链等）仍未实现，按冻结子集后置。
 > 规范用词：**必须**（MUST）/ **不得**（MUST NOT）/ **应当**（SHOULD）/ **可以**（MAY）。
 > 约束：解释器直解（C1），不设编译阶段，不生成/落盘/读取 IR、字节码、目标代码。
 
@@ -27,7 +27,7 @@
 
 ### 1.3 一致性
 
-实现若声明符合 v0.9，必须通过对应条款的规范测试（正例与反例）。条款编号格式 `SPEC-<域>-<序号>`；R1 起测试逐条关联。
+实现若声明符合 v0.1-draft，必须通过对应条款的规范测试（正例与反例）。条款编号格式 `SPEC-<域>-<序号>`；R1 起测试逐条关联。
 
 ---
 
@@ -43,7 +43,7 @@
 | 约束 Constraint | 合法存档状态必须满足的条件；提交前检查 |
 | 操作 Operation | 一次事务的声明：参数、REQUIRES、WHERE、EFFECTS |
 | 命令 Command | 外部请求到操作的映射；无执行体 |
-| 阶段 Phase | v1.0 不设内置阶段原语（ADR-0015 Accepted，2026-12-27）；阶段由模型用存档表 + 规则 + 操作表达；见 §8 |
+| 阶段 Phase | v0.1 不设内置阶段原语（ADR-0015 Accepted，2026-12-27）；阶段由模型用存档表 + 规则 + 操作表达；见 §8 |
 | 实例 Instance | 一份存档表状态 + RNG + revision + 日志 |
 | revision | 实例状态版本；每次成功提交 +1 |
 
@@ -93,7 +93,7 @@
 - `SPEC-SAVE-005`：操作提交前必须检查全部存档表的功能键唯一性；违反则回滚。
 - `SPEC-SAVE-006`：存档表的内容包初始行在新建实例时装载；不属于规则执行。
 
-【已决（ADR-0015 Accepted，2026-12-27）】集合效果（按查询结果对多行 set/del）与 upsert **不进入 R1/v1.0 初始范围**；R2 启动前必须另立 ADR 冻结语义。见 §9.2 `SPEC-TX-013`。
+【已决（ADR-0015 Accepted，2026-12-27）】集合效果（按查询结果对多行 set/del）与 upsert **不进入 R1/v0.1 初始范围**；R2 启动前必须另立 ADR 冻结语义。见 §9.2 `SPEC-TX-013`。
 
 ---
 
@@ -147,19 +147,19 @@
 
 ### 7.2 优先级与冲突
 
-- `SPEC-RULE-010`：v0.9 不提供数值优先级/salience，也不允许源码顺序覆盖。
+- `SPEC-RULE-010`：v0.1-draft 不提供数值优先级/salience，也不允许源码顺序覆盖。
 - `SPEC-RULE-011`：例外用低层关系 + 分层否定或互斥守卫表达。
 - `SPEC-RULE-012`：静态可判定的功能键冲突 SHOULD 在装载期报错；其余在求值后检测。
 
 ---
 
-## 8. 约束与阶段（v1.0 不设 PHASE）
+## 8. 约束与阶段（v0.1 不设 PHASE）
 
 - `SPEC-CON-001`：约束是纯条件；不得含随机或写入。
 - `SPEC-CON-002`：每次操作提交前对草稿重新派生并全量检查所有约束；任一违反 → 整体回滚，报 `E_INVARIANT`。
 - `SPEC-CON-003`：新实例初始化/存档加载后约束必须成立，否则报存档/内容错误。
 - `SPEC-CON-004`：约束可含否定/聚合，但纳入规则分层检查（不得在环内）。
-- `SPEC-PHASE-001`（ADR-0015 Accepted，2026-12-27）：v1.0 不设内置 `PHASE`；无隐式当前阶段、无提交后自动推进、存档格式不含 `phase` 字段。
+- `SPEC-PHASE-001`（ADR-0015 Accepted，2026-12-27）：v0.1 不设内置 `PHASE`；无隐式当前阶段、无提交后自动推进、存档格式不含 `phase` 字段。
 - `SPEC-PHASE-002`（ADR-0015 Accepted，2026-12-27）：阶段由模型用普通存档表 + 规则/约束 + 操作显式表达；实现不得私自恢复内置阶段语义。
 
 ---
@@ -183,11 +183,11 @@
 - `SPEC-TX-006`：成功提交必须 `revision+1`，并产生稳定排序的事实 diff。
 - `SPEC-TX-007`：写请求必须带 `expectedRevision`；不匹配报 `E_STALE_REVISION` 且无副作用。
 - `SPEC-TX-008`：同一 `requestId` 的重复提交必须幂等（不重复生效）。
-- `SPEC-TX-009`：v0.9 不提供操作间调用或自动规则触发链（避免隐式递归/不可预测）；多步由调用方依次提交操作。
+- `SPEC-TX-009`：v0.1-draft 不提供操作间调用或自动规则触发链（避免隐式递归/不可预测）；多步由调用方依次提交操作。
 - `SPEC-TX-010`：`REQUIRES` 是状态与操作参数上的纯合取目标，按存在语义判定成功（至少存在一组满足的绑定即成功）。成功求解后，`REQUIRES` 中命名的变量绑定导出到 `WHERE`；操作参数也在 `WHERE` 可见。变量在 `WHERE`/`EFFECTS` 中使用前必须已由参数或 `REQUIRES` 绑定。
 - `SPEC-TX-011`：若 `REQUIRES` 对被 `WHERE`/`EFFECTS` 引用的变量存在多组不同绑定，绑定不唯一时不得任取一行；操作必须失败并返回 `E_AMBIGUOUS_BINDING`，且无任何副作用（`_` 匿名变量不参与唯一性检查）。
 - `SPEC-TX-012`：同一操作内每个 `(存档表, 功能键)` 最多被一个效果写入；重复写入报 `E_EFFECT_CONFLICT` 并整体回滚，不定义“最后一次生效”的顺序语义。一个 `set` 效果可同时更新命中行的多个列（仍算一次写入）；不得拆成多个作用于同一 `(表, 功能键)` 的 `set` 效果。
-- `SPEC-TX-013`（ADR-0015 Accepted，2026-12-27）：v1.0 初始范围（含 R1）只允许单行 `add`/`del`/`set`；不得提供集合效果或 upsert。`add` 键冲突必须失败（`E_EFFECT_KEY_EXISTS`），不得隐式累加或覆盖；`set` 0 命中报 `E_EFFECT_NO_MATCH`、多命中报 `E_EFFECT_MULTI_MATCH`；`del` 0 命中报 `E_EFFECT_NO_MATCH`、多命中报 `E_EFFECT_MULTI_MATCH` 并整体回滚；同一操作内同一 `(存档表, 功能键)` 重复写入报 `E_EFFECT_CONFLICT`。R2 启动前另立 ADR 冻结集合效果/upsert 语义（未批准前不得提前实现）。
+- `SPEC-TX-013`（ADR-0015 Accepted，2026-12-27）：v0.1 初始范围（含 R1）只允许单行 `add`/`del`/`set`；不得提供集合效果或 upsert。`add` 键冲突必须失败（`E_EFFECT_KEY_EXISTS`），不得隐式累加或覆盖；`set` 0 命中报 `E_EFFECT_NO_MATCH`、多命中报 `E_EFFECT_MULTI_MATCH`；`del` 0 命中报 `E_EFFECT_NO_MATCH`、多命中报 `E_EFFECT_MULTI_MATCH` 并整体回滚；同一操作内同一 `(存档表, 功能键)` 重复写入报 `E_EFFECT_CONFLICT`。R2 启动前另立 ADR 冻结集合效果/upsert 语义（未批准前不得提前实现）。
 - `SPEC-TX-014`：数量等列变为 0 的行不会自动删除；模型若需删除必须显式 `del`。
 
 【已关闭】`dry-run` 是否执行 `WHERE` 中随机：O-10 冻结为 **否**——不执行 `WHERE`、不消耗随机、不应用 `EFFECTS`、不改状态/日志，只求值 `REQUIRES` 并报告可用性与绑定摘要（见 `CHALK-R1-SUBSET.md` §1）。
@@ -222,7 +222,7 @@
 - `SPEC-EXEC-003`：所有集合输出、diff、序列化使用稳定排序。
 - `SPEC-EXEC-004`：求值/展开/内存使用必须有确定性上限（按步骤/行/节点计数）；超限报 `E_EVAL_LIMIT` 且不返回部分结果。
 - `SPEC-EXEC-005`：证明必须能回溯到事实行或随机抽取，以及所用规则；否定/聚合节点记录依据（或可复算引用）。
-- `SPEC-EXEC-006`：PRNG 算法、种子和状态推进必须写入规范并可跨平台一致；v0.9 随机原语集合待定（候选：整数闭区间随机与等价的 dice 形式）。
+- `SPEC-EXEC-006`：PRNG 算法、种子和状态推进必须写入规范并可跨平台一致；v0.1-draft 随机原语集合待定（候选：整数闭区间随机与等价的 dice 形式）。
 - `SPEC-EXEC-007`：不得以真实时钟/环境变量/随机源作为语义输入。
 
 ---
@@ -260,17 +260,17 @@
 
 ---
 
-## 15. 待决问题清单（v0.9 → v1.0 冻结前必须关闭）
+## 15. 待决问题清单（v0.1-draft → v0.1 冻结前必须关闭）
 
-| 编号 | 问题 | v0.9 暂定 | 关闭方式 |
+| 编号 | 问题 | v0.1-draft 暂定 | 关闭方式 |
 |---|---|---|---|
 | O-1 | D2 COMMAND 是否允许过程体 | 不允许（ADR-0002 已接受） | 已关闭：ADR-0002（Accepted，2026-12-27） |
-| O-2 | 集合效果/批量效果语义（任务扣物品、多目标技能） | 不进 v1.0 初始范围/R1；R2 前另立 ADR | 已决：ADR-0015（Accepted，2026-12-27） |
+| O-2 | 集合效果/批量效果语义（任务扣物品、多目标技能） | 不进 v0.1 初始范围/R1；R2 前另立 ADR | 已决：ADR-0015（Accepted，2026-12-27） |
 | O-3 | `add` 键冲突与 upsert 语义 | `add` 冲突失败；不提供 upsert | 已决：ADR-0015（Accepted，2026-12-27） |
 | O-4 | 0 数量行删/留、`del` 0 命中、同键多次 set | 0 行不自动删；0 命中失败；同键多次写失败 | 已决：ADR-0015（Accepted，2026-12-27）+ 规范 |
 | O-5 | 空集聚合与 `AVG` | 采用 A；`AVG` 暂不实现、推迟到 R2 再定 | 已决：项目方 2026-12-27 确认（规范 `SPEC-QUERY-016`/`SPEC-QUERY-002`） |
 | O-6 | 相关子查询范围 | 受限 | 待决：规范评审（R1 范围外） |
-| O-7 | PHASE 是否保留 | v1.0 删除，改用存档表+规则+操作 | 已决：ADR-0015（Accepted，2026-12-27） |
+| O-7 | PHASE 是否保留 | v0.1 删除，改用存档表+规则+操作 | 已决：ADR-0015（Accepted，2026-12-27） |
 | O-8 | D6 Int/Float 精确语义 | 安全整数 + binary64 | 已决：ADR-0006（Accepted，2026-12-27） |
 | O-9 | 随机原语集合/范围 | R1 只提供确定性整数 `RANDOM(lo, hi)` | 已关闭：R1-M0 冻结（`CHALK-R1-SUBSET.md` §1/§7） |
 | O-10 | dry-run 与随机 | 不执行 WHERE、不消耗随机、不应用 EFFECTS | 已关闭：R1-M0 冻结（`CHALK-R1-SUBSET.md` §1） |
@@ -279,7 +279,7 @@
 | O-13 | D11 Workbench 形态 | 选定本地 Web（B） | 已决：ADR-0011（Accepted，2026-12-27）；R2 前续验 |
 | O-14 | D13 MCP 版本/传输 | stdio Must、HTTP Should；锁定 2026-07-28 | 已决：ADR-0013（Accepted，2026-12-27） |
 | O-15 | `OPERATION`/`COMMAND` 命名（同一模块同名规则/命名空间细则） | 语义层分开；所有顶层对象名唯一；多规则共享关系名；外部请求优先 COMMAND、R1 兼容 OPERATION | 已关闭：R1-M0 冻结（`CHALK-R1-SUBSET.md` §1） |
-| O-16 | 可复用参数化检查（能否作为带参视图/条件复用，而非只在 REQUIRES 重复写） | v0.9 只支持 REQUIRES/带参查询；不引入带参规则 | 待决：规范评审（R1 范围外） |
+| O-16 | 可复用参数化检查（能否作为带参视图/条件复用，而非只在 REQUIRES 重复写） | v0.1-draft 只支持 REQUIRES/带参查询；不引入带参规则 | 待决：规范评审（R1 范围外） |
 | O-17 | `save.load` 后的 `revision` 语义（保留存档 revision 还是生成新实例 revision） | 保留存档 revision；校验当前 expectedRevision；更换实例标识 | 已决：ADR-0015（Accepted，2026-12-27） |
 
 ---
@@ -288,12 +288,12 @@
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
-| v0.9-draft | 2026-12-26 | R0 首版语义草案；基于需求 A/B、企划书 v1.2 与 R0 文档 1–13；语法未锁定，待 R0 评审 |
-| v0.9-draft2 | 2026-12-26 | R0 对抗审阅修订：明确空集聚合、规则闭关系、REQUIRES 绑定导出与唯一绑定约束；新增 O-16 |
-| v0.9-draft3 | 2026-12-26 | 吸收 ADR-0015（Proposed）：R1 只做单行效果、禁止隐式累加/upsert；同键重复写失败；`save.load` 保留存档 revision；v1.0 移除 PHASE |
-| v0.9-draft4 | 2026-12-27 | 项目方确认 ADR-0002…0015 全部 Accepted（D10 选 A、D11 选 B、ADR-0015 三项全收）；O-1/2/3/4/5/7/8/12/13/14/17 关闭；O-5 定案 A 且 AVG 推迟 R2；补充 `add/del/set` 错误码与重复写失败条款；新增游标绑定 `(workspaceId, instanceId, revision)`；剩余 O-6/9/10/11/15/16 待 R1-M0 或 R1 范围外评审 |
-| v0.9-draft5 | 2026-12-27 | R0 全量审查整改：清除规范内残留的「ADR-0015 提议」与 D6 待决；统一 `SPEC-QUERY-016/020` 空集聚合适用域；明确 `del` 多命中错误与回滚；新增 `SPEC-TYPE-008`（Bool 比较/赋值）；澄清一个 `set` 效果可更新同一行多列（仍只算一次 `(表,键)` 写入）；`SPEC-DIAG-002` 增 `E_HOST_*` 族；`SPEC-PERSIST-001` 统一为 Accepted 表述 |
-| v0.9-draft7 | 2026-12-27 | R1 审查返工（A01–A12）：`SPEC-TYPE-008`/新增 `SPEC-QUERY-021` 统一比较口径（大小比较仅数值、拒绝 `==/!=`）；新增 `SPEC-RULE-014`（目标顺序无关的赋值/比较/否定标注）；`SPEC-PERSIST-008` 补充游标绑定 Host 实例与幂等请求指纹；其余细则见 `CHALK-R1-SUBSET.md` 与 `phase-reports/R1-REWORK.md` |
-| v0.9-draft6 | 2026-12-27 | 同步 R1 状态与 R1-M0 冻结：R0 自验通过；R1 实现并自验后进入审查/返工（A01–A12，见 `R1-REWORK.md`，待复审）；R1 关键字/词法/错误码/存档重放口径以 `CHALK-R1-SUBSET.md` 为准；关闭 D6/D6 黄金测试与完整错误码清单的 R1-M0 待决表述；R2+ 能力仍后置 |
-| v0.9-draft8 | 2026-12-27 | R2 查询层冻结同步：新增关键字 `GROUP`/`HAVING`/`UNION`/`VIEW`（聚合名不作关键字）、聚合与分组规则（按解析后来源身份判分组）、`HAVING`、`UNION`（去重/数值提升）、`FROM` 派生表（禁相关）、`IN`/`EXISTS`/标量子查询、`VIEW` 与递归视图（纯环、基分支在前、单调、最小不动点）、规则/操作内非相关子查询、查询 API 新字段（`columns[].type`/`truncated`/`nextCursor`/`elapsedMs`）与新错误码 6 个；细则以 `CHALK-R2-SUBSET.md` 为准，实现与自验见 `phase-reports/R2.md` |
-| v0.9-draft9 | 2026-12-27 | R2 审查返工（A01–A10）：`SELECT *` 输出列名为来源列名（不带表别名前缀），展开后重名报 `E_SEM_DUPLICATE`；规则 SCC / 视图 SCC 按依赖拓扑序统一求值（依赖规则关系的视图须在规则不动点收敛后一次求值，禁止中间态）；`HAVING`/`GROUP BY` 不解析 `SELECT` 别名（引用报 `E_SEM_UNDEFINED`），别名仅 `ORDER BY` 优先；聚合查询 WHERE/JOIN ON 中的相关子查询也报 `E_SEM_AGG_GROUP`；`query.run` 的 `total` 明确为经 `ORDER BY`/`LIMIT` 后的结果行数；嵌套深度上限 200（按解析期嵌套构造计数与 AST 深度两道口径取严：括号类解析期计数各上下文一致，200 层括号可解析、201 层 `E_PARSE_UNEXPECTED`；平铺运算链等边界取决于表达式在该上下文的 AST 层级，详见 `CHALK-R2-SUBSET.md` §7；实现栈溢出归 `E_EVAL_LIMIT`）；聚合实参内允许非相关标量子查询（`SUM((SELECT …))` 与 `SUM(x + (SELECT …))` 同口径，相关仍 `E_SEM_AGG_GROUP`）；`workspace.validate` 透传 `evalLimit`；细则与返工记录见 `CHALK-R2-SUBSET.md`、`phase-reports/R2-REWORK.md` |
+| v0.1-draft | 2026-12-26 | R0 首版语义草案；基于需求 A/B、企划书 v1.2 与 R0 文档 1–13；语法未锁定，待 R0 评审 |
+| v0.1-draft2 | 2026-12-26 | R0 对抗审阅修订：明确空集聚合、规则闭关系、REQUIRES 绑定导出与唯一绑定约束；新增 O-16 |
+| v0.1-draft3 | 2026-12-26 | 吸收 ADR-0015（Proposed）：R1 只做单行效果、禁止隐式累加/upsert；同键重复写失败；`save.load` 保留存档 revision；v0.1 移除 PHASE |
+| v0.1-draft4 | 2026-12-27 | 项目方确认 ADR-0002…0015 全部 Accepted（D10 选 A、D11 选 B、ADR-0015 三项全收）；O-1/2/3/4/5/7/8/12/13/14/17 关闭；O-5 定案 A 且 AVG 推迟 R2；补充 `add/del/set` 错误码与重复写失败条款；新增游标绑定 `(workspaceId, instanceId, revision)`；剩余 O-6/9/10/11/15/16 待 R1-M0 或 R1 范围外评审 |
+| v0.1-draft5 | 2026-12-27 | R0 全量审查整改：清除规范内残留的「ADR-0015 提议」与 D6 待决；统一 `SPEC-QUERY-016/020` 空集聚合适用域；明确 `del` 多命中错误与回滚；新增 `SPEC-TYPE-008`（Bool 比较/赋值）；澄清一个 `set` 效果可更新同一行多列（仍只算一次 `(表,键)` 写入）；`SPEC-DIAG-002` 增 `E_HOST_*` 族；`SPEC-PERSIST-001` 统一为 Accepted 表述 |
+| v0.1-draft7 | 2026-12-27 | R1 审查返工（A01–A12）：`SPEC-TYPE-008`/新增 `SPEC-QUERY-021` 统一比较口径（大小比较仅数值、拒绝 `==/!=`）；新增 `SPEC-RULE-014`（目标顺序无关的赋值/比较/否定标注）；`SPEC-PERSIST-008` 补充游标绑定 Host 实例与幂等请求指纹；其余细则见 `CHALK-R1-SUBSET.md` 与 `phase-reports/R1-REWORK.md` |
+| v0.1-draft6 | 2026-12-27 | 同步 R1 状态与 R1-M0 冻结：R0 自验通过；R1 实现并自验后进入审查/返工（A01–A12，见 `R1-REWORK.md`，待复审）；R1 关键字/词法/错误码/存档重放口径以 `CHALK-R1-SUBSET.md` 为准；关闭 D6/D6 黄金测试与完整错误码清单的 R1-M0 待决表述；R2+ 能力仍后置 |
+| v0.1-draft8 | 2026-12-27 | R2 查询层冻结同步：新增关键字 `GROUP`/`HAVING`/`UNION`/`VIEW`（聚合名不作关键字）、聚合与分组规则（按解析后来源身份判分组）、`HAVING`、`UNION`（去重/数值提升）、`FROM` 派生表（禁相关）、`IN`/`EXISTS`/标量子查询、`VIEW` 与递归视图（纯环、基分支在前、单调、最小不动点）、规则/操作内非相关子查询、查询 API 新字段（`columns[].type`/`truncated`/`nextCursor`/`elapsedMs`）与新错误码 6 个；细则以 `CHALK-R2-SUBSET.md` 为准，实现与自验见 `phase-reports/R2.md` |
+| v0.1-draft9 | 2026-12-27 | R2 审查返工（A01–A10）：`SELECT *` 输出列名为来源列名（不带表别名前缀），展开后重名报 `E_SEM_DUPLICATE`；规则 SCC / 视图 SCC 按依赖拓扑序统一求值（依赖规则关系的视图须在规则不动点收敛后一次求值，禁止中间态）；`HAVING`/`GROUP BY` 不解析 `SELECT` 别名（引用报 `E_SEM_UNDEFINED`），别名仅 `ORDER BY` 优先；聚合查询 WHERE/JOIN ON 中的相关子查询也报 `E_SEM_AGG_GROUP`；`query.run` 的 `total` 明确为经 `ORDER BY`/`LIMIT` 后的结果行数；嵌套深度上限 200（按解析期嵌套构造计数与 AST 深度两道口径取严：括号类解析期计数各上下文一致，200 层括号可解析、201 层 `E_PARSE_UNEXPECTED`；平铺运算链等边界取决于表达式在该上下文的 AST 层级，详见 `CHALK-R2-SUBSET.md` §7；实现栈溢出归 `E_EVAL_LIMIT`）；聚合实参内允许非相关标量子查询（`SUM((SELECT …))` 与 `SUM(x + (SELECT …))` 同口径，相关仍 `E_SEM_AGG_GROUP`）；`workspace.validate` 透传 `evalLimit`；细则与返工记录见 `CHALK-R2-SUBSET.md`、`phase-reports/R2-REWORK.md` |

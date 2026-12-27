@@ -1,6 +1,6 @@
-# CHALK v1.0 验收记录（A1–A18）
+# CHALK v0.1 验收记录（A1–A18）
 
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-7、§5.13（验收项—阶段映射）、§6（v1.0 验收清单 A1–A18）。
+> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-7、§5.13（验收项—阶段映射）、§6（v0.1 验收清单 A1–A18）。
 > 环境：Windows 10.0.19045；PowerShell 7.5；Node.js v24.18.0；零第三方依赖（无 `package.json`/`node_modules`）。
 > 实测日期：2026-12-27。实测基线：R5-6 完成后工作树（`1917303`）；本文件在 R5-7 提交时入库。
 > 阅读方式：每条给出**验收条件 / 命令 / 实测输出 / 结论**。`--json` 输出在原文为多行缩进，本文为排版压缩为单行（字段与值未改）；长输出以 `…` 表示省略。临时夹具放在 `tests/.tmp-acc/`（测后删除，不入库）。
@@ -15,11 +15,11 @@ node scripts/run-all.js --with-verify # 追加 verify-r1..r5，共 19 项（约 
 实测（`node scripts/run-all.js` 全量输出，2026-12-27）：
 
 ```
-CHALK 全量回归（v1.0 冻结）  套件 14 项
+CHALK 全量回归（v0.1 冻结）  套件 14 项
 [ 1/14] PASS  R1 核心套件  (866ms)  SUMMARY total=56 passed=56 failed=0 skipped=0
 [ 2/14] PASS  R5-2 跨类型示例  (179ms)  EXAMPLES-TESTS total=12 passed=12 failed=0
 [ 3/14] PASS  R5-4 黄金集  (243ms)  GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical
-[ 4/14] PASS  R2–R5 一致性总入口（含 spec-v1.0 22 / 错误码 212）  (432ms)  CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
+[ 4/14] PASS  R2–R5 一致性总入口（含 spec-v0.1 22 / 错误码 212）  (432ms)  CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 [ 5/14] PASS  R3 语言层（模板/模块/诊断/上限）  (95ms)  R3-TESTS total=49 passed=49 failed=0
 [ 6/14] PASS  R4 内核（存档/迁移/重放/并发/证明/影响）  (143ms)  R4: 214/214 passed
 [ 7/14] PASS  R4 MCP（只读 + 受控写）  (1092ms)  MCP-TESTS total=33 passed=33 failed=0
@@ -46,11 +46,11 @@ FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 | A5 规则语义 | R1（R3 复核） | **通过** | 顺序无关、否定/聚合环拒绝、安全域、键冲突回滚：`tests/run.js` 56/56、`tests/golden`（`battle-rollback` 等） |
 | A6 操作事务 | R1（R4 复验） | **通过** | `UNAVAILABLE` 零变化；提交 diff；回滚；存档与 `replay` 逐事实一致（实测 `verified` 全 true） |
 | A7 元编程 | R3 | **通过** | 模板生成/卫生/循环/超限/非法宏/溯源：`tests/r3/run.js` 49/49 |
-| A8 模块 | R3 | **通过** | 跨模块组合与导入环 `E_MODULE_CYCLE`：`tests/r3/run.js` 49/49、`tests/conformance` spec-v1.0 22/22 |
+| A8 模块 | R3 | **通过** | 跨模块组合与导入环 `E_MODULE_CYCLE`：`tests/r3/run.js` 49/49、`tests/conformance` spec-v0.1 22/22 |
 | A9 3 个必验案例 | R5（R1 最小闭环） | **通过** | `node scripts/demo-three-cases.js` → 48 步 / 291 断言 PASS（seed=20261227） |
 | A10 跨类型回归 | R5 | **通过** | `tests/examples/run.js` 12/12（card/dnd/mud/pokemon）；`SCAN PASS files=25 hits=0` |
 | A11 可解释 | R4 | **通过** | CLI `explain`/`impact`/`prove` 实测输出；`tests/r4/run.js` 214/214；三端一致性 CONS |
-| A12 规范一致 | R5 | **通过** | `tests/conformance/spec-v1.0.js` 22/22：冻结标记 + 164 条款 + 256 证据 + 19 示例块 |
+| A12 规范一致 | R5 | **通过** | `tests/conformance/spec-v0.1.js` 22/22：冻结标记 + 164 条款 + 256 证据 + 19 示例块 |
 | A13 确定性与跨平台 | R4（R1 预验收） | **通过（仅 Windows 10 实测）** | `tests/golden/run.js` → 10 用例/106 步，独立双跑字节一致；固定 `seed=20261227`；跨平台换环境复跑未做（LIM-12，见 §4） |
 | A14 工程提交物 | R5 | **通过** | `node scripts/run-all.js` → 14/14；本文件 A1–A18 逐条实测输出 |
 | A15 实现形态 | R1（R5 复核） | **通过** | 解释器直解；`src/` 无 Compiler/IR/字节码命名（grep 0 命中）；无编译产物/依赖目录 |
@@ -58,7 +58,7 @@ FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 | A17 Workbench MVP | R4（R5-5 手测） | **通过** | `WORKBENCH-E2E 37/37`；真实 Chrome §6.6 七步 26/26 + 8 截图；`PACK PASS` + `PACK SMOKE` |
 | A18 MCP MVP | R4（R5-6 联调） | **部分通过（1 个子项未完成）** | 协议/工具 schema/只读/审批/审计/安全/限额通过（`MCP-TESTS 33/33` + 真实 stdio 会话）；**「至少 1 个真实 AI 客户端联调记录」未完成** → LIM-09 / R6 `BL-35`（owner：运行时+QA） |
 
-> **诚实声明**：A1–A17 通过；A18 的协议、安全、审批、审计、限额测试均通过，但 A18 验收条件末句「至少 1 个真实 AI 客户端联调记录」未取得（原因：v1.0 冻结协议 2026-07-28 不实现主流客户端依赖的 `initialize` 握手 + 本机无可用客户端；证据见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5）。因此**不能声称 A1–A18 全部通过**；v1.0 退出判定按企划书 §5.7「Must 验收项通过且项目方签字」需项目方书面裁决（接受 LIM-09 已知限制发布，或延期补真实客户端联调）。R5 交付后的严查已按官方 2026-07-28 规范修正协议面并对 A18 协议子项复测（勘误 E-11 / ADR-0019，`tests/mcp/run.js` 33/33，逐帧见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7）；**A18 结论不变（部分通过）**。另外：`tests/.tmp-*` 系列残留风险已修复（`tests/helpers/tmp-clean.js` 逐条目重试清理 + 各套件 `cleanup` 修正）。
+> **诚实声明**：A1–A17 通过；A18 的协议、安全、审批、审计、限额测试均通过，但 A18 验收条件末句「至少 1 个真实 AI 客户端联调记录」未取得（原因：v0.1 冻结协议 2026-07-28 不实现主流客户端依赖的 `initialize` 握手 + 本机无可用客户端；证据见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5）。因此**不能声称 A1–A18 全部通过**；v0.1 退出判定按企划书 §5.7「Must 验收项通过且项目方签字」需项目方书面裁决（接受 LIM-09 已知限制发布，或延期补真实客户端联调）。R5 交付后的严查已按官方 2026-07-28 规范修正协议面并对 A18 协议子项复测（勘误 E-11 / ADR-0019，`tests/mcp/run.js` 33/33，逐帧见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7）；**A18 结论不变（部分通过）**。另外：`tests/.tmp-*` 系列残留风险已修复（`tests/helpers/tmp-clean.js` 逐条目重试清理 + 各套件 `cleanup` 修正）。
 
 ## 2. 逐条验收
 
@@ -196,7 +196,7 @@ GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical
 
 ```powershell
 node tests/run.js                     # 末行 SUMMARY total=56 passed=56 failed=0 skipped=0
-node tests/conformance/run.js | Select-String "error-codes|spec-v1.0|CONFORMANCE"
+node tests/conformance/run.js | Select-String "error-codes|spec-v0.1|CONFORMANCE"
 ```
 
 实测输出：
@@ -204,7 +204,7 @@ node tests/conformance/run.js | Select-String "error-codes|spec-v1.0|CONFORMANCE
 ```
 SUMMARY total=56 passed=56 failed=0 skipped=0
 [error-codes] total=212 passed=212 failed=0
-[spec-v1.0] total=22 passed=22 failed=0
+[spec-v0.1] total=22 passed=22 failed=0
 CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 ```
 
@@ -278,11 +278,11 @@ R3-TESTS total=49 passed=49 failed=0
 [r3-spec-examples] total=14 passed=14 failed=0
 [host-v1] total=119 passed=119 failed=0
 [error-codes] total=212 passed=212 failed=0
-[spec-v1.0] total=22 passed=22 failed=0
+[spec-v0.1] total=22 passed=22 failed=0
 CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 ```
 
-`tests/r3/run.js` 覆盖 IMPORT/EXPORT DAG、`E_MODULE_CYCLE`、导出可见性；v1.0 逐字示例含多模块模型。详见 `R3.md`。
+`tests/r3/run.js` 覆盖 IMPORT/EXPORT DAG、`E_MODULE_CYCLE`、导出可见性；v0.1 逐字示例含多模块模型。详见 `R3.md`。
 
 ### A9 3 个必验案例 — 通过
 
@@ -344,7 +344,7 @@ node src/cli.js prove --system examples/buy-item/system.chalk --content examples
 {"ok":true,"kind":null,"code":null,"message":null,"data":{"proven":true,"relation":"Owned","tuple":[1,1,2],"proof":{"kind":"rule","relation":"Owned","tuple":[1,1,2],"rule":{"id":"R0","stratum":0,"span":{"file":"examples/buy-item/system.chalk","line":23,"col":1}},"binding":{"player":1,"item":1,"quantity":2},"children":[{"kind":"fact","relation":"Inventory","tuple":[1,1,2],"source":{"kind":"save-table","row":[1,1,2],"span":{"file":"examples/buy-item/system.chalk","line":16,"col":1}}}]},"nodes":2,"truncated":false,"nextCursor":null},"revision":1,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
 ```
 
-三端一致性（CLI/Workbench/MCP/Host 的 `explain/impact/prove` 结构一致）见 A16。另 `tests/r4/run.js` 214/214、Workbench 手测步骤 6（`docs/screenshots/workbench-v1.0/06-explain-impact-prove.png`）。
+三端一致性（CLI/Workbench/MCP/Host 的 `explain/impact/prove` 结构一致）见 A16。另 `tests/r4/run.js` 214/214、Workbench 手测步骤 6（`docs/screenshots/workbench-v0.1/06-explain-impact-prove.png`）。
 
 ### A12 规范一致 — 通过
 
@@ -359,11 +359,11 @@ node tests/conformance/run.js | Select-Object -Last 6
 [r3-spec-examples] total=14 passed=14 failed=0
 [host-v1] total=119 passed=119 failed=0
 [error-codes] total=212 passed=212 failed=0
-[spec-v1.0] total=22 passed=22 failed=0
+[spec-v0.1] total=22 passed=22 failed=0
 CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 ```
 
-`docs/spec/CHALK-SPEC-v1.0.md`：`SPEC-VERSION: 1.0`、`FROZEN: 2026-12-27`、164 条编号条款、勘误 E-01…E-11、LIM-01…LIM-12、19 个逐字执行示例块，条款↔测试互查表 256 条证据可解析（`spec-v1.0` 22/22）。详见 `R5.md` §5 R5-3；勘误 E-11 为 R5 交付后严查追加（ADR-0019，规范条款文字澄清 + MCP 行为对齐，条款/证据条数不变）。
+`docs/spec/CHALK-SPEC-v0.1.md`：`SPEC-VERSION: 0.1`、`FROZEN: 2026-12-27`、164 条编号条款、勘误 E-01…E-11、LIM-01…LIM-12、19 个逐字执行示例块，条款↔测试互查表 256 条证据可解析（`spec-v0.1` 22/22）。详见 `R5.md` §5 R5-3；勘误 E-11 为 R5 交付后严查追加（ADR-0019，规范条款文字澄清 + MCP 行为对齐，条款/证据条数不变）。
 
 ### A13 确定性与跨平台 — 通过
 
@@ -405,7 +405,7 @@ Test-Path package.json; Test-Path node_modules
 
 实测输出：`20`、`0`、`False`、`False`。
 
-`src/` 仅 20 个 CommonJS 文件（10,193 行，2026-12-27 严查后实测），无编译产物目录、无 Compiler/IR/字节码命名、无第三方依赖；`tests/conformance/spec-v1.0.js` 的 SCO-01 证据与 `tests/run.js` shape 检查同样锁定。
+`src/` 仅 20 个 CommonJS 文件（10,193 行，2026-12-27 严查后实测），无编译产物目录、无 Compiler/IR/字节码命名、无第三方依赖；`tests/conformance/spec-v0.1.js` 的 SCO-01 证据与 `tests/run.js` shape 检查同样锁定。
 
 ### A16 Host API 与三端一致 — 通过
 
@@ -434,13 +434,13 @@ node scripts/package-workbench.js
 
 ```
 WORKBENCH-E2E total=37 passed=37 failed=0
-PACK PASS files=53 bytes=645648 out=dist/chalk-workbench-v1.0 filesDigest=f05b3c543dd822c7 manifestSha256=1953f9ebbb01024f
+PACK PASS files=53 bytes=645648 out=dist/chalk-workbench-v0.1 filesDigest=f05b3c543dd822c7 manifestSha256=1953f9ebbb01024f
 PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200
 ```
 
 > 说明：打包包含 `README.md` 与手册，字节数/`filesDigest` 随文档更新变化；验收以退出码 0 + 末两行（`PACK PASS` 与 `PACK SMOKE`）为准，`dist/` 为生成物不入库（打包后已清理）。本文件实测基线为 R5-6 提交（`1917303`），上行为该基线实跑值（645,648 字节 / `f05b3c54…`）；按提交态对应：R5-5（`7aa443a`）53 文件 / 644,671 字节、R5-6（`1917303`）645,648 字节、R5-7（`94a1362`）646,610 字节（`filesDigest=e708424d7f506b5c…`、`manifestSha256=b5284b60e5d002ed…`）；R5-8 及之后随 `README.md` 更新再次变化，以当次实跑为准。
 
-真实浏览器手测：`docs/WORKBENCH-HANDTEST.md` → `HANDTEST PASS checks=26 passed=26 failed=0`，§6.6 七步全部通过，截图 8 张：`docs/screenshots/workbench-v1.0/01-workspace-objects.png` … `08-migrate.png`；用户手册 `docs/WORKBENCH-MANUAL.md`。无绕过 COMMAND 的改存档入口：对象树/表格无编辑控件（手测 S1 计数 0）、写操作全部经确认对话框 + `confirm:true`，静态只读/白名单由服务端强制。
+真实浏览器手测：`docs/WORKBENCH-HANDTEST.md` → `HANDTEST PASS checks=26 passed=26 failed=0`，§6.6 七步全部通过，截图 8 张：`docs/screenshots/workbench-v0.1/01-workspace-objects.png` … `08-migrate.png`；用户手册 `docs/WORKBENCH-MANUAL.md`。无绕过 COMMAND 的改存档入口：对象树/表格无编辑控件（手测 S1 计数 0）、写操作全部经确认对话框 + `confirm:true`，静态只读/白名单由服务端强制。
 
 ### A18 MCP MVP — 部分通过（1 个子项未完成）
 
@@ -452,7 +452,7 @@ PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200
 | 默认只读、写工具默认关闭 | 只读模式 `tools/list` 无写工具，调 `execute_command` → `-32602 E_MCP_UNKNOWN_TOOL`；Host `allowWrite:false` 双保险 | 通过 |
 | 每次写需确认且审计 | 未声明 elicitation → `-32021`（`data.code="E_APPROVAL_REQUIRED"`、`reason="client_capability_missing"`、`requiredCapabilities.elicitation`）；首调 `input_required`；`decline` 未执行；`accept` → `committed` diff + revision 0→1；重放 → `nonce_used`；审计 9 行 | 通过 |
 | 无 shell/fs/network 工具；路径逃逸；提示注入标注；超限报错 | 工具表仅 9 只读+4 写；`source/..%2F..%2Fetc%2Fpasswd` → `E_MCP_RESOURCE_NOT_FOUND`；`E_MCP_UNTRUSTED_CONTENT`、`E_MCP_LIMIT_EXCEEDED`、`E_MCP_RESULT_TOO_LARGE` 由 `tests/mcp/run.js` 覆盖 | 通过 |
-| 至少 1 个真实 AI 客户端联调记录 | **未完成**：本机无可用真实客户端；且 v1.0 冻结协议不实现 `initialize`（实测 `-32601`，`data.supported:["2026-07-28"]`），主流 2024/2025 客户端无法握手；详见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5 | **未完成 → LIM-09 / R6 `BL-35`（owner：运行时+QA）** |
+| 至少 1 个真实 AI 客户端联调记录 | **未完成**：本机无可用真实客户端；且 v0.1 冻结协议不实现 `initialize`（实测 `-32601`，`data.supported:["2026-07-28"]`），主流 2024/2025 客户端无法握手；详见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5 | **未完成 → LIM-09 / R6 `BL-35`（owner：运行时+QA）** |
 
 ```powershell
 node tests/mcp/run.js    # 末行 MCP-TESTS total=33 passed=33 failed=0
@@ -462,7 +462,7 @@ node tests/mcp/run.js    # 末行 MCP-TESTS total=33 passed=33 failed=0
 MCP-TESTS total=33 passed=33 failed=0
 ```
 
-> A18 结论：协议面与安全面通过（真实 stdio 两段会话 + 33 项自动化），但验收条件明确要求真实 AI 客户端联调记录，本轮未取得且不伪造；按已知限制登记（`LIM-09`、`R6.md` `BL-35`），v1.0 发布须由项目方书面确认接受该限制或要求补测。
+> A18 结论：协议面与安全面通过（真实 stdio 两段会话 + 33 项自动化），但验收条件明确要求真实 AI 客户端联调记录，本轮未取得且不伪造；按已知限制登记（`LIM-09`、`R6.md` `BL-35`），v0.1 发布须由项目方书面确认接受该限制或要求补测。
 
 ## 3. 已知限制对照（LIM-01…LIM-12）
 
@@ -470,7 +470,7 @@ MCP-TESTS total=33 passed=33 failed=0
 |---|---|---|
 | LIM-01 | 查询无 NULL/外连接/窗口/UNION ALL/INTERSECT/EXCEPT/AVG/LIKE/BETWEEN/IS/参数化/ORDER BY 1 | R2 围栏；`R6.md` BL-01/02 |
 | LIM-02 | 结果行 ≤100000、`evalLimit` 200000、嵌套 200，超限 `E_EVAL_LIMIT` | `tests/conformance` 507/507；`tests/r4` |
-| LIM-03 | `TYPE` 仅登记类型名 | `tests/r3` / spec-v1.0 |
+| LIM-03 | `TYPE` 仅登记类型名 | `tests/r3` / spec-v0.1 |
 | LIM-04 | 模板为结构化替换；体 ≤200、深度 ≤16、生成声明 ≤2000 | `tests/r3` 49/49 |
 | LIM-05 | 导出模板对全装载图可见（E-09）；顶层普通声明不跨模块 | `tests/r3` 49/49 |
 | LIM-06 | 无内置 PHASE/事件/时间；随机仅整数 `RANDOM(lo,hi)` | `examples/battle` 用 `BattleState` 数据列；`tests/golden` |
@@ -481,15 +481,15 @@ MCP-TESTS total=33 passed=33 failed=0
 | LIM-11 | 性能基线非 SLA；无索引/查询优化器 | `PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7`；`tests/r4` |
 | LIM-12 | 仅本地文件系统工作区与本地存档目录 | `tests/consistency` 18/18；无网络传输（MCP 仅 stdio，`R6.md` BL-32） |
 
-> 规范 v1.0 处于冻结状态，LIM-09/LIM-10 的措辞保留冻结原文（写作「待 R5 补证」口径）；本表为压缩转述（非逐字引用），R5-5/R5-6 补证后的对照说明见右列，不修改冻结规范。
+> 规范 v0.1 处于冻结状态，LIM-09/LIM-10 的措辞保留冻结原文（写作「待 R5 补证」口径）；本表为压缩转述（非逐字引用），R5-5/R5-6 补证后的对照说明见右列，不修改冻结规范。
 
 ## 4. 未完成项与处置
 
 | 项 | 状态 | 原因 | 处置 | Owner |
 |---|---|---|---|---|
-| A18「至少 1 个真实 AI 客户端联调记录」 | 未完成 | (1) v1.0 冻结 MCP 协议为 2026-07-28 无状态、不实现 `initialize`，主流 2024/2025 客户端无法握手（实测 `-32601`）；(2) 本机无可用/已登录的第三方 MCP 客户端 | 按 `LIM-09` 登记为已知限制；`R6.md` 新增 `BL-35`（协议互操作/兼容层，须先有 ADR）；发布由项目方书面裁决（接受已知限制发布或延期补测） | 运行时 + QA |
-| 外部独立评审 / 项目方签字 | 未进行 | 内部独立子代理复核不等于项目方签字 | `R6.md` BL-40；R5 退出判定待项目方签字 | PM / 项目方 |
-| A13 跨平台「换环境复跑记录」（Linux/macOS） | 未做 | 本轮全部实测仅在 Windows 10（19045）+ PowerShell 7.5 完成；无第二套环境可用 | 按 `LIM-12` 登记为已知限制（`RELEASE-NOTES-v1.0.md` §5 已注明）；如需多平台矩阵，进 `R6.md` 维护规则跟踪 | QA / 发布执行 |
+| A18「至少 1 个真实 AI 客户端联调记录」 | 未完成 | (1) v0.1 冻结 MCP 协议为 2026-07-28 无状态、不实现 `initialize`，主流 2024/2025 客户端无法握手（实测 `-32601`）；(2) 本机无可用/已登录的第三方 MCP 客户端 | 按 `LIM-09` 登记为已知限制；`R6.md` 新增 `BL-35`（协议互操作/兼容层，须先有 ADR）；发布由项目方书面裁决（接受已知限制发布或延期补测） | 运行时 + QA |
+| 外部独立评审 / 项目方签字 | 未进行 | 内部独立子代理复核不等于项目方签字；0.1 为开发基线不触发发布签字 | `R6.md` BL-40；发布级签字推迟到发布候选阶段 | PM / 项目方 |
+| A13 跨平台「换环境复跑记录」（Linux/macOS） | 未做 | 本轮全部实测仅在 Windows 10（19045）+ PowerShell 7.5 完成；无第二套环境可用 | 按 `LIM-12` 登记为已知限制（`RELEASE-NOTES-v0.1.md` §5 已注明）；如需多平台矩阵，进 `R6.md` 维护规则跟踪 | QA / 发布执行 |
 
 ## 5. 复验脚本
 

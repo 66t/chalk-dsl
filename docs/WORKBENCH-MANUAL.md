@@ -1,8 +1,8 @@
-# CHALK Workbench 用户手册（v1.0）
+# CHALK Workbench 用户手册（v0.1）
 
-> 适用版本：CHALK v1.0（R5-5，2026-12-27 冻结）。
+> 适用版本：CHALK v0.1（R5-5，2026-12-27 冻结）。
 > 交付形态：**本地 Web（D11=B，见 [ADR-0011](adr/0011-D11-workbench-form-factor.md)）**——`workbench/server.js` 仅监听 `127.0.0.1`，浏览器前端 `workbench/public/` 无构建、无外部资源，全部数据经同源 `POST /api/invoke` 调 Host API v1（[HOST-API-V1.md](HOST-API-V1.md)）。
-> 实测环境：Windows 10.0.19045、Node.js v24.18.0、Google Chrome（headless=new，CDP 驱动）——见 [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) 与 `screenshots/workbench-v1.0/`。
+> 实测环境：Windows 10.0.19045、Node.js v24.18.0、Google Chrome（headless=new，CDP 驱动）——见 [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) 与 `screenshots/workbench-v0.1/`。
 
 ## 1. 它是什么，不是什么
 
@@ -70,7 +70,7 @@ CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: http://
 D11 选型为本地 Web，**没有编译/打包器**；「打包」= 把运行所需最小文件集合复制到目标目录并附完整性清单，便于离线拷贝或压缩分发：
 
 ```bash
-node scripts/package-workbench.js                      # 缺省输出 dist/chalk-workbench-v1.0 并做启动冒烟
+node scripts/package-workbench.js                      # 缺省输出 dist/chalk-workbench-v0.1 并做启动冒烟
 node scripts/package-workbench.js --out D:/chalk-wb    # 指定输出目录（相对仓库根或绝对路径均可）
 node scripts/package-workbench.js --no-smoke --json    # 跳过启动冒烟 / 输出 JSON 摘要
 ```
@@ -85,13 +85,13 @@ node scripts/package-workbench.js --no-smoke --json    # 跳过启动冒烟 / �
 **使用打包产物**
 
 ```bat
-cd D:\chalk-workbench-v1.0
+cd D:\chalk-workbench-v0.1
 bin\chalk-workbench.cmd --root examples\buy-item --port 8787
 REM 需要写操作时追加：--enable-write
 ```
 
 ```sh
-cd /path/to/chalk-workbench-v1.0
+cd /path/to/chalk-workbench-v0.1
 bin/chalk-workbench.sh --root examples/buy-item --port 8787
 ```
 
@@ -143,18 +143,18 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 
 打开浏览器后：
 
-1. **打开工作区并浏览对象树/只读表格**（截图 `screenshots/workbench-v1.0/01-workspace-objects.png`）
+1. **打开工作区并浏览对象树/只读表格**（截图 `screenshots/workbench-v0.1/01-workspace-objects.png`）
    - 「1. 工作区」：系统文件填 `system.chalk`（界面默认占位 `main.chalk` 需按实际文件名修改），内容包填 `content.chalkc`，点「打开工作区」。
    - 预期：顶栏徽标为「可写模式（逐次确认）」（只读启动时为「只读模式」）、`revision 0`；状态显示 `已打开工作区 ws_1（revision 0）`；对象树含 静态表 `Item`、存档表 `Player` / `Inventory`、规则 `Owned`、约束 `NonNegativeGold` / `NonNegativeQuantity`、操作 `BuyItem`、命令 `buy`。
    - 点击对象树中的 `Item`：对象详情显示 `存储 static`、列 `id/name/price`、键 `id`、定义位置 `system.chalk 行 4 列 1`。
    - 「只读表格浏览」选 `table · Item` → 读取：2 行 `1 Potion 10`、`2 Sword 100`；对象树与表格区域没有任何 `input/textarea/contenteditable` 编辑控件（只读）。
 
-2. **运行查询**（截图 `screenshots/workbench-v1.0/02-query.png`）
+2. **运行查询**（截图 `screenshots/workbench-v0.1/02-query.png`）
    - 输入 `SELECT p.id AS id, p.gold AS gold FROM Player AS p ORDER BY id ASC` → 运行查询：`1 行（总计 1） 耗时 0 ms revision 0`，结果为 `1 50`（列类型 `id:Int`、`gold:Int`）。
    - 分页：把「每页」设为 1，输入 `SELECT id, name FROM Item ORDER BY id ASC` → 第 1 页 `Potion`，「下一页」可用；点下一页得到 `Sword`（`1 行（总计 2）`）。
    - 错误：输入 `SELECT id FROM Player LIMIT 1`（无 `ORDER BY` 的 `LIMIT`）→ 返回结构化错误 `E_SEM_LIMIT_ORDER`「LIMIT 必须与 ORDER BY 同时出现」，带阶段 `query`、诊断位置 `行 1 · 列 1`。
 
-3. **命令 dry-run 不可用**（截图 `screenshots/workbench-v1.0/03-dryrun-unavailable.png`）
+3. **命令 dry-run 不可用**（截图 `screenshots/workbench-v0.1/03-dryrun-unavailable.png`）
    - 「4. 命令控制台」选择 `buy`，表单出现 `player`、`item`、`quantity` 三个参数。
    - 填 `player=1, item=1, quantity=6` → 「检查可用性」：不可用，失败目标 `gold >= (price * quantity)`（50 < 60），`failedStage: requires`，`revision` 仍为 0。
    - 填 `quantity=0` → 「检查可用性」：不可用，失败目标 `quantity > 0`，`revision` 仍为 0。
@@ -213,7 +213,7 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 | 启动失败 | 退出码 2/1 | 参数非法看 stderr；端口被占用换 `--port`；目录不存在检查 `--root` |
 | 页面显示「无法连接本地 Workbench 服务」 | `E_WB_NETWORK` | 服务已退出或端口变化；重启后刷新 |
 
-## 8. 已知限制（Workbench，v1.0）
+## 8. 已知限制（Workbench，v0.1）
 
 1. **非桌面安装包**：按 D11=B 交付为本地 Web；无 `.exe/.msi/.dmg` 安装器、无托盘、无自动更新；「打包」为目录 + `MANIFEST.json` + 启动脚本。
 2. **浏览器兼容未全测**：仅 Chrome（headless=new，1500×1200）实测；Firefox / Safari 与移动端未测试。
@@ -232,7 +232,7 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 
 | 证据 | 位置 | 覆盖 |
 |---|---|---|
-| 手测记录（§6.6 七步，真实 Chrome） | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | 26 项检查 + 8 张截图 `screenshots/workbench-v1.0/` |
+| 手测记录（§6.6 七步，真实 Chrome） | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | 26 项检查 + 8 张截图 `screenshots/workbench-v0.1/` |
 | Workbench E2E（HTTP 级 + DOM 契约 + 写模式七步 G01–G10） | `node tests/workbench/e2e.js` | `WORKBENCH-E2E total=37 passed=37 failed=0` |
 | 三端一致性 | `node tests/consistency/run.js` | `CONSISTENCY total=18 passed=18 failed=0` |
 | 全量回归 | `node scripts/run-all.js` | 14 套件 `FULL-REGRESSION PASS` |

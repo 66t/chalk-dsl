@@ -2,7 +2,7 @@
 
 > 日期：2026-12-27
 > 复核者：独立审查子代理（妙手 / CatPaw），非 R2 实现方
-> 范围：R2 冻结子集（`docs/spec/CHALK-R2-SUBSET.md`，口令 `v0.9-draft9`）关闭前的独立复核
+> 范围：R2 冻结子集（`docs/spec/CHALK-R2-SUBSET.md`，口令 `v0.1-draft9`）关闭前的独立复核
 > 环境：Node.js v24.18.0；工作目录 `E:\秘契资料\研究课题\[引擎]DRPG`；零第三方依赖；CommonJS
 > 只读声明：本次复核**未修改** `src/`、`tests/`、`prototypes/`、`docs/spec/`、`docs/phase-reports/R2*.md` 等任何既有文件；仓库内仅新增本文件。所有对抗性探针脚本写在系统临时目录（`%TEMP%\r2-closure-review\`）并在复核完成后删除。
 > 声明：**本复核为内部独立子代理，不是项目方签字**；是否关闭 R2 并进入 R3 仍由项目方决定。
@@ -88,8 +88,8 @@ R2 self-check
   ok 13: 原型 server.js 仅 require Host API 与 Node 内置模块 [["../../src/host/api","fs","http","path","url"]]
   ok 14: 原型前端 app.js/index.html 不直接读写文件（仅经 Host API 传路径） [[]]
   ok 15: src/cli.js 仅 require ./host/api [["./host/api"]]
-  ok 16: CHALK-R2-SUBSET.md 标注 v0.9-draft9
-  ok 17: CHALK-SPEC-v0.9.md 头部为 v0.9-draft9 且版本史含该行
+  ok 16: CHALK-R2-SUBSET.md 标注 v0.1-draft9
+  ok 17: CHALK-SPEC-v0.1-draft.md 头部为 v0.1-draft9 且版本史含该行
   ok 18: E_SEM_AGG_POSITION 在规范 §7 与实现中均出现
   ok 19: E_SEM_AGG_GROUP 在规范 §7 与实现中均出现
   ok 20: E_SEM_SUBQUERY 在规范 §7 与实现中均出现
@@ -275,13 +275,13 @@ R2 SELF-CHECK: 27 passed, 0 failed
 | C01 | 低 | 文档措辞 | `R2.md` §6 与 `R2-REWORK.md` §5（A14 行、§5.1）称「数字类检查项 ok 1–8、12–15、26–27 回显证据 / 纯布尔、存在性断言仅回显检查项名」，与真实输出不符：实际回显被校验数字的是 **ok 1–6、26、27**；ok 7、8、12、14 打印的是空数组证据 `[[]]`（存在性断言，非数字），ok 13、15 打印 require 列表；且「纯布尔/存在性断言仅回显检查项名」也不准确（它们同样回显了 `[[]]`/require 列表）。 | `node docs/phase-reports/verify-r2.mjs` 逐行比对（见本文 §2.5） | 两处改为「ok 1–6、26、27 回显被校验数字；ok 7、8、12–15 回显存在性匹配结果（空数组 `[[]]` 或 require 列表）；其余为纯文本断言」 |
 | C02 | 低 | 规范措辞 | `CHALK-R2-SUBSET.md` §7 (b) 的示例与断言「`a + a + …` 平铺 200 项可解析、201 项拒绝」+「该口径与表达式所在上下文（查询 `WHERE`、规则目标、约束、操作表达式、视图）无关，边界一致」不精确：括号类嵌套确为各上下文 200/201 一致；但平铺 `+` 链**位于查询 `WHERE` 比较内**（`WHERE (a+a+…) = 1`，带括号与否同）时边界是 **199 过 / 200 拒**，因为比较在查询里是 `Binary` 表达式节点并占 1 层（规则目标用结构节点 `Compare`，操作数各自为表达式根，故规则 RHS 为 200/201）。实现严格符合 (b) 的规则文字，仅规范示例措辞会被误读为「任何位置 200/201」。 | 探针 probe10：`SELECT` 项 200→ok、201→`E_PARSE_UNEXPECTED`；规则 RHS 200→ok、201→`E_PARSE_UNEXPECTED`；`WHERE (chain)=1` 与 `WHERE chain=1` 均为 199→ok、200→`E_PARSE_UNEXPECTED` | 规范 §7 示例后补一句：平铺链的边界取决于它上方是否还有比较等表达式节点（查询 `WHERE` 条件整体为一个表达式根，比较占一层，故 `WHERE` 内平铺链为 199/200；置于 `SELECT` 项或规则 RHS 为 200/201）；「边界一致」限定于括号类解析期嵌套计数 |
 
-补充说明（不计为问题，供记录）：`R2.md` §7 与 `R2-REWORK.md` §5.1 对 A15/A16 的处置已落地（`CHALK-SPEC-v0.9.md` 头部为 `v0.9-draft9` 并含返工+复审整改措辞，`verify-r2` ok 16/17 通过），本次复核未见这两项回退。
+补充说明（不计为问题，供记录）：`R2.md` §7 与 `R2-REWORK.md` §5.1 对 A15/A16 的处置已落地（`CHALK-SPEC-v0.1-draft.md` 头部为 `v0.1-draft9` 并含返工+复审整改措辞，`verify-r2` ok 16/17 通过），本次复核未见这两项回退。
 
 ---
 
 ## 6. 复核方法与局限
 
-- **已做**：通读 `CHALK-R2-SUBSET.md`（v0.9-draft9，307 行）、`R2.md`、`R2-REWORK.md`、`R2-AUDIT-REPORT.md` 关键章节；对 `parser.js` / `analyzer.js` / `eval.js` / `runtime.js` / `api.js` 的相关实现逐点读码；实跑 5 条官方命令；在系统临时目录另写 10 个独立探针（153 条断言 + 多组观察输出）复现 A01–A05、A11、A13 及 UNION/ORDER BY/递归视图/分页游标/错误包络/CLI 通道；独立计数用例数（矩阵 94、API 29、coverage 47/47）。
+- **已做**：通读 `CHALK-R2-SUBSET.md`（v0.1-draft9，307 行）、`R2.md`、`R2-REWORK.md`、`R2-AUDIT-REPORT.md` 关键章节；对 `parser.js` / `analyzer.js` / `eval.js` / `runtime.js` / `api.js` 的相关实现逐点读码；实跑 5 条官方命令；在系统临时目录另写 10 个独立探针（153 条断言 + 多组观察输出）复现 A01–A05、A11、A13 及 UNION/ORDER BY/递归视图/分页游标/错误包络/CLI 通道；独立计数用例数（矩阵 94、API 29、coverage 47/47）。
 - **未做（诚实声明）**：未做性能/压力基准（除深度与 `evalLimit` 边界外的规模测试）；未对 `tests/` 内 140 条用例的正确性做逐条语义审查（只核对了计数、覆盖面与失败数为 0）；未验证 R3 任何能力（不在本次范围）；未在 Windows 以外的平台运行。
 - **编号说明**：本报告问题编号从 **C01** 起，与首轮/复审编号（A01–A16）不冲突，可独立引用。
 

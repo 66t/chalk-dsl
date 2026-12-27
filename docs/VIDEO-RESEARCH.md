@@ -13,7 +13,7 @@ CHALK 是一门面向**游戏规则/玩法**的声明式领域语言：同一门
 
 四个交付物（README「四个交付物」）：
 
-1. **CHALK 语言**：正式规范（v1.0 冻结，164 条款）、示例与一致性测试。
+1. **CHALK 语言**：正式规范（v0.1 冻结，164 条款）、示例与一致性测试。
 2. **解释器与运行时**：静态检查、规则/查询求值、操作事务、存档/迁移/重放、证明与影响分析。
 3. **CHALK Workbench**：类 Navicat 的可视化工作台（对象树、表数据、查询、命令 dry-run/确认执行、diff、证明/解释/影响、存档管理）。
 4. **CHALK MCP Server**：面向 AI 代理的 MCP 接口；默认只读（9 工具），`--enable-write` 追加 4 个写工具，逐次 elicitation 确认 + 审计。
@@ -34,7 +34,7 @@ CHALK 是一门面向**游戏规则/玩法**的声明式领域语言：同一门
 | `src/cli.js` | 唯一依赖 `src/host/api.js` | 454 |
 | `workbench/` | `server.js` + `public/{index.html,app.js,styles.css}` | 4 文件 3063 行 |
 | `examples/` | 7 套规则系统：`buy-item` `battle` `quest` `card` `mud` `pokemon` `dnd` | 各含 `system.chalk` + `*.chalkc` |
-| `docs/` | 企划书、规范 v1.0、研究稿、ADR 19 篇、阶段报告、手册、截图 | 115+ 文件 |
+| `docs/` | 企划书、规范 v0.1、研究稿、ADR 19 篇、阶段报告、手册、截图 | 115+ 文件 |
 
 - `src/` 共 **20 个 JS 文件、10,339 行**（物理行数，含注释与空行；README 记 10,193 行为较早一次统计）。
 - 词法关键字 **48 个**（`src/core/lexer.js` `KEYWORDS`），源码中出现的错误码 **94 个**（`E_*` 字面量去重）。
@@ -195,7 +195,7 @@ Slime hp=33 → Slash 恰好击杀 → 下一个行动者是已阵亡的 Slime �
 
 ## 7. 工具面：Workbench、MCP、CLI
 
-- **Workbench**（`workbench/server.js` + `public/`）：仅监听 127.0.0.1；默认只读（17 方法白名单），`--enable-write` 追加 4 写方法且每次 `confirm:true`；`GET /api/mode` 自描述；七个功能区（工作区/对象详情/表数据/查询编辑器/命令控制台/解析·影响·证明/存档面板）+ 25 个 `data-testid` 稳定契约；真实 Chrome 手测 26/26，`tests/workbench/e2e.js` 37/37；截图 `docs/screenshots/workbench-v1.0/`。
+- **Workbench**（`workbench/server.js` + `public/`）：仅监听 127.0.0.1；默认只读（17 方法白名单），`--enable-write` 追加 4 写方法且每次 `confirm:true`；`GET /api/mode` 自描述；七个功能区（工作区/对象详情/表数据/查询编辑器/命令控制台/解析·影响·证明/存档面板）+ 25 个 `data-testid` 稳定契约；真实 Chrome 手测 26/26，`tests/workbench/e2e.js` 37/37；截图 `docs/screenshots/workbench-v0.1/`。
 - **MCP**（`src/mcp/server.js`）：无状态 JSON-RPC（2026-07-28），只读工具 `chalk_validate/open/list_objects/describe_object/read_table/query/dry_run/impact/workspace_list`，写工具 `execute_command/save_snapshot/load_save/migrate_save`（需 `--enable-write`，elicitation + HMAC `requestState` + 一次性 nonce + JSONL 审计）；`tests/mcp/run.js` 33/33。
 - **一致性**：`tests/consistency/run.js` 18/18 —— CLI / Workbench / MCP / Host 四端同输入同结果。
 
@@ -208,7 +208,7 @@ Slime hp=33 → Slash 恰好击杀 → 下一个行动者是已阵亡的 Slime �
 1. 有真正的前端：Lexer → Parser → AST → 语义分析（类型、绑定、分层、SCC、计划）→ 装载模型。
 2. 无编译器后端：不产出 IR；运行时直接遍历已标注 AST / 装载模型求值。
 3. 语义检查是静态的、装载期的；表达式编译不是（表达式按 AST 解释）。
-4. 记录在案的边界（`docs/spec/CHALK-SPEC-v1.0.md` §21 LIM-01…12）：无编译器与 IR；无 NULL、外连接、窗口函数、`UNION ALL`、DDL/DML；无标量 `min/max/clamp`；`evalLimit` 默认 200k 步（约 66 条边的传递闭包）；单实例单写者；checksum 为 FNV-1a 非密钥签名。
+4. 记录在案的边界（`docs/spec/CHALK-SPEC-v0.1.md` §21 LIM-01…12）：无编译器与 IR；无 NULL、外连接、窗口函数、`UNION ALL`、DDL/DML；无标量 `min/max/clamp`；`evalLimit` 默认 200k 步（约 66 条边的传递闭包）；单实例单写者；checksum 为 FNV-1a 非密钥签名。
 
 ---
 

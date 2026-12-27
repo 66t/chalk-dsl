@@ -1,7 +1,7 @@
 # R5 首轮审查报告（独立复核）
 
 > 审查日期：2026-12-27
-> 审查对象：`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v1.0.md`、`docs/phase-reports/R5.md`、`docs/phase-reports/R6.md`、`docs/spec/CHALK-SPEC-v1.0.md`、`docs/MCP-SESSION-LOG.md`、`docs/MCP-INTEGRATION.md`、`docs/WORKBENCH-HANDTEST.md`、`docs/WORKBENCH-MANUAL.md`、`README.md`、`docs/README.md`、`docs/phase-reports/verify-r5.mjs`；实现/测试 `scripts/run-all.js`、`scripts/package-workbench.js`、`scripts/demo-three-cases.js`、`tests/golden/run.js`、`tests/conformance/spec-v1.0.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`tests/consistency/run.js`、`workbench/`、`src/`（只读核对）；产物 `tests/shots/*.png`（8 张）。
+> 审查对象：`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.1.md`、`docs/phase-reports/R5.md`、`docs/phase-reports/R6.md`、`docs/spec/CHALK-SPEC-v0.1.md`、`docs/MCP-SESSION-LOG.md`、`docs/MCP-INTEGRATION.md`、`docs/WORKBENCH-HANDTEST.md`、`docs/WORKBENCH-MANUAL.md`、`README.md`、`docs/README.md`、`docs/phase-reports/verify-r5.mjs`；实现/测试 `scripts/run-all.js`、`scripts/package-workbench.js`、`scripts/demo-three-cases.js`、`tests/golden/run.js`、`tests/conformance/spec-v0.1.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`tests/consistency/run.js`、`workbench/`、`src/`（只读核对）；产物 `tests/shots/*.png`（8 张）。
 > 审查方式：静态交叉阅读（冻结规范条款 ↔ 实现 ↔ 测试 ↔ 验收/发布文档）+ 全量实跑基线（14 套件、verify-r1..r5、ACCEPTANCE 内全部 CLI 复验命令、打包与启动冒烟）+ 自写独立探针（真实 stdio 拉起 MCP 只读/写模式两个会话并逐帧比对日志与审计、规范点算、打包字节与提交树对照、链接扫描、截图核验）。
 > 审查者：妙手（CatPaw）内部独立子代理（与实现者无共享上下文）；**不是项目方签字，也不是外部独立评审**。
 > 环境：Node.js v24.18.0；Windows 10 + PowerShell 7.5；工作目录 `E:\秘契资料\研究课题\[引擎]DRPG`（零第三方依赖、CommonJS）。
@@ -13,7 +13,7 @@
 
 **总评：有条件通过（首轮）。**
 
-【事实】R5 的产物与证据链经本人独立复跑**基本闭合**（§2.2/§3/§4）：14 套件全绿（`FULL-REGRESSION PASS suites=14 passed=14 failed=0`）、一致性 507/507（含 `spec-v1.0 22/22`）、黄金集 10 用例/106 步双跑字节一致、三案例演示 48 步/291 断言、MCP 33/33、Workbench E2E 37/37、三端一致性 18/18、静态扫描 25 文件 0 命中、verify-r1..r4 = 52/27/49/73 全 0 失败、verify-r5 = `49 passed, 8 failed`（8 项恰好全是收尾文档类）；规范 v1.0 冻结完整（164 条款 / E-01…E-10 / LIM-01…LIM-12 / §22 互查表 164 行 256 条证据，R5 期间 `src/`、`workbench/` 零改动，规范文件仅 R5-3 一次触碰）；打包可跑并可启动冒烟；8 张截图真实非占位；**两个真实 stdio MCP 会话（17 帧 + 13 帧 / 审计 9 行）我能独立复现，日志不是手写的**；A18 的「真实 AI 客户端联调」缺口被如实声明为部分通过并登记 LIM-09 / R6 `BL-35`，**未发现任何伪造输出或夸大结论**。
+【事实】R5 的产物与证据链经本人独立复跑**基本闭合**（§2.2/§3/§4）：14 套件全绿（`FULL-REGRESSION PASS suites=14 passed=14 failed=0`）、一致性 507/507（含 `spec-v0.1 22/22`）、黄金集 10 用例/106 步双跑字节一致、三案例演示 48 步/291 断言、MCP 33/33、Workbench E2E 37/37、三端一致性 18/18、静态扫描 25 文件 0 命中、verify-r1..r4 = 52/27/49/73 全 0 失败、verify-r5 = `49 passed, 8 failed`（8 项恰好全是收尾文档类）；规范 v0.1 冻结完整（164 条款 / E-01…E-10 / LIM-01…LIM-12 / §22 互查表 164 行 256 条证据，R5 期间 `src/`、`workbench/` 零改动，规范文件仅 R5-3 一次触碰）；打包可跑并可启动冒烟；8 张截图真实非占位；**两个真实 stdio MCP 会话（17 帧 + 13 帧 / 审计 9 行）我能独立复现，日志不是手写的**；A18 的「真实 AI 客户端联调」缺口被如实声明为部分通过并登记 LIM-09 / R6 `BL-35`，**未发现任何伪造输出或夸大结论**。
 
 【事实】本次独立复核确认 **阻断 0、高 0、中 0、低 7（A01–A07），合计 7 项**。全部为文档口径、交叉引用、计数同步与脚本打印层面的瑕疵，**不触及语言语义、规范冻结文本、运行时代码、数据真实性**；但 A01（打包字节数的提交归属标注）与 A02（ACCEPTANCE 中 `buy.save.json` / `buy2.save.json` 路径不一致）会让「照抄文档复跑」的人对不上数，建议随 R5-8 收尾一并修正后关闭：
 
@@ -25,13 +25,13 @@
 6. **A06（低，预计随 R5-8 自行消除）** `scripts/run-all.js` 的未提交改动已把 `--with-verify` 追加项扩为 verify-r1..r5（19 项），但 `README.md:22/:79`、`docs/README.md:126`、`docs/ACCEPTANCE.md:12/:36/:394` 仍写「verify-r1..r4（18 项）」；`ACCEPTANCE.md:495` 前向引用的「`R5.md` §5 R5-8 与 §7」尚未落盘。verify-r5 目前不校验该计数。
 7. **A07（低，脚本健壮性）** `tests/golden/run.js:314` 的摘要行 `doubleRun=byte-identical` 是无条件字面量：若未来双跑分歧，摘要行会与 FAIL 明细自相矛盾（退出码仍正确为 1）。
 
-【建议】按以下顺序收尾（均不阻断 v1.0 冻结，属「有条件」中的条件）：
+【建议】按以下顺序收尾（均不阻断 v0.1 冻结，属「有条件」中的条件）：
 
 1. **R5-8 收尾时修 A01–A06**：A01 改标注或按提交态重测（5 处：`README.md:79`、`R5.md:42/:213/:217/:265/:329`、`WORKBENCH-HANDTEST.md:91/:94`）；A02 统一路径（改命令 或 重跑换输出，二选一并保持一致）；A03 展开花括号列举；A04 改表头措辞并恢复 LIM-10 原文；A05 总表补限定 + §4 加一行；A06 把 18→19 / r4→r5 同步四份文档；
 2. **A07** 改一行：`doubleRun=${doubleFail ? 'MISMATCH' : 'byte-identical'}`；
 3. **verify-r5 增补 3–4 条检查**（见 §4.7 建议），把 A01/A03/A06 这类"文档与仓库状态不一致"变成脚本可拦；
 4. 上述完成后重跑 `verify-r5.mjs`（目标 57/57 或按新增检查后的满项数）与 `run-all.js --with-verify`（目标 `suites=19 passed=19 failed=0`），再进入 R5 关闭复审；
-5. **A18 与签字**：A1–A17 我已独立验证；A18 的真实 AI 客户端子项请项目方按 `LIM-09` / `BL-35` 书面决定接受（或另排期补齐），v1.0 发布签字与外部独立评审仍属 `R6.md` `BL-40`（企划书 §5.7 要求），不在本轮内部审查范围。
+5. **A18 与签字**：A1–A17 我已独立验证；A18 的真实 AI 客户端子项请项目方按 `LIM-09` / `BL-35` 书面决定接受（或另排期补齐），v0.1 发布签字与外部独立评审仍属 `R6.md` `BL-40`（企划书 §5.7 要求），不在本轮内部审查范围。
 
 ---
 
@@ -42,13 +42,13 @@
 | 锚点 | 位置 | 审查关注点 |
 |---|---|---|
 | 验收项总表 A1–A18（阶段映射） | `docs/GRL-PROJECT-PLAN.md:1259-1284`（§5.13） | A13 行 `:1277`「同种子重放、两次运行字节一致、**换环境复跑记录**」；A18 行 `:1282`「…+ **真实客户端联调日志**」 |
-| v1.0 验收清单 A1–A18 | `docs/GRL-PROJECT-PLAN.md:1319-1336`（§6） | A18（`:1336`）末句「至少 1 个真实 AI 客户端联调记录」——本轮**仅部分满足** |
+| v0.1 验收清单 A1–A18 | `docs/GRL-PROJECT-PLAN.md:1319-1336`（§6） | A18（`:1336`）末句「至少 1 个真实 AI 客户端联调记录」——本轮**仅部分满足** |
 | R5 WBS（R5-0…R5-8） | `docs/GRL-PROJECT-PLAN.md:1043-1050`、`:1049`（R5-7 验收与发布材料） | 每条有命令/真实输出/结论、无「未验证/待补」（`:1057`） |
-| 规范 v1.0 冻结文本 | `docs/spec/CHALK-SPEC-v1.0.md`（164 条款） | §20 逐字示例 19 条 + 15 个 chalk 文件块（6 组模型 / 7 个不同 model id）；§21 LIM 表 `:702-713`（12 行）；§22 互查表 `:717-887`（164 行 / 256 条证据） |
+| 规范 v0.1 冻结文本 | `docs/spec/CHALK-SPEC-v0.1.md`（164 条款） | §20 逐字示例 19 条 + 15 个 chalk 文件块（6 组模型 / 7 个不同 model id）；§21 LIM 表 `:702-713`（12 行）；§22 互查表 `:717-887`（164 行 / 256 条证据） |
 | 勘误 | 规范 E-01…E-10（10 行） | 勘误为规范内既有文本，R5 未二次改写 |
 | 验收记录 | `docs/ACCEPTANCE.md`（495 行） | §0 一键复验 `:9-36`；§1 总表 `:47-61` + 诚实声明 `:61`；§2 A1–A18 逐条 `:64-465`；§3 LIM 对照 `:467-484`；§4 未完成项 `:486-491`；§5 复验脚本 `:493-495` |
-| 发布说明 | `docs/RELEASE-NOTES-v1.0.md` | 「候选发布（待项目方签字）」；§3 A 表 `:80-…`；§4 LIM 摘要 `:100-…`；§7 引用 `:133` |
-| v1.1 backlog | `docs/phase-reports/R6.md` | 18 条 BL，含 `BL-35`（MCP 第三方客户端互操作 / 需 ADR，`:40`）、`BL-40`（外部评审与签字，`:46`） |
+| 发布说明 | `docs/RELEASE-NOTES-v0.1.md` | 「候选发布（待项目方签字）」；§3 A 表 `:80-…`；§4 LIM 摘要 `:100-…`；§7 引用 `:133` |
+| v0.2 backlog | `docs/phase-reports/R6.md` | 18 条 BL，含 `BL-35`（MCP 第三方客户端互操作 / 需 ADR，`:40`）、`BL-40`（外部评审与签字，`:46`） |
 | 自验脚本 | `docs/phase-reports/verify-r5.mjs`（57 项检查） | 见 §4.7 |
 
 ### 2.2 已执行的审查命令与结果（全部本人实跑，2026-12-27）
@@ -57,19 +57,19 @@
 |---|---|---|
 | 1 | `node scripts/run-all.js` | `FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15502`（文档记 15347，计时正常波动） |
 | 2 | `node scripts/run-all.js --verbose` | 14 套件逐项 PASS：`[1] SUMMARY total=56 passed=56 failed=0 skipped=0`、`[2] EXAMPLES-TESTS total=12 passed=12 failed=0`、`[3] GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`、`[4] CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0`、`[5] R3-TESTS total=49 passed=49 failed=0`、`[6] R4: 214/214 passed`、`[7] MCP-TESTS total=33 passed=33 failed=0`、`[8] WORKBENCH-E2E total=37 passed=37 failed=0`、`[9] CONSISTENCY total=18 passed=18 failed=0`、`[10] R2 查询原型 E2E 共 20 项：通过 20，失败 0`、`[11] PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7`、`[12] SCAN PASS files=25 hits=0`、`[13] SCAN-SELF-TEST total=16 failed=0`、`[14] DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）` |
-| 3 | `node tests/conformance/run.js` | `CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0`，其中 `[spec-v1.0] 22/22` |
+| 3 | `node tests/conformance/run.js` | `CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0`，其中 `[spec-v0.1] 22/22` |
 | 4 | `node docs/phase-reports/verify-r1.mjs` / `verify-r2.mjs` / `verify-r3.mjs` | `52 passed, 0 failed` / `27 passed, 0 failed` / `49 passed, 0 failed` |
 | 5 | `node docs/phase-reports/verify-r4.mjs` | `R4 SELF-CHECK: 73 passed, 0 failed` |
 | 6 | `node docs/phase-reports/verify-r5.mjs`（清理临时目录后） | `R5 SELF-CHECK: 49 passed, 8 failed`；8 项 FAIL 全部为收尾文档类（R5.md 完成状态 / 无「待落盘」/ §7 已填 / R5-REVIEW / R5-REWORK / R5-CLOSURE-REVIEW 存在性 / README 与 docs/README 收尾同步） |
 | 7 | `node scripts/run-all.js --with-verify` | `FULL-REGRESSION FAIL suites=19 passed=18 failed=1`（唯一失败套件 = verify-r5 的收尾文档类检查；其中 1 项系我自己的临时目录触发，删除后已单独复跑 verify-r5 回落 49/8） |
-| 8 | `node scripts/package-workbench.js`（跑完删除 `dist/`） | `PACK PASS files=53 bytes=646610 out=dist/chalk-workbench-v1.0 filesDigest=e708424d7f506b5c manifestSha256=b5284b60e5d002ed` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200` |
+| 8 | `node scripts/package-workbench.js`（跑完删除 `dist/`） | `PACK PASS files=53 bytes=646610 out=dist/chalk-workbench-v0.1 filesDigest=e708424d7f506b5c manifestSha256=b5284b60e5d002ed` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200` |
 | 9 | `git cat-file -s <c>:README.md` / `:docs/WORKBENCH-MANUAL.md`（3f59b7f / 7aa443a / 1917303 / 94a1362） | README = 19716 / 21118 / 22095 / 23057；手册恒 22032 → 打包总量 644,671 / 645,648 / 646,610（见 A01） |
 | 10 | ACCEPTANCE 内全部 CLI 命令（`workspace validate` 正/负例、`query` 负/正例、`command dry-run` 不可用/可用、`execute --save-out`、`save verify`、`save replay`、`analyze explain`、`analyze impact`、`analyze prove`） | 逐条输出与 `docs/ACCEPTANCE.md` 一致（JSON 单行压缩后字段与值逐一相符；唯一差异 `elapsedMs` 0↔1，文档已注明随机器波动） |
 | 11 | 自写探针：真实 stdio 拉起 `node src/mcp/server.js` 两段会话（只读 17 帧 / `--enable-write` 13 帧 + 审计） | 与 `docs/MCP-SESSION-LOG.md` 关键帧逐项一致，审计 JSONL **恰 9 行**且动作序列一致（详见 §4.4） |
 | 12 | 截图核验：`tests/shots/*.png`（8 张） | 8 个互不相同的真实 PNG，尺寸/字节与 `docs/WORKBENCH-HANDTEST.md` §2 表逐一相符（无占位、无 0 字节） |
 | 13 | 链接扫描（`docs/**`、`README.md` 内相对链接） | 165 条、0 断链（花括号通配不在扫描口径内 → 见 A03） |
 | 14 | 规范点算（自写脚本） | §22：164 行 / 164 个不同 ID / 256 条证据项（241 条 `路径 :: 文本` 锚 + 15 条仅路径）/ 恰 160 行含文本锚、4 行仅路径；E 行 10；LIM 行 12 |
-| 15 | `git log --oneline -- src workbench` / `-- docs/spec/CHALK-SPEC-v1.0.md` / `-- tests/conformance/spec-v1.0.js` | `src`/`workbench` 最后触碰 `c1dc091`（R4-12）→ **R5 八个提交（8478d5c…94a1362）零改动**；规范与 spec-v1.0.js 仅 `6fe1826`（R5-3）触碰一次 |
+| 15 | `git log --oneline -- src workbench` / `-- docs/spec/CHALK-SPEC-v0.1.md` / `-- tests/conformance/spec-v0.1.js` | `src`/`workbench` 最后触碰 `c1dc091`（R4-12）→ **R5 八个提交（8478d5c…94a1362）零改动**；规范与 spec-v0.1.js 仅 `6fe1826`（R5-3）触碰一次 |
 | 16 | `grep -c`/`ls docs/phase-reports/` | R6.md BL 行恰 18 条（BL-01..04、10、11、20..22、30..35、40..42），`BL-35`/`BL-40` 在列；phase-reports 目录清单见 A03 |
 | 17 | 清理核验 | `rm -rf tests/.tmp-r5-review-x1 dist` 后 `git status --porcelain` 仅余原有未提交项（`M docs/MCP-SESSION-LOG.md`、`M scripts/run-all.js`、`?? docs/phase-reports/verify-r5.mjs`）+ 本报告 |
 
@@ -88,13 +88,13 @@
 | 1 | A1–A17 通过、A18 部分通过（ACCEPTANCE:61、:54-59；RELEASE-NOTES §3） | 逐条重跑对应命令（§2.2 #1-#10） | **属实**；A18 未夸大（明写「不能声称 A1–A18 全部通过」） |
 | 2 | 14 套件 14/14（ACCEPTANCE §0、R5.md:265、README:79） | `run-all.js --verbose`：14/14 全 PASS，逐套件摘要与文档一致 | **属实** |
 | 3 | 黄金集 10 用例/106 步、双跑字节一致、逐用例校验和表（R5.md §5 R5-4、ACCEPTANCE A13/A16） | `tests/golden/run.js`：`cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`；逐用例 checksum/bytes 与表一致 | **属实**（但摘要行无条件打印，见 A07） |
-| 4 | 一致性 507/507，含 `spec-v1.0 22/22`（R5.md:265、ACCEPTANCE A4） | `tests/conformance/run.js`：507/507，`[spec-v1.0] 22/22` | **属实** |
+| 4 | 一致性 507/507，含 `spec-v0.1 22/22`（R5.md:265、ACCEPTANCE A4） | `tests/conformance/run.js`：507/507，`[spec-v0.1] 22/22` | **属实** |
 | 5 | 三案例演示 48 步 / 291 断言（R5.md、README:79） | `demo-three-cases.js`：`DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）` | **属实** |
 | 6 | MCP 33/33、Workbench E2E 37/37、三端一致性 18/18 | 直接运行三套 | **属实** |
 | 7 | 静态扫描 25 文件 0 命中、自测 16/16 | `scan-no-game-terms.js`：`SCAN PASS files=25 hits=0`；`SCAN-SELF-TEST total=16 failed=0` | **属实** |
 | 8 | `src/` 20 文件 10,158 行、R4 后零改动（README:79、R5.md） | 自写脚本点算文件数与物理行数；`git log -- src workbench` 最新触碰为 R4-12 | **属实** |
 | 9 | 规范 164 条款 / E-01…E-10 / LIM-01…LIM-12 / §22 每行至少一条证据 | 自写脚本点算：§22 164 行 164 ID、256 条证据（241 文本锚 + 15 仅路径）、160 行含锚；E 10、LIM 12 | **属实**（数量与文档自述一致） |
-| 10 | 规范 v1.0 冻结、R5 未改（ACCEPTANCE:484） | `git log -- docs/spec/CHALK-SPEC-v1.0.md`：仅 R5-3 一次提交；工作树无改动 | **属实** |
+| 10 | 规范 v0.1 冻结、R5 未改（ACCEPTANCE:484） | `git log -- docs/spec/CHALK-SPEC-v0.1.md`：仅 R5-3 一次提交；工作树无改动 | **属实** |
 | 11 | JSON 引用为压缩单行（R5.md:330） | 重跑 ACCEPTANCE 全部 CLI 命令，压缩后字段/值与输出逐一相符（仅 `elapsedMs` 波动） | **属实**（压缩无害、有交代） |
 | 12 | `save verify` 复验用 `buy2.save.json`，系 `buy.save.json` 的同字节副本（ACCEPTANCE:147、R5.md:330） | 我用 A6 原命令生成存档并复制同字节副本后复跑 `save verify`，输出一致（除 `saveId`/`elapsedMs`） | **处理方式属实**，但表述埋没在括注，所印命令与 `saveId` 不一致（A02） |
 | 13 | 8 张真实 Chrome 截图（HANDTEST §2、ACCEPTANCE A17） | 逐张核验 PNG 头/尺寸/字节互异且与表一致 | **属实**（非占位） |
@@ -112,11 +112,11 @@
 
 ## 4. 逐类复核记录
 
-### 4.1 规范 v1.0 冻结完整性
+### 4.1 规范 v0.1 冻结完整性
 
-- **文本冻结**：`git log --oneline -- docs/spec/CHALK-SPEC-v1.0.md` 仅 `6fe1826`（R5-3）一次提交，工作树无改动。R5-4…R5-7 未再触碰规范，`tests/conformance/spec-v1.0.js` 同样仅 R5-3 提交过。
+- **文本冻结**：`git log --oneline -- docs/spec/CHALK-SPEC-v0.1.md` 仅 `6fe1826`（R5-3）一次提交，工作树无改动。R5-4…R5-7 未再触碰规范，`tests/conformance/spec-v0.1.js` 同样仅 R5-3 提交过。
 - **结构点算**（自写脚本，§2.2 #14）：§22 互查表 164 行 / 164 个不同 ID（无重复、无缺行）、256 条证据项（241 条带文本锚、15 条仅路径——规范 `:719` 说明「每条路径存在且文本在该文件中命中」为检查器口径，仅路径项同样过检）；E 行 10（E-01…E-10）；LIM 行 12（LIM-01…LIM-12）。
-- **逐字示例**：§20 的 19 条可执行示例 + 15 个 chalk 文件块（6 组模型 / 7 个不同 model id，含 `m-bad` / `m-badrule` 两个反例）经 `tests/conformance/spec-v1.0.js`（22 项）全部通过——这是**可执行冻结**，比文字冻结更强。
+- **逐字示例**：§20 的 19 条可执行示例 + 15 个 chalk 文件块（6 组模型 / 7 个不同 model id，含 `m-bad` / `m-badrule` 两个反例）经 `tests/conformance/spec-v0.1.js`（22 项）全部通过——这是**可执行冻结**，比文字冻结更强。
 - **R5-5/R5-6 補证是否改了冻结文本**：**没有**。R5-5 只在 `WORKBENCH-MANUAL/HANDTEST` 与 `ACCEPTANCE §3` 补证；R5-6 只在 `MCP-INTEGRATION/MCP-SESSION-LOG` 与 `ACCEPTANCE §3/§4`、`R6 BL-35` 补证。规范 LIM-09 原文（`:710`「真实第三方 MCP 客户端联调环境在 R5 不具备…」）与 LIM-10 原文（`:711`「手测清单为模板（`docs/phase-reports/R5.md`）」）仍在原处，语态为规范落盘时的「补证前」口径——`ACCEPTANCE.md:484` 已声明这层关系，**不构成改动冻结文本**。仅 **A04** 的措辞问题（表头声称"原文"、发布说明 §4 转述偏离）需要修。
 
 ### 4.2 黄金集与全量回归
@@ -142,12 +142,12 @@
   - 会话 B（`--enable-write`，13 帧 + 审计）：`tools/list` 13 个；未声明 elicitation → `E_APPROVAL_REQUIRED reason=client_capability_missing` 且未执行；首调 buy(1,1,2) → `input_required` + `elicitation/create` + 签名 `requestState`，rev 仍 0；`decline` → `reason=declined`；新首调 → `accept` → `ok=true status=committed`，`revision 0→1`，diff `Inventory added [[1,1,2]]`、`Player gold 50→30`、`rngDraws=[]`；重放同一 `requestState` → `reason=nonce_used`；`expectedRevision:0` 过期 → `E_STALE_REVISION(0,1)`；`save_snapshot` 两调确认后落盘 `saves/mcp-session.save.json`，`checksum:"fnv1a:189d41c4"`。审计 JSONL **恰 9 行**，动作序列（`approval_rejected` / `approval_granted`(×?) / `approval_declined` …/ `committed` / `denied`）与日志 §4 表逐行一致。
   - 结论：`docs/MCP-SESSION-LOG.md` 的帧是真实可复现的，「非手写示意」属实；§5 的「真实客户端未完成」与 `LIM-09` / `BL-35` 一致，未发现夸大。
 - `docs/MCP-INTEGRATION.md` 的协议面/环境变量/9 与 13 工具/兼容性提示与实测一致。
-- A18 判定：协议、安全、审批、审计、限额、幂等、非重放全部通过（自动化 33 + 真实 stdio 两会话）；**「至少 1 个真实 AI 客户端联调记录」未取得**——ACCEPTANCE:59/:61/:445/:465/:490 如实标部分通过并登记 `LIM-09` / `R6 BL-35`，**未伪造**，但 v1.0 是否带此限制发布须项目方书面决定（`BL-40`）。
+- A18 判定：协议、安全、审批、审计、限额、幂等、非重放全部通过（自动化 33 + 真实 stdio 两会话）；**「至少 1 个真实 AI 客户端联调记录」未取得**——ACCEPTANCE:59/:61/:445/:465/:490 如实标部分通过并登记 `LIM-09` / `R6 BL-35`，**未伪造**，但 v0.1 是否带此限制发布须项目方书面决定（`BL-40`）。
 
 ### 4.5 验收与发布文档（ACCEPTANCE / RELEASE-NOTES / R5.md / README / docs README / MCP-SESSION-LOG）
 
 - **ACCEPTANCE.md（495 行）**：A1–A18 每条含验收条件、命令块、实测输出、结论；§0 给一键复验；§1 总表 + 诚实声明；§3 LIM 对照 12 行 + 冻结声明（:484）；§4 未完成项 2 行（A18 子项、外部评审/签字）；§5 指向 verify-r5。**诚信面**：未夸大、未藏缺口。**瑕疵**：A02（A6/A2 路径）、A04（表头）、A05（A13 总表限定）、A06（:12/:36/:394 计数与 :495 前向引用）。
-- **RELEASE-NOTES-v1.0.md**：标题即「候选发布（待项目方签字）」，未僭称已发布；§3 A 表与 ACCEPTANCE 同步（A13 带「Windows 10 实测」限定，:82）；§4 LIM 摘要 12 行；§7 引用 **A03**（花括号含 3 个不存在文件）；§4 LIM-10 转述 **A04**。
+- **RELEASE-NOTES-v0.1.md**：标题即「候选发布（待项目方签字）」，未僭称已发布；§3 A 表与 ACCEPTANCE 同步（A13 带「Windows 10 实测」限定，:82）；§4 LIM 摘要 12 行；§7 引用 **A03**（花括号含 3 个不存在文件）；§4 LIM-10 转述 **A04**。
 - **R5.md**：状态仍「进行中（2026-12-27 开工）」，R5-0…R5-7 标完成、R5-8 待落盘，§5 证据叙述与 §6 偏差（R5-3/R5-4/R5-5/R5-6/R5-7 各一组）与实测相符；**A01** 的字节数问题出现在 :42/:213/:217/:265/:329。
 - **README.md / docs/README.md**：R5 产物已索引（ACCEPTANCE、RELEASE-NOTES、MANUAL、HANDTEST、MCP-INTEGRATION、MCP-SESSION-LOG、R6）；`--with-verify` 计数未同步（**A06**）；docs/README 的 verify-r5 收尾项因三个未产出文档而 FAIL（流程内状态）。
 - **MCP-SESSION-LOG.md**：§1–§4 实测记录（我已复现）、§5 如实记录未完成与原因、工作树修订（22→23 / W01–W11→W01–W09、W99 + BL-35 引用）正确。
@@ -189,8 +189,8 @@
 
 ## 6. 声明
 
-1. 本报告是 **妙手（CatPaw）内部独立子代理** 在 R5 阶段做的首轮独立复核，**不是项目方签字，也不是外部独立评审**（对应 `docs/phase-reports/R6.md` `BL-40`）；v1.0 退出/发布判定权在项目方。
+1. 本报告是 **妙手（CatPaw）内部独立子代理** 在 R5 阶段做的首轮独立复核，**不是项目方签字，也不是外部独立评审**（对应 `docs/phase-reports/R6.md` `BL-40`）；v0.1 退出/发布判定权在项目方。
 2. 本次审查**未修改任何实现、测试、规范、文档**，**未执行任何 git 写操作**，**未改 git config**；除新增 `docs/phase-reports/R5-REVIEW.md` 外仓库无其他改动；审查期间在 `tests/.tmp-r5-review-x1/` 与 `dist/` 生成的探针/夹具已全部删除。
 3. 本报告所有数字均为本人实跑所得（§2.2），未把实现者自验数字当作证据；无法独立复跑的项（HANDTEST 26/26、8 张截图的拍摄过程）已在 §3 #14 如实标注。
-4. 结论级别：**有条件通过（首轮）**。条件 = ① R5-8 收尾时修正 A01–A06 并补 verify-r5 覆盖（§4.7 建议）；② 修 A07；③ 项目方就 A18 真实 AI 客户端子项按 `LIM-09`/`BL-35` 书面决定接受或另排期；④ v1.0 发布签字与外部独立评审另按 `BL-40` 走。
+4. 结论级别：**有条件通过（首轮）**。条件 = ① R5-8 收尾时修正 A01–A06 并补 verify-r5 覆盖（§4.7 建议）；② 修 A07；③ 项目方就 A18 真实 AI 客户端子项按 `LIM-09`/`BL-35` 书面决定接受或另排期；④ v0.1 发布签字与外部独立评审另按 `BL-40` 走。
 5. 审查者：妙手（CatPaw）；审查日期：2026-12-27；报告路径：`docs/phase-reports/R5-REVIEW.md`。

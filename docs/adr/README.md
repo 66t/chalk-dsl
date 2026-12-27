@@ -20,12 +20,12 @@
 | 0012 | D12：MCP 权限边界 | Accepted | 采用 A 默认只读 + 受控写逐次确认（2026-12-27 确认） |
 | 0013 | D13：MCP 传输与协议版本 | Accepted | 采用 A stdio 优先；锁定官方 latest=2026-07-28（2026-12-27 确认） |
 | 0014 | D14：三端关系 | Accepted | 采用 A 全部经唯一 Host API（2026-12-27 确认） |
-| 0015 | R1 前置语义：集合效果范围、save.load revision、PHASE 去留 | Accepted | 三项全部批准（2026-12-27）：R1 只做单行效果不累加/upsert；save.load 保留存档 revision；v1.0 移除 PHASE |
+| 0015 | R1 前置语义：集合效果范围、save.load revision、PHASE 去留 | Accepted | 三项全部批准（2026-12-27）：R1 只做单行效果不累加/upsert；save.load 保留存档 revision；v0.1 移除 PHASE |
 | 0016 | R3：Host API v1 冻结 | Accepted | `API_VERSION='1.0'`，15 方法（新增只读 `workspace.list`/`analyze.impact`），信封 13 字段冻结；契约见 `docs/HOST-API-V1.md` |
 | 0017 | R4：Host API 只追加扩展 | Accepted | `API_VERSION` 保持 `'1.0'`；追加 6 方法（`workspace.source`、`save.list`/`inspect`/`verify`/`migrate`、`analyze.prove`，总 21）；`impact` 追加字段；存档可选 `schemaVersion`；见 `HOST-API-V1.md` §3.4 |
 | 0018 | R4：MCP 受控写与 Workbench 写门禁 | Accepted | MCP 写工具默认不注册，`--enable-write`/`CHALK_MCP_ENABLE_WRITE=1` 开启；逐次 `elicitation` + HMAC `requestState` + 一次性 nonce；审计/限额/注入标注；Workbench 默认只读、`--enable-write` + `confirm:true` 可写 |
 | 0019 | R5 严查：MCP 2026-07-28 协议一致性（勘误 E-11） | Proposed | `server/discover` 改 `DiscoverResult`；每请求必填 `_meta`（缺 → `-32602`）；版本不符 `-32022`；缺 elicitation 能力 `-32021`；`initialize` `-32601` 并列支持版本；见 `0019-R5-mcp-protocol-conformance-erratum.md` |
-| 0020 | v1.0 复盘整改：项目定位、目标层级与规则组合研究议程 | Accepted | 依 2026-12-28 领导复盘指示；以规则及其组合关系为研究核心，治理降为工程价值；新增 R6 BL-50…BL-55；**不改 v1.0 冻结语义**；见 `docs/CHALK-1.0-REVIEW-RECTIFICATION.md` |
+| 0020 | v0.1 复盘整改：项目定位、目标层级与规则组合研究议程 | Accepted | 依 2026-12-28 领导复盘指示；以规则及其组合关系为研究核心，治理降为工程价值；新增 R6 BL-50…BL-55；**不改 v0.1 冻结语义**；见 `docs/CHALK-0.1-REVIEW-RECTIFICATION.md` |
 
 ## 变更流程
 

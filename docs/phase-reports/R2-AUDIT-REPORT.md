@@ -1,11 +1,11 @@
 # R2 首轮审查报告（独立复核）
 
 > 审查日期：2026-12-27
-> 审查对象：`docs/spec/CHALK-R2-SUBSET.md`（R2 冻结稿 `v0.9-draft8`，返工前版本）、`src/` R2 实现（`core/parser.js`、`sema/analyzer.js`、`interp/eval.js`、`runtime/runtime.js`、`host/api.js`、`cli.js`）、`tests/run.js`、`tests/conformance/*`、`prototypes/workbench-query/*`、`docs/phase-reports/R2.md`、`docs/phase-reports/verify-r2.mjs`。
+> 审查对象：`docs/spec/CHALK-R2-SUBSET.md`（R2 冻结稿 `v0.1-draft8`，返工前版本）、`src/` R2 实现（`core/parser.js`、`sema/analyzer.js`、`interp/eval.js`、`runtime/runtime.js`、`host/api.js`、`cli.js`）、`tests/run.js`、`tests/conformance/*`、`prototypes/workbench-query/*`、`docs/phase-reports/R2.md`、`docs/phase-reports/verify-r2.mjs`。
 > 审查方式：静态阅读 + 实跑现有回归/一致性/原型 E2E/自验脚本 + 独立构造对抗性用例复现疑点；**本审查未修改任何 `src/`、测试、示例或规范源码**。
 > 审查者：妙手（CatPaw）内部独立子代理复核；**不是项目方签字，也不是外部独立评审**。
 > 环境：Node.js v24.18.0；Windows + PowerShell；工作目录为仓库根 `E:\秘契资料\研究课题\[引擎]DRPG`。
-> 落盘说明：本文件为项目方在返工完成后要求补录的首轮审查记录；正文结论「不通过」与 A01–A10（严重度/事实/复现用例/整改建议）与首轮给出的一致，未作美化或改动。文中所有实测数字均为**返工前（`v0.9-draft8`）基线**实测值；返工后的复核数字不在本文件内。首轮使用的临时对抗脚本按 A09 已在返工期间删除，故下文记录的是用例输入与观察到的缺陷类别（不虚构未保存的原始输出）。
+> 落盘说明：本文件为项目方在返工完成后要求补录的首轮审查记录；正文结论「不通过」与 A01–A10（严重度/事实/复现用例/整改建议）与首轮给出的一致，未作美化或改动。文中所有实测数字均为**返工前（`v0.1-draft8`）基线**实测值；返工后的复核数字不在本文件内。首轮使用的临时对抗脚本按 A09 已在返工期间删除，故下文记录的是用例输入与观察到的缺陷类别（不虚构未保存的原始输出）。
 
 ---
 
@@ -43,7 +43,7 @@
 
 ### 2.1 规范基线
 
-- `docs/spec/CHALK-R2-SUBSET.md`（返工前头部为 `v0.9-draft8`）：
+- `docs/spec/CHALK-R2-SUBSET.md`（返工前头部为 `v0.1-draft8`）：
   - 第 3 行：未列入本文的能力不得在 R2 实现；`constraints：解释器直解（C1）；不设 Compiler/IR/字节码/产物`；
   - §4.1 第 78 行：`SELECT *` 输出列名口径（首轮该处只写「列名取来源列名」，实现却输出别名前缀，检查见 A03）；
   - §4.2 第 91 行：非递归视图**按依赖拓扑序求值一次并缓存**、**不得对规则/视图的中间态求值或把中间态结果并入最终结果**；
@@ -52,7 +52,7 @@
   - §5.7 第 170 行：视图与规则统一依赖求值计划；
   - §6 第 179 行：`query.run` 的 `total` 字段；
   - §7：新增 6 个错误码与「不得回落 `E_INTERNAL`」口径。
-- `docs/spec/CHALK-SPEC-v0.9.md`：`SPEC-QUERY-001…021`、`SPEC-RULE-001/005/006/014`。
+- `docs/spec/CHALK-SPEC-v0.1-draft.md`：`SPEC-QUERY-001…021`、`SPEC-RULE-001/005/006/014`。
 - `docs/GRL-PROJECT-PLAN.md` §5.4（R2 围栏与验收 1–9 条）。
 
 ### 2.2 已执行的审查命令
@@ -311,10 +311,10 @@ VIEW Inf AS SELECT e.a AS x FROM E AS e UNION SELECT i.x + 1 AS x FROM Inf AS i
 
 ## 9. 审查边界声明
 
-- 本报告只覆盖 **R2 冻结子集**（`CHALK-R2-SUBSET.md` 返工前 `v0.9-draft8`）与 `src/` 对应实现；未评审 R3/R4 能力、MCP 服务端、生产 Workbench UI。
+- 本报告只覆盖 **R2 冻结子集**（`CHALK-R2-SUBSET.md` 返工前 `v0.1-draft8`）与 `src/` 对应实现；未评审 R3/R4 能力、MCP 服务端、生产 Workbench UI。
 - 本审查**未修改** `src/`、`tests/`、`examples/`、`prototypes/`、`docs/spec/` 或任何报告文件；所有对抗用例脚本置于系统临时目录并在复现后删除（首轮遗留的根目录脚本见 A09）。
 - 本审查为**内部独立子代理复核**，不是项目方签字，也不是外部独立评审；是否整改、接受或豁免由项目方决定。
-- 前述计数与输出均为返工前（`v0.9-draft8`）实测；返工后的复核结论另见后续复审记录，不写入本文件。
+- 前述计数与输出均为返工前（`v0.1-draft8`）实测；返工后的复核结论另见后续复审记录，不写入本文件。
 
 ---
 

@@ -1,7 +1,7 @@
 # R5-2 跨类型回归：TRPG 检定（d20 检定 / 优势劣势 / 法术位 / 状态持续 / 行动点）
 # 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §4（六类适配性：状态效果与传统 TRPG 检定）
 # 说明：原 v0 语法示例（GAME/TYPE/PROPERTY/ENUM/RELATION/PHASE/ACTION/FACT）在 R5-2 整体改写为冻结后的 CHALK 语法。
-#       ROLL/d20 糖不在 v1.0；统一用 WHERE 中的 RANDOM(1, 20) 抽取。
+#       ROLL/d20 糖不在 v0.1；统一用 WHERE 中的 RANDOM(1, 20) 抽取。
 #       优势/劣势的「取高/取低」不在 WHERE 中做条件分支，而是把每次抽取逐行落盘（CheckDraw），
 #       由规则 CheckTotal 派生最终总值——这是 ADR-0015「无条件写入 + 后续筛选」的同一做法。
 

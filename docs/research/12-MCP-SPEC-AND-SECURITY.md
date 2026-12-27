@@ -31,7 +31,7 @@
 
 【已决（D13，ADR-0013 Accepted，2026-12-27）】
 
-- 传输：**stdio 为 v1.0 Must**；Streamable HTTP 为 Should/可选（后置）；
+- 传输：**stdio 为 v0.1 Must**；Streamable HTTP 为 Should/可选（后置）；
 - 协议：**锁定 2026-07-28 为基线**；legacy（2025-06-18/2025-11-25）兼容为 Should，仅在有真实宿主客户端需求时实现，且按官方 `server/discover` 探测流程；
 - 实现取向：核心零第三方依赖（Node 内置 readline/手写 JSON-RPC 2.0 行帧）；不引入官方 SDK（需单独 ADR 评估）；
 - 因 2026-07-28 无服务端会话，工作区状态用 **显式 `workspaceId` 句柄**随工具参数传递（官方建议跨调用状态使用服务端签发句柄）；它与 Host API 的 `workspaceId` 对齐；
@@ -70,7 +70,7 @@
 | `validate_workspace` | `workspace.validate` | `{workspaceId}`（已打开工作区的固定路径；不创建/修改实例） | 诊断（错误码/文件/行列/`phase`） |
 | `read_table` | `table.read` | `{workspaceId, name, columns?, filter?, orderBy?, limit?, cursor?}` | 列类型、行、`rowCount`、`truncated`、`nextCursor`、`revision`；结构化白名单谓词，禁止客户端拼 SQL |
 | `query` | `query.run` | `{workspaceId, query, params?, limit?, cursor?}` | 列类型、行、`truncated`、`nextCursor`、`revision` |
-| `explain_query`（后置/可选） | `query.explain` | `{workspaceId, query, params?, rowIndex?}` | 结果来源/缺席原因（受限）；R4 视余量，不列入 v1.0 Must |
+| `explain_query`（后置/可选） | `query.explain` | `{workspaceId, query, params?, rowIndex?}` | 结果来源/缺席原因（受限）；R4 视余量，不列入 v0.1 Must |
 | `dry_run_command` | `command.dryRun` | `{workspaceId, command, args, expectedRevision?}` | `available`、`failedGoal`/`failedStage`、`bindings`；**不消耗随机/不改状态** |
 | `explain_unavailable` | `analyze.explainUnavailable` | `{workspaceId, command, args}` | 失败原因 + citations |
 | `prove` | `analyze.prove` | `{workspaceId, relation, tuple, cursor?, limit?}` | 证明树（可截断，`truncated`/`nextCursor`）+ citations |
@@ -272,7 +272,7 @@ chalk://workspace/<id>/save/<saveId>     存档元数据摘要（非整份存档
 | M-2 | 是否使用官方 SDK | 先手写 JSON-RPC（零依赖），R4 再评估 | ADR |
 | M-3 | 写确认机制 | MRTR + elicitation/create + 完整性保护 requestState；不支持 elicitation 的宿主禁用写；R4 原型 | ADR-0012 |
 | M-4 | 资源单条上限/工具有限载荷 | 64KB/1MB 等具体数值由契约定 | Host API 契约 |
-| M-5 | HTTP 传输是否 v1.0 支持 | 仅 stdio 为 Must，HTTP 为 Should | 文档 13、ADR |
+| M-5 | HTTP 传输是否 v0.1 支持 | 仅 stdio 为 Must，HTTP 为 Should | 文档 13、ADR |
 
 ---
 

@@ -25,7 +25,7 @@
 
 | 能力 | R1 范围 | 不在 R1（后续阶段） |
 |---|---|---|
-| 词法/语法 | 候选 A（D10 已选定，SQL 风）的子集：`TABLE`/`SAVE TABLE`/`TYPE`/`ENUM` 基础、`RULE` 基础、`OPERATION` 三段、`COMMAND`、`CONSTRAINT`、`SELECT` 基础 | 模板/宏/模块（R3）、完整查询（R2）、PHASE（ADR-0015 Accepted：v1.0 不设内置 PHASE） |
+| 词法/语法 | 候选 A（D10 已选定，SQL 风）的子集：`TABLE`/`SAVE TABLE`/`TYPE`/`ENUM` 基础、`RULE` 基础、`OPERATION` 三段、`COMMAND`、`CONSTRAINT`、`SELECT` 基础 | 模板/宏/模块（R3）、完整查询（R2）、PHASE（ADR-0015 Accepted：v0.1 不设内置 PHASE） |
 | 类型 | `Int/Float/Bool/String` + 实体/枚举基础 | 单位/结构体/可选类型（不做） |
 | 存储 | 静态存储只读 + 存档存储草稿/提交 | 半朴素/索引优化（R4 Should） |
 | 规则 | 正原子、比较、算术绑定、否定、分层最小不动点、证明基础 | 聚合、递归查询（R2/R3） |
@@ -46,7 +46,7 @@
 
 | 迭代 | 周 | 目标 | 退出证据 |
 |---|---|---|---|
-| R1-M0 准备 | W8 | 冻结规范 v0.9 的 R1 子集；确定 `src/chalk` 迁移映射；建立测试编号 | 语法/语义子集清单；迁移映射表 |
+| R1-M0 准备 | W8 | 冻结规范 v0.1-draft 的 R1 子集；确定 `src/chalk` 迁移映射；建立测试编号 | 语法/语义子集清单；迁移映射表 |
 | R1-M1 前端与装载 | W8–W9 | Lexer/Parser/AST/diagnostics/内存 LoadModel；`workspace.validate` | 正/反例解析测试；无文件产物（检查） |
 | R1-M2 存储与规则 | W10–W11 | 表/键/类型；静态/存档存储；规则分层最小不动点；证明基础 | 规则测试；静态表只读拒绝测试 |
 | R1-M3 操作事务 | W12–W13 | `REQUIRES/WHERE/EFFECTS`、约束、草稿/提交/回滚；`query` 基础 | 购买案例端到端正/反例；回滚零副作用测试 |

@@ -43,7 +43,7 @@
 | 21 | MUD 移动改变事实并产生事件 diff | 替代 | `case buy-item: full ...`、`case battle: step 1 ...`、`case quest: complete ...` 的 diff 断言 | R1 案例集改为三必验案例；MUD 示例不进入 R1，单行效果 diff 语义已覆盖。 |
 | 22 | REQUIRES 不满足时不可用且零副作用 | 改写 | `case buy-item: full ...`、`case battle: step 2 ...`、`case quest: initial ...` | `UNAVAILABLE` 不改变状态/RNG/日志/revision 的语义保留。 |
 | 23 | explainUnavailable 指出失败目标 | 改写 | `host: command dryRun/unavailable/explainUnavailable`；各案例 `failedGoal` 断言 | R1 返回首个失败目标；Host 方法名为 `analyze.explainUnavailable`。 |
-| 24 | PHASE ALLOWED 与 ADVANCE 生效 | 废弃 | —（ADR-0015：v1.0 不含内置 PHASE） | 阶段机已从语言/存档删除；R1 用存档表+规则+操作显式表达回合/阶段。 |
+| 24 | PHASE ALLOWED 与 ADVANCE 生效 | 废弃 | —（ADR-0015：v0.1 不含内置 PHASE） | 阶段机已从语言/存档删除；R1 用存档表+规则+操作显式表达回合/阶段。 |
 | 25 | CONSTRAINT 违反导致事务整体回滚 | 改写 | `constraint: empty aggregate ...`；`case battle: step 5 invariant rollback ...`；`case quest: rollback fixture ...` | 提交前对重新派生的草稿检查约束，违反 `E_INVARIANT` 且状态/RNG/日志零变化。 |
 | 26 | FUNCTIONAL 冲突回滚且不污染状态 | 替代 | `case buy-item: full ...`（重复 add → `E_EFFECT_KEY_EXISTS`）；`effects: set/del ... duplicate write conflict` | 旧功能键冲突由 `E_EFFECT_KEY_EXISTS`/`E_EFFECT_CONFLICT` 替代。 |
 | 27 | ROLL 确定性并由种子控制，重放逐事实一致 | 改写 | `random: deterministic mulberry32 ...`；`replay: tampered tables/args/diff ...` | R1 用确定性整数 `RANDOM` + mulberry32 单步；PRNG 状态/抽取入日志，重放逐项比对。 |

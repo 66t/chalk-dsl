@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK 规范 v1.0（docs/spec/CHALK-SPEC-v1.0.md）机器校验（R5-3）：
+// CHALK 规范 v0.1（docs/spec/CHALK-SPEC-v0.1.md）机器校验（R5-3）：
 //   1. 冻结标记：SPEC-VERSION / FROZEN 行存在。
 //   2. 条款编号：正文 `- **PREFIX-NN**` 条款集合 与 「条款↔测试互查表」 的行集合完全一致（无遗漏/无多余/无重复）。
 //   3. 证据可解析：互查表每条证据 `路径 :: 文本` 的路径存在，且该文本出现在文件中（测试名/用例 id 真实存在）。
 //   4. 示例逐字执行：```chalk-file / chalk-open / chalk-query / chalk-flow 块经 Host API 逐字执行并断言期望。
-// 用法：node tests/conformance/spec-v1.0.js
+// 用法：node tests/conformance/spec-v0.1.js
 
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +15,7 @@ const { removeTmpDir } = require('../helpers/tmp-clean');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 
-const SPEC_REL = 'docs/spec/CHALK-SPEC-v1.0.md';
+const SPEC_REL = 'docs/spec/CHALK-SPEC-v0.1.md';
 const SPEC_ABS = path.join(ROOT, SPEC_REL);
 const TMP_REL = 'tests/conformance/.tmp-spec-v1';
 
@@ -81,8 +81,8 @@ function runSpecV1() {
   const push = (id, ok, detail) => results.push({ id, ok: Boolean(ok), detail: ok ? '' : (detail || '') });
 
   // ---- 1. 冻结标记 ----
-  const frozenOk = /^SPEC-VERSION:\s*1\.0\s*$/m.test(specText) && /^FROZEN:\s*2026-12-27\s*$/m.test(specText);
-  push('SPEC-V1-FROZEN', frozenOk, '缺少 SPEC-VERSION: 1.0 或 FROZEN: 2026-12-27 标记行');
+  const frozenOk = /^SPEC-VERSION:\s*0\.1\s*$/m.test(specText) && /^FROZEN:\s*2026-12-27\s*$/m.test(specText);
+  push('SPEC-V1-FROZEN', frozenOk, '缺少 SPEC-VERSION: 0.1 或 FROZEN: 2026-12-27 标记行');
 
   // ---- 2. 条款编号与互查表一致 ----
   const clauseSet = new Set();

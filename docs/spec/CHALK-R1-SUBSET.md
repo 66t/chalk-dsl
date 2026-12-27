@@ -1,7 +1,7 @@
 # CHALK R1 冻结子集（R1-M0 产物）
 
 > 状态：**R1-M0 冻结稿（2026-12-27）；R1 实现与自验见 `docs/phase-reports/R1.md`；审查返工见 `docs/phase-reports/R1-REWORK.md`（2026-12-27 修订 A01–A12 及复审整改 A13–A16）**
-> 依据：`docs/spec/CHALK-SPEC-v0.9.md`（语义）、ADR-0001…0015、`docs/research/07-PROTOTYPE-AND-PHASE-PLAN.md`、`docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md`、`docs/research/13-HOST-API-AND-CLIENT-MAPPING.md`
+> 依据：`docs/spec/CHALK-SPEC-v0.1-draft.md`（语义）、ADR-0001…0015、`docs/research/07-PROTOTYPE-AND-PHASE-PLAN.md`、`docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md`、`docs/research/13-HOST-API-AND-CLIENT-MAPPING.md`
 > 约束：解释器直解（C1）；不设 Compiler/IR/字节码/目标代码/编译产物文件。R1 只冻结最小纵切所需子集；未列入本文的能力不得在 R1 实现（进 R2 backlog）。
 > 证据标记：`【已冻结】` 为 R1-M0 决定；`【事实】` 为仓库既有条款；`【R2+】` 为明确后置。
 
@@ -215,6 +215,6 @@ row         := "(" literal { "," literal } ")" ;
 ## 8. 明确不在 R1（R2+）
 
 - 查询：`GROUP BY/HAVING`、聚合（`COUNT/SUM/MIN/MAX/PRODUCT/AVG`）、子查询、`UNION/INTERSECT/EXCEPT`、视图、相关子查询、递归视图、`ORDER BY` 完整 SQL 语义、参数化查询（`$param`）。
-- 操作：集合效果、upsert、`del` 多行、操作间调用、自动事件/规则触发链、内置阶段机（v1.0 已删除）。
+- 操作：集合效果、upsert、`del` 多行、操作间调用、自动事件/规则触发链、内置阶段机（v0.1 已删除）。
 - 系统：模块导入导出、模板/宏（R3）、迁移链（R4）、性能优化、索引、Workbench/MCP 生产代码。
 - 分析：`prove/impact/inspect/verify/list/migrate` 完整实现（R2/R3/R4）。

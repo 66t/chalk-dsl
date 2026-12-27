@@ -1,11 +1,11 @@
-# CHALK 语言与运行时规范 v1.0（冻结）
+# CHALK 语言与运行时规范 v0.1（冻结）
 
-SPEC-VERSION: 1.0
+SPEC-VERSION: 0.1
 FROZEN: 2026-12-27
 
-> 状态：**v1.0 冻结（R5-3）**。本文是 CHALK 在 v1.0 的**唯一规范性总纲**：把 R1–R4 四个阶段冻结的增量子集合并为一份带编号的规范，补齐勘误、条款↔测试互查表与逐字示例，并登记已知限制。
-> 冻结政策：自 2026-12-27 起 v1.0 **功能冻结**——语言语义、查询语义、存档格式、Host API、MCP 协议面、Workbench 路由与权限均只接受勘误级澄清（不改变可观察行为）；任何新增能力进入 v1.1 backlog（见 `docs/phase-reports/R5.md`），不得在 v1.0 分支静默实现。
-> 机器校验：`node tests/conformance/spec-v1.0.js`（冻结标记、条款编号完整性、互查表证据可解析、示例块逐字执行）。
+> 状态：**v0.1 冻结（R5-3）**。本文是 CHALK 在 v0.1 的**唯一规范性总纲**：把 R1–R4 四个阶段冻结的增量子集合并为一份带编号的规范，补齐勘误、条款↔测试互查表与逐字示例，并登记已知限制。
+> 冻结政策：自 2026-12-27 起 v0.1 **功能冻结**——语言语义、查询语义、存档格式、Host API、MCP 协议面、Workbench 路由与权限均只接受勘误级澄清（不改变可观察行为）；任何新增能力进入 v0.2 backlog（见 `docs/phase-reports/R5.md`），不得在 v0.1 分支静默实现。
+> 机器校验：`node tests/conformance/spec-v0.1.js`（冻结标记、条款编号完整性、互查表证据可解析、示例块逐字执行）。
 
 ---
 
@@ -21,38 +21,38 @@ FROZEN: 2026-12-27
 | `docs/spec/CHALK-R4-SUBSET.md` | R4 存档加固/迁移/重放加固/并发/Host API 补充/MCP 受控写/Workbench MVP/性能/扫描/一致性/错误码 |
 | `docs/HOST-API-V1.md` | Host API v1 契约（21 方法、信封、诊断、游标、写约束、幂等） |
 | `docs/phase-reports/R4-ERROR-CODES.md` | 错误码全集（104 码，含层级、产生源、正负例） |
-| `docs/spec/CHALK-SPEC-v0.9.md` | 历史语义草稿（仅作设计意图参考，**非规范**） |
+| `docs/spec/CHALK-SPEC-v0.1-draft.md` | 历史语义草稿（仅作设计意图参考，**非规范**） |
 
 ### 1.2 判读优先级
 
-1. 本文（v1.0）条款与勘误表；
+1. 本文（v0.1）条款与勘误表；
 2. R1–R4 冻结子集（按其增量覆盖关系，后者覆盖前者中与之冲突的表述）；
 3. `docs/HOST-API-V1.md` 与 `R4-ERROR-CODES.md`（协议面与错误码）；
-4. `CHALK-SPEC-v0.9.md` 与 `docs/research/*`（仅作意图参考，冲突时不生效）。
+4. `CHALK-SPEC-v0.1-draft.md` 与 `docs/research/*`（仅作意图参考，冲突时不生效）。
 
 ### 1.3 条款编号规则
 
 - 条款形如 `- **PREFIX-NN**`，`PREFIX` 为领域助记（`SCO` 范围、`LEX` 词法、`TYP` 类型、`MDL` 模型、`PKG` 内容包、`RULE` 规则、`CON` 约束、`OP` 操作命令、`QRY` 查询、`VW` 视图、`MOD` 模块、`TPL` 模板、`RUN` 运行时、`SAVE` 存档、`HOST` Host API、`ERR` 错误、`MCP` MCP、`WB` Workbench、`NFR` 非功能）。
-- 每个条款编号在正文恰出现一次，且在「§22 条款↔测试互查表」有且仅有一行；每行证据形如 `路径 :: 测试名/用例 id`，由 `tests/conformance/spec-v1.0.js` 逐条校验路径存在且文本命中。
-- 编号一经发布不改号；废弃条款保留编号并标注作废原因（v1.0 无废弃条款）。
+- 每个条款编号在正文恰出现一次，且在「§22 条款↔测试互查表」有且仅有一行；每行证据形如 `路径 :: 测试名/用例 id`，由 `tests/conformance/spec-v0.1.js` 逐条校验路径存在且文本命中。
+- 编号一经发布不改号；废弃条款保留编号并标注作废原因（v0.1 无废弃条款）。
 
 ### 1.4 变更政策
 
-- v1.0 内允许：勘误表追加（E-xx）、条款文字澄清不改变可观察行为、证据指针更新。
-- 任何改变可观察行为（语法/静态检查/求值/存档格式/错误码/协议面/HTTP 面）的改动 → 必须走 ADR + v1.1，不得以"修 bug"名义进入 v1.0。
+- v0.1 内允许：勘误表追加（E-xx）、条款文字澄清不改变可观察行为、证据指针更新。
+- 任何改变可观察行为（语法/静态检查/求值/存档格式/错误码/协议面/HTTP 面）的改动 → 必须走 ADR + v0.2，不得以"修 bug"名义进入 v0.1。
 - 规范与实现不一致时：以实现缺陷论处（修实现），除非登记勘误并明确以条款为准。
 
 ### 1.5 勘误表
 
-| 编号 | 涉及文档 | 原表述/问题 | v1.0 口径（以此为准） |
+| 编号 | 涉及文档 | 原表述/问题 | v0.1 口径（以此为准） |
 |---|---|---|---|
-| E-01 | R2 §5 与 `CHALK-SPEC-v0.9.md` §6 | v0.9 草稿对空集聚合未区分各聚合函数 | 以 R2 §5.2 为准：空集 `COUNT=0`、`SUM=0`、`PRODUCT=1`；`MIN/MAX` 报 `E_EVAL_EMPTY_MINMAX` |
+| E-01 | R2 §5 与 `CHALK-SPEC-v0.1-draft.md` §6 | v0.1-draft 草稿对空集聚合未区分各聚合函数 | 以 R2 §5.2 为准：空集 `COUNT=0`、`SUM=0`、`PRODUCT=1`；`MIN/MAX` 报 `E_EVAL_EMPTY_MINMAX` |
 | E-02 | R4 §2.1 / R1 §7 | 存档 `formatVersion` 与 `schemaVersion` 混用 | `formatVersion` 恒为 `1`（格式版本）；`schemaVersion` 独立、缺省 `1`，由 `save.migrate` 推进；两者不得互相替代 |
 | E-03 | R4 迁移草稿 | 草稿中出现 `options.migrationRequiredCode` 可配项 | 未实现也不实现：schemaVersion 不符统一 `E_MIGRATION_REQUIRED` |
 | E-04 | R1/R3 草稿 | 曾讨论"内置 PHASE/事件触发" | 无内置阶段/事件/时间调度（ADR-0015）；阶段推进必须由显式 `COMMAND`/`OPERATION` 改变存档表；`R5-1` 案例以 `advance_turn` 命令演示 |
 | E-05 | R4 §8.1 | Workbench 只读白名单写作 11 个 | 实际为 **17** 个只读/会话方法（追加 `workspace.source`、`save.list`、`save.inspect`、`save.verify`、`save.replay`、`analyze.prove` 等）；写方法 4 个由 `--enable-write` 开启 |
 | E-06 | R1 草稿 | "内容行重复"曾单列错误码 | 并入 `E_CONTENT_KEY`（内容包键唯一与跨块全局去重均报此码） |
-| E-07 | R1 §6 示例 | 信封示例写 `apiVersion: "0.9-r1"` | v1.0 实际 `API_VERSION = '1.0'`，方法共 21 个（R1 12 → R2/R3 15 → R4 追加至 21）；R1 示例仅作历史快照 |
+| E-07 | R1 §6 示例 | 信封示例写 `apiVersion: "0.9-r1"` | v0.1 实际 `API_VERSION = '1.0'`，方法共 21 个（R1 12 → R2/R3 15 → R4 追加至 21）；R1 示例仅作历史快照 |
 | E-08 | R4 §12 | 列出过 `E_EXPAND_*` 错误族名 | 不存在该族：模板展开错误码为 `E_TEMPLATE_*`（`E_TEMPLATE_ARG/ARITY/CYCLE/DEPTH/LIMIT/UNDEFINED`），装载为 `E_MODULE_*`；错误码全集以 `R4-ERROR-CODES.md` 与 `tests/conformance/error-codes.js`（104 码）为准 |
 | E-09 | R3 §3.2 | 模块可见性像"严格命名空间" | 为 R3 冻结的简化口径：模板全局唯一、导出模板对整个装载图可见（传递合并）；顶层普通声明不跨模块可见 |
 | E-10 | R2 §2.1 | 聚合函数名是否关键字的表述易混 | `COUNT/SUM/MIN/MAX/PRODUCT` **不是关键字**，仅在聚合位置按 `IDENT "("` 识别；其他位置按未知函数报 `E_SEM_UNDEFINED` |
@@ -94,7 +94,7 @@ FROZEN: 2026-12-27
 - **TYP-02** `=`/`<>` 两侧类型须兼容（数值互比、同类型 `String`/`Bool`/`Enum` 互比）；`<`/`<=`/`>`/`>=` 仅限数值，用于 `String`/`Bool` 等报 `E_TYPE_MISMATCH`（查询、规则、约束、`table.read` 过滤器同口径）。
 - **TYP-03** 算术在安全整数/有限浮点范围外溢出报 `E_EVAL_OVERFLOW`；除零/取模零报 `E_EVAL_DIV_ZERO`；整数除法向零截断。
 - **TYP-04** 排序兄弟比较器：数值按大小、`String` 按 Unicode 码点、`Bool` 按 `false < true`、`Enum` 按声明顺序；`ORDER BY` 同键按完整结果行稳定排序。
-- **TYP-05** `TYPE Name;` 在 v1.0 仅登记类型名，不产生可实例化结构值（结构值不属于 v1.0）。
+- **TYP-05** `TYPE Name;` 在 v0.1 仅登记类型名，不产生可实例化结构值（结构值不属于 v0.1）。
 - **TYP-06** `ENUM` 值全局唯一（同一枚举内重复 → `E_SEM_DUPLICATE`）；类型不匹配（含枚举字面量用于他型）报 `E_TYPE_MISMATCH`/`E_TYPE_ENUM`。
 
 ---
@@ -159,7 +159,7 @@ FROZEN: 2026-12-27
 - **OP-11** 运行期算术错误（`E_EVAL_OVERFLOW`/`E_EVAL_DIV_ZERO`）与约束违反同样整体回滚：不留下部分效果、不递增 revision、不追加 actionLog、不消耗 RNG。
 - **OP-12** 写请求幂等键为 `(workspaceId, instanceId, requestId)`：同键同参重放返回首次结果且不再执行；同键异参报 `E_HOST_DUPLICATE_REQUEST`。
 - **OP-13** 随机确定性：PRNG 为 mulberry32（`state = (state + 0x6D2B79F5) >>> 0` 及标准混合步骤，`value = lo + (u % (hi - lo + 1))`）；同一 seed 与调用序列产生同一抽取序列；抽取记录进入 actionLog 与新存档。
-- **OP-14** v1.0 无内置 `PHASE`/事件/时间触发（ADR-0015）：阶段推进必须由显式命令改写存档列完成。
+- **OP-14** v0.1 无内置 `PHASE`/事件/时间触发（ADR-0015）：阶段推进必须由显式命令改写存档列完成。
 
 ---
 
@@ -250,9 +250,9 @@ FROZEN: 2026-12-27
 - **SAVE-11** `save.migrate` 支持 `dryRun`（无副作用预览步骤/目标版本）；执行时原子写（临时文件 + 改名），失败原档不变（每步诊断）且**不改写 actionLog**；迁移完成后的存档可 `save.verify` 通过；`save.replay` 以当前模型重放原 `actionLog`，一致时通过、不一致时如实报 `E_SAVE_REPLAY_MISMATCH`（见勘误 E-13）。
 - **SAVE-12** 存档只读操作族：`save.list`（列表）、`save.inspect`（概览）、`save.verify`（校验结论与诊断）均无副作用；只读模式下可用。
 
-### 14.1 版本契约与重放语义（v1.0 澄清）
+### 14.1 版本契约与重放语义（v0.1 澄清）
 
-- 存档只记录身份字段 `systemVersion`、`contentPack{name,version}`、`languageVersion` 与 `schemaVersion`，不携带规则正文、静态表行或内容摘要（`modelDigest` 列入 v1.1 backlog）；`checksum` 为 FNV-1a，只用于发现意外损坏/字段篡改，不是密钥签名。
+- 存档只记录身份字段 `systemVersion`、`contentPack{name,version}`、`languageVersion` 与 `schemaVersion`，不携带规则正文、静态表行或内容摘要（`modelDigest` 列入 v0.2 backlog）；`checksum` 为 FNV-1a，只用于发现意外损坏/字段篡改，不是密钥签名。
 - `save.replay` 使用**当前工作区模型**（当前规则、当前静态表与内容包初始行）加存档内 `rng.seed/state` 与 `actionLog` 重建并重放；`save.verify`/`save.load` 只比对上述身份字段与存档表契约（SAVE-02/SAVE-04）。
 - 因此修改规则、静态表或内容包初始行时必须提升 `systemVersion`（规则/系统语义变化）或 `contentPack.version`（内容变化）；未提升时不会在契约阶段被拦截，差异会在后续查询结果或 `save.replay` 的 `E_SAVE_REPLAY_MISMATCH` 中暴露。
 - 迁移不改写 `actionLog`（R4 子集 §3.2）；改变表结构/存档表数据的迁移后 `save.replay` 如实报 `E_SAVE_REPLAY_MISMATCH`，仅不改变重放所依赖表数据的迁移可通过（勘误 E-13）。
@@ -324,14 +324,14 @@ FROZEN: 2026-12-27
 - **NFR-02** 无编译产物（SCO-01）：`src/` 不含 `compiler/ir/bytecode/artifacts` 目录或 `compiler.js`；解释器直解。
 - **NFR-03** 性能基线：查询/规则不动点/命令执行/存档读写有基准脚本与阈值记录（`docs/phase-reports/R4.md` 性能节）；基线为参考性指标（非 SLA）。
 - **NFR-04** 四端一致性 18 项（CONS-01…CONS-18）：validate/objects/describe/table.read/query.run/dryRun/explainUnavailable/impact/prove/source/只读性/写一致性/存档一致性/存档只读族/写后读取/过期 revision/错误信封/迁移一致性。
-- **NFR-05** 规范示例逐字测试：R1/R2（`tests/conformance/spec-examples.js`）、R3（`tests/conformance/r3-spec-examples.js`）与本文（`tests/conformance/spec-v1.0.js`）的 `chalk-*` 代码块均被抽取并逐字执行。
+- **NFR-05** 规范示例逐字测试：R1/R2（`tests/conformance/spec-examples.js`）、R3（`tests/conformance/r3-spec-examples.js`）与本文（`tests/conformance/spec-v0.1.js`）的 `chalk-*` 代码块均被抽取并逐字执行。
 - **NFR-06** 一致性与回归入口：`node tests/conformance/run.js` 汇总特性矩阵、示例、Host v1、错误码与本文校验；`node tests/run.js`、`node tests/r3/run.js`、`node tests/r4/run.js`、`node tests/mcp/run.js`、`node tests/workbench/e2e.js`、`node tests/consistency/run.js`、`node tests/examples/run.js` 逐层覆盖。
 
 ---
 
 ## 20. 逐字示例
 
-> 本节所有代码块由 `tests/conformance/spec-v1.0.js` 抽取并**逐字执行**：
+> 本节所有代码块由 `tests/conformance/spec-v0.1.js` 抽取并**逐字执行**：
 > - `chalk-file`：写入临时模型目录（`id` 为模型名，`path` 为文件相对路径，`entry` 标记入口文件）；
 > - `chalk-open`：以该模型调用 `workspace.open`，`expect=error:CODE` 断言装载期（`phase:'load'`）失败；
 > - `chalk-query`：在同一模型的共享只读工作区上执行 `query.run`，`expect=rows` 断言结果形状，`rows=` 断言精确行；
@@ -706,7 +706,7 @@ open
 
 ## 21. 已知限制
 
-以下为 v1.0 有意保留的边界，不属于缺陷；新增需求进 v1.1 backlog（`docs/phase-reports/R5.md` 登记）。
+以下为 v0.1 有意保留的边界，不属于缺陷；新增需求进 v0.2 backlog（`docs/phase-reports/R5.md` 登记）。
 
 | 编号 | 领域 | 限制 |
 |---|---|---|
@@ -893,5 +893,5 @@ open
 | NFR-02 | 无编译产物 | `tests/run.js :: shape: no compiler/IR/bytecode/artifacts directories or compiler.js under src` |
 | NFR-03 | 性能基线 | `docs/phase-reports/R4.md` |
 | NFR-04 | 一致性 18 项 | `tests/consistency/run.js :: CONS-15 写后读取：query.run/table.read Score 四端一致；prove High(1,5) 三面一致（已可证）` |
-| NFR-05 | 规范示例逐字测试 | `tests/conformance/spec-examples.js`<br>`tests/conformance/r3-spec-examples.js`<br>`tests/conformance/spec-v1.0.js` |
+| NFR-05 | 规范示例逐字测试 | `tests/conformance/spec-examples.js`<br>`tests/conformance/r3-spec-examples.js`<br>`tests/conformance/spec-v0.1.js` |
 | NFR-06 | 汇总与回归入口 | `tests/conformance/run.js`<br>`tests/run.js`<br>`tests/examples/run.js` |

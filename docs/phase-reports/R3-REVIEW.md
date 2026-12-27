@@ -1,7 +1,7 @@
 # R3 首轮审查报告（独立复核）
 
 > 审查日期：2026-12-27
-> 审查对象：`docs/spec/CHALK-R3-SUBSET.md`（`v1.0-draft1`，465 行）、`docs/HOST-API-V1.md`（180 行）、`docs/adr/0016-R3-host-api-v1-freeze.md`、`docs/adr/0014-D14-single-host-api.md`、`docs/phase-reports/R3.md`、`docs/phase-reports/R3-REWORK.md`；实现 `src/core/{lexer,parser,ast,loader}.js`、`src/sema/{modules,template,analyzer}.js`、`src/host/api.js`、`src/mcp/server.js`、`workbench/server.js`、`workbench/public/*`；测试 `tests/r3/run.js`、`tests/conformance/{run,r3-spec-examples,host-v1}.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`docs/phase-reports/verify-r{1,2,3}.mjs`；背景文档 `docs/GRL-PROJECT-PLAN.md` §5.5/§5.12、`docs/research/11-WORKBENCH-INFORMATION-ARCHITECTURE.md`、`docs/research/12-MCP-SPEC-AND-SECURITY.md` 及 `docs/research/fixtures/mcp/*.json`。
+> 审查对象：`docs/spec/CHALK-R3-SUBSET.md`（`v0.1-draft1`，465 行）、`docs/HOST-API-V1.md`（180 行）、`docs/adr/0016-R3-host-api-v1-freeze.md`、`docs/adr/0014-D14-single-host-api.md`、`docs/phase-reports/R3.md`、`docs/phase-reports/R3-REWORK.md`；实现 `src/core/{lexer,parser,ast,loader}.js`、`src/sema/{modules,template,analyzer}.js`、`src/host/api.js`、`src/mcp/server.js`、`workbench/server.js`、`workbench/public/*`；测试 `tests/r3/run.js`、`tests/conformance/{run,r3-spec-examples,host-v1}.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`docs/phase-reports/verify-r{1,2,3}.mjs`；背景文档 `docs/GRL-PROJECT-PLAN.md` §5.5/§5.12、`docs/research/11-WORKBENCH-INFORMATION-ARCHITECTURE.md`、`docs/research/12-MCP-SPEC-AND-SECURITY.md` 及 `docs/research/fixtures/mcp/*.json`。
 > 审查方式：静态阅读 + 全量实跑基线（回归/一致性/协议/E2E/自验）+ 自写探针对抗性复现（模板卫生、模块可见性、上限/优先级、Host 沙箱与游标、MCP 工具/资源穿越、Workbench 静态穿越/白名单/跨源/只读性）；**除新增本报告外，未修改仓库任何文件**。
 > 审查者：妙手（CatPaw）内部独立子代理（与实现者无共享上下文）；**不是项目方签字，也不是外部独立评审**。
 > 环境：Node.js v24.18.0；Windows 10 + PowerShell；工作目录 `E:\秘契资料\研究课题\[引擎]DRPG`（零第三方依赖、CommonJS）。
@@ -545,7 +545,7 @@ workbench           4 files  1,621 lines   （README 称 1,487，差 134）
 
 ## 11. 审查边界声明
 
-- 本报告只覆盖 **R3 冻结子集**（`CHALK-R3-SUBSET.md` `v1.0-draft1`）、`docs/HOST-API-V1.md` 与 ADR-0014/0016、`src/`、`workbench/`、`tests/`、`docs/phase-reports/` 相关文件；未评审 R4/R5 能力（迁移链、重放硬化、MCP 受控写、Workbench 命令控制台等）。
+- 本报告只覆盖 **R3 冻结子集**（`CHALK-R3-SUBSET.md` `v0.1-draft1`）、`docs/HOST-API-V1.md` 与 ADR-0014/0016、`src/`、`workbench/`、`tests/`、`docs/phase-reports/` 相关文件；未评审 R4/R5 能力（迁移链、重放硬化、MCP 受控写、Workbench 命令控制台等）。
 - 本审查为**只读审查**：除新增 `docs/phase-reports/R3-REVIEW.md` 外未修改任何源码、测试、规范或报告；所有对抗探针与夹具位于系统临时目录 `%TEMP%\r3-review-probe\`，已整体删除；未运行任何 git 写操作。仓库在上级 git 仓库中未被跟踪，无法用 `git diff` 核对 R1/R2 脚本历史版本（改用内容核对 + `R3-REWORK.md` 声明交叉验证）。
 - 浏览器 DOM 渲染的 XSS 验证只做了前端源码静态核对（`createElement`/`textContent`/无 `innerHTML`/无外链）；MCP `source/{module}` 的符号链接测试在本机用目录联接（junction）完成（文件级符号链接因 Windows 权限 `EPERM` 未创建），但 `source` 资源按模块名查表而非按路径解析，路径穿越面已由 12+ 变体与 `resolveReadableFile` 的 realpath 包含校验覆盖。
 - 本审查为**内部独立子代理复核**，不是项目方签字，也不是外部独立评审；是否整改、接受或豁免由项目方决定。

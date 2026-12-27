@@ -1,4 +1,4 @@
-// 规则组合能力探针（2026-12-28，v1.0 复盘整改用；不并入冻结测试计数）
+// 规则组合能力探针（2026-12-28，v0.1 复盘整改用；不并入冻结测试计数）
 // 运行：node docs/phase-reports/composition-probe/run.js
 const path = require('path');
 const { createHost } = require('../../../src/host/api.js');

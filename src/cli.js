@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK R1 CLI：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+// CHALK 0.1 CLI：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
 const { createHost, API_VERSION } = require('./host/api');
 
-const USAGE = `CHALK R1 CLI（全部调用经 Host API）
+const USAGE = `CHALK 0.1 CLI（全部调用经 Host API）
 
 用法:
   node src/cli.js validate --system <system.chalk> --content <content.chalkc> [--json]

@@ -111,9 +111,9 @@ check('src/cli.js 仅 require ./host/api', cliRequires.length === 1 && cliRequir
 
 // ---------- 5. 规范同步与错误码落地 ----------
 const spec = read('docs/spec/CHALK-R2-SUBSET.md');
-const v09 = read('docs/spec/CHALK-SPEC-v0.9.md');
-check('CHALK-R2-SUBSET.md 标注 v0.9-draft9', spec.includes('v0.9-draft9'));
-check('CHALK-SPEC-v0.9.md 头部为 v0.9-draft9 且版本史含该行', v09.includes('v0.9-draft9') && /\|\s*v0\.9-draft9\s*\|/.test(v09));
+const v09 = read('docs/spec/CHALK-SPEC-v0.1-draft.md');
+check('CHALK-R2-SUBSET.md 标注 v0.1-draft9', spec.includes('v0.1-draft9'));
+check('CHALK-SPEC-v0.1-draft.md 头部为 v0.1-draft9 且版本史含该行', v09.includes('v0.1-draft9') && /\|\s*v0\.1-draft9\s*\|/.test(v09));
 const newCodes = ['E_SEM_AGG_POSITION', 'E_SEM_AGG_GROUP', 'E_SEM_SUBQUERY', 'E_SEM_VIEW_RECURSION', 'E_EVAL_SUBQUERY', 'E_EVAL_EMPTY_MINMAX'];
 const implText = read('src/sema/analyzer.js') + read('src/interp/eval.js');
 for (const code of newCodes) {

@@ -495,7 +495,7 @@ CHALK 的关键字只有四十八个，大小写敏感；整数必须落在安�
 规则能被解释器读懂，也就能被工具读懂。CHALK Workbench，是一个面向规则系统的可视化工作台，像数据库客户端一样组织对象、数据与命令。
 
 - 画面：浏览器框内载入真实工作台界面（buy-item），镜头从整体推近左侧面板并高亮标题。
-- 依据：docs/screenshots/workbench-v1.0/01-workspace-objects.png（buy-item 工作区）
+- 依据：docs/screenshots/workbench-v0.1/01-workspace-objects.png（buy-item 工作区）
 
 ### `15:37` c6-2
 

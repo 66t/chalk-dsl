@@ -1,7 +1,7 @@
 # R4 首轮审查报告（独立复核）
 
 > 审查日期：2026-12-27
-> 审查对象：`docs/spec/CHALK-R4-SUBSET.md`（`v1.0-draft1`，§2–§12）、`docs/HOST-API-V1.md`（§3.4 追加方法表）、`docs/phase-reports/R4.md`（含 §6 偏差 1–21）、`docs/phase-reports/R4-PERF.md`、`docs/phase-reports/R4-ERROR-CODES.md`；实现 `src/persist/{save,migrate,replay}.js`、`src/runtime/runtime.js`、`src/interp/{eval,prove}.js`、`src/host/api.js`、`src/mcp/server.js`、`workbench/server.js`、`workbench/public/{index.html,app.js,styles.css}`、`src/cli.js`；测试与工具 `tests/r4/run.js`、`tests/consistency/run.js`、`tests/conformance/error-codes.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`tests/perf-bench.js`、`scripts/scan-no-game-terms.js`、`docs/phase-reports/verify-r4.mjs`（另重跑 R1–R3 既有套件与 `verify-r3.mjs`）。
+> 审查对象：`docs/spec/CHALK-R4-SUBSET.md`（`v0.1-draft1`，§2–§12）、`docs/HOST-API-V1.md`（§3.4 追加方法表）、`docs/phase-reports/R4.md`（含 §6 偏差 1–21）、`docs/phase-reports/R4-PERF.md`、`docs/phase-reports/R4-ERROR-CODES.md`；实现 `src/persist/{save,migrate,replay}.js`、`src/runtime/runtime.js`、`src/interp/{eval,prove}.js`、`src/host/api.js`、`src/mcp/server.js`、`workbench/server.js`、`workbench/public/{index.html,app.js,styles.css}`、`src/cli.js`；测试与工具 `tests/r4/run.js`、`tests/consistency/run.js`、`tests/conformance/error-codes.js`、`tests/mcp/run.js`、`tests/workbench/e2e.js`、`tests/perf-bench.js`、`scripts/scan-no-game-terms.js`、`docs/phase-reports/verify-r4.mjs`（另重跑 R1–R3 既有套件与 `verify-r3.mjs`）。
 > 审查方式：静态交叉阅读（规范条款 ↔ 实现 ↔ 测试 ↔ 报告）+ 全量实跑基线（回归/一致性/错误码/R4/R3/MCP/Workbench E2E/性能/静态扫描/自验脚本）+ 自写对抗探针（迁移链 dryRun 与失败不落盘、篡改矩阵、并发与幂等、MCP 受控写全分支、Workbench 只读/写/跨源/静态路径、`analyze.prove` 循环与翻页、只读调用无副作用）；**除新增本报告外，未修改仓库任何文件**。
 > 审查者：妙手（CatPaw）内部独立子代理（与实现者无共享上下文）；**不是项目方签字，也不是外部独立评审**。
 > 环境：Node.js v24.18.0；Windows 10 + PowerShell；工作目录 `E:\秘契资料\研究课题\[引擎]DRPG`（零第三方依赖、CommonJS）。
@@ -380,7 +380,7 @@ console.log(h2.invoke('save.migrate', { workspaceId: ws2, expectedRevision: 0, r
 
 ## 10. 审查边界声明
 
-- 本报告只覆盖 **R4 冻结子集**（`CHALK-R4-SUBSET.md` `v1.0-draft1`）、`docs/HOST-API-V1.md`、`R4.md`/`R4-PERF.md`/`R4-ERROR-CODES.md` 以及对应实现与测试；未评审 R5 能力（若存在），也未评审产品交互设计文档。
+- 本报告只覆盖 **R4 冻结子集**（`CHALK-R4-SUBSET.md` `v0.1-draft1`）、`docs/HOST-API-V1.md`、`R4.md`/`R4-PERF.md`/`R4-ERROR-CODES.md` 以及对应实现与测试；未评审 R5 能力（若存在），也未评审产品交互设计文档。
 - 本审查为**只读审查**：除新增 `docs/phase-reports/R4-REVIEW.md` 外未修改任何源码、测试、规范或报告，未执行任何 git 写操作；所有探针脚本与夹具位于 `tests\.tmp-r4-review-1911\`，已整体删除；未触碰上级仓库 `E:\秘契资料`。
 - 未做浏览器级（DOM/点击）验证：本机无无头浏览器驱动，Workbench 侧以 HTTP 级请求 + 前端源码静态守卫 + 探针实测响应替代，与 `R4.md` 偏差 #19 声明一致。
 - 并发竞态只做了「同进程顺序调用 + `busy` 注入」层面的验证（`E_HOST_CONCURRENT_WRITE` 由测试注入 `ws.busy` 触发），未做多进程/多客户端真并发压测；`E_HOST_DUPLICATE_REQUEST` 的同参重放与异参拒绝均在单进程内实测。

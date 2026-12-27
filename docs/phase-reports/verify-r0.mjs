@@ -42,7 +42,7 @@ function deepEqual(a, b) {
 const REQUIRED_DOCS = [
   'docs/README.md',
   'docs/GRL-PROJECT-PLAN.md',
-  'docs/spec/CHALK-SPEC-v0.9.md',
+  'docs/spec/CHALK-SPEC-v0.1-draft.md',
   'docs/research/README.md',
   'docs/research/01-PROBLEM-DEFINITION.md',
   'docs/research/02-DOMAIN-MODEL.md',
@@ -69,23 +69,25 @@ check('R0 必需文档齐全', () => {
   return `${REQUIRED_DOCS.length} 个文档存在；research_md=${researchCount}`;
 });
 
-check('ADR-0001…0015 全部 Accepted', () => {
+check('ADR-0001…0015 全部 Accepted（后续 ADR-0016…0020 另行记录）', () => {
   const dir = path.join(ROOT, 'docs/adr');
   const adrFiles = fs.readdirSync(dir).filter((f) => /^\d{4}-.*\.md$/.test(f)).sort();
-  assert(adrFiles.length === 15, `ADR 数量应为 15，实际 ${adrFiles.length}`);
+  assert(adrFiles.length >= 15, `ADR 数量应 ≥ 15，实际 ${adrFiles.length}`);
+  const r0Files = adrFiles.filter((f) => /^(000[1-9]|001[0-5])-/.test(f));
+  assert(r0Files.length === 15, `ADR-0001…0015 应为 15 个，实际 ${r0Files.length}`);
   const bad = [];
-  for (const f of adrFiles) {
+  for (const f of r0Files) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     const m = text.match(/^-\s*状态：(.+)$/m);
     if (!m || !/Accepted/.test(m[1])) bad.push(f);
   }
   assert(bad.length === 0, `未 Accepted：${bad.join(', ')}`);
-  return `adr=${adrFiles.length}，全部 Accepted`;
+  return `r0_adr=15，全部 Accepted；当前 ADR 总数=${adrFiles.length}`;
 });
 
-check('规范 v0.9-draft5 与关键锚点', () => {
-  const spec = read('docs/spec/CHALK-SPEC-v0.9.md');
-  assert(/v0\.9-draft5/.test(spec), '缺少 v0.9-draft5');
+check('规范 v0.1-draft5 与关键锚点', () => {
+  const spec = read('docs/spec/CHALK-SPEC-v0.1-draft.md');
+  assert(/v0\.1-draft5/.test(spec), '缺少 v0.1-draft5');
   const anchors = [
     'SPEC-TYPE-008', 'SPEC-QUERY-016', 'SPEC-QUERY-020', 'SPEC-SAVE-003', 'SPEC-SAVE-004',
     'SPEC-TX-010', 'SPEC-TX-011', 'SPEC-TX-012', 'SPEC-TX-013', 'SPEC-TX-014',
@@ -167,10 +169,12 @@ check('MCP fixtures 12 个 JSON 可解析且结果自洽', () => {
   return '12/12 可解析；结果样例 text 与 structuredContent 一致';
 });
 
-check('R0 边界：无 workbench/prototypes 产出', () => {
-  assert(!exists('workbench'), 'workbench/ 不应存在');
+check('R0 边界（历史断言，2026-12-28 校准）：R0 期间无 workbench/prototypes；当前 workbench/ 属 R4 产物', () => {
+  // R0 收口时仓库无 workbench/ 与 docs/research/prototypes/；R4 之后 workbench/ 已落地。
+  // 保留 R0 边界中仍适用的一半：docs/research/prototypes/ 不存在；并确认 workbench/ 已由 R4 交付而非 R0 遗留。
   assert(!exists('docs/research/prototypes'), 'docs/research/prototypes/ 不应存在');
-  return 'workbench/prototypes 均不存在';
+  assert(exists('workbench/server.js'), 'workbench/server.js 应存在（R4 交付）');
+  return 'docs/research/prototypes 不存在；workbench/server.js 存在（R4）';
 });
 
 check('关键整改文本存在', () => {

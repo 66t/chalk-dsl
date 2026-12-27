@@ -4,7 +4,7 @@
 // 一致性入口：R2 规范示例逐字执行（§9）+ 特性矩阵（13 项 Must）+ 查询 API 契约
 // + R3 规范示例（CHALK-R3-SUBSET §11）+ Host API v1 契约（HOST-API-V1.md）
 // + R4-5 错误码覆盖矩阵（error-codes.js：注册表正反例 + 静态提取 + 文档一致性）
-// + R5-3 规范 v1.0（spec-v1.0.js：冻结标记 + 条款编号/互查表完整 + 证据可解析 + 示例逐字执行）。
+// + R5-3 规范 v0.1（spec-v0.1.js：冻结标记 + 条款编号/互查表完整 + 证据可解析 + 示例逐字执行）。
 // 用法：node tests/conformance/run.js
 
 const { runSpecExamples } = require('./spec-examples.js');
@@ -13,7 +13,7 @@ const { runApi } = require('./api.js');
 const { runSpecExamples: runR3SpecExamples } = require('./r3-spec-examples.js');
 const { runHostV1 } = require('./host-v1.js');
 const { runErrorCodes } = require('./error-codes.js');
-const { runSpecV1 } = require('./spec-v1.0.js');
+const { runSpecV1 } = require('./spec-v0.1.js');
 
 async function main() {
   let total = 0;
@@ -78,7 +78,7 @@ async function main() {
   total += v1.length;
   passed += v1.length - v1Fail.length;
   for (const r of v1Fail) console.log(`FAIL - spec-v1 ${r.id} :: ${r.detail}`);
-  console.log(`[spec-v1.0] total=${v1.length} passed=${v1.length - v1Fail.length} failed=${v1Fail.length}`);
+  console.log(`[spec-v0.1] total=${v1.length} passed=${v1.length - v1Fail.length} failed=${v1Fail.length}`);
 
   console.log(`CONFORMANCE total=${total} passed=${passed} failed=${total - passed} coverageFailures=${covFail}`);
   process.exit(total === passed && covFail === 0 ? 0 : 1);

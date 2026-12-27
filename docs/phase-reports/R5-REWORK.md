@@ -2,7 +2,7 @@
 
 > 日期：2026-12-27
 > 依据：`docs/phase-reports/R5-REVIEW.md`（首轮独立审查，结论「有条件通过（首轮）」）§1 发现与 §4.7 建议。
-> 范围：仅整改 R5-REVIEW 的 7 项「低」级发现（A01–A07）及 §4.7 的脚本质量建议；**不改变功能语义、不触碰冻结规范、不改 `src/` 与 `workbench/`**（R5 功能冻结）。零新增错误码、零第三方依赖。改动面：文档口径/计数/交叉引用（`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v1.0.md`、`docs/WORKBENCH-HANDTEST.md`、`docs/phase-reports/R5.md`、`README.md`、`docs/README.md`）、测试脚本打印健壮性小改（`tests/golden/run.js`）、回归入口接入（`scripts/run-all.js`）、自验脚本（`docs/phase-reports/verify-r5.mjs`）。
+> 范围：仅整改 R5-REVIEW 的 7 项「低」级发现（A01–A07）及 §4.7 的脚本质量建议；**不改变功能语义、不触碰冻结规范、不改 `src/` 与 `workbench/`**（R5 功能冻结）。零新增错误码、零第三方依赖。改动面：文档口径/计数/交叉引用（`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.1.md`、`docs/WORKBENCH-HANDTEST.md`、`docs/phase-reports/R5.md`、`README.md`、`docs/README.md`）、测试脚本打印健壮性小改（`tests/golden/run.js`）、回归入口接入（`scripts/run-all.js`）、自验脚本（`docs/phase-reports/verify-r5.mjs`）。
 
 ## 1. 首轮审查发现回顾
 
@@ -43,14 +43,14 @@
 ### A03 RELEASE-NOTES §7 审查记录引用展开（低）
 
 - **根因**：花括号通配 `R{1,2,3,4}-{REVIEW,REWORK,CLOSURE-REVIEW}` 覆盖了 3 个实际不存在的文件（R1 无 REVIEW/CLOSURE-REVIEW，R2 无 REVIEW；两者命名分别为 `R1-AUDIT-REPORT.md` 与 `R2-AUDIT-REPORT.md`），且链接扫描不展开花括号，verify-r5 未拦住。
-- **返工**：`docs/RELEASE-NOTES-v1.0.md` §7 审查与返工记录行改为逐个列举实际文件：
+- **返工**：`docs/RELEASE-NOTES-v0.1.md` §7 审查与返工记录行改为逐个列举实际文件：
   - `R1：R1-AUDIT-REPORT.md / R1-REWORK.md；R2：R2-AUDIT-REPORT.md / R2-REWORK.md / R2-CLOSURE-REVIEW.md；R3：R3-REVIEW.md / R3-REWORK.md / R3-CLOSURE-REVIEW.md；R4：R4-REVIEW.md / R4-REWORK.md / R4-CLOSURE-REVIEW.md；R5：R5-REVIEW.md / R5-REWORK.md / R5-CLOSURE-REVIEW.md（均位于 docs/phase-reports/）`。
 - **回归锁定**：verify-r5 新增 A03 检查——提取 RELEASE-NOTES 中所有 `R[0-5]…\.md` 引用（去重）要求 ≥12 个、全部在 `docs/phase-reports/` 存在、且含 `R5-REVIEW.md`/`R5-REWORK.md`/`R5-CLOSURE-REVIEW.md`，同时全文不得再出现 `R{…}` 花括号通配。
 
 ### A04 LIM 表述名实一致（低）
 
-- **根因**：`docs/ACCEPTANCE.md` §3 表头「限制摘要（规范 §21 冻结原文）」与 12 行压缩改写不符；`docs/RELEASE-NOTES-v1.0.md` §4 把 LIM-10 转述成「手测文档可作迁移模板」，偏离规范 §21 原文「手测清单为模板（`docs/phase-reports/R5.md`）」。
-- **返工**（**不改冻结规范** `docs/spec/CHALK-SPEC-v1.0.md`，只修引用方措辞）：
+- **根因**：`docs/ACCEPTANCE.md` §3 表头「限制摘要（规范 §21 冻结原文）」与 12 行压缩改写不符；`docs/RELEASE-NOTES-v0.1.md` §4 把 LIM-10 转述成「手测文档可作迁移模板」，偏离规范 §21 原文「手测清单为模板（`docs/phase-reports/R5.md`）」。
+- **返工**（**不改冻结规范** `docs/spec/CHALK-SPEC-v0.1.md`，只修引用方措辞）：
   - ACCEPTANCE §3 表头改：`| 编号 | 限制摘要（R5 压缩转述；冻结原文见规范 §21） | R5 补证/对应 |`；脚注写明「本表为压缩转述（非逐字引用），R5-5/R5-6 补证后的对照说明见右列，不修改冻结规范」。
   - RELEASE-NOTES §4 LIM-10 行改为：`Workbench 仅 127.0.0.1、单用户、无认证；手测清单为模板（规范 §21 LIM-10 原文口径）；页面功能以七步旅程为限`。
 - **回归锁定**：verify-r5 新增 A04 检查——ACCEPTANCE 不得再出现「限制摘要（规范 §21 冻结原文）」，「压缩转述」须存在；RELEASE-NOTES 须含「手测清单为模板」且不含「手测文档可作迁移模板」。
@@ -60,7 +60,7 @@
 - **根因**：ACCEPTANCE §1 总表 A13 行结论只写「通过」，未带正文与发布说明都有的「仅 Windows 10 实测」限定；企划书 §5.13 A13 证据提示含「换环境复跑记录」，实际未做且未进 §4 未完成项。
 - **返工**：
   - ACCEPTANCE §1 总表 A13 行：结论改为 `**通过（仅 Windows 10 实测）**`，证据列补「跨平台换环境复跑未做（LIM-12，见 §4）」。
-  - ACCEPTANCE §4 未完成项新增一行：`| A13 跨平台「换环境复跑记录」（Linux/macOS） | 未做 | 本轮全部实测仅在 Windows 10（19045）+ PowerShell 7.5 完成；无第二套环境可用 | 按 LIM-12 登记为已知限制（RELEASE-NOTES-v1.0.md §5 已注明）；如需多平台矩阵，进 R6.md 维护规则跟踪 | QA / 发布执行 |`。
+  - ACCEPTANCE §4 未完成项新增一行：`| A13 跨平台「换环境复跑记录」（Linux/macOS） | 未做 | 本轮全部实测仅在 Windows 10（19045）+ PowerShell 7.5 完成；无第二套环境可用 | 按 LIM-12 登记为已知限制（RELEASE-NOTES-v0.1.md §5 已注明）；如需多平台矩阵，进 R6.md 维护规则跟踪 | QA / 发布执行 |`。
 - **回归锁定**：verify-r5 新增 A05 检查——总表 A13 行须匹配 `通过（仅 Windows 10 实测）`，且全文含「换环境复跑」。
 
 ### A06 `--with-verify` 计数同步为 19 项（低）
@@ -70,9 +70,9 @@
   - `README.md`（自验命令段与「已验证基线」段）：`--with-verify` 一律写「verify-r1..r5（19 项）」；自验命令块补 `node docs/phase-reports/verify-r5.mjs` 与「R5 交付与回归」注释。
   - `docs/README.md`：`run-all.js` 行同步「`--with-verify` 19 项（追加 verify-r1..r5）」。
   - `docs/ACCEPTANCE.md`：§0 命令注释、实测基线说明、A14 子项与 §5 复验脚本处统一为 19 项（14 套件 + verify-r1..r5；R5-4 时 18 项实测作为历史保留并标明时点）。
-  - `docs/RELEASE-NOTES-v1.0.md` §7 一键回归行改为「`--with-verify`（追加 verify-r1..r5（19 项））」。
+  - `docs/RELEASE-NOTES-v0.1.md` §7 一键回归行改为「`--with-verify`（追加 verify-r1..r5（19 项））」。
   - `docs/phase-reports/R5.md` §4 行 2 改为「19 项（追加 verify-r1..r5；R5-8 接入 verify-r5.mjs 后实跑结果见 §5 R5-8）」。
-- **回归锁定**：verify-r5 新增 A06 检查——从 `scripts/run-all.js` 源码解析 `for (const n of [...])` 数组长度（须为 5，14 + 5 = 19），并校验 `README.md`、`docs/README.md`、`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v1.0.md`、`docs/phase-reports/R5.md` 均写 19 项且不再残留 `verify-r1..r4（18 项）`/`共 18 项`/`→ 18/18` 旧表述。
+- **回归锁定**：verify-r5 新增 A06 检查——从 `scripts/run-all.js` 源码解析 `for (const n of [...])` 数组长度（须为 5，14 + 5 = 19），并校验 `README.md`、`docs/README.md`、`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.1.md`、`docs/phase-reports/R5.md` 均写 19 项且不再残留 `verify-r1..r4（18 项）`/`共 18 项`/`→ 18/18` 旧表述。
 - **另**：`scripts/run-all.js` 已接入 `verify-r5.mjs`（`for (const n of [1, 2, 3, 4, 5])`），`--with-verify` 现为 19 项。
 
 ### A07 黄金集摘要行按实际双跑结果输出（低）
@@ -106,8 +106,8 @@
 
 - 脚本修正：`tests/golden/run.js`（A07，3 处）、`scripts/run-all.js`（既有未提交改动：`--with-verify` 接入 `verify-r5`，19 项）。
 - 自验脚本：`docs/phase-reports/verify-r5.mjs`（头注维护提示 + 4b 段 7 条回归锁定，检查 57 → 64）。
-- 文档更正：`docs/ACCEPTANCE.md`（A6/A2 路径统一、§3 表头、A13 限定、§4 新增未完成项、§0/A14/§5 计数 19 项、A17 打包字节归属）、`docs/RELEASE-NOTES-v1.0.md`（§4 LIM-10 原文口径、§7 引用逐个列举、§7 计数 19 项）、`docs/WORKBENCH-HANDTEST.md`（§3 脚注打包字节归属）、`docs/phase-reports/R5.md`（§4 行 2/行 5、§5 R5-5/R5-7 注、§6 R5-5/R5-7 偏差）、`README.md`、`docs/README.md`，以及本文件与 `R5-CLOSURE-REVIEW.md`。
-- 未改动：`src/`、`workbench/`、`docs/spec/CHALK-SPEC-v1.0.md`、`tests/conformance/spec-v1.0.js`、`tests/` 其余套件与期望文件、`docs/phase-reports/R5-REVIEW.md`（保持审查原样）。
+- 文档更正：`docs/ACCEPTANCE.md`（A6/A2 路径统一、§3 表头、A13 限定、§4 新增未完成项、§0/A14/§5 计数 19 项、A17 打包字节归属）、`docs/RELEASE-NOTES-v0.1.md`（§4 LIM-10 原文口径、§7 引用逐个列举、§7 计数 19 项）、`docs/WORKBENCH-HANDTEST.md`（§3 脚注打包字节归属）、`docs/phase-reports/R5.md`（§4 行 2/行 5、§5 R5-5/R5-7 注、§6 R5-5/R5-7 偏差）、`README.md`、`docs/README.md`，以及本文件与 `R5-CLOSURE-REVIEW.md`。
+- 未改动：`src/`、`workbench/`、`docs/spec/CHALK-SPEC-v0.1.md`、`tests/conformance/spec-v0.1.js`、`tests/` 其余套件与期望文件、`docs/phase-reports/R5-REVIEW.md`（保持审查原样）。
 - 未新增错误码、未新增依赖；除上述文件外无其它改动；夹具目录 `tests/.tmp-acc` 与 `dist/` 已清理。
 
 结论：首轮审查 A01–A07 已全部整改并由 `verify-r5.mjs` 的 7 条脚本级检查固化，全量回归无退化；提交独立子代理做关闭复审（`R5-CLOSURE-REVIEW.md`），通过后进入 `R5.md` 终稿与 R5-8 提交。

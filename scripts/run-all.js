@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * CHALK v1.0 一条命令全量回归入口（R5-4 / 验收 A14「一条命令跑全测试」）
+ * CHALK v0.1 一条命令全量回归入口（R5-4 / 验收 A14「一条命令跑全测试」）
  *
  * - 顺序执行全部测试套件与静态门禁（含三端一致性 tests/consistency/run.js、黄金集 tests/golden/run.js），
  *   全部经子进程真实执行，逐套件判定退出码；任一失败整条命令退出码 1。
@@ -24,7 +24,7 @@ const SUITES = [
   { name: 'R1 核心套件', script: 'tests/run.js' },
   { name: 'R5-2 跨类型示例', script: 'tests/examples/run.js' },
   { name: 'R5-4 黄金集', script: 'tests/golden/run.js' },
-  { name: 'R2–R5 一致性总入口（含 spec-v1.0 22 / 错误码 212）', script: 'tests/conformance/run.js' },
+  { name: 'R2–R5 一致性总入口（含 spec-v0.1 22 / 错误码 212）', script: 'tests/conformance/run.js' },
   { name: 'R3 语言层（模板/模块/诊断/上限）', script: 'tests/r3/run.js' },
   { name: 'R4 内核（存档/迁移/重放/并发/证明/影响）', script: 'tests/r4/run.js' },
   { name: 'R4 MCP（只读 + 受控写）', script: 'tests/mcp/run.js' },
@@ -52,7 +52,7 @@ function main() {
   const t0 = Date.now();
   const results = [];
   const total = SUITES.length;
-  console.log(`CHALK 全量回归（v1.0 冻结）  套件 ${total} 项${WITH_VERIFY ? '（含阶段自验脚本）' : ''}`);
+  console.log(`CHALK 全量回归（v0.1 冻结）  套件 ${total} 项${WITH_VERIFY ? '（含阶段自验脚本）' : ''}`);
 
   for (let i = 0; i < SUITES.length; i++) {
     const s = SUITES[i];

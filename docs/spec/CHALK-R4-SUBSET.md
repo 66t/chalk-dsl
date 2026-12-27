@@ -1,8 +1,8 @@
 # CHALK R4 子集冻结（硬化 · 迁移/重放 · 受控写 · Workbench MVP）
 
-> 版本：**v1.0-draft1（R4 实现基线）**
+> 版本：**v0.1-draft1（R4 实现基线）**
 > 状态：R4 范围基线，实现与测试以此为准；R4 审查如提出口径变更，按返工记录回写本文件并升 draft 号。
-> 上位文档：`docs/spec/CHALK-SPEC-v0.9.md`、`docs/spec/CHALK-R1-SUBSET.md`、`docs/spec/CHALK-R2-SUBSET.md`、`docs/spec/CHALK-R3-SUBSET.md`、`docs/HOST-API-V1.md`。
+> 上位文档：`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/spec/CHALK-R1-SUBSET.md`、`docs/spec/CHALK-R2-SUBSET.md`、`docs/spec/CHALK-R3-SUBSET.md`、`docs/HOST-API-V1.md`。
 > R4 不改变 R1/R2/R3 已冻结的语言语义；本文件只**增量**定义 R4 新增内容。冲突时以本文件 R4 增量为准，其余回落既有文件。
 > 相关 ADR：`docs/adr/0017-R4-host-api-additive.md`、`docs/adr/0018-R4-mcp-controlled-write.md`。
 
@@ -284,7 +284,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 - 资源读取：`chalk://` source 资源经 `workspace.source`，单条文本上限 64KiB（超限截断并标注 `truncated:true`）；
 - 路径逃逸：全部经 Host 沙箱（`E_HOST_PATH_OUTSIDE_WORKSPACE`）；`open_workspace` 的 `systemPaths/contentPaths/savePath` 与写工具的 `savePath/saveId` 均受检；
 - 提示注入防护：所有来自工作区/存档的工具结果与资源外层的 `structuredContent` 追加 `contentTrust:'untrusted-data'`；若输出文本命中疑似注入模式（如 `ignore previous instructions`、`ignore all prior instructions`、`system prompt`、`you are now`、`忽略以上指令`、`忽略之前`，忽略大小写），追加 `warnings:[{code:'E_MCP_UNTRUSTED_CONTENT', message:'...', pattern}]`，`content` 文本与 `structuredContent` 仍保持一致；MCP 工具语义不因文本内指令改变（写工具只接受显式参数）。控制字符（除 `\n`/`\t`）在 `content[0].text` 中不额外转义但警告；资源 `contents[0].text` 同样标注。
-- 协议版本（**R5 严查回写，勘误 E-11，以 `CHALK-SPEC-v1.0.md` MCP-01/MCP-12 为准**）：`server/discover` 返回 `DiscoverResult`（`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`）；每个请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象），缺任一 → `-32602`（`data.code:'E_MCP_INVALID_PARAMS'`、`data.missing[]`）；`protocolVersion` 存在且不等于 `2026-07-28` → JSON-RPC 错误 **`-32022`**（`UnsupportedProtocolVersionError`，`data:{supported:["2026-07-28"], requested}`）；`initialize` → `-32601` 且 `data.supported:["2026-07-28"]`。R4 原文“版本不符 `-32602`（`data:{expected,got}`）、缺省 `_meta` 按 2026-07-28 兼容”已按官方 2026-07-28 规范纠正，记入 ADR-0019。
+- 协议版本（**R5 严查回写，勘误 E-11，以 `CHALK-SPEC-v0.1.md` MCP-01/MCP-12 为准**）：`server/discover` 返回 `DiscoverResult`（`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`）；每个请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象），缺任一 → `-32602`（`data.code:'E_MCP_INVALID_PARAMS'`、`data.missing[]`）；`protocolVersion` 存在且不等于 `2026-07-28` → JSON-RPC 错误 **`-32022`**（`UnsupportedProtocolVersionError`，`data:{supported:["2026-07-28"], requested}`）；`initialize` → `-32601` 且 `data.supported:["2026-07-28"]`。R4 原文“版本不符 `-32602`（`data:{expected,got}`）、缺省 `_meta` 按 2026-07-28 兼容”已按官方 2026-07-28 规范纠正，记入 ADR-0019。
 
 ## 8. Workbench MVP（R4-10）
 

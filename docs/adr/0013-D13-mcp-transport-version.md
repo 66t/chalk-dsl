@@ -11,7 +11,7 @@ MCP Server 采用什么传输与协议修订版本？
 - 版本：在官方 `modelcontextprotocol.io` 规范页核实后锁定。
 
 ## 决定（项目方确认：2026-12-27）
-- 传输：**A**，v1.0 Must 为 stdio，Streamable HTTP 为 Should/可选后置。
+- 传输：**A**，v0.1 Must 为 stdio，Streamable HTTP 为 Should/可选后置。
 - 协议：**锁定 2026-07-28**（`specification/latest` 当前显示的最新稳定修订）。
 - legacy（2025-06-18/2025-11-25）兼容为 Should：仅在有真实宿主需求时，按官方 `server/discover` 探测实现 dual-era；R3 MVP 不默认实现。
 

@@ -175,11 +175,11 @@ node src/cli.js check examples/pokemon/system.chalk examples/pokemon/kanto.chalk
 
 ## 4. M6：语言稳定、黄金测试集与文档冻结
 
-**目标**：把 M0–M5 的所有承诺变成逐条可执行的验收证据，冻结 v1.0 规范，避免重演旧项目「文档宣称完成、代码与测试不符」。
+**目标**：把 M0–M5 的所有承诺变成逐条可执行的验收证据，冻结 v0.1 规范，避免重演旧项目「文档宣称完成、代码与测试不符」。
 
 **交付物**：
 - `tests/golden/`：每类游戏一组黄金输入（系统 + 内容 + 动作日志 + 期望事实集/证明树摘要/失败诊断）；
-- `docs/spec/CHALK-SPEC.md` 勘误与 v1.0 冻结标记；`docs/spec/COMPILER-RUNTIME.md` 同步；
+- `docs/spec/CHALK-SPEC.md` 勘误与 v0.1 冻结标记；`docs/spec/COMPILER-RUNTIME.md` 同步；
 - `docs/ACCEPTANCE.md`：逐条映射最终验收标准 #1–#8，每条给出命令、实测输出与判定，无「未验证」项；
 - 示例库：`examples/{mud,card,pokemon,dnd,mhxy}/`，全部纳入 `node tests/run.js` 回归。
 

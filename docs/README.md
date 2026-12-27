@@ -4,16 +4,22 @@
 
 | 文档 | 状态 | 说明 |
 |---|---|---|
-| [GRL-PROJECT-PLAN.md](GRL-PROJECT-PLAN.md) | v1.2 决策稿 | **唯一主企划书**：四个交付物、M+ 档位、R0–R5 阶段 WBS/围栏/验收、A1–A18、防跑偏机制、风险与待批决策 |
+| [GRL-PROJECT-PLAN.md](GRL-PROJECT-PLAN.md) | v1.2 决策稿 | **唯一主企划书**：四个交付物、M+ 档位、R0–R5 阶段 WBS/围栏/验收、A1–A18、防跑偏机制、风险与待批决策；§0.6 为 2026-12-28 目标修订 |
+| [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md) | **0.1 阶段总结（2026-12-28）** | 0.1 是什么/不是什么、交付物、回归证据、能力边界、本轮整改、遗留与 0.2 移交 |
+| [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) | **0.2 开发计划（草案）** | WP1 组合基准集（BL-50）、WP2 外部对照（BL-54）、WP3 修饰/优先级语义决策（BL-51/52）、WP4 有效值可解释性（BL-53）、WP5 口径复核（BL-55）、WP6 基线维护；出口判据与不做清单 |
+| [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) | **0.1 版本说明（开发基线）** | 0.1 是内部开发基线、不是正式发布；交付内容、快速开始、验收结论、已知限制（含领域能力边界）、兼容性、证据索引 |
+| [VERSIONING.md](VERSIONING.md) | **版本口径（2026-12-28 校正）** | 产品 0.1/0.2、规范 `SPEC-VERSION: 0.1`、Host API v1（`API_VERSION='1.0'`）、内容/存档契约字段、历史 `v1.0→v0.1` / `v1.1→v0.2` / `v0.9-draftN→v0.1-draftN` 说明与历史快照范围 |
 
-## v1.0 复盘与方向整改（2026-12-28）
+> **版本口径校正（2026-12-28）**：现行文本统一为 **0.1**（下一版本 0.2）；下文各阶段小节中出现的 “R5 候选发布 / 发布签字 / 原 v1.0 称谓之历史记录” 均为 2026-12-27 当时叙述，0.1 不进入发布签字流程（详见 [VERSIONING.md](VERSIONING.md)）。`archive/`、`video/` 成片与 R5 阶段报告作为历史快照不改写。
+
+## v0.1 复盘与方向整改（2026-12-28）
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [CHALK-1.0-REVIEW-RECTIFICATION.md](CHALK-1.0-REVIEW-RECTIFICATION.md) | **整改报告** | 领导 v1.0 复盘逐条核实（接受/限定）、核心开发文档审计、项目目标调整（游戏对象 → 基础规则 → 规则修饰与组合 → 求值）、v1.0 能力归属、Dota 2 式组合探针证据、v1.1 研究路线；不改冻结语义 |
-| [adr/0020-v1.0-review-goal-realignment.md](adr/0020-v1.0-review-goal-realignment.md) | **Accepted（2026-12-28）** | 目标层级与叙述顺序调整；v1.0 重新归类为基础规则引擎 + 工程基线；新增 R6 BL-50…BL-55；任何语法扩展先基准/ADR |
-| [phase-reports/composition-probe/](phase-reports/composition-probe/README.md) | **可复跑探针** | 用 v1.0 现有语义表达加法/百分比/覆盖/无修饰兜底/眩晕禁止，记录必须手写的建模约定与缺口；`node docs/phase-reports/composition-probe/run.js` |
-| [phase-reports/R6.md](phase-reports/R6.md) | v1.1 backlog（§7 新增） | 总数 24 条；§7 BL-50…BL-55：组合基准、修饰语义、优先级/冲突、有效值可解释性、外部对照、口径复核 |
+| [CHALK-0.1-REVIEW-RECTIFICATION.md](CHALK-0.1-REVIEW-RECTIFICATION.md) | **整改报告** | 领导 v0.1 复盘逐条核实（接受/限定）、核心开发文档审计、项目目标调整（游戏对象 → 基础规则 → 规则修饰与组合 → 求值）、v0.1 能力归属、Dota 2 式组合探针证据、v0.2 研究路线；不改冻结语义 |
+| [adr/0020-v0.1-review-goal-realignment.md](adr/0020-v0.1-review-goal-realignment.md) | **Accepted（2026-12-28）** | 目标层级与叙述顺序调整；v0.1 重新归类为基础规则引擎 + 工程基线；新增 R6 BL-50…BL-55；任何语法扩展先基准/ADR |
+| [phase-reports/composition-probe/](phase-reports/composition-probe/README.md) | **可复跑探针** | 用 v0.1 现有语义表达加法/百分比/覆盖/无修饰兜底/眩晕禁止，记录必须手写的建模约定与缺口；`node docs/phase-reports/composition-probe/run.js` |
+| [phase-reports/R6.md](phase-reports/R6.md) | v0.2 backlog（§6 新增） | 总数 24 条；§6 BL-50…BL-55：组合基准、修饰语义、优先级/冲突、有效值可解释性、外部对照、口径复核（原 §6/§7 维护规则顺延为 §7） |
 
 ## 使用教程
 
@@ -50,7 +56,7 @@
 
 | 文档 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-SPEC.md](spec/CHALK-SPEC.md) | 历史基线规范 | M0–M4 legacy 实现部分的规范；新语言规范见 `CHALK-SPEC-v0.9.md` / `CHALK-R1-SUBSET.md`，不能把旧实现承诺当现状 |
+| [spec/CHALK-SPEC.md](spec/CHALK-SPEC.md) | 历史基线规范 | M0–M4 legacy 实现部分的规范；新语言规范见 `CHALK-SPEC-v0.1-draft.md` / `CHALK-R1-SUBSET.md`，不能把旧实现承诺当现状 |
 | [spec/COMPILER-RUNTIME.md](spec/COMPILER-RUNTIME.md) | 历史基线文档 | 文件名保留；实现形态已确定为解释器直解，R1 无 Compiler/IR 阶段（`compiler.js` 仅在归档中） |
 | [NEW-PROJECT-PLAN.md](NEW-PROJECT-PLAN.md) | 历史规划 | 现有 CHALK M0–M4 的规划与边界原则；路线图由主企划书替代 |
 | [M3-M6-PLAN.md](M3-M6-PLAN.md) | 旧路线 | M5/M6 建议暂停，等待 R0 结论 |
@@ -69,8 +75,8 @@
 | [research/09–11](research/) | 草稿（整改） | 三案例语义稿 v0.2（重写：绑定/diff/约束/回滚/六类适配分析，纸面推演）；对抗评审 v1.2（AR-11 历史证据降级、AR-12 待评审收口）；Workbench IA v0.2（D11 选 B；历史原型 + 44 项安全用例已清理、当前不可复跑） |
 | [research/12–13](research/) | 草稿（整改） | MCP 规范与安全 v0.3（官方 latest=2026-07-28 已核实并锁定，ADR-0013 Accepted）、Host API 与三端映射 v0.2（写字段/分页/错误对齐；H-1 随 ADR-0015 关闭） |
 | [research/fixtures/mcp/](research/fixtures/mcp/) | 示意夹具（12 JSON + README） | `server/discover`、`tools/list`、`read_table`/`query`、`execute_command` MRTR 重试、`E_STALE_REVISION`、未知工具错误；**非官方 schema 验证结果**，`requestState` 为占位 |
-| [spec/CHALK-SPEC-v0.9.md](spec/CHALK-SPEC-v0.9.md) | v0.9-draft9 | R0 语义整改草案 + R1/R2 冻结与实现状态同步 + R1 审查返工（A01–A12）+ R2 冻结与审查返工/复审整改（A01–A14 口径：`SELECT *` 列名、SCC 求值顺序、聚合实参内非相关标量子查询、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度上限）；R2 关键字/词法/错误码以 `CHALK-R2-SUBSET.md` 为准 |
-| [adr/README.md](adr/README.md) | 19 Accepted + 1 Proposed | ADR-0001…0018 与 0020 Accepted（0002–0015 D10=A、D11=B；0016 R3 Host API v1 冻结；0017/0018 R4 Host 只追加与 MCP 受控写；0020 v1.0 复盘整改）；ADR-0019 MCP 协议一致性修正 Proposed 待确认 |
+| [spec/CHALK-SPEC-v0.1-draft.md](spec/CHALK-SPEC-v0.1-draft.md) | v0.1-draft9 | R0 语义整改草案 + R1/R2 冻结与实现状态同步 + R1 审查返工（A01–A12）+ R2 冻结与审查返工/复审整改（A01–A14 口径：`SELECT *` 列名、SCC 求值顺序、聚合实参内非相关标量子查询、`HAVING`/`GROUP BY` 不解析别名、`total` 口径、嵌套深度上限）；R2 关键字/词法/错误码以 `CHALK-R2-SUBSET.md` 为准 |
+| [adr/README.md](adr/README.md) | 19 Accepted + 1 Proposed | ADR-0001…0018 与 0020 Accepted（0002–0015 D10=A、D11=B；0016 R3 Host API v1 冻结；0017/0018 R4 Host 只追加与 MCP 受控写；0020 v0.1 复盘整改）；ADR-0019 MCP 协议一致性修正 Proposed 待确认 |
 | [phase-reports/R0.md](phase-reports/R0.md) | **自验通过收口稿（2026-12-27）** | 项目方指示以自验跑通为准；9/9 自验通过；附规范锚点/命令/输出摘要、重估与风险 owner；外部独立评审未进行（项目方豁免）；已知限制见 §4 |
 | [phase-reports/R0-AUDIT-REPORT.md](phase-reports/R0-AUDIT-REPORT.md) | 审查历史 + §10 整改复核 + §11 自验通过收口 | §1–§10 保留原审查「不通过」与整改记录；§11 记录项目方指令、自验命令输出与自验通过收口；非外部独立评审 |
 | [phase-reports/verify-r0.mjs](phase-reports/verify-r0.mjs) | 只读自验脚本 | `node docs/phase-reports/verify-r0.mjs` → `R0 SELF-CHECK: 7 passed, 0 failed`；核对文档/ADR/规范锚点/工具映射/fixtures/边界目录 |
@@ -94,7 +100,7 @@
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-R2-SUBSET.md](spec/CHALK-R2-SUBSET.md) | **R2 冻结稿 `v0.9-draft9`** | R2 查询 Must 子集、视图/递归视图、查询嵌入规则/操作、查询 API 契约、错误码与嵌套深度护栏；含 A01–A14 口径澄清 |
+| [spec/CHALK-R2-SUBSET.md](spec/CHALK-R2-SUBSET.md) | **R2 冻结稿 `v0.1-draft9`** | R2 查询 Must 子集、视图/递归视图、查询嵌入规则/操作、查询 API 契约、错误码与嵌套深度护栏；含 A01–A14 口径澄清 |
 | [phase-reports/R2.md](phase-reports/R2.md) | **内部闭环（2026-12-27，待项目方确认）** | R2 WBS/里程碑、9 项验收、特性矩阵、执行证据、审查→返工→复审→最终复审闭环（A01–A16） |
 | [phase-reports/R2-AUDIT-REPORT.md](phase-reports/R2-AUDIT-REPORT.md) | **首轮审查不通过（历史记录）** | 独立复核 A01–A10（1 阻断+2 高+3 中+4 低）的事实、复现用例与整改建议；附返工前基线数字；未修改源码 |
 | [phase-reports/R2-REWORK.md](phase-reports/R2-REWORK.md) | **返工与复审整改记录** | A01–A10 处置（§2–§4）、复审 A11–A14 整改（§5）、最终复审通过与 A15/A16 修订（§5.1）；未纳入本轮返工的已知边界 |
@@ -108,7 +114,7 @@
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-R3-SUBSET.md](spec/CHALK-R3-SUBSET.md) | **R3 冻结子集（v1.0-draft1）** | 模板/卫生宏/模块语法与语义、诊断与上限、Host API v1 摘要（§8 与 HOST-API-V1.md 逐格机械核对）、MCP/Workbench 只读骨架、§11 可执行示例（14 个执行结果） |
+| [spec/CHALK-R3-SUBSET.md](spec/CHALK-R3-SUBSET.md) | **R3 冻结子集（v0.1-draft1）** | 模板/卫生宏/模块语法与语义、诊断与上限、Host API v1 摘要（§8 与 HOST-API-V1.md 逐格机械核对）、MCP/Workbench 只读骨架、§11 可执行示例（14 个执行结果） |
 | [HOST-API-V1.md](HOST-API-V1.md) | **冻结契约（v1）** | 15 方法、信封 13 字段、诊断 8 字段、Host 错误码、`workspace.list`/`analyze.impact` 语义、对象形状、分页游标、路径沙箱、契约测试清单 |
 | [adr/0016-R3-host-api-v1-freeze.md](adr/0016-R3-host-api-v1-freeze.md) | Accepted（2026-12-27） | Host API v1 冻结：15 方法、信封 13 字段、仅增 2 个只读方法、`languageVersion` 仍 `0.9-r1` |
 | [phase-reports/R3.md](phase-reports/R3.md) | **完成（2026-12-27 关闭）** | R3 WBS、9 项验收证据、自验结果、实现偏差与 R4 遗留（MCP 源码资源例外、MCP 不支持 close、无 explain 工具、Workbench 附加错误码等）、审查→返工→复审→关闭记录（§7） |
@@ -128,7 +134,7 @@
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v1.0-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、三端一致性（§11）、错误码（§12） |
+| [spec/CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) | v0.1-draft1 | R4 子集规范：存档硬化/迁移/重放/revision、Host 只追加 6 方法、性能、静态扫描、MCP 受控写（§7）、Workbench MVP（§8）、三端一致性（§11）、错误码（§12） |
 | [adr/0017-R4-host-api-additive.md](adr/0017-R4-host-api-additive.md) | Accepted | Host API 只追加扩展（15 → 21 方法，不改 R3 冻结语义） |
 | [adr/0018-R4-mcp-controlled-write.md](adr/0018-R4-mcp-controlled-write.md) | Accepted | MCP 受控写（默认只读、显式开启、逐次 elicitation 确认、HMAC requestState、审计、限额） |
 | [phase-reports/R4.md](phase-reports/R4.md) | **完成（2026-12-27 关闭）** | R4 WBS/验收/自验最终结果/偏差登记；§7 审查（R4-REVIEW）→ 返工（R4-REWORK）→ 独立关闭复审（R4-CLOSURE-REVIEW，通过）闭环 |
@@ -146,24 +152,24 @@
 
 ## R5 产出（R5 完成并内部关闭，2026-12-27）
 
-> 阶段目标：三端验收、打包与 v1.0 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-8 全部完成：R5-8（`verify-r5.mjs` 自验 + 独立审查 `R5-REVIEW.md` → 返工 `R5-REWORK.md` → 关闭复审 `R5-CLOSURE-REVIEW.md`）已闭环；详见 [phase-reports/R5.md](phase-reports/R5.md)。
-> **验收口径**：A1–A17 通过；A18 部分通过（真实第三方 AI 客户端联调未完成，按 LIM-09 / R6 `BL-35` 登记）；v1.0 退出判定待项目方书面裁决。
+> 阶段目标：三端验收、打包与 v0.1 冻结（功能冻结；新需求入 [phase-reports/R6.md](phase-reports/R6.md)）。R5-0…R5-8 全部完成：R5-8（`verify-r5.mjs` 自验 + 独立审查 `R5-REVIEW.md` → 返工 `R5-REWORK.md` → 关闭复审 `R5-CLOSURE-REVIEW.md`）已闭环；详见 [phase-reports/R5.md](phase-reports/R5.md)。
+> **验收口径**：A1–A17 通过；A18 部分通过（真实第三方 AI 客户端联调未完成，按 LIM-09 / R6 `BL-35` 登记）；v0.1 退出判定待项目方书面裁决。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | **v1.0 冻结（R5-3；E-11 严查回写；E-12/E-13 审计 P0 回写）** | 唯一规范性总纲：164 条编号条款（SCO/LEX/TYP/MDL/PKG/RULE/CON/OP/QRY/VW/MOD/TPL/RUN/SAVE/HOST/ERR/MCP/WB/NFR）、勘误表 E-01…E-13（E-11 = MCP 2026-07-28 协议一致性，ADR-0019；E-12 = 求值诊断定位与 `E_EVAL_LIMIT` 归因、`evalLimit` 校验；E-13 = 迁移后 replay 口径）、§14.1 版本契约与重放语义、已知限制 LIM-01…LIM-12（LIM-02 写明默认预算下递归闭合约 66 边上限）、6 模型 19 个逐字执行示例块、条款↔测试互查表（256 条证据）；`SPEC-VERSION: 1.0` / `FROZEN: 2026-12-27` |
-| [tests/conformance/spec-v1.0.js](../tests/conformance/spec-v1.0.js) | 22 项全过 | 冻结标记 + 条款编号/互查表完整 + 证据可解析 + 逐字示例执行；已接入 `tests/conformance/run.js`（总 514） |
+| [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) | **v0.1 冻结（R5-3；E-11 严查回写；E-12/E-13 审计 P0 回写）** | 唯一规范性总纲：164 条编号条款（SCO/LEX/TYP/MDL/PKG/RULE/CON/OP/QRY/VW/MOD/TPL/RUN/SAVE/HOST/ERR/MCP/WB/NFR）、勘误表 E-01…E-13（E-11 = MCP 2026-07-28 协议一致性，ADR-0019；E-12 = 求值诊断定位与 `E_EVAL_LIMIT` 归因、`evalLimit` 校验；E-13 = 迁移后 replay 口径）、§14.1 版本契约与重放语义、已知限制 LIM-01…LIM-12（LIM-02 写明默认预算下递归闭合约 66 边上限）、6 模型 19 个逐字执行示例块、条款↔测试互查表（256 条证据）；`SPEC-VERSION: 0.1` / `FROZEN: 2026-12-27` |
+| [tests/conformance/spec-v0.1.js](../tests/conformance/spec-v0.1.js) | 22 项全过 | 冻结标记 + 条款编号/互查表完整 + 证据可解析 + 逐字示例执行；已接入 `tests/conformance/run.js`（总 514） |
 | [phase-reports/AUDIT-P0.md](phase-reports/AUDIT-P0.md) | **审计 P0 整改记录** | 导师视角审计 §7 P0 五条：`evalLimit` 校验、求值期诊断定位与 `E_EVAL_LIMIT` 归因、E-12/E-13、版本契约 §14.1、规模上限（66 边/10 万行）与 `perf-bench` 1 万/10 万行规模档；conformance 514/514、R4 215/215、perf-bench `scales=4` |
 | [tests/golden/](../tests/golden) | **黄金集（R5-4）** | `cases.json`（7 套示例 10 用例/106 步，固定 `seed=20261227`）+ `expected/`（10 份固定期望输出，含存档 `sha256` + 完整存档文档）+ `run.js`（每用例独立双跑字节一致；`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`） |
 | [scripts/run-all.js](../scripts/run-all.js) | **一条命令全量回归（R5-4）** | 顺序执行 14 个套件/门禁（含三端一致性 18、黄金集、扫描 0 命中、三案例演示），末行 `FULL-REGRESSION PASS suites=14 passed=14 failed=0`；`--with-verify` 追加 verify-r1..r5（19 项） |
-| [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) | **Workbench 用户手册 v1.0（R5-5）** | 启动/打包（D11=B 本地 Web，零构建；源码启动 + 打包目录 + `MANIFEST.json`/启动脚本）、只读/可写模式与安全边界、界面导览、§6.6 七步旅程操作（buy-item 示例）、错误排查、已知限制 |
-| [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | **§6.6 手测记录 + 模板（R5-5）** | 真实 Chrome（headless=new + CDP）七步旅程 26/26 通过 + 8 张截图 [screenshots/workbench-v1.0/](screenshots/workbench-v1.0/)；E2E 复跑与打包冒烟记录；可复用空白手测模板 |
+| [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) | **Workbench 用户手册 v0.1（R5-5）** | 启动/打包（D11=B 本地 Web，零构建；源码启动 + 打包目录 + `MANIFEST.json`/启动脚本）、只读/可写模式与安全边界、界面导览、§6.6 七步旅程操作（buy-item 示例）、错误排查、已知限制 |
+| [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | **§6.6 手测记录 + 模板（R5-5）** | 真实 Chrome（headless=new + CDP）七步旅程 26/26 通过 + 8 张截图 [screenshots/workbench-v0.1/](screenshots/workbench-v0.1/)；E2E 复跑与打包冒烟记录；可复用空白手测模板 |
 | [scripts/package-workbench.js](../scripts/package-workbench.js) | **Workbench 打包（R5-5）** | 复制最小运行集 + `bin/` 启动脚本 + `MANIFEST.json`（逐文件 sha256）并做真实启动冒烟：`PACK PASS` + `PACK SMOKE mode=readonly`（字节数与 `filesDigest` 随 `README.md`/手册更新变化，完整性以包内 `MANIFEST.json` 为准；`dist/` 为生成物不入库） |
 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md) | **MCP 接入说明（R5-6）** | 2026-07-28 无状态协议面、环境变量表、9 只读 + 4 写工具清单与结果信封、资源、MRTR/`elicitation` 逐次确认与审计、安全与限额、第三方客户端配置形态与兼容性限制、排查表 |
 | [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) | **MCP 联调日志（R5-6）** | 真实 stdio 子进程两段会话（默认只读 17 帧 / `--enable-write` 13 帧 + 审计 9 行）逐帧实测；§6.7 场景对照；真实第三方 AI 客户端**未完成**的尝试记录与 LIM-09 登记 |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | **验收记录 A1–A18（R5-7）** | 一键复验 + 总表（A1–A17 通过；A18 部分通过）+ A1–A18 逐条验收条件/命令/实测输出/结论 + LIM-01…LIM-12 对照 + 未完成项与处置（owner：运行时+QA；R6 `BL-35`；签字 `BL-40`） |
-| [RELEASE-NOTES-v1.0.md](RELEASE-NOTES-v1.0.md) | **v1.0 发布说明（R5-7）** | 版本/冻结日/运行环境、交付内容、快速开始、验收结论与发布判定（候选发布，待项目方裁决接受 LIM-09 或延期补测）、已知限制、兼容性注意、v1.1 backlog 指向、证据索引 |
-| [phase-reports/R5.md](phase-reports/R5.md) | **完成（2026-12-27 关闭）** | R5 WBS 与状态、三案例/跨类型/规范 v1.0/黄金集与全量回归/Workbench 打包与手测/MCP 接入与联调/验收与发布材料/R5-8 自验与关闭证据、已知限制与偏差登记；§7 审查（`R5-REVIEW.md`）→ 返工（`R5-REWORK.md`）→ 独立关闭复审（`R5-CLOSURE-REVIEW.md`，通过）闭环 |
+| [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) | **v0.1 版本说明（R5-7，2026-12-28 校正为开发基线）** | 版本/冻结日/运行环境、交付内容、快速开始、验收结论（A1–A17 通过、A18 部分通过）、领域能力边界、已知限制、兼容性注意、0.2 backlog 指向、证据索引；不是正式发布 |
+| [phase-reports/R5.md](phase-reports/R5.md) | **完成（2026-12-27 关闭）** | R5 WBS 与状态、三案例/跨类型/规范 v0.1/黄金集与全量回归/Workbench 打包与手测/MCP 接入与联调/验收与发布材料/R5-8 自验与关闭证据、已知限制与偏差登记；§7 审查（`R5-REVIEW.md`）→ 返工（`R5-REWORK.md`）→ 独立关闭复审（`R5-CLOSURE-REVIEW.md`，通过）闭环 |
 | [phase-reports/verify-r5.mjs](phase-reports/verify-r5.mjs) | 可复跑脚本（R5-8） | 实跑 `run-all.js --verbose` 与 `verify-r4.mjs`（级联 r1–r3）+ 规范冻结/LIM/E/§22、黄金集、run-all 接入、三案例与跨类型、Workbench 打包/手册/手测/截图、MCP 文档与测试计数、验收/发布/backlog 口径、收尾状态、A01–A07 回归锁定（7 条）、边界与临时文件检查（共 64 项）；`R5 SELF-CHECK: 64 passed, 0 failed` |
 | [phase-reports/R5-REVIEW.md](phase-reports/R5-REVIEW.md) | 首轮独立审查（有条件通过） | 阻断 0/高 0/中 0/低 7（A01 打包字节归属、A02 ACCEPTANCE 存档路径、A03 发布说明花括号通配、A04 LIM 表头/转述、A05 A13 限定、A06 `--with-verify` 计数、A07 golden 摘要行无条件打印） |
 | [phase-reports/R5-REWORK.md](phase-reports/R5-REWORK.md) | 返工记录 | A01–A07 逐项处置、`verify-r5.mjs` 增补 7 条回归锁定（检查 57 → 64）、复跑结果与无退化确认；关闭复审新发现 A08/A09 处置 |
@@ -173,16 +179,16 @@
 
 ## R5 交付后严查修正（2026-12-27）
 
-> 来源：对 R5 候选发布的独立审查发现的主要缺口与风险，逐项「严查 + 完善」。不改变 v1.0 已冻结的语言/API 能力面，仅做协议一致性修正、测试健壮性加固与文档入册。
+> 来源：对 R5 候选发布的独立审查发现的主要缺口与风险，逐项「严查 + 完善」。不改变 v0.1 已冻结的语言/API 能力面，仅做协议一致性修正、测试健壮性加固与文档入册。
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [CHALK-BOOK.md](CHALK-BOOK.md) | **入册（此前未跟踪）** | 《CHALK 语言之书》5 部 16 章（3,068 行）：从最小程序到四入口与 v1.0 边界；第 15 章「酒馆悬赏」为毕业案例（完整 `system.chalk` + `content.chalkc` + 十条实跑命令） |
+| [CHALK-BOOK.md](CHALK-BOOK.md) | **入册（此前未跟踪）** | 《CHALK 语言之书》5 部 16 章（3,068 行）：从最小程序到四入口与 v0.1 边界；第 15 章「酒馆悬赏」为毕业案例（完整 `system.chalk` + `content.chalkc` + 十条实跑命令） |
 | [tests/book/verify-book.js](../tests/book/verify-book.js) | **新增校验脚本** | 抽书中围栏代码实跑：结构（16 章/5 部/围栏下限）+ 第 1 章最小程序（validate/query）+ 第 15 章酒馆悬赏十条命令逐条核对（valid/rows/UNAVAILABLE 退出码 2/s1 与 s2 校验和/rngDraws/replay/prove/E_STALE_REVISION）→ `BOOK-VERIFY pass=22 fail=0`，书内输出与实跑逐字对齐 |
 | [tests/helpers/tmp-clean.js](../tests/helpers/tmp-clean.js) | **新增清理加固** | 逐条目 `unlink`/`rmdir` + 重试 + 失败告警（`[tmp-clean]`），补齐 17 处套件/脚本/自验脚本的收尾；修正 `tests/run.js` 的 `cleanup()` 只删文件不删子目录的缺陷；`.gitignore` 兜底 `tests/**/.tmp-*/`、`.tmp-demo-r5-*/` |
 | [adr/0019-R5-mcp-protocol-conformance-erratum.md](adr/0019-R5-mcp-protocol-conformance-erratum.md) | **Proposed（待项目方确认）** | MCP 2026-07-28 协议一致性修正记录：`server/discover` 改 `DiscoverResult`、每请求必填 `_meta`（缺 → `-32602`）、版本不符 `-32022`、缺 elicitation 能力 `-32021`、`initialize` `-32601` 并列 `data.supported` |
-| [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | 条款文字 + 勘误 E-11 | MCP-01 / MCP-07 / MCP-12 按官方规范改写；[CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) §7.2/§7.5 标注 E-11 回写；[MCP-INTEGRATION.md](MCP-INTEGRATION.md) §3/§6/§9/§10 同步；[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7 追加复测逐帧（历史帧保留不改写） |
-| [ACCEPTANCE.md](ACCEPTANCE.md) / [RELEASE-NOTES-v1.0.md](RELEASE-NOTES-v1.0.md) | 口径同步 | A18 协议子项按 E-11 复测结论更新（结论仍为「部分通过」）；运行环境改为「Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0）」，更正「需 Node 24 / 使用 `node:test`」的旧表述（全仓不使用 `node:test`） |
+| [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) | 条款文字 + 勘误 E-11 | MCP-01 / MCP-07 / MCP-12 按官方规范改写；[CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) §7.2/§7.5 标注 E-11 回写；[MCP-INTEGRATION.md](MCP-INTEGRATION.md) §3/§6/§9/§10 同步；[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7 追加复测逐帧（历史帧保留不改写） |
+| [ACCEPTANCE.md](ACCEPTANCE.md) / [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) | 口径同步 | A18 协议子项按 E-11 复测结论更新（结论仍为「部分通过」）；运行环境改为「Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0）」，更正「需 Node 24 / 使用 `node:test`」的旧表述（全仓不使用 `node:test`） |
 
 ---
 

@@ -2,7 +2,7 @@
 
 > 状态：**Proposed**（R5 交付后严查发现，待项目方确认；确认后改 Accepted 并回写日期）
 > 日期：2026-12-27
-> 关联：`docs/spec/CHALK-SPEC-v1.0.md` MCP-01/MCP-07/MCP-12 与勘误 E-11、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/phase-reports/R6.md` BL-35
+> 关联：`docs/spec/CHALK-SPEC-v0.1.md` MCP-01/MCP-07/MCP-12 与勘误 E-11、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/phase-reports/R6.md` BL-35
 
 ## 问题
 
@@ -34,8 +34,8 @@ R5 交付的 MCP 服务端（`src/mcp/server.js`）在以下四处与官方 **MC
 
 ## 理由
 
-- 官方规范是协议面外部唯一权威；`docs/spec/CHALK-SPEC-v1.0.md` 声称“协议版本 2026-07-28”，就应满足该版本的 MUST 行为。
-- 冻结政策允许“勘误级澄清”，但本次改变了可观察行为（缺省 `_meta` 从放行变为 `-32602`、错误码 `-32602`→`-32022`/`-32021`）。因 R5 尚处 **v1.0 候选发布、未取得项目方签字（BL-40）**，按“发布前缺陷修正 + 勘误登记 + ADR 备案”处理，不打 v1.0 发行标签前的行为分叉。
+- 官方规范是协议面外部唯一权威；`docs/spec/CHALK-SPEC-v0.1.md` 声称“协议版本 2026-07-28”，就应满足该版本的 MUST 行为。
+- 冻结政策允许“勘误级澄清”，但本次改变了可观察行为（缺省 `_meta` 从放行变为 `-32602`、错误码 `-32602`→`-32022`/`-32021`）。因当时 0.1 尚未定稿（原称 v0.1 候选发布），按“发布前缺陷修正 + 勘误登记 + ADR 备案”处理，不在 0.1 冻结前制造行为分叉。（2026-12-28：0.1 定为开发基线，非正式发布；见 `docs/VERSIONING.md`。）
 
 ## 代价与风险
 
@@ -53,4 +53,4 @@ node tests/consistency/run.js      # 期望 CONSISTENCY total=18 passed=18 faile
 
 ## 变更影响
 
-`src/mcp/server.js`、`tests/mcp/run.js`、`tests/conformance/error-codes.js`、`docs/spec/CHALK-SPEC-v1.0.md`（MCP-01/07/12 + E-11 + 互查表证据）、`docs/spec/CHALK-R4-SUBSET.md` §7、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/adr/README.md`、本 ADR。
+`src/mcp/server.js`、`tests/mcp/run.js`、`tests/conformance/error-codes.js`、`docs/spec/CHALK-SPEC-v0.1.md`（MCP-01/07/12 + E-11 + 互查表证据）、`docs/spec/CHALK-R4-SUBSET.md` §7、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/adr/README.md`、本 ADR。
