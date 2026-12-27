@@ -243,7 +243,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 
 1. `tools/call` 首次调用（无 `params.requestState` / `params.inputResponses`）：
    - 先做参数校验、Host 前置摘要（`command.dryRun` / 当前 revision / 存档预览 / 迁移预览）；若业务上已失败（过期 revision、命令不存在、不可用、迁移无路径、存档非法等）→ 直接返回对应 Host 信封（`ok:false` / `kind:'unavailable'`，无副作用，不弹确认），并写审计；
-   - 若客户端 `_meta['io.modelcontextprotocol/clientCapabilities'].elicitation` 缺失/未声明 → 返回错误信封 `E_APPROVAL_REQUIRED`（`data.reason:'client_capability_missing'`），**不**发送 elicitation；
+   - 若客户端 `_meta['io.modelcontextprotocol/clientCapabilities'].elicitation` 缺失/未声明 → ~~返回错误信封 `E_APPROVAL_REQUIRED`（`data.reason:'client_capability_missing'`）~~（**R5 严查回写（勘误 E-11）**：改为 JSON-RPC 错误 `-32021` `MissingRequiredClientCapabilityError`，`data.requiredCapabilities.elicitation={form:{}}`，并附 `data.code:'E_APPROVAL_REQUIRED'`、`data.reason:'client_capability_missing'`、`data.tool`），**不**发送 elicitation；
    - 否则生成一次性 nonce 与 HMAC 完整性保护的 `requestState`（§7.3），返回：
      ```json
      { "resultType":"input_required",
@@ -284,7 +284,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 - 资源读取：`chalk://` source 资源经 `workspace.source`，单条文本上限 64KiB（超限截断并标注 `truncated:true`）；
 - 路径逃逸：全部经 Host 沙箱（`E_HOST_PATH_OUTSIDE_WORKSPACE`）；`open_workspace` 的 `systemPaths/contentPaths/savePath` 与写工具的 `savePath/saveId` 均受检；
 - 提示注入防护：所有来自工作区/存档的工具结果与资源外层的 `structuredContent` 追加 `contentTrust:'untrusted-data'`；若输出文本命中疑似注入模式（如 `ignore previous instructions`、`ignore all prior instructions`、`system prompt`、`you are now`、`忽略以上指令`、`忽略之前`，忽略大小写），追加 `warnings:[{code:'E_MCP_UNTRUSTED_CONTENT', message:'...', pattern}]`，`content` 文本与 `structuredContent` 仍保持一致；MCP 工具语义不因文本内指令改变（写工具只接受显式参数）。控制字符（除 `\n`/`\t`）在 `content[0].text` 中不额外转义但警告；资源 `contents[0].text` 同样标注。
-- 协议版本：已知问题（R3 偏差 #5）仅在日志提示；R4 新增：`params._meta['io.modelcontextprotocol/protocolVersion']` 存在且不等于 `2026-07-28` 时返回 JSON-RPC 错误 `-32602`（`message` 含 `UnsupportedProtocolVersionError`，`data:{expected,got}`）；缺省 `_meta` 时按 2026-07-28 兼容处理。
+- 协议版本（**R5 严查回写，勘误 E-11，以 `CHALK-SPEC-v1.0.md` MCP-01/MCP-12 为准**）：`server/discover` 返回 `DiscoverResult`（`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`）；每个请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象），缺任一 → `-32602`（`data.code:'E_MCP_INVALID_PARAMS'`、`data.missing[]`）；`protocolVersion` 存在且不等于 `2026-07-28` → JSON-RPC 错误 **`-32022`**（`UnsupportedProtocolVersionError`，`data:{supported:["2026-07-28"], requested}`）；`initialize` → `-32601` 且 `data.supported:["2026-07-28"]`。R4 原文“版本不符 `-32602`（`data:{expected,got}`）、缺省 `_meta` 按 2026-07-28 兼容”已按官方 2026-07-28 规范纠正，记入 ADR-0019。
 
 ## 8. Workbench MVP（R4-10）
 
@@ -328,7 +328,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 
 ### 9.2 基准与报告
 
-- `node tests/perf-bench.js [--json]`：固定种子、固定数据的微基准，至少覆盖：等值 WHERE 查询、两表等值 JOIN、规则不动点闭包、命令执行、存档 build/validate、重放；输出每项次数、P50/P95（ms）、结果正确性校验；并验证索引结果 == 线性回退结果（同一工作负载对照）。
+- `node tests/perf-bench.js [--json]`：固定种子、固定数据的微基准，至少覆盖：等值 WHERE 查询、两表等值 JOIN、规则不动点闭包、命令执行、存档 build/validate、重放；并含规模档 **1 万 / 10 万行**（每档等值 WHERE 全表扫描 + 两表等值 JOIN，显式 `evalLimit=2000000`；10 万行单表扫描/`COUNT(*)` 在默认 200000 预算下即 `E_EVAL_LIMIT`，见总规范 LIM-02）；输出每项次数、P50/P95（ms）、结果正确性校验；并验证索引结果 == 线性回退结果（同一工作负载对照）。
 - 基准须记录在 `docs/phase-reports/R4-PERF.md`（环境：Node 版本、日期；数值为 P50/P95；解释波动）；性能下限断言使用宽松上限避免环境抖动误报，同时要求正确性校验全过。
 
 ## 10. 静态扫描（R4-8）

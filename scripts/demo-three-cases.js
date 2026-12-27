@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../tests/helpers/tmp-clean');
 const { createHost } = require(path.join(__dirname, '..', 'src', 'host', 'api.js'));
 
 const ROOT = path.resolve(__dirname, '..');
@@ -522,9 +523,7 @@ function cleanup() {
   for (const abs of createdFiles) {
     try { if (fs.existsSync(abs)) fs.unlinkSync(abs); } catch (_) { /* 忽略清理失败 */ }
   }
-  try {
-    if (fs.existsSync(TMP_ABS) && fs.readdirSync(TMP_ABS).length === 0) fs.rmdirSync(TMP_ABS);
-  } catch (_) { /* 忽略清理失败 */ }
+  removeTmpDir(TMP_ABS);
 }
 
 function main() {

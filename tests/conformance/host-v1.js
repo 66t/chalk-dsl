@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost, API_VERSION, METHODS } = require(path.join(ROOT, 'src', 'host', 'api.js'));
@@ -385,7 +386,7 @@ function runHostV1() {
     }
   } finally {
     for (const id of closed) host.invoke('workspace.close', { workspaceId: id });
-    try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+    removeTmpDir(TMP_ABS);
   }
   return results;
 }

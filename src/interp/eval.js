@@ -18,7 +18,19 @@ function evalErr(code, message, node, ctx, extra = {}) {
   });
 }
 
+/** 求值步数上限：缺省 DEFAULT_LIMIT；显式给出时必须为正安全整数（否则 E_ARG_TYPE，不静默回落）。 */
+function normalizeLimit(value, phase) {
+  if (value == null) return DEFAULT_LIMIT;
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new ChalkError('E_ARG_TYPE', 'evalLimit 必须为正安全整数（>=1）', {
+      phase: phase || 'load', data: { parameter: 'evalLimit' },
+    });
+  }
+  return value;
+}
+
 function makeCtx(opts) {
+  const limit = normalizeLimit(opts.limit, opts.phase);
   return {
     model: opts.model,
     staticTables: opts.staticTables || {},
@@ -27,19 +39,40 @@ function makeCtx(opts) {
     views: {},
     rng: opts.rng || null,
     phase: opts.phase || 'query',
-    limit: opts.limit || DEFAULT_LIMIT,
-    steps: { count: 0, limit: opts.limit || DEFAULT_LIMIT },
+    limit,
+    steps: { count: 0, limit },
     // R4-7：等值索引缓存（按关系当前行数组与行数失效重建）
     eqIndex: new Map(),
     // 线性回退开关（仅用于对照验证与基准，不改变默认行为）
     disableIndex: opts.disableIndex === true,
+    // E_EVAL_LIMIT 归因上下文：不动点/视图迭代期间标注当前规则/视图与轮次
+    ruleContext: null,
+    viewContext: null,
   };
+}
+
+function limitContextData(ctx) {
+  const data = {};
+  if (ctx.ruleContext) {
+    data.rules = ctx.ruleContext.rules;
+    data.rule = ctx.ruleContext.rule;
+    data.iteration = ctx.ruleContext.iteration;
+  } else if (ctx.viewContext) {
+    data.views = ctx.viewContext.views;
+    data.view = ctx.viewContext.view;
+    data.iteration = ctx.viewContext.iteration;
+  }
+  return data;
 }
 
 function tick(ctx, node) {
   ctx.steps.count++;
   if (ctx.steps.count > ctx.steps.limit) {
-    evalErr('E_EVAL_LIMIT', `求值步数超过上限 ${ctx.steps.limit}`, node, ctx);
+    const data = Object.assign({ reason: 'eval-steps', steps: ctx.steps.count, limit: ctx.steps.limit }, limitContextData(ctx));
+    let message = `求值步数超过上限 ${ctx.steps.limit}`;
+    if (ctx.ruleContext) message += `（规则 ${ctx.ruleContext.rule}，第 ${ctx.ruleContext.iteration} 轮迭代）`;
+    else if (ctx.viewContext) message += `（视图 ${ctx.viewContext.view}，第 ${ctx.viewContext.iteration} 轮迭代）`;
+    evalErr('E_EVAL_LIMIT', message, node, ctx, { data });
   }
 }
 
@@ -550,23 +583,32 @@ function runRuleFixpoint(ruleIds, ctx, derived, keySets) {
   }
   let changed = true;
   let iterations = 0;
+  const ruleNames = Array.from(new Set(rulesHere.map(r => r.name)));
   while (changed) {
     changed = false;
     iterations++;
     if (iterations > ctx.limit) {
-      evalErr('E_EVAL_LIMIT', '递归求值迭代次数超过上限', null, ctx);
+      const first = rulesHere[0];
+      evalErr('E_EVAL_LIMIT', `递归规则 ${ruleNames.join(', ')} 求值迭代次数超过上限 ${ctx.limit}`, first || null, ctx, {
+        data: { reason: 'rule-fixpoint-iterations', rules: ruleNames, rule: ruleNames[0] || null, iterations, limit: ctx.limit },
+      });
     }
     for (const rule of rulesHere) {
-      tick(ctx, null);
-      const solutions = solveGoals(rule.body, Object.create(null), ctx);
-      for (const b of solutions) {
-        const tuple = rule.headArgs.map(n => b[n]);
-        const key = JSON.stringify(tuple);
-        if (!keySets[rule.name].has(key)) {
-          keySets[rule.name].add(key);
-          derived[rule.name].push(tuple);
-          changed = true;
+      ctx.ruleContext = { rules: ruleNames, rule: rule.name, iteration: iterations };
+      try {
+        tick(ctx, rule);
+        const solutions = solveGoals(rule.body, Object.create(null), ctx);
+        for (const b of solutions) {
+          const tuple = rule.headArgs.map(n => b[n]);
+          const key = JSON.stringify(tuple);
+          if (!keySets[rule.name].has(key)) {
+            keySets[rule.name].add(key);
+            derived[rule.name].push(tuple);
+            changed = true;
+          }
         }
+      } finally {
+        ctx.ruleContext = null;
       }
     }
   }
@@ -591,10 +633,20 @@ function runViewNode(node, ctx, views) {
     changed = false;
     iterations++;
     if (iterations > ctx.limit) {
-      evalErr('E_EVAL_LIMIT', '递归视图迭代次数超过上限', null, ctx);
+      const firstView = m.views[names[0]] || null;
+      evalErr('E_EVAL_LIMIT', `递归视图 ${names.join(', ')} 迭代次数超过上限 ${ctx.limit}`, firstView, ctx, {
+        data: { reason: 'view-recursion-iterations', views: names.slice(), view: names[0], iterations, limit: ctx.limit },
+      });
     }
     for (const vn of names) {
-      const res = evalQueryAst(m.views[vn].query, ctx, null);
+      const view = m.views[vn];
+      ctx.viewContext = { views: names.slice(), view: vn, iteration: iterations };
+      let res;
+      try {
+        res = evalQueryAst(view.query, ctx, null);
+      } finally {
+        ctx.viewContext = null;
+      }
       const prev = views[vn];
       const seen = new Set(prev.map(r => JSON.stringify(r)));
       let grew = false;
@@ -911,7 +963,9 @@ function evalCoreQuery(q, ctx, outerBindings, asBranch) {
   sortRecords(records, orderBy);
   const out = dedupeValues(records);
   if (out.length > MAX_QUERY_ROWS) {
-    evalErr('E_EVAL_LIMIT', `查询结果行数超过上限 ${MAX_QUERY_ROWS}`, q, ctx);
+    evalErr('E_EVAL_LIMIT', `查询结果行数超过上限 ${MAX_QUERY_ROWS}`, q, ctx, {
+      data: { reason: 'query-rows', rows: out.length, limit: MAX_QUERY_ROWS },
+    });
   }
   return { rows: limitRows(out, limit), total: out.length };
 }
@@ -931,7 +985,9 @@ function evalQueryAst(q, ctx, outerBindings) {
     }
   }
   if (merged.length > MAX_QUERY_ROWS) {
-    evalErr('E_EVAL_LIMIT', `查询结果行数超过上限 ${MAX_QUERY_ROWS}`, q, ctx);
+    evalErr('E_EVAL_LIMIT', `查询结果行数超过上限 ${MAX_QUERY_ROWS}`, q, ctx, {
+      data: { reason: 'query-rows', rows: merged.length, limit: MAX_QUERY_ROWS },
+    });
   }
   let out;
   if (q.orderBy) {
@@ -976,6 +1032,7 @@ module.exports = {
   compareRow,
   valuesEqual,
   tick,
+  normalizeLimit,
   DEFAULT_LIMIT,
   MAX_QUERY_ROWS,
 };

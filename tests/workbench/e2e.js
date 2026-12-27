@@ -19,6 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
@@ -1223,7 +1224,7 @@ test('G10 CLI --enable-write --schema-version 2：写模式启动与自描述；
 // ================================================================
 
 function cleanupDirs() {
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
   try { fs.rmSync(TMP_W, { recursive: true, force: true }); } catch (e) { /* ignore */ }
 }
 

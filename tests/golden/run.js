@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -310,7 +311,7 @@ function main() {
       }
     }
   } finally {
-    try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+    removeTmpDir(TMP_ABS);
   }
 
   console.log(`GOLDEN cases=${manifest.cases.length} steps=${totalSteps} passed=${passed} failed=${failed} doubleRun=${doubleFail ? 'MISMATCH' : 'byte-identical'}`);
@@ -326,6 +327,6 @@ try {
   main();
 } catch (e) {
   console.error(e && e.stack ? e.stack : e);
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
   process.exit(1);
 }

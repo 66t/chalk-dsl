@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
@@ -70,7 +71,7 @@ function extractBlocks(specText) {
 }
 
 function cleanupTmp() {
-  try { fs.rmSync(path.join(ROOT, TMP_REL), { recursive: true, force: true }); } catch (_) { /* ignore */ }
+  removeTmpDir(path.join(ROOT, TMP_REL));
 }
 
 function runSpecV1() {

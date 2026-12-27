@@ -58,7 +58,7 @@ FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 | A17 Workbench MVP | R4（R5-5 手测） | **通过** | `WORKBENCH-E2E 37/37`；真实 Chrome §6.6 七步 26/26 + 8 截图；`PACK PASS` + `PACK SMOKE` |
 | A18 MCP MVP | R4（R5-6 联调） | **部分通过（1 个子项未完成）** | 协议/工具 schema/只读/审批/审计/安全/限额通过（`MCP-TESTS 33/33` + 真实 stdio 会话）；**「至少 1 个真实 AI 客户端联调记录」未完成** → LIM-09 / R6 `BL-35`（owner：运行时+QA） |
 
-> **诚实声明**：A1–A17 通过；A18 的协议、安全、审批、审计、限额测试均通过，但 A18 验收条件末句「至少 1 个真实 AI 客户端联调记录」未取得（原因：v1.0 冻结协议 2026-07-28 不实现主流客户端依赖的 `initialize` 握手 + 本机无可用客户端；证据见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5）。因此**不能声称 A1–A18 全部通过**；v1.0 退出判定按企划书 §5.7「Must 验收项通过且项目方签字」需项目方书面裁决（接受 LIM-09 已知限制发布，或延期补真实客户端联调）。
+> **诚实声明**：A1–A17 通过；A18 的协议、安全、审批、审计、限额测试均通过，但 A18 验收条件末句「至少 1 个真实 AI 客户端联调记录」未取得（原因：v1.0 冻结协议 2026-07-28 不实现主流客户端依赖的 `initialize` 握手 + 本机无可用客户端；证据见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5）。因此**不能声称 A1–A18 全部通过**；v1.0 退出判定按企划书 §5.7「Must 验收项通过且项目方签字」需项目方书面裁决（接受 LIM-09 已知限制发布，或延期补真实客户端联调）。R5 交付后的严查已按官方 2026-07-28 规范修正协议面并对 A18 协议子项复测（勘误 E-11 / ADR-0019，`tests/mcp/run.js` 33/33，逐帧见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7）；**A18 结论不变（部分通过）**。另外：`tests/.tmp-*` 系列残留风险已修复（`tests/helpers/tmp-clean.js` 逐条目重试清理 + 各套件 `cleanup` 修正）。
 
 ## 2. 逐条验收
 
@@ -363,7 +363,7 @@ node tests/conformance/run.js | Select-Object -Last 6
 CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 ```
 
-`docs/spec/CHALK-SPEC-v1.0.md`：`SPEC-VERSION: 1.0`、`FROZEN: 2026-12-27`、164 条编号条款、勘误 E-01…E-10、LIM-01…LIM-12、19 个逐字执行示例块，条款↔测试互查表 256 条证据可解析（`spec-v1.0` 22/22）。详见 `R5.md` §5 R5-3。
+`docs/spec/CHALK-SPEC-v1.0.md`：`SPEC-VERSION: 1.0`、`FROZEN: 2026-12-27`、164 条编号条款、勘误 E-01…E-11、LIM-01…LIM-12、19 个逐字执行示例块，条款↔测试互查表 256 条证据可解析（`spec-v1.0` 22/22）。详见 `R5.md` §5 R5-3；勘误 E-11 为 R5 交付后严查追加（ADR-0019，规范条款文字澄清 + MCP 行为对齐，条款/证据条数不变）。
 
 ### A13 确定性与跨平台 — 通过
 
@@ -405,7 +405,7 @@ Test-Path package.json; Test-Path node_modules
 
 实测输出：`20`、`0`、`False`、`False`。
 
-`src/` 仅 20 个 CommonJS 文件（10,158 行），无编译产物目录、无 Compiler/IR/字节码命名、无第三方依赖；`tests/conformance/spec-v1.0.js` 的 SCO-01 证据与 `tests/run.js` shape 检查同样锁定。
+`src/` 仅 20 个 CommonJS 文件（10,193 行，2026-12-27 严查后实测），无编译产物目录、无 Compiler/IR/字节码命名、无第三方依赖；`tests/conformance/spec-v1.0.js` 的 SCO-01 证据与 `tests/run.js` shape 检查同样锁定。
 
 ### A16 Host API 与三端一致 — 通过
 
@@ -448,11 +448,11 @@ PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200
 
 | 子项 | 证据 | 结论 |
 |---|---|---|
-| 协议/版本/工具 schema | `tests/mcp/run.js` 33/33；真实 stdio：`server/discover` → `2026-07-28`；`tools/list` 9（只读）/13（写模式）；版本不符 → `-32602` | 通过 |
+| 协议/版本/工具 schema | `tests/mcp/run.js` 33/33；真实 stdio：`server/discover` → `DiscoverResult`（`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`）；`tools/list` 9（只读）/13（写模式）；缺必填 `_meta` → `-32602 E_MCP_INVALID_PARAMS`；版本不符 → `-32022`（`data:{supported,requested}`）；`initialize` → `-32601` 且 `data.supported:["2026-07-28"]`（R5 严查修正，勘误 E-11 / ADR-0019，复测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7） | 通过 |
 | 默认只读、写工具默认关闭 | 只读模式 `tools/list` 无写工具，调 `execute_command` → `-32602 E_MCP_UNKNOWN_TOOL`；Host `allowWrite:false` 双保险 | 通过 |
-| 每次写需确认且审计 | 未声明 elicitation → `E_APPROVAL_REQUIRED`；首调 `input_required`；`decline` 未执行；`accept` → `committed` diff + revision 0→1；重放 → `nonce_used`；审计 9 行 | 通过 |
+| 每次写需确认且审计 | 未声明 elicitation → `-32021`（`data.code="E_APPROVAL_REQUIRED"`、`reason="client_capability_missing"`、`requiredCapabilities.elicitation`）；首调 `input_required`；`decline` 未执行；`accept` → `committed` diff + revision 0→1；重放 → `nonce_used`；审计 9 行 | 通过 |
 | 无 shell/fs/network 工具；路径逃逸；提示注入标注；超限报错 | 工具表仅 9 只读+4 写；`source/..%2F..%2Fetc%2Fpasswd` → `E_MCP_RESOURCE_NOT_FOUND`；`E_MCP_UNTRUSTED_CONTENT`、`E_MCP_LIMIT_EXCEEDED`、`E_MCP_RESULT_TOO_LARGE` 由 `tests/mcp/run.js` 覆盖 | 通过 |
-| 至少 1 个真实 AI 客户端联调记录 | **未完成**：本机无可用真实客户端；且 v1.0 冻结协议不实现 `initialize`（实测 `-32601`），主流 2024/2025 客户端无法握手；详见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5 | **未完成 → LIM-09 / R6 `BL-35`（owner：运行时+QA）** |
+| 至少 1 个真实 AI 客户端联调记录 | **未完成**：本机无可用真实客户端；且 v1.0 冻结协议不实现 `initialize`（实测 `-32601`，`data.supported:["2026-07-28"]`），主流 2024/2025 客户端无法握手；详见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5 | **未完成 → LIM-09 / R6 `BL-35`（owner：运行时+QA）** |
 
 ```powershell
 node tests/mcp/run.js    # 末行 MCP-TESTS total=33 passed=33 failed=0

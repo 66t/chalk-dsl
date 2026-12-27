@@ -5,16 +5,17 @@
 | 版本 | **v1.0**（语言 `languageVersion: 0.9-r1` / 契约 `systemVersion: 1.0` / 存档 `formatVersion: 1`、`schemaVersion: 1`） |
 | 冻结日期 | 2026-12-27（`docs/spec/CHALK-SPEC-v1.0.md`：`SPEC-VERSION: 1.0`、`FROZEN: 2026-12-27`） |
 | 发布状态 | **候选发布（待项目方签字）**：A1–A17 通过，A18 协议/安全/审批/审计/限额通过但「至少 1 个真实 AI 客户端联调记录」未完成（LIM-09 / `R6.md` BL-35）；v1.0 退出须项目方书面裁决（见 §3） |
-| 运行环境 | Node.js 24（实测 v24.18.0）、零第三方依赖（无 `package.json`/`node_modules`）、CommonJS |
+| 运行环境 | Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0 均全绿）、零第三方依赖（无 `package.json`/`node_modules`）、CommonJS；测试为自建零依赖 runner（不使用 `node:test`） |
 | 实测平台 | Windows 10（19045）；Linux/macOS 未实测（LIM-12） |
+| 严查修正 | 候选发布后严查（2026-12-27）：MCP 2026-07-28 协议一致性修正（勘误 E-11 / ADR-0019）；测试临时目录清理加固（`tests/helpers/tmp-clean.js`） |
 
 ## 1. 本版交付内容
 
 **语言与规范**
 
-- CHALK 语言 v1.0 冻结规范：[docs/spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) — 164 条编号条款、勘误 E-01…E-10、已知限制 LIM-01…LIM-12、条款↔测试互查表（256 条证据）、19 个逐字执行示例块。
+- CHALK 语言 v1.0 冻结规范：[docs/spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) — 164 条编号条款、勘误 E-01…E-11、已知限制 LIM-01…LIM-12、条款↔测试互查表（256 条证据）、19 个逐字执行示例块。
 - 解释器直解，无编译阶段/IR/字节码/编译产物（SCO-01，A15）。
-- 前端静态检查、规则/查询/操作事务/元编程（模板）/模块/约束/可解释（explain/impact/prove）/存档与迁移/重放/并发互斥（`src/` 20 个文件，10,158 行）。
+- 前端静态检查、规则/查询/操作事务/元编程（模板）/模块/约束/可解释（explain/impact/prove）/存档与迁移/重放/并发互斥（`src/` 20 个文件，10,193 行）。
 
 **案例与回归**
 
@@ -114,10 +115,10 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 ## 5. 兼容性注意
 
 - **Workbench 打包**：产物 `dist/chalk-workbench-v1.0` 含 `MANIFEST.json`（逐文件 sha256 + `filesDigest`）；因包含 `README.md` 与手册，文档更新后字节数与 `filesDigest` 会变化，完整性以包内 `MANIFEST.json` 为准；`dist/` 不入库。
-- **MCP 协议**：仅 2026-07-28（无状态、`_meta["io.modelcontextprotocol/protocolVersion"]` 必填）；不实现 `initialize`，不兼容仅支持 2024/2025 版协议的客户端；写模式需客户端支持 `elicitation/create`，否则返回 `E_APPROVAL_REQUIRED` 不落盘；审计默认写 `<CHALK_ROOT>/.chalk-audit/mcp-audit.jsonl`。
+- **MCP 协议（2026-07-28 无状态，勘误 E-11）**：`server/discover` 返回 `DiscoverResult`（`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`）；每个请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（缺 → `-32602`；版本不符 → `-32022`）；`initialize` 不支持（`-32601`，`data.supported:["2026-07-28"]`），不兼容仅支持 2024/2025 版协议的客户端；写模式需客户端声明 `elicitation` 能力，否则 `-32021`（`data.code="E_APPROVAL_REQUIRED"`）不落盘；审计默认写 `<CHALK_ROOT>/.chalk-audit/mcp-audit.jsonl`。
 - **存档**：`format: "chalk-save"`、`formatVersion: 1`、`schemaVersion: 1`；静态表不落存档，读档依赖内容包；迁移只支持 `renameTable/renameColumn/addColumn/dropColumn/mapValues/setValue`。
 - **CLI 参数**：`validate` 必须同时给 `--system` 与 `--content`；`execute` 必须带 `--request-id` 与 `--expected-revision`；`query` 中 `LIMIT` 必须与 `ORDER BY` 同时出现；退出码 0 成功 / 1 错误 / 2 `UNAVAILABLE`（不可用）。
-- **Node**：需 Node 24（使用 `node:test` 等内置模块，零依赖）；未在 Node 20/22 实测。
+- **Node**：Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0 均通过全量回归与 `--with-verify`；未在 Node 20 及更低实测）；零依赖，测试套件为自建 runner（**不使用 `node:test`**）。
 
 ## 6. v1.1 backlog
 

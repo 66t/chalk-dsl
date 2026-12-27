@@ -6,7 +6,7 @@
 // MCP 接入与联调 / 验收记录 / 发布说明 / v1.1 backlog）、文档口径一致性与 R5 报告收尾状态。
 // 运行：node docs/phase-reports/verify-r5.mjs
 // 维护提示：
-// - 下列常量随冻结面变化需同步维护：§22 互查表 164 行（≥160 行带文本锚）、LIM 12 行、E 10 行、
+// - 下列常量随冻结面变化需同步维护：§22 互查表 164 行（≥160 行带文本锚）、LIM 12 行、E 13 行、
 //   golden 10 用例、R6 18 条 BL、MCP 33 项（只读 23 + 受控写 10）、截图 8 张、verify-r5 追加后共 19 项。
 // - 最后两项（tests/.tmp* 残留）在审查/返工期间的临时目录下会报失败，以清理后的结果为准。
 import fs from 'node:fs';
@@ -59,7 +59,7 @@ function has(re, label) {
 has(/SUMMARY total=56 passed=56 failed=0 skipped=0/, 'R1 核心套件 56/56（0 failed / 0 skipped）');
 has(/EXAMPLES-TESTS total=12 passed=12 failed=0/, 'R5-2 跨类型示例 12/12');
 has(/GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical/, 'R5-4 黄金集 10 用例/106 步、双跑字节一致');
-has(/CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0/, '一致性总入口 507/507（0 coverageFailures）');
+has(/CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0/, '一致性总入口 514/514（0 coverageFailures）');
 has(/\[spec-examples\] total=17 passed=17 failed=0/, 'R2 规范示例 17/17');
 has(/\[matrix\] total=94 passed=94 failed=0 features=13 coverageFailures=0/, 'R2 特性矩阵 94/94（13 features）');
 has(/\[r3-spec-examples\] total=14 passed=14 failed=0/, 'R3 规范示例 14/14');
@@ -67,12 +67,12 @@ has(/\[host-v1\] total=119 passed=119 failed=0/, 'Host API v1 契约 119/119');
 has(/\[error-codes\] total=212 passed=212 failed=0/, '错误码矩阵 212/212');
 has(/\[spec-v1.0\] total=22 passed=22 failed=0/, 'R5-3 规范 v1.0 校验 22/22（冻结标记/条款/互查表/逐字示例）');
 has(/R3-TESTS total=49 passed=49 failed=0/, 'R3 语言层 49/49');
-has(/R4: 214\/214 passed/, 'R4 内核 214/214');
+has(/R4: 215\/215 passed/, 'R4 内核 215/215');
 has(/MCP-TESTS total=33 passed=33 failed=0/, 'MCP 33/33（只读 23 + 受控写 10）');
 has(/WORKBENCH-E2E total=37 passed=37 failed=0/, 'Workbench E2E 37/37');
 has(/CONSISTENCY total=18 passed=18 failed=0/, '三端一致性 18/18');
 has(/共 20 项：通过 20，失败 0/, 'R2 原型 E2E 20/20');
-has(/PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7/, '性能基准通过（7 负载 / 4 索引对照 / 7 预算）');
+has(/PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7 scales=4/, '性能基准通过（7 负载 / 4 索引对照 / 7 预算 / 4 规模档：1 万与 10 万行）');
 has(/SCAN PASS files=25 hits=0/, '静态扫描 0 命中（25 文件）');
 has(/SCAN-SELF-TEST total=16 failed=0/, '静态扫描自测 16/16');
 has(/DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）/, 'R5-1 三案例演示 48 步/291 断言（seed=20261227）');
@@ -92,8 +92,8 @@ const spec = read('docs/spec/CHALK-SPEC-v1.0.md');
 const limIds = Array.from({ length: 12 }, (_, i) => `LIM-${String(i + 1).padStart(2, '0')}`);
 check('规范 §21 已知限制 LIM-01…LIM-12 齐全（每项一行）',
   limIds.every(id => new RegExp(`^\\| ${id} \\|`, 'm').test(spec)), limIds.filter(id => !new RegExp(`^\\| ${id} \\|`, 'm').test(spec)));
-const errIds = Array.from({ length: 10 }, (_, i) => `E-${String(i + 1).padStart(2, '0')}`);
-check('规范勘误表 E-01…E-10 齐全', errIds.every(id => spec.includes(id)),
+const errIds = Array.from({ length: 13 }, (_, i) => `E-${String(i + 1).padStart(2, '0')}`);
+check('规范勘误表 E-01…E-13 齐全', errIds.every(id => spec.includes(id)),
   errIds.filter(id => !spec.includes(id)));
 const r5SpecSec22 = spec.slice(spec.indexOf('## 22. 条款↔测试互查表'));
 const sec22Rows = lines(r5SpecSec22).filter(l => /^\| [A-Z]{2,4}-\d{2} \|/.test(l));

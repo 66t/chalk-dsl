@@ -62,7 +62,9 @@
 | `E_PERMISSION_DENIED` | 只读 Host（`allowWrite:false`）调用写方法 |
 | `E_INTERNAL` | 未分类内部错误（不泄露堆栈） |
 
-- 栈溢出（`RangeError: Maximum call stack size exceeded`）统一折叠为 `E_EVAL_LIMIT`，不落入 `E_INTERNAL`。
+- 栈溢出（`RangeError: Maximum call stack size exceeded`）统一折叠为 `E_EVAL_LIMIT`，不落入 `E_INTERNAL`；此时 `data.reason = 'nesting-depth'`。
+- 求值期错误（`E_EVAL_*`、`E_TYPE_MISMATCH`、`E_RANDOM_POSITION` 等，含查询 `WHERE`/投影与命令 `WHERE`/`EFFECTS`/规则/视图求值）经 Host 返回时，`diagnostics[0]` 保留触发点的 `file/line/col/related/phase`（查询表达式为 `<query>`，命令/规则为源文件与真实行列；勘误 E-12）。
+- `E_EVAL_LIMIT` 的 `data` 附归因字段：`reason` ∈ `eval-steps` / `rule-fixpoint-iterations` / `view-recursion-iterations` / `query-rows` / `nesting-depth`，并附 `steps`/`limit`（或 `rules`/`rule`/`iteration`、`views`/`view`、`rows`）；步数超限的 `message` 附当前规则/视图名与迭代轮次（勘误 E-12）。
 - 未知方法：`ok:false, code:'E_ARG_TYPE', phase:'host'`。
 
 ## 3. 方法表（15 个，冻结）
@@ -87,7 +89,7 @@
 | 14 | `save.load` | 写 | `workspaceId`, `expectedRevision`, `requestId`, `savePath`（或 `saveId`/`file`） | `{ instanceId, revision, saveId, summary:{ tables:{表名:行数}, actionLogCount, contentPack, systemVersion } }` |
 | 15 | `save.replay` | 只读 | `workspaceId`, `savePath`（或 `saveId`/`file`） | `{ steps, revision, rng:{ seed, state }, tables }` |
 
-- `workspace.validate` 与 `workspace.open` 同口径透传 `evalLimit`（发散递归视图在 validate 阶段同样报 `E_EVAL_LIMIT`）。
+- `workspace.validate` 与 `workspace.open` 同口径透传 `evalLimit`（发散递归视图在 validate 阶段同样报 `E_EVAL_LIMIT`）。`evalLimit` 可选：缺省/`null` 为 200000；显式给出须为正安全整数（`Number.isSafeInteger(v) && v >= 1`），否则两者均报 `E_ARG_TYPE`（`phase:'load'`、`data.parameter:'evalLimit'`）；`workspace.open` 成功时在 `data.evalLimit` 回显实际生效值（勘误 E-12）。
 - `workspace.open` 允许 `savePath` 从存档恢复；`savePath` 与 `newInstance:true` 互斥（`E_ARG_TYPE`）。
 - `command.execute`/`save.save`/`save.load` 写路径：`expectedRevision !== revision` → `E_STALE_REVISION`（`data:{ expectedRevision, currentRevision }`）；`requestId` 幂等（同指纹重放返回缓存信封，不同指纹 → `E_HOST_DUPLICATE_REQUEST`）；`save.save` 落盘采用临时文件 + `rename` 原子替换。
 

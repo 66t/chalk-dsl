@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import tmpClean from '../../tests/helpers/tmp-clean.js';
+const removeTmpDir = tmpClean.removeTmpDir;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -205,10 +207,7 @@ for (const rel of [buySaveRel, `${TMP_REL}/battle.save.json`, `${TMP_REL}/quest.
   const full = path.join(ROOT, rel);
   if (fs.existsSync(full)) fs.unlinkSync(full);
 }
-if (fs.existsSync(TMP)) {
-  const left = fs.readdirSync(TMP);
-  if (left.length === 0) fs.rmdirSync(TMP);
-}
+removeTmpDir(TMP);
 
 console.log(`R1 SELF-CHECK: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

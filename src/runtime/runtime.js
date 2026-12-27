@@ -98,7 +98,16 @@ class Runtime {
     this.model = model;
     this.workspaceId = options.workspaceId || 'ws';
     this.instanceId = options.instanceId || 'inst_1';
-    this.evalLimit = options.evalLimit || 200000;
+    // evalLimit：缺省 200000；显式给出时必须为正安全整数（不静默吞掉 0/负数/非整数/字符串）
+    if (options.evalLimit == null) {
+      this.evalLimit = 200000;
+    } else if (!Number.isSafeInteger(options.evalLimit) || options.evalLimit < 1) {
+      throw new ChalkError('E_ARG_TYPE', 'evalLimit 必须为正安全整数（>=1）', {
+        phase: 'load', data: { parameter: 'evalLimit' },
+      });
+    } else {
+      this.evalLimit = options.evalLimit;
+    }
     this.systemVersion = options.systemVersion || model.systemVersion || '1.0';
     this.schemaVersion = options.schemaVersion == null ? 1 : options.schemaVersion;
     this.contentPack = model.contentPack || { name: null, version: null };
@@ -137,24 +146,45 @@ class Runtime {
   }
 
   _errorResult(e, defaultPhase) {
+    const phase0 = defaultPhase || 'command';
     if (e instanceof RangeError && /call stack/i.test(String(e.message))) {
+      const message = '求值嵌套深度超过实现上限';
       return {
         ok: false, kind: 'error', code: 'E_EVAL_LIMIT',
-        message: '求值嵌套深度超过实现上限', data: {}, revision: this.revision,
-        phase: defaultPhase || 'command',
+        message, data: { reason: 'nesting-depth' }, revision: this.revision,
+        phase: phase0,
+        diagnostics: [{
+          severity: 'error', code: 'E_EVAL_LIMIT', message,
+          file: null, line: null, col: null, related: [], phase: phase0,
+        }],
       };
     }
     if (e instanceof ChalkError) {
+      const phase = e.phase || phase0;
+      const diag = {
+        severity: 'error', code: e.code, message: e.message,
+        file: e.file == null ? null : e.file,
+        line: e.line == null ? null : e.line,
+        col: e.col == null ? null : e.col,
+        related: Array.isArray(e.related) ? e.related : [],
+        phase,
+      };
       return {
         ok: false, kind: 'error', code: e.code, message: e.message,
         data: e.data || {}, revision: this.revision,
-        phase: e.phase || defaultPhase || 'command',
+        phase,
+        diagnostics: [diag],
       };
     }
+    const message = '内部错误';
     return {
       ok: false, kind: 'error', code: 'E_INTERNAL',
-      message: '内部错误', data: {}, revision: this.revision,
-      phase: defaultPhase || 'command',
+      message, data: {}, revision: this.revision,
+      phase: phase0,
+      diagnostics: [{
+        severity: 'error', code: 'E_INTERNAL', message,
+        file: null, line: null, col: null, related: [], phase: phase0,
+      }],
     };
   }
 

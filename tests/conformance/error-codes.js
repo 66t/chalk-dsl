@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const vm = require('vm');
 const http = require('http');
 
@@ -710,16 +711,16 @@ reg('E_MIGRATION_OP', HOST, 'CHALK-R4-SUBSET + src/persist/migrate.js',
 // ---- MCP（R3/R4）----
 reg('E_MCP_INVALID_REQUEST', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleRequest(null)),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', {})));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', mcpWithMeta({}))));
 reg('E_MCP_PARSE_ERROR', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleLine('{oops')),
   () => tryCode(() => F.mcpSrv.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }))));
 reg('E_MCP_UNKNOWN_METHOD', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpReq(F.mcpSrv, 'initialize', {})),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', {})));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', mcpWithMeta({}))));
 reg('E_MCP_INVALID_PARAMS', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleRequest({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: mcpWithMeta({}) })),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', {})));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', mcpWithMeta({}))));
 reg('E_MCP_UNKNOWN_TOOL', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpCall(F.mcpSrv, 'nope_tool', {})),
   () => tryCode(() => mcpCall(F.mcpSrv, 'chalk_list_objects', { workspaceId: F.mcpWs })));
@@ -740,7 +741,7 @@ reg('E_MCP_UNTRUSTED_CONTENT', MCP, 'CHALK-R4-SUBSET + src/mcp/server.js',
   () => warnCodeIn(mcpCall(F.mcpSrv, 'chalk_query', { workspaceId: F.mcpWs, query: 'SELECT i.id AS id, i.name AS name FROM Item AS i ORDER BY i.id ASC' }), 'E_MCP_UNTRUSTED_CONTENT'));
 reg('E_MCP_INTERNAL', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpCall(F.mcpFake, 'chalk_list_objects', { workspaceId: 'w' })),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', {})));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', mcpWithMeta({}))));
 reg('E_APPROVAL_REQUIRED', MCP, 'CHALK-R4-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpCall(F.mcpWrite, 'execute_command', { workspaceId: F.wWs, command: 'ScoreUp', args: { who: 1, k: 2 }, expectedRevision: 0, requestId: 'ec-appr' })),
   () => tryCode(() => mcpCall(F.mcpSrv, 'chalk_list_objects', { workspaceId: F.mcpWs })));
@@ -910,7 +911,7 @@ async function cleanup() {
   try { if (F.wbW) await F.wbW.close(); } catch (e) { /* ignore */ }
   try { if (F.host) F.host.invoke('workspace.close', { workspaceId: F.ws }); } catch (e) { /* ignore */ }
   try { if (F.roHost) F.roHost.invoke('workspace.close', { workspaceId: F.roWs }); } catch (e) { /* ignore */ }
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
 }
 
 // ---------------------------------------------------------------------------

@@ -120,8 +120,9 @@
 
 | 文档/产物 | 状态 | 说明 |
 |---|---|---|
-| [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | **v1.0 冻结（R5-3）** | 唯一规范性总纲：164 条编号条款（SCO/LEX/TYP/MDL/PKG/RULE/CON/OP/QRY/VW/MOD/TPL/RUN/SAVE/HOST/ERR/MCP/WB/NFR）、勘误表 E-01…E-10、已知限制 LIM-01…LIM-12、6 模型 19 个逐字执行示例块、条款↔测试互查表（256 条证据）；`SPEC-VERSION: 1.0` / `FROZEN: 2026-12-27` |
-| [tests/conformance/spec-v1.0.js](../tests/conformance/spec-v1.0.js) | 22 项全过 | 冻结标记 + 条款编号/互查表完整 + 证据可解析 + 逐字示例执行；已接入 `tests/conformance/run.js`（总 507） |
+| [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | **v1.0 冻结（R5-3；E-11 严查回写；E-12/E-13 审计 P0 回写）** | 唯一规范性总纲：164 条编号条款（SCO/LEX/TYP/MDL/PKG/RULE/CON/OP/QRY/VW/MOD/TPL/RUN/SAVE/HOST/ERR/MCP/WB/NFR）、勘误表 E-01…E-13（E-11 = MCP 2026-07-28 协议一致性，ADR-0019；E-12 = 求值诊断定位与 `E_EVAL_LIMIT` 归因、`evalLimit` 校验；E-13 = 迁移后 replay 口径）、§14.1 版本契约与重放语义、已知限制 LIM-01…LIM-12（LIM-02 写明默认预算下递归闭合约 66 边上限）、6 模型 19 个逐字执行示例块、条款↔测试互查表（256 条证据）；`SPEC-VERSION: 1.0` / `FROZEN: 2026-12-27` |
+| [tests/conformance/spec-v1.0.js](../tests/conformance/spec-v1.0.js) | 22 项全过 | 冻结标记 + 条款编号/互查表完整 + 证据可解析 + 逐字示例执行；已接入 `tests/conformance/run.js`（总 514） |
+| [phase-reports/AUDIT-P0.md](phase-reports/AUDIT-P0.md) | **审计 P0 整改记录** | 导师视角审计 §7 P0 五条：`evalLimit` 校验、求值期诊断定位与 `E_EVAL_LIMIT` 归因、E-12/E-13、版本契约 §14.1、规模上限（66 边/10 万行）与 `perf-bench` 1 万/10 万行规模档；conformance 514/514、R4 215/215、perf-bench `scales=4` |
 | [tests/golden/](../tests/golden) | **黄金集（R5-4）** | `cases.json`（7 套示例 10 用例/106 步，固定 `seed=20261227`）+ `expected/`（10 份固定期望输出，含存档 `sha256` + 完整存档文档）+ `run.js`（每用例独立双跑字节一致；`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`） |
 | [scripts/run-all.js](../scripts/run-all.js) | **一条命令全量回归（R5-4）** | 顺序执行 14 个套件/门禁（含三端一致性 18、黄金集、扫描 0 命中、三案例演示），末行 `FULL-REGRESSION PASS suites=14 passed=14 failed=0`；`--with-verify` 追加 verify-r1..r5（19 项） |
 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) | **Workbench 用户手册 v1.0（R5-5）** | 启动/打包（D11=B 本地 Web，零构建；源码启动 + 打包目录 + `MANIFEST.json`/启动脚本）、只读/可写模式与安全边界、界面导览、§6.6 七步旅程操作（buy-item 示例）、错误排查、已知限制 |
@@ -136,6 +137,23 @@
 | [phase-reports/R5-REVIEW.md](phase-reports/R5-REVIEW.md) | 首轮独立审查（有条件通过） | 阻断 0/高 0/中 0/低 7（A01 打包字节归属、A02 ACCEPTANCE 存档路径、A03 发布说明花括号通配、A04 LIM 表头/转述、A05 A13 限定、A06 `--with-verify` 计数、A07 golden 摘要行无条件打印） |
 | [phase-reports/R5-REWORK.md](phase-reports/R5-REWORK.md) | 返工记录 | A01–A07 逐项处置、`verify-r5.mjs` 增补 7 条回归锁定（检查 57 → 64）、复跑结果与无退化确认；关闭复审新发现 A08/A09 处置 |
 | [phase-reports/R5-CLOSURE-REVIEW.md](phase-reports/R5-CLOSURE-REVIEW.md) | 独立关闭复审（通过关闭） | R5-REVIEW A01–A07 逐项复核全部关闭；新发现 A08/A09（低级，不阻断，已在 R5-8 终稿处理）；独立复跑基线、遗留与关闭建议 |
+
+---
+
+## R5 交付后严查修正（2026-12-27）
+
+> 来源：对 R5 候选发布的独立审查发现的主要缺口与风险，逐项「严查 + 完善」。不改变 v1.0 已冻结的语言/API 能力面，仅做协议一致性修正、测试健壮性加固与文档入册。
+
+| 文档/产物 | 状态 | 说明 |
+|---|---|---|
+| [CHALK-BOOK.md](CHALK-BOOK.md) | **入册（此前未跟踪）** | 《CHALK 语言之书》5 部 16 章（3,068 行）：从最小程序到四入口与 v1.0 边界；第 15 章「酒馆悬赏」为毕业案例（完整 `system.chalk` + `content.chalkc` + 十条实跑命令） |
+| [tests/book/verify-book.js](../tests/book/verify-book.js) | **新增校验脚本** | 抽书中围栏代码实跑：结构（16 章/5 部/围栏下限）+ 第 1 章最小程序（validate/query）+ 第 15 章酒馆悬赏十条命令逐条核对（valid/rows/UNAVAILABLE 退出码 2/s1 与 s2 校验和/rngDraws/replay/prove/E_STALE_REVISION）→ `BOOK-VERIFY pass=22 fail=0`，书内输出与实跑逐字对齐 |
+| [tests/helpers/tmp-clean.js](../tests/helpers/tmp-clean.js) | **新增清理加固** | 逐条目 `unlink`/`rmdir` + 重试 + 失败告警（`[tmp-clean]`），补齐 17 处套件/脚本/自验脚本的收尾；修正 `tests/run.js` 的 `cleanup()` 只删文件不删子目录的缺陷；`.gitignore` 兜底 `tests/**/.tmp-*/`、`.tmp-demo-r5-*/` |
+| [adr/0019-R5-mcp-protocol-conformance-erratum.md](adr/0019-R5-mcp-protocol-conformance-erratum.md) | **Proposed（待项目方确认）** | MCP 2026-07-28 协议一致性修正记录：`server/discover` 改 `DiscoverResult`、每请求必填 `_meta`（缺 → `-32602`）、版本不符 `-32022`、缺 elicitation 能力 `-32021`、`initialize` `-32601` 并列 `data.supported` |
+| [spec/CHALK-SPEC-v1.0.md](spec/CHALK-SPEC-v1.0.md) | 条款文字 + 勘误 E-11 | MCP-01 / MCP-07 / MCP-12 按官方规范改写；[CHALK-R4-SUBSET.md](spec/CHALK-R4-SUBSET.md) §7.2/§7.5 标注 E-11 回写；[MCP-INTEGRATION.md](MCP-INTEGRATION.md) §3/§6/§9/§10 同步；[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §7 追加复测逐帧（历史帧保留不改写） |
+| [ACCEPTANCE.md](ACCEPTANCE.md) / [RELEASE-NOTES-v1.0.md](RELEASE-NOTES-v1.0.md) | 口径同步 | A18 协议子项按 E-11 复测结论更新（结论仍为「部分通过」）；运行环境改为「Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0）」，更正「需 Node 24 / 使用 `node:test`」的旧表述（全仓不使用 `node:test`） |
+
+---
 
 ## 归档
 

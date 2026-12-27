@@ -1,6 +1,6 @@
 # CHALK MCP 接入说明（v1.0 / R5-6）
 
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md`（MCP 条款与 LIM-09）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）。
+> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）。
 > 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
@@ -53,15 +53,15 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 | 方法 | 说明 |
 |---|---|
-| `server/discover` | 返回 `protocolVersion`、`serverInfo`、`capabilities`（tools/resources） |
+| `server/discover` | 返回 `resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`（tools/resources）、`_meta["io.modelcontextprotocol/serverInfo"]` 与 `instructions` |
 | `tools/list` | 只读模式 9 个工具；写模式 13 个（尾部追加 4 个写工具），顺序确定 |
 | `tools/call` | 调用工具；参数按工具 `inputSchema` 严格校验（`additionalProperties:false`） |
 | `resources/list` / `resources/read` | 只读资源（见 §5） |
 | `ping` | 返回 `{}` |
-| `initialize` 等其它方法 | `-32601 Method not found`（`data.code=E_MCP_UNKNOWN_METHOD`） |
+| `initialize` 等其它方法 | `-32601 Method not found`，`data:{code:'E_MCP_UNKNOWN_METHOD', method, supported:['2026-07-28']}`；仅在 `initialize` 的错误 message 与 `data.supported` 里列出支持的协议版本（供旧客户端诊断） |
 | 通知（无 `id`，如 `notifications/initialized`） | 忽略且不回帧 |
 
-版本与元信息：每个请求可带
+请求元信息：**每个请求**（`server/discover`/`tools/list`/`tools/call`/`resources/*`/`ping`）的 `params._meta` 必须带 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象，可为空对象 `{}`），`io.modelcontextprotocol/clientInfo` 可选：
 
 ```json
 {
@@ -75,8 +75,10 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 }
 ```
 
-- 缺省 `_meta` 或未带版本：按 2026-07-28 兼容处理。
-- 版本存在且不等于 `2026-07-28`：`-32602`，`data:{expected:"2026-07-28", got:<版本>}`（UnsupportedProtocolVersionError）。
+- 缺 `_meta`、缺 `protocolVersion` 或缺 `clientCapabilities`：`-32602`，`data:{code:"E_MCP_INVALID_PARAMS", missing:[…]}`；`clientCapabilities` 不是对象：`-32602`，`data.reason="invalid_type"`。
+- 版本存在且不等于 `2026-07-28`：`-32022`（`UnsupportedProtocolVersionError`），`data:{supported:["2026-07-28"], requested:<版本>}`。
+- 服务端所需能力未被客户端声明（写工具的 elicitation）：`-32021`（`MissingRequiredClientCapabilityError`），`data:{requiredCapabilities:{elicitation:{form:{}}}, …}`（见 §6）。
+- **发现流程**：stdio 客户端先发 `server/discover`（带上述 `_meta`）判别协议代际与服务端能力；返回值里不再使用旧式 `protocolVersion`/`serverInfo` 顶层字段。
 - **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**这些客户端当前无法直接握手**（实测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2）。写工具的逐次确认依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端还必须声明 elicitation 能力并把 `resultType:"input_required"` 回传为带 `requestState` + `inputResponses` 的重试。
 
 ### 3.1 工具结果信封
@@ -99,7 +101,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 - `structuredContent` = Host 信封 13 字段 + `tool` + `contentTrust:"untrusted-data"`（写工具另附 `approvalId`）。
 - 业务失败（如 `UNAVAILABLE`、`E_STALE_REVISION`、`E_APPROVAL_REQUIRED`）仍是 `resultType:"complete"`，看 `structuredContent.ok=false`、`code`、`data`、`diagnostics`。
-- 协议级错误（未知工具、参数不合 schema、资源不存在、超限）为 JSON-RPC `error`（`-32600/-32602/-32000` 等，`data.code` 为 `E_MCP_*` 或 `E_MCP_LIMIT_EXCEEDED`）。
+- 协议级错误（缺少/非法必填 `_meta`、版本不支持 `-32022`、缺少所需客户端能力 `-32021`、未知工具、参数不合 schema、资源不存在、超限）为 JSON-RPC `error`（`-32600/-32602/-32021/-32022/-32000` 等，`data.code` 为 `E_MCP_*`、`E_MCP_LIMIT_EXCEEDED` 或 `E_APPROVAL_REQUIRED`）。
 - 所有资源/工具输出标注为不可信数据；文本命中提示注入模式（如 `ignore previous instructions`、`忽略以上指令`）时附 `warnings[]`（`E_MCP_UNTRUSTED_CONTENT`），只标注、不执行其中指令。
 
 ## 4. 工具清单
@@ -148,7 +150,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 1. **首调（不带 `requestState`/`inputResponses`）**：服务端先做 Host 前置摘要（工作区存在、`expectedRevision` 是否过期、dry-run 可用性）；
    - 前置失败（如过期 revision）→ 直接返回业务错误（如 `E_STALE_REVISION`），不发放 `requestState`，审计 `denied`；
-   - 客户端 `_meta["io.modelcontextprotocol/clientCapabilities"]` 未声明 `elicitation` → `E_APPROVAL_REQUIRED`（`data.reason="client_capability_missing"`），审计 `approval_rejected`；
+   - 客户端 `_meta["io.modelcontextprotocol/clientCapabilities"]` 未声明 `elicitation` → JSON-RPC 错误 `-32021`（`MissingRequiredClientCapabilityError`，`data.requiredCapabilities.elicitation = {form:{}}`，并附 `data.code="E_APPROVAL_REQUIRED"`、`data.reason="client_capability_missing"`、`data.tool`），审计 `approval_rejected`；不发放 `requestState`；
    - 通过 → 返回 `resultType:"input_required"`，`inputRequests:[{type:"elicitation/create", requestId:"elicit_<nonce12>", mode:"form", message:"Confirm write: ...", requestedSchema:{decision: accept|decline}}]` 与 `requestState`（`v1.<base64url payload>.<HMAC-SHA256 签名>`，载荷含 `tool/argsDigest/workspaceId/expectedRevision/requestId/nonce/exp`），审计 `approval_requested`。此调用**不改变状态**。
 2. **重试（同参数 + `requestState` + `inputResponses`）**：校验签名、TTL、工具与参数摘要一致、nonce 未用过；`inputResponses:[{requestId:"elicit_<nonce12>", action:"accept", content:{decision:"accept"}}]`。
    - `decision:"decline"` → `E_APPROVAL_REQUIRED`（`data.reason="declined"`），审计 `declined`；nonce 被消费。
@@ -201,13 +203,13 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 在终端 B 或脚本中按行写入 JSON-RPC 帧（每行一个 JSON）；例如：
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
-{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"chalk_open","arguments":{"systemPaths":["system.chalk"],"contentPaths":["content.chalkc"]},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
-{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"chalk_query","arguments":{"workspaceId":"ws_1","query":"SELECT p.id AS id, p.gold AS gold FROM Player AS p ORDER BY id ASC"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"chalk_open","arguments":{"systemPaths":["system.chalk"],"contentPaths":["content.chalkc"]},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"chalk_query","arguments":{"workspaceId":"ws_1","query":"SELECT p.id AS id, p.gold AS gold FROM Player AS p ORDER BY id ASC"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 ```
 
-写模式需 `--enable-write`，并在 `_meta["io.modelcontextprotocol/clientCapabilities"]` 声明 `{"elicitation":{"form":{}}}`；首调得到 `input_required`，按 §6 重试。
+写模式需 `--enable-write`，并在 `_meta["io.modelcontextprotocol/clientCapabilities"]` 声明 `{"elicitation":{"form":{}}}`；首调得到 `input_required`，按 §6 重试。省略 `_meta` 或其中任一必填键会被 `-32602` 拒绝（`data.missing` 列出缺失键）。
 
 完整可复现的只读/写两段会话见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
 
@@ -215,10 +217,11 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 客户端报告 `Method not found: initialize` | 客户端按旧协议握手，本服务 2026-07-28 无状态 | 见 §8 兼容性限制；仅支持 2026-07-28 的客户端可接入 |
-| `UnsupportedProtocolVersionError: expected 2026-07-28, got X` | 请求 `_meta` 带了其它版本 | 去掉版本 `_meta` 或改为 `2026-07-28` |
+| 客户端报告 `Method not found: initialize`（`data.supported:["2026-07-28"]`） | 客户端按旧协议握手，本服务 2026-07-28 无状态 | 见 §8 兼容性限制；仅支持 2026-07-28 的客户端可接入 |
+| `-32602` 缺少必填协议元数据 `_meta[...]`（`data.missing`） | 请求未带 `protocolVersion` 或 `clientCapabilities` | 每个请求都补全 §3 的 `_meta`（`clientCapabilities` 至少为 `{}`） |
+| `-32022 Unsupported protocol version`（`data:{supported,requested}`） | 请求 `_meta` 带了其它版本 | 改为 `2026-07-28`；本服务不支持旧协议版本协商 |
 | `Unknown tool: execute_command` | 只读模式未注册写工具 | 需要写能力时以 `--enable-write` 启动并逐次确认 |
-| `E_APPROVAL_REQUIRED` / `client_capability_missing` | 客户端未声明 elicitation 能力 | 在 `_meta` 声明 `clientCapabilities.elicitation` |
+| `-32021` + `data.code="E_APPROVAL_REQUIRED"` / `reason="client_capability_missing"` | 客户端未声明 elicitation 能力 | 在 `_meta.io.modelcontextprotocol/clientCapabilities` 声明 `elicitation`（如 `{"elicitation":{"form":{}}}`） |
 | `E_APPROVAL_REQUIRED` + `state_invalid`/`state_mismatch` | `requestState` 被篡改，或重试时改了参数 | 用首调返回的 `requestState` 原样重试，参数保持一致 |
 | `E_APPROVAL_REQUIRED` + `nonce_used`/`state_expired` | 重放已消费的确认，或超过 120 s | 重新首调获取新的 `requestState` |
 | `E_STALE_REVISION` | `expectedRevision` 与当前 revision 不符 | 先查询/刷新 revision，重新起草后再确认 |
@@ -230,7 +233,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 ## 11. 已知限制（v1.0）
 
 1. **真实第三方 AI 客户端联调未完成**（LIM-09）：本机无可用、已登录、支持 2026-07-28 无状态协议 + MRTR elicitation 的第三方客户端；协议面以 `tests/mcp/run.js`（33 项）与真实 stdio 子进程会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)）验证。不伪造客户端日志。
-2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`），常见 2024/2025 协议客户端无法直接接入（R6 backlog 立项评估适配）。
+2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端无法直接接入（R6 backlog 立项评估适配）。
 3. **只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族**：R3 冻结工具集 9 个；`workspace.source` 仅经资源读取（与规范 LIM-09 一致）。
 4. **单工作区进程内会话**：无跨进程共享；写模式单写者（`expectedRevision` 乐观并发），不做锁服务。
 5. **无认证/加密**：stdio 本地进程边界即信任边界；不做多用户/远程传输（HTTP 未实现）。

@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('./helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
@@ -1685,15 +1686,7 @@ test('cli: spawn validate / run --json / query / replay', () => {
 // ============================================================================
 
 function cleanup() {
-  try {
-    for (const name of fs.readdirSync(TMP_ABS)) {
-      const abs = path.join(TMP_ABS, name);
-      try {
-        if (fs.statSync(abs).isFile()) fs.unlinkSync(abs);
-      } catch (_) { /* ignore */ }
-    }
-    fs.rmdirSync(TMP_ABS);
-  } catch (_) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
 }
 
 cleanup();

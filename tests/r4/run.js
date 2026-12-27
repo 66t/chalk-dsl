@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost, METHODS, API_VERSION } = require(path.join(ROOT, 'src', 'host', 'api.js'));
@@ -1178,13 +1179,64 @@ function main() {
       check('R4-MIG-31', !isOk(missSpec) && codeOf(missSpec) === 'E_MIGRATION_FORMAT' &&
         missSpec.phase === 'save' && String(missSpec.message).indexOf('迁移规格文件不存在') >= 0,
         J({ code: missSpec && missSpec.code, phase: missSpec && missSpec.phase, msg: missSpec && missSpec.message }));
+
+      // 迁移后 replay 通过路径（勘误 E-12 / R4-SUBSET §3.2）：迁移不改变表数据/表结构（ops 为空）时，
+      // 历史 actionLog 与当前模型一致 → 迁后 save.verify 与 save.replay 均通过（与 R4-MIG-26 的 mismatch 路径对照）
+      writeJson('mig/spec-noop.json', {
+        format: 'chalk-migrations', version: 1,
+        migrations: [{ from: 1, to: 2, description: 'metadata only (no table change)', ops: [] }],
+      });
+      const hA = createHost({ rootDir: ROOT, saveDir: P('mig/noop-saves-a') });
+      const opA = hA.invoke('workspace.open', { systemPaths: [mainRel], contentPaths: [contentRel] });
+      const idA = opA.ok ? opA.data.workspaceId : null;
+      const cA1 = idA ? hA.invoke('command.execute', {
+        workspaceId: idA, command: 'ScoreUp', args: { who: 1, k: 5 }, expectedRevision: 0, requestId: 'noop-c1',
+      }) : null;
+      const cA2 = idA ? hA.invoke('command.execute', {
+        workspaceId: idA, command: 'StashUp', args: { who: 2, v: 3 }, expectedRevision: 1, requestId: 'noop-c2',
+      }) : null;
+      const svA = idA ? hA.invoke('save.save', {
+        workspaceId: idA, expectedRevision: 2, requestId: 'noop-s1', savePath: P('mig/noop-v1.save.json'),
+      }) : null;
+      const rawV1 = JSON.parse(readText('mig/noop-v1.save.json'));
+      const hB = createHost({
+        rootDir: ROOT, schemaVersion: 2, saveDir: P('mig/noop-saves-b'), migrationsPath: P('mig/spec-noop.json'),
+      });
+      const opB = hB.invoke('workspace.open', { systemPaths: [mainRel], contentPaths: [contentRel] });
+      const idB = opB.ok ? opB.data.workspaceId : null;
+      const migNoop = idB ? hB.invoke('save.migrate', {
+        workspaceId: idB, savePath: P('mig/noop-v1.save.json'), toVersion: 2, expectedRevision: 0, requestId: 'noop-mig-1',
+      }) : null;
+      const migVer = idB ? hB.invoke('save.verify', { workspaceId: idB, savePath: P('mig/noop-v1.save.json') }) : null;
+      const migRep = idB ? hB.invoke('save.replay', { workspaceId: idB, savePath: P('mig/noop-v1.save.json') }) : null;
+      const migratedNoop = JSON.parse(readText('mig/noop-v1.save.json'));
+      check('R4-MIG-32',
+        isOk(opA) && isOk(cA1) && isOk(cA2) && isOk(svA)
+        && rawV1.schemaVersion === 1 && Array.isArray(rawV1.actionLog) && rawV1.actionLog.length === 2
+        && isOk(migNoop) && migNoop.data.result === 'migrated' && migNoop.data.fromVersion === 1 && migNoop.data.toVersion === 2
+        && Array.isArray(migNoop.data.steps) && migNoop.data.steps.length === 1 && same(migNoop.data.steps[0].ops, [])
+        && migratedNoop.schemaVersion === 2
+        && same(migratedNoop.tables, rawV1.tables) && same(migratedNoop.actionLog, rawV1.actionLog)
+        && isOk(migVer) && migVer.data.valid === true && migVer.data.checksumOk === true
+        && migVer.data.contractOk === true && migVer.data.invariantsOk === true
+        && isOk(migRep) && migRep.data.steps === 2 && migRep.data.revision === 2
+        && migRep.data.verified && migRep.data.verified.steps === 2 && migRep.data.verified.rng === true
+        && migRep.data.verified.revision === true && migRep.data.verified.actionLog === true
+        && migRep.data.verified.factsPerStep === true,
+        J({
+          a: [opA && opA.code, cA1 && cA1.code, cA2 && cA2.code, svA && svA.code],
+          rawV1: rawV1.schemaVersion, logLen: rawV1.actionLog.length,
+          mig: migNoop && (migNoop.code || migNoop.data),
+          ver: migVer && (migVer.code || migVer.data),
+          rep: migRep && (migRep.code || migRep.data),
+        }));
     });
 
     // =====================================================================
     // 输出
     // =====================================================================
   } finally {
-    try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+    removeTmpDir(TMP_ABS);
   }
 
   const failed = results.filter(r => !r.ok);

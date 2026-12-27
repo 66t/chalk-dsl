@@ -38,6 +38,16 @@ function hostErr(code, message, phase = 'host', data = {}) {
   return new ChalkError(code, message, { phase, data });
 }
 
+/** 可选 evalLimit：缺省/undefined 合法；显式给出时必须为正安全整数。 */
+function assertEvalLimitInput(input) {
+  if (!input || input.evalLimit == null) return;
+  if (!Number.isSafeInteger(input.evalLimit) || input.evalLimit < 1) {
+    throw new ChalkError('E_ARG_TYPE', 'evalLimit 必须为正安全整数（>=1）', {
+      phase: 'load', data: { parameter: 'evalLimit' },
+    });
+  }
+}
+
 function encodeCursor(ws, offset) {
   const payload = {
     h: ws.hostId,
@@ -356,7 +366,7 @@ class Host {
       const msg = '求值嵌套深度超过实现上限';
       return {
         ok: false, kind: 'error', code: 'E_EVAL_LIMIT', message: msg,
-        data: {}, revision: revision == null ? 0 : revision,
+        data: { reason: 'nesting-depth' }, revision: revision == null ? 0 : revision,
         workspaceId: workspaceId == null ? null : workspaceId, phase: finalPhase0,
         truncated: false, nextCursor: null, citations: [],
         diagnostics: [{ severity: 'error', code: 'E_EVAL_LIMIT', message: msg, file: null, line: null, col: null, related: [], phase: finalPhase0 }],
@@ -401,11 +411,30 @@ class Host {
       });
     }
     const phase = (raw && raw.phase) || defaultPhase || 'command';
-    const diagnostics = raw && raw.kind === 'error'
-      ? [{
-        severity: 'error', code: raw.code, message: raw.message,
-        file: null, line: null, col: null, related: [], phase,
-      }] : [];
+    let diagnostics = [];
+    if (raw && raw.kind === 'error') {
+      if (Array.isArray(raw.diagnostics) && raw.diagnostics.length > 0) {
+        diagnostics = raw.diagnostics.map(d => ({
+          severity: d.severity || 'error',
+          code: d.code || raw.code,
+          message: d.message || raw.message,
+          file: d.file == null ? null : d.file,
+          line: d.line == null ? null : d.line,
+          col: d.col == null ? null : d.col,
+          related: Array.isArray(d.related) ? d.related : [],
+          phase: d.phase || phase,
+        }));
+      } else {
+        diagnostics = [{
+          severity: 'error', code: raw.code, message: raw.message,
+          file: raw.file == null ? null : raw.file,
+          line: raw.line == null ? null : raw.line,
+          col: raw.col == null ? null : raw.col,
+          related: Array.isArray(raw.related) ? raw.related : [],
+          phase,
+        }];
+      }
+    }
     return {
       ok: false,
       kind: (raw && raw.kind) || 'error',
@@ -729,6 +758,7 @@ class Host {
   // ---------- workspace ----------
   'workspace.validate'(input) {
     try {
+      assertEvalLimitInput(input);
       if (input.workspaceId && !input.systemPaths) {
         const ws = this._getWorkspace(input);
         return this._ok({ valid: true, diagnostics: [], summary: this._summary(ws.model) }, {
@@ -770,6 +800,7 @@ class Host {
 
   'workspace.open'(input) {
     try {
+      assertEvalLimitInput(input);
       // open 只在内存创建会话；只读 Host 也允许打开以做 validate/query/dryRun/replay。
       if (input.savePath && input.newInstance === true) {
         throw new ChalkError('E_ARG_TYPE', 'savePath 与 newInstance=true 不能同时使用', { phase: 'load' });

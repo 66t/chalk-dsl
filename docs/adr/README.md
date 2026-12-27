@@ -2,7 +2,7 @@
 
 > 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
 > 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
-> 当前：ADR-0001…0018 共 18 项全部 Accepted（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策）。R0 门禁仍未通过：R0-8 参考研究、独立评审与签字未完成。
+> 当前：ADR-0001…0018 共 18 项全部 Accepted（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策）；ADR-0019（R5 严查：MCP 2026-07-28 协议一致性，勘误 E-11）为 **Proposed**，待项目方确认。R0 门禁仍未通过：R0-8 参考研究、独立评审与签字未完成。
 
 | ADR | 决策 | 状态 | 备注 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | 0016 | R3：Host API v1 冻结 | Accepted | `API_VERSION='1.0'`，15 方法（新增只读 `workspace.list`/`analyze.impact`），信封 13 字段冻结；契约见 `docs/HOST-API-V1.md` |
 | 0017 | R4：Host API 只追加扩展 | Accepted | `API_VERSION` 保持 `'1.0'`；追加 6 方法（`workspace.source`、`save.list`/`inspect`/`verify`/`migrate`、`analyze.prove`，总 21）；`impact` 追加字段；存档可选 `schemaVersion`；见 `HOST-API-V1.md` §3.4 |
 | 0018 | R4：MCP 受控写与 Workbench 写门禁 | Accepted | MCP 写工具默认不注册，`--enable-write`/`CHALK_MCP_ENABLE_WRITE=1` 开启；逐次 `elicitation` + HMAC `requestState` + 一次性 nonce；审计/限额/注入标注；Workbench 默认只读、`--enable-write` + `confirm:true` 可写 |
+| 0019 | R5 严查：MCP 2026-07-28 协议一致性（勘误 E-11） | Proposed | `server/discover` 改 `DiscoverResult`；每请求必填 `_meta`（缺 → `-32602`）；版本不符 `-32022`；缺 elicitation 能力 `-32021`；`initialize` `-32601` 并列支持版本；见 `0019-R5-mcp-protocol-conformance-erratum.md` |
 
 ## 变更流程
 

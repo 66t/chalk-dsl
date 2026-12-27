@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('./helpers/tmp-clean');
 const { performance } = require('perf_hooks');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -40,6 +41,17 @@ const N_USERS = 1200;
 const N_ORDERS = 1000;
 const CHAIN_LEN = 40;
 const N_CMDS = 30;
+// 规模档（审计 P0）：1 万 / 10 万行两档。
+// 注：10 万行单表扫描/COUNT 在默认 evalLimit=200000 下即报 E_EVAL_LIMIT（见规范 LIM-02）；
+// 规模档显式把预算提高到 2000000 以测量吞吐，默认预算下的行为由 LIM-02 与测试锁定。
+const SCALE_TIERS = [10000, 100000];
+const SCALE_EVAL_LIMIT = 2000000;
+const SCALE_MODEL_SRC = `MODULE perfscale
+TABLE Users { KEY(id) id Int, grp Int, score Int };
+TABLE Orders { KEY(id) id Int, uid Int, amount Int };
+`;
+const Q_SCALE_EQ = 'SELECT u.id AS id, u.score AS score FROM Users AS u WHERE u.grp = 7 ORDER BY u.id ASC LIMIT 1000';
+const Q_SCALE_JOIN = 'SELECT o.id AS oid, u.id AS uid FROM Orders AS o JOIN Users AS u ON u.id = o.uid ORDER BY o.id ASC LIMIT 1000';
 
 const MODEL_SRC = `MODULE perf
 TABLE Users { KEY(id) id Int, grp Int, score Int };
@@ -145,8 +157,10 @@ function main() {
     seed: SEED,
     data: { users: N_USERS, orders: N_ORDERS, chain: CHAIN_LEN, commands: N_CMDS },
     workloads: [],
+    scales: [],
     fallbackEquality: [],
     budgets: [],
+    scaleBudgets: [],
     failures: [],
     ok: false,
   };
@@ -341,6 +355,70 @@ function main() {
       if (!equal) failures.push(`回退一致性失败: ${id}（index total=${idx.total}, linear total=${lin.total}）`);
     }
 
+    // ---------- 规模档：1 万 / 10 万行（仅扫描/等值 JOIN 两负载；evalLimit=2000000） ----------
+    const SCALE_BUDGET = {
+      '10k-eq-where': 1500,
+      '10k-join-eq': 2500,
+      '100k-eq-where': 4000,
+      '100k-join-eq': 12000,
+    };
+    for (const n of SCALE_TIERS) {
+      const tier = n === 10000 ? '10k' : '100k';
+      const rnd = lcg(SEED ^ n);
+      const sUsers = [];
+      const sOrders = [];
+      for (let id = 1; id <= n; id++) {
+        sUsers.push([id, Math.floor(rnd() * 20), Math.floor(rnd() * 1000)]);
+      }
+      for (let oid = 1; oid <= n; oid++) {
+        sOrders.push([oid, 1 + Math.floor(rnd() * n), Math.floor(rnd() * 500)]);
+      }
+      const rowsText = (arr) => arr.map(r => `(${r.join(', ')})`).join(', ');
+      fs.writeFileSync(path.join(TMP_ABS, `scale-${tier}.chalk`), SCALE_MODEL_SRC, 'utf8');
+      fs.writeFileSync(path.join(TMP_ABS, `scale-${tier}.chalkc`),
+        `CONTENT PACK "perfscale" VERSION 1;\nUsers: ${rowsText(sUsers)};\nOrders: ${rowsText(sOrders)};\n`, 'utf8');
+      const tOpen0 = performance.now();
+      const opened = host.invoke('workspace.open', {
+        systemPaths: [`${TMP_REL}/scale-${tier}.chalk`],
+        contentPaths: [`${TMP_REL}/scale-${tier}.chalkc`],
+        evalLimit: SCALE_EVAL_LIMIT,
+      });
+      const openMs = performance.now() - tOpen0;
+      if (!opened || !opened.ok) {
+        failures.push(`规模档 ${tier} workspace.open 失败: ${opened && opened.code} ${opened && opened.message}`);
+        continue;
+      }
+      const sid = opened.data.workspaceId;
+      const expEq = sUsers.filter(u => u[1] === 7).map(u => [u[0], u[2]]).sort((a, b) => a[0] - b[0]).slice(0, 1000);
+      const expJoin = sOrders.slice(0, 1000).map(o => [o[0], o[1]]);
+      const scaleWorkloads = [
+        ['eq-where', Q_SCALE_EQ, expEq, tier === '10k' ? 2 : 2],
+        ['join-eq', Q_SCALE_JOIN, expJoin, tier === '10k' ? 2 : 1],
+      ];
+      for (const [wname, wq, exp, runs] of scaleWorkloads) {
+        let last = null;
+        const t = timeIt(() => {
+          last = host.invoke('query.run', { workspaceId: sid, query: wq, limit: 1000 });
+        }, runs);
+        const good = Boolean(last && last.ok && same(last.data.rows, exp) && last.data.total === exp.length);
+        const row = {
+          tier, id: `${tier}-${wname}`, rows: n, evalLimit: SCALE_EVAL_LIMIT,
+          openMs: round3(openMs), runs, totalRows: last && last.data ? last.data.total : null,
+          p50Ms: t.p50Ms, p95Ms: t.p95Ms, minMs: t.minMs, maxMs: t.maxMs,
+          correctness: good,
+        };
+        out.scales.push(row);
+        if (!good) {
+          failures.push(`规模档 ${tier}-${wname} 正确性失败: ${last && (last.code || JSON.stringify({ rows: last.data && last.data.rows && last.data.rows.length, total: last.data && last.data.total }))}`);
+        }
+        const budget = SCALE_BUDGET[row.id];
+        const pass = t.p95Ms <= budget;
+        out.scaleBudgets.push({ id: row.id, p95Ms: t.p95Ms, budgetMs: budget, pass });
+        if (!pass) failures.push(`规模档性能上限失败: ${row.id} P95=${t.p95Ms}ms > ${budget}ms`);
+      }
+      host.invoke('workspace.close', { workspaceId: sid });
+    }
+
     // ---------- 宽松上限（避免环境抖动误报；仅防数量级退化） ----------
     const BUDGET = {
       'eq-where': 500,
@@ -365,7 +443,7 @@ function main() {
     out.ok = false;
   } finally {
     if (tmpReady) {
-      try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+      removeTmpDir(TMP_ABS);
     }
   }
 
@@ -393,15 +471,33 @@ function main() {
       console.log(`  ${f.id.padEnd(14)} equal=${f.equal ? 'yes' : 'NO'} rows=${f.rows} indexSteps=${f.indexSteps} linearSteps=${f.linearSteps}`);
     }
     console.log('');
+    console.log(`规模档（${SCALE_TIERS.map(n => (n >= 1000 ? `${n / 1000}k` : n)).join('/')} 行；evalLimit=${SCALE_EVAL_LIMIT}；默认 200k 步下 10 万行扫描即 E_EVAL_LIMIT）:`);
+    for (const s of out.scales) {
+      console.log(
+        s.id.padEnd(22) + '  rows=' + String(s.rows).padStart(7)
+        + '  open=' + String(s.openMs).padStart(7) + 'ms'
+        + '  runs=' + String(s.runs).padStart(2)
+        + '  P50=' + String(s.p50Ms).padStart(8) + 'ms'
+        + '  P95=' + String(s.p95Ms).padStart(8) + 'ms'
+        + '  total=' + String(s.totalRows).padStart(4)
+        + '  ' + (s.correctness ? 'ok' : 'FAIL')
+      );
+    }
+    console.log('');
+    console.log('规模档宽松上限（P95）:');
+    for (const b of out.scaleBudgets) {
+      console.log(`  ${b.id.padEnd(22)} P95=${String(b.p95Ms).padStart(8)}ms <= ${b.budgetMs}ms ${b.pass ? 'ok' : 'FAIL'}`);
+    }
+    console.log('');
     console.log('宽松上限（P95）:');
     for (const b of out.budgets) {
       console.log(`  ${b.id.padEnd(22)} P95=${String(b.p95Ms).padStart(7)}ms <= ${b.budgetMs}ms ${b.pass ? 'ok' : 'FAIL'}`);
-    }
+      }
     console.log('');
     if (out.failures && out.failures.length) {
       for (const f of out.failures) console.log('FAIL: ' + f);
     }
-    console.log(`PERF-BENCH ${out.ok ? 'PASS' : 'FAIL'} workloads=${out.workloads.length} fallbackChecks=${out.fallbackEquality.length} budgets=${out.budgets.length}`);
+    console.log(`PERF-BENCH ${out.ok ? 'PASS' : 'FAIL'} workloads=${out.workloads.length} fallbackChecks=${out.fallbackEquality.length} budgets=${out.budgets.length} scales=${out.scales.length}`);
   }
   process.exitCode = out.ok ? 0 : 1;
 }

@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const crypto = require('crypto');
 const readline = require('readline');
 const { spawn, spawnSync } = require('child_process');
@@ -245,9 +246,14 @@ test('MCP-01 server/discover 返回 2026-07-28、serverInfo 与 capabilities', a
   const r = frame.result;
   assert(r && typeof r === 'object', '缺少 result');
   assertEq(r.resultType, 'complete');
-  assertEq(r.protocolVersion, '2026-07-28');
-  assert(r.serverInfo && typeof r.serverInfo.name === 'string' && r.serverInfo.name.length > 0, 'serverInfo.name 缺失');
-  assert(typeof r.serverInfo.version === 'string' && r.serverInfo.version.length > 0, 'serverInfo.version 缺失');
+  // 2026-07-28 DiscoverResult：supportedVersions[] + capabilities + _meta['io.modelcontextprotocol/serverInfo'] + instructions
+  assert(Array.isArray(r.supportedVersions) && r.supportedVersions.length === 1 && r.supportedVersions[0] === '2026-07-28',
+    `supportedVersions 应为 ["2026-07-28"]: ${JSON.stringify(r.supportedVersions)}`);
+  const si = r._meta && r._meta['io.modelcontextprotocol/serverInfo'];
+  assert(si && typeof si.name === 'string' && si.name.length > 0, '_meta serverInfo.name 缺失');
+  assert(typeof si.version === 'string' && si.version.length > 0, '_meta serverInfo.version 缺失');
+  assert(!('protocolVersion' in r) && !('serverInfo' in r), 'DiscoverResult 不得再输出旧的顶层 protocolVersion/serverInfo 字段');
+  assert(typeof r.instructions === 'string' && r.instructions.length > 0, 'instructions 缺失');
   assert(r.capabilities && r.capabilities.tools && typeof r.capabilities.tools === 'object', 'capabilities.tools 缺失');
   assert(r.capabilities.resources && typeof r.capabilities.resources === 'object', 'capabilities.resources 缺失');
   assertEq(r.capabilities.tools.listChanged, false);
@@ -663,29 +669,44 @@ test('MCP-17 非法/未知资源 URI → JSON-RPC -32602（E_MCP_UNKNOWN_RESOURC
 });
 
 test('MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-32601) / 未知方法 / 坏 JSON(-32700)', async () => {
-  // ping
-  let frame = await client.request('ping', {});
+  // ping（带完整 _meta）
+  let frame = await client.request('ping', withMeta({}));
   assertEq(frame.result, {});
-  // 不带 _meta 仍正常响应（无状态容忍）
+  // 2026-07-28 必填元数据：无 _meta → -32602 E_MCP_INVALID_PARAMS（data.missing 列出缺项）
   frame = await client.request('tools/list', {});
-  assertEq(frame.result.tools.length, 9);
-  // R4-9：版本号存在且不符 → -32602 UnsupportedProtocolVersionError（data:{expected,got}）
+  assert(frame.error, '无 _meta 应报 -32602');
+  assertEq(frame.error.code, -32602);
+  assertEq(frame.error.data.code, 'E_MCP_INVALID_PARAMS');
+  assert(Array.isArray(frame.error.data.missing)
+    && frame.error.data.missing.includes('io.modelcontextprotocol/protocolVersion')
+    && frame.error.data.missing.includes('io.modelcontextprotocol/clientCapabilities'), 'missing 应列出两项必填元数据');
+  // 只有版本、缺 clientCapabilities → -32602（只列 clientCapabilities）
+  frame = await client.request('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } });
+  assertEq(frame.error.code, -32602);
+  assertEq(frame.error.data.missing, ['io.modelcontextprotocol/clientCapabilities']);
+  // clientCapabilities 非对象 → -32602 invalid_type
+  frame = await client.request('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': 'nope' } });
+  assertEq(frame.error.code, -32602);
+  assertEq(frame.error.data.reason, 'invalid_type');
+  // 版本不符 → -32022 UnsupportedProtocolVersionError（data:{supported:[...],requested}），先于缺项检查
   frame = await client.request('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2025-11-25' } });
   assert(frame.error, '版本不符应报错');
-  assertEq(frame.error.code, -32602);
-  assert(/UnsupportedProtocolVersionError/.test(frame.error.message), `message 应含 UnsupportedProtocolVersionError: ${frame.error.message}`);
-  assertEq(frame.error.data, { expected: '2026-07-28', got: '2025-11-25' });
-  // 正确版本号仍正常
+  assertEq(frame.error.code, -32022);
+  assert(/Unsupported protocol version/i.test(frame.error.message), `message 应说明不支持的协议版本: ${frame.error.message}`);
+  assertEq(frame.error.data, { supported: ['2026-07-28'], requested: '2025-11-25' });
+  // 正确版本号 + 能力仍正常
   frame = await client.request('tools/list', withMeta({}));
   assertEq(frame.result.tools.length, 9);
-  // initialize 不实现 → -32601
-  frame = await client.request('initialize', withMeta({
-    protocolVersion: '2026-07-28', capabilities: {}, clientInfo: { name: 'legacy-client', version: '0' },
-  }));
+  // initialize 不实现 → -32601，并在错误中列出支持的协议版本（legacy 客户端唯一诊断来源；无 _meta 也返回该诊断）
+  frame = await client.request('initialize', {
+    protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'legacy-client', version: '0' },
+  });
   assert(frame.error, 'initialize 应报错（不实现握手）');
   assertEq(frame.error.code, -32601);
   assertEq(frame.error.data.code, 'E_MCP_UNKNOWN_METHOD');
   assertEq(frame.error.data.method, 'initialize');
+  assertEq(frame.error.data.supported, ['2026-07-28']);
+  assert(/2026-07-28/.test(frame.error.message), 'initialize 错误信息应列出支持版本');
   // 其它未知方法 → -32601
   frame = await client.request('prompts/list', withMeta({}));
   assertEq(frame.error.code, -32601);
@@ -701,7 +722,7 @@ test('MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-326
   client.sendRawLine(JSON.stringify({
     jsonrpc: '2.0', method: 'notifications/initialized', params: withMeta({}),
   }));
-  frame = await client.request('ping', {});
+  frame = await client.request('ping', withMeta({}));
   assertEq(frame.result, {});
 });
 
@@ -1005,15 +1026,15 @@ test('MCP-W02 写模式：缺 elicitation 能力 → E_APPROVAL_REQUIRED(client_
   w.revision = 0;
   const args = { workspaceId: w.wsId, command: 'Up', args: { who: 1, k: 5 }, expectedRevision: 0, requestId: 'req-cap' };
   const f = await callTool(w.c, 'execute_command', args, {}, {});
-  assert(!f.error, `应为工具结果而非协议错误: ${JSON.stringify(f.error)}`);
-  assertEq(f.result.resultType, 'complete');
-  assertEq(f.result.isError, false);
-  const sc = f.result.structuredContent;
-  assertEnvelope(sc, 'execute_command', 'capability');
-  assertEq(sc.ok, false);
-  assertEq(sc.code, 'E_APPROVAL_REQUIRED');
-  assertEq(sc.data, { reason: 'client_capability_missing', tool: 'execute_command' });
-  assertEq(sc.revision, 0);
+  // 2026-07-28：请求所需客户端能力（elicitation）未声明 → JSON-RPC -32021 MissingRequiredClientCapabilityError
+  assert(f.error, `缺 elicitation 能力应返回 JSON-RPC -32021 错误: ${JSON.stringify(f.result)}`);
+  assertEq(f.error.code, -32021);
+  assertEq(f.error.message, 'Server requires the elicitation capability for this request');
+  assert(f.error.data && f.error.data.requiredCapabilities && f.error.data.requiredCapabilities.elicitation,
+    'error.data.requiredCapabilities.elicitation 缺失');
+  assertEq(f.error.data.code, 'E_APPROVAL_REQUIRED');
+  assertEq(f.error.data.reason, 'client_capability_missing');
+  assertEq(f.error.data.tool, 'execute_command');
   const wl = await callTool(w.c, 'chalk_workspace_list', {});
   assertEq(wl.result.structuredContent.data.workspaces[0].revision, 0);
   const logs = readAudit(w.dir);
@@ -1512,7 +1533,10 @@ test('MCP-W09 限额与注入：行长/调用数/结果大小/evalLimit 钳制/�
     assert(f.error, '超长行应报错');
     assertEq(f.error.code, -32600);
     assertEq(f.error.data, { code: 'E_MCP_LIMIT_EXCEEDED', maxLineBytes: 200 });
-    const p = await c.request('ping', {});
+    // 紧凑 _meta（不含可选 clientInfo，整行 < 200 字节行上限）验证超长行之后仍可正常收发
+    const p = await c.request('ping', {
+      _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} },
+    });
     assertEq(p.result, {});
   });
 
@@ -1544,6 +1568,15 @@ test('MCP-W09 限额与注入：行长/调用数/结果大小/evalLimit 钳制/�
     const sc = f.result.structuredContent;
     assertEq(sc.ok, true, JSON.stringify(sc));
     assertEq(sc.data.evalLimit, 1000);
+    // 审计 P0：非正 evalLimit 按 -32602 拒绝（不静默回落默认 200000 / 不传给 Host）
+    for (const badLimit of [0, -5]) {
+      const bad = await callTool(c, 'chalk_open', { systemPaths: ['main.chalk'], evalLimit: badLimit });
+      assert(bad.error, `evalLimit=${badLimit} 应报 -32602`);
+      assertEq(bad.error.code, -32602, `evalLimit=${badLimit} JSON-RPC code`);
+      assertEq(bad.error.data.code, 'E_MCP_INVALID_PARAMS', `evalLimit=${badLimit} data.code`);
+      assertEq(bad.error.data.field, 'evalLimit', `evalLimit=${badLimit} data.field`);
+      assertEq(bad.error.data.reason, 'invalid_range', `evalLimit=${badLimit} data.reason`);
+    }
   });
 
   // 5) source 资源：大模块截断 64KiB（truncated:true），小模块完整
@@ -1652,7 +1685,7 @@ async function runAll() {
     try { if (child.exitCode === null && !child.killed) child.kill(); } catch (e) { /* ignore */ }
     try { if (wctx && wctx.c && wctx.c.child && wctx.c.child.exitCode === null) wctx.c.child.kill(); } catch (e) { /* ignore */ }
     try { client.rl.close(); } catch (e) { /* ignore */ }
-    try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+    removeTmpDir(TMP_ABS);
   }
 
   console.log(`MCP-TESTS total=${passed + failed} passed=${passed} failed=${failed}`);
@@ -1667,6 +1700,6 @@ async function runAll() {
 runAll().catch((e) => {
   console.log(`FAIL - runner: ${e && e.stack ? e.stack : e}`);
   console.log('MCP-TESTS total=0 passed=0 failed=1');
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
   process.exit(1);
 });

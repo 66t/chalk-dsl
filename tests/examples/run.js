@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
@@ -626,7 +627,7 @@ test('R5-2 summary: 四个跨类型示例与三案例模型摘要', () => {
 });
 
 // ---- cleanup & summary ----
-try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+removeTmpDir(TMP_ABS);
 
 console.log(`EXAMPLES-TESTS total=${passed + failed} passed=${passed} failed=${failed}`);
 if (failed > 0) {

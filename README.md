@@ -4,7 +4,9 @@ CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一�
 
 > 当前状态（2026-12-27）：**企划书 v1.2 已完成；R0 自验通过收口；R1 实现并自验通过（审查 A01–A12 返工 + 复审 A13–A16 整改）；R2 实现并自验/一致性测试通过，经首轮审查（A01–A10，不通过）→ 返工 → 复审（A11–A14）→ 整改 → 最终复审通过 → 关闭前独立复核通过（C01/C02 已改），R2 已内部关闭；R3 实现与自验通过并关闭；R4 完成并内部关闭（R4-1…R4-11 全部落盘并通过全量回归：存档硬化/迁移链/重放硬化/revision 并发/Host 只追加扩展/影响与证明/性能索引/静态扫描 0 命中/104 码错误码矩阵 `CONFORMANCE 485/485`/MCP 受控写 33/33/Workbench MVP 37/37/三端一致性 18/18；R4-12 自验 `verify-r4.mjs` 73/73 + 独立审查 `R4-REVIEW.md`（首轮不通过：A01 中 + A02–A04 低）→ 返工 `R4-REWORK.md` → 独立关闭复审 `R4-CLOSURE-REVIEW.md` 通过，见 [R4 报告](docs/phase-reports/R4.md)）；R5 完成并内部关闭（2026-12-27，R5-0…R5-8 全部落盘：三案例完整版 + 跨类型 7 套规则系统、规范 v1.0 冻结（164 条款 + LIM-01…LIM-12 + §22 互查表）、黄金集 10 用例/106 步、`scripts/run-all.js` 14 套件、Workbench 打包/手册/七步手测 26/26 + 8 截图、MCP 接入与真实 stdio 联调、A1–A18 验收与发布说明；R5-8 `verify-r5.mjs` 64/64 + 独立审查 `R5-REVIEW.md`（7 项低）→ 返工 `R5-REWORK.md` → 关闭复审 `R5-CLOSURE-REVIEW.md` 通过，见 [R5 报告](docs/phase-reports/R5.md)；A1–A17 通过、A18 部分通过，v1.0 为候选发布、待项目方签字）**。
 > R3 只覆盖冻结子集（模板/卫生宏/模块、Host API v1、MCP 只读、Workbench 只读外壳）；**不是** v1.0 成品。R4 已在只追加前提下扩至 21 个 Host 方法，并落地 MCP 受控写（默认只读、`--enable-write` 显式开启、逐次 elicitation 确认、HMAC requestState、一次性 nonce、JSONL 审计）；Workbench 写模式（R4-10：`/api/mode` 自描述、`confirm:true` 门、七步旅程 + 25 个 `data-testid`、E2E 37/37）已落盘；三端一致性（R4-11：CLI/Workbench/MCP/Host 四端对比 18 项全绿）已落盘；R4 审查→返工→关闭复审闭环完成。
-> 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)、[R4 报告](docs/phase-reports/R4.md)、[R4 审查](docs/phase-reports/R4-REVIEW.md)、[R4 返工](docs/phase-reports/R4-REWORK.md)、[R4 关闭复审](docs/phase-reports/R4-CLOSURE-REVIEW.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)、[R4](docs/spec/CHALK-R4-SUBSET.md)；**v1.0 总纲规范**：[CHALK-SPEC-v1.0](docs/spec/CHALK-SPEC-v1.0.md)（R5-3 冻结：164 条款 + 勘误 E-01…E-10 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)；R5 报告：[R5 报告](docs/phase-reports/R5.md)、[R5 审查](docs/phase-reports/R5-REVIEW.md)、[R5 返工](docs/phase-reports/R5-REWORK.md)、[R5 关闭复审](docs/phase-reports/R5-CLOSURE-REVIEW.md)。
+> 阶段证据：[R1 报告](docs/phase-reports/R1.md)、[R2 报告](docs/phase-reports/R2.md)、[R3 报告](docs/phase-reports/R3.md)、[R4 报告](docs/phase-reports/R4.md)、[R4 审查](docs/phase-reports/R4-REVIEW.md)、[R4 返工](docs/phase-reports/R4-REWORK.md)、[R4 关闭复审](docs/phase-reports/R4-CLOSURE-REVIEW.md)；冻结子集：[R1](docs/spec/CHALK-R1-SUBSET.md)、[R2](docs/spec/CHALK-R2-SUBSET.md)、[R3](docs/spec/CHALK-R3-SUBSET.md)、[R4](docs/spec/CHALK-R4-SUBSET.md)；**v1.0 总纲规范**：[CHALK-SPEC-v1.0](docs/spec/CHALK-SPEC-v1.0.md)（R5-3 冻结：164 条款 + 勘误 E-01…E-11 + LIM-01…LIM-12 + 逐字示例 + 条款↔测试互查表）；契约：[HOST-API-V1](docs/HOST-API-V1.md)；R3 返工：[R3-REWORK.md](docs/phase-reports/R3-REWORK.md)；R5 报告：[R5 报告](docs/phase-reports/R5.md)、[R5 审查](docs/phase-reports/R5-REVIEW.md)、[R5 返工](docs/phase-reports/R5-REWORK.md)、[R5 关闭复审](docs/phase-reports/R5-CLOSURE-REVIEW.md)。
+> **R5 交付后严查修正（2026-12-27）**：①MCP 2026-07-28 协议一致性修正（`server/discover` 返回 `DiscoverResult`、每请求必填 `_meta` 缺则 `-32602`、版本不符 `-32022`、缺 elicitation 能力 `-32021`、`initialize` `-32601` 并列支持版本）→ 规范勘误 **E-11** + [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md)，`tests/mcp/run.js` 33/33、`tests/conformance/run.js` 507/507；②测试临时目录清理加固（`tests/helpers/tmp-clean.js`：逐条目删除 + 重试 + 失败告警；修正 `tests/run.js` 只删文件不删子目录的清理缺陷；`.gitignore` 兜底）；③`docs/CHALK-BOOK.md` 纳入仓库并接入校验脚本。详细数字见下文「当前基线 / 已核实仓库事实」与 [ACCEPTANCE](docs/ACCEPTANCE.md)。
+> **导师视角审计 P0 整改（2026-12-27）**：①`evalLimit` 入参校验（Host `E_ARG_TYPE` / MCP `-32602` / Runtime 构造器拒绝非法值，不再 `|| 200000` 吞 `0`）；②求值期错误诊断定位透传（`file/line/col/related`，覆盖查询/命令/规则/视图）与 `E_EVAL_LIMIT` 归因（`data.reason/steps/limit/rule/iteration`，message 附规则名与轮次）；③规范勘误 **E-12**（上述实现对齐）与 **E-13**（`SAVE-11`/`WB-08` 迁移后 replay 口径对齐 R4 §3.2 与 `R4-MIG-26`/`G09`），补 `R4-MIG-32` 锁定 `ops: []` 迁移后 verify+replay 通过路径；④规范 §14.1「版本契约与重放语义」（replay 用当前模型、改规则须升 `systemVersion`/`contentPack.version`、`checksum` 为 FNV-1a 非密钥签名）；⑤`LIM-02` 写明默认 200k 步下递归闭包约 66 条边上限（67 边即 `E_EVAL_LIMIT`），`perf-bench` 扩 1 万/10 万行规模档。一致性 **514/514**、R4 **215/215**、`MCP` 33/33、`perf-bench` `scales=4`；整改明细见 [AUDIT-P0.md](docs/phase-reports/AUDIT-P0.md)。
 
 ## 四个交付物
 
@@ -15,7 +17,7 @@ CHALK 是面向游戏规则/玩法的声明式领域语言。目标是用同一�
 
 ## 当前基线（可复跑）
 
-环境：Node.js v24.18.0（零第三方依赖，CommonJS）。
+环境：Node.js v22.23.4 与 v24.18.0 均实测通过（零第三方依赖，CommonJS；不使用 `node:test`，测试为自建 runner）。
 
 ```bash
 # 一条命令全量回归（R5-4）：14 套件/门禁（含三端一致性 18、黄金集 10 用例/106 步、静态扫描、三案例演示）
@@ -28,7 +30,7 @@ node tests/golden/run.js
 # R1 全量回归（当前 56 passed / 0 failed / 0 skipped；R2 不破坏 R1 冻结语义）
 node tests/run.js
 
-# 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 29 + R3 规范示例 14 + Host API v1 契约 119 + 错误码矩阵 212 + 规范 v1.0 校验 22（总 507 passed / 0 failed）
+# 一致性：R2 规范示例 17 + 特性矩阵 94 + 查询 API 契约 36 + R3 规范示例 14 + Host API v1 契约 119 + 错误码矩阵 212 + 规范 v1.0 校验 22（总 514 passed / 0 failed）
 node tests/conformance/run.js
 
 # 规范 v1.0 单独校验（冻结标记 + 条款/互查表完整 + 256 条证据 + 19 个逐字示例块）
@@ -49,6 +51,9 @@ node scripts/scan-no-game-terms.js --self-test
 
 # R2 Workbench 查询组件原型 E2E（20 项，经 Host API）
 node prototypes/workbench-query/e2e.js
+
+# 《CHALK 语言之书》可执行示例校验（抽取第 1 章最小程序与第 15 章「酒馆悬赏」实跑：BOOK-VERIFY pass=22 fail=0）
+node tests/book/verify-book.js
 
 # R1 / R2 / R3 / R4 / R5 自验（形态检查、三案例、一致性、原型边界、规范同步、客户端边界、R4 全量自检、R5 交付与回归）
 node docs/phase-reports/verify-r1.mjs
@@ -75,9 +80,11 @@ node src/cli.js validate --system examples/battle/system.chalk --content example
 node src/cli.js validate --system examples/quest/system.chalk --content examples/quest/content.chalkc
 ```
 
+> 环境提示（2026-12-27 实测）：测试夹具按 Host 路径沙箱要求放在仓库内（`tests/.tmp-*` 等），套件结束即清理（`tests/helpers/tmp-clean.js`）。在带「单次批量删除确认」的代理/沙箱宿主里，一条命令跑完 `--with-verify` 会删除数百个临时文件，可能被宿主拦截导致个别套件清尾失败、`verify-r5` 的「无 `.tmp*` 残留」检查报错——这属宿主限制，请在普通终端运行，或按宿主提示放行批量删除；套件本身全过（见下「已核实仓库事实」）。
+
 已核实的仓库事实（2026-12-27 实测）：
 
-- `src/` 共 20 个文件、10,158 行（物理行数，2026-12-27 实测，R4 后未改动）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 56 项全部通过；`tests/conformance/` 8 个文件共 2,810 行、507 项全部通过（spec 17、matrix 94、api 29、r3-spec-examples 14、host-v1 119、error-codes 212、spec-v1.0 22）；`tests/golden/`（R5-4：`cases.json` 10 个固定用例/106 步 + `expected/` 10 份期望文件 + `run.js`）`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`tests/consistency/run.js` 18 项（R4-11 后：CONS-01…CONS-18，四端一致性）、`tests/examples/run.js` 12 项（R5-2）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 214 项全部通过（R4-12 返工后）；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 3,063 行（2026-12-27 实测）；`node scripts/run-all.js` → `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（R5-4 后，`--with-verify` 19 项：追加 verify-r1..r5）；`node scripts/package-workbench.js` → `PACK PASS` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200`（字节数与 `filesDigest` 随 `README.md`/手册更新变化：按提交态 R5-5 `7aa443a` 53 文件/644,671 字节、R5-6 `1917303` 645,648 字节、R5-7 `94a1362` 646,610 字节，完整性以 `MANIFEST.json` 为准）；`node tests/mcp/run.js` → `MCP-TESTS total=33 passed=33 failed=0`，真实 stdio 子进程联调见 [docs/MCP-SESSION-LOG.md](docs/MCP-SESSION-LOG.md)（R5-6）；`node docs/phase-reports/verify-r4.mjs` → `R4 SELF-CHECK: 73 passed, 0 failed`。
+- `src/` 共 20 个文件、10,193 行（物理行数，2026-12-27 严查后实测；R4 后未改动，R5 严查仅改 `src/mcp/server.js`）：`src/cli.js` + `src/{core,sema,interp,runtime,persist,host,mcp}/`；`tests/run.js` 56 项全部通过；`tests/conformance/` 8 个文件共 2,817 行、514 项全部通过（spec 17、matrix 94、api 36、r3-spec-examples 14、host-v1 119、error-codes 212、spec-v1.0 22）；`tests/golden/`（R5-4：`cases.json` 10 个固定用例/106 步 + `expected/` 10 份期望文件 + `run.js`）`GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`；`tests/r3/run.js` 49 项、`tests/mcp/run.js` 33 项（R4-9 后：只读 23 + 受控写 10）、`tests/workbench/e2e.js` 37 项（R4-10 后：既有 27 + 写模式七步旅程 G01–G10 10 项）、`tests/consistency/run.js` 18 项（R4-11 后：CONS-01…CONS-18，四端一致性）、`tests/examples/run.js` 12 项（R5-2）、`prototypes/workbench-query/e2e.js` 20 项全部通过；`tests/r4/run.js` 215 项全部通过（R4-12 返工后 214 + 审计 P0 `R4-MIG-32`）；`scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`（`--self-test` 16/16）；`workbench/` 4 个文件共 3,063 行（2026-12-27 实测）；`node scripts/run-all.js` → `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（R5-4 后，`--with-verify` 19 项：追加 verify-r1..r5）；`node scripts/package-workbench.js` → `PACK PASS` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200`（字节数与 `filesDigest` 随 `README.md`/手册更新变化：按提交态 R5-5 `7aa443a` 53 文件/644,671 字节、R5-6 `1917303` 645,648 字节、R5-7 `94a1362` 646,610 字节，完整性以 `MANIFEST.json` 为准）；`node tests/mcp/run.js` → `MCP-TESTS total=33 passed=33 failed=0`，真实 stdio 子进程联调见 [docs/MCP-SESSION-LOG.md](docs/MCP-SESSION-LOG.md)（R5-6）；`node docs/phase-reports/verify-r4.mjs` → `R4 SELF-CHECK: 73 passed, 0 failed`。
 - R1 已具备：静态表/存档表分离、内容包装载契约、单表与 `JOIN` 查询（`WHERE`/`ORDER BY`/`LIMIT`）、分层规则（正递归 + 分层否定）、约束、`COMMAND` 一一映射、操作事务/回滚、确定性整数 `RANDOM`、diff/动作日志、存档/校验和/读档/重放、统一 Host API 包络、CLI `--json`。
 - R3 新增：装载期元语言——`TEMPLATE`/`APPLY` 模板（`$param` 完整名字参数、只生成语言构造）、卫生改名 `<Orig>__<Tpl>_<n>`（调用方与被调同名不互相捕获、参数注入名不改名）、`MODULE`/`IMPORT`/`EXPORT` 模块系统（入口级 DAG、单次装载、循环 `E_MODULE_CYCLE`、导出可见性）、展开诊断（生成物 span 固定在 APPLY 调用点、`related` 带展开帧与模板声明、9 个 `E_MODULE_*`/`E_TEMPLATE_*` 码）、深度 ≤16/模板体 ≤200 语句/总顶层声明 ≤2000 上限；Host API v1 冻结（`API_VERSION='1.0'`、15 方法含 `workspace.list`、`analyze.impact`、13 字段信封）；MCP 只读骨架（stdio JSON-RPC 2026-07-28 无状态、9 个只读工具、只读资源、无写工具注册）；Workbench 只读外壳（对象树带模块标注、只读表格分页、查询编辑器与诊断、写方法 403 `E_WB_READONLY`）。
 - R3 明确未实现：写工具/MCP 受控写、Workbench 执行命令/存档管理、存档迁移链、重放硬化、revision 并发控制、`analyze.prove`、`analyze.impact` 在依赖图静态闭包之外的命令/视图/规则明细扩展（R4）、性能基准与索引；MCP 只读工具集不含 `explain`（见 `docs/phase-reports/R3.md` §6 偏差 #6）。
@@ -105,8 +112,10 @@ workbench/                   R4 Workbench MVP（原生前端，无依赖无构�
   server.js                  静态服务 + POST /api/invoke（默认只读 17 方法白名单；--enable-write 追加 4 写方法且须 confirm:true）+ GET /api/mode；仅监听 127.0.0.1
   public/                    index.html / app.js / styles.css
 tests/
+  helpers/tmp-clean.js       测试临时目录清理加固（逐条目删除 + 重试 + 失败告警；各套件收尾统一调用）
+  book/verify-book.js        《CHALK 语言之书》可执行示例校验（第 1 章最小程序 + 第 15 章酒馆悬赏十条命令实跑）
   run.js                     R1 全量回归（56 项）
-  conformance/               一致性入口 run.js + spec-examples / matrix / api + r3-spec-examples / host-v1 / error-codes / spec-v1.0（507 项）
+  conformance/               一致性入口 run.js + spec-examples / matrix / api + r3-spec-examples / host-v1 / error-codes / spec-v1.0（514 项）
   golden/                    R5-4 黄金集：cases.json（10 用例/106 步）+ expected/（10 份固定期望输出）+ run.js（双跑字节一致校验）
   r3/run.js                  R3 语言层单测（49 项）
   mcp/run.js                 MCP 协议/只读 + 受控写测试（33 项）
@@ -130,12 +139,13 @@ docs/
   WORKBENCH-MANUAL.md        R5-5 Workbench 用户手册（启动/打包/模式与安全/界面/七步旅程/排查/已知限制）
   WORKBENCH-HANDTEST.md      R5-5 §6.6 七步手测记录（真实 Chrome 26/26）+ E2E 复跑 + 可复用空白手测模板
   MCP-INTEGRATION.md         R5-6 MCP 接入说明（2026-07-28 无状态协议、环境变量、工具/资源、MRTR 确认与审计、安全限额、客户端配置形态与兼容性限制）
-  MCP-SESSION-LOG.md         R5-6 MCP 联调日志（真实 stdio 只读 17 帧 + 写模式 13 帧 + 审计 9 行；真实第三方客户端未完成的尝试与 LIM-09）
+  MCP-SESSION-LOG.md         R5-6 MCP 联调日志（真实 stdio 只读 17 帧 + 写模式 13 帧 + 审计 9 行；真实第三方客户端未完成的尝试与 LIM-09；§7 为 E-11 修正后的复测逐帧）
+  CHALK-BOOK.md              《CHALK 语言之书》5 部 16 章（教程/设计者手记/动手/常见错误/练习；第 15 章「酒馆悬赏」完整案例，`node tests/book/verify-book.js` 校验）
   ACCEPTANCE.md              R5-7 验收记录（A1–A18 逐条命令+实测输出；A1–A17 通过、A18 部分通过；LIM 对照；未完成项处置）
   RELEASE-NOTES-v1.0.md      R5-7 v1.0 发布说明（候选发布；交付内容/快速开始/发布判定/兼容性/证据索引）
   screenshots/workbench-v1.0/  R5-5 手测截图 8 张（01–08）
   research/                  R0 研究产出（01–13 + fixtures）
-  adr/                       ADR-0001…0018（全部 Accepted；ADR-0016 为 R3 Host API v1 冻结；ADR-0017/0018 为 R4 Host 只追加与 MCP 受控写）
+  adr/                       ADR-0001…0018（Accepted）+ ADR-0019（Proposed：R5 严查 MCP 2026-07-28 协议一致性，勘误 E-11）；ADR-0016 为 R3 Host API v1 冻结；ADR-0017/0018 为 R4 Host 只追加与 MCP 受控写
   phase-reports/             R0–R5 报告、审查与返工记录、verify-r0/1/2/3/4/5 脚本
 scripts/                     run-all.js（一条命令全量回归入口）、package-workbench.js（R5-5 Workbench 打包 + 启动冒烟）、scan-no-game-terms.js（静态扫描：游戏术语/引擎边界/MCP·Workbench 依赖围栏）、demo-three-cases.js（R5-1 三案例演示）
 archive/
@@ -158,11 +168,13 @@ saves/                       CLI 手动保存输出目录（临时冒烟文件�
 10. **[MCP 接入说明](docs/MCP-INTEGRATION.md)**：协议面、工具与资源、`elicitation` 逐次确认与审计、安全限额、客户端配置形态；实测日志见 [MCP-SESSION-LOG.md](docs/MCP-SESSION-LOG.md)。
 11. **[验收记录](docs/ACCEPTANCE.md)** 与 **[v1.0 发布说明](docs/RELEASE-NOTES-v1.0.md)**：A1–A18 逐条实测、已知限制对照、发布判定与未完成项处置。
 12. **[文档索引](docs/README.md)**：区分当前主文档、R0–R5 产出、legacy 基线与需求原文。
+13. **[CHALK 语言之书](docs/CHALK-BOOK.md)**：面向使用者的全书（5 部 16 章）；第 15 章「酒馆悬赏」是可实跑的完整案例（`node tests/book/verify-book.js` → `BOOK-VERIFY pass=22 fail=0`）。
 
 ## 下一步
 
 - R5 已完成并内部关闭（2026-12-27）：R5-0…R5-8 全部落盘（验收记录 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)、发布说明 [docs/RELEASE-NOTES-v1.0.md](docs/RELEASE-NOTES-v1.0.md)；自验 `node docs/phase-reports/verify-r5.mjs` → `R5 SELF-CHECK: 64 passed, 0 failed`、`node scripts/run-all.js --with-verify` → `FULL-REGRESSION PASS suites=19 passed=19 failed=0`，见 [R5 报告](docs/phase-reports/R5.md) §5 R5-8 与 §7）。A1–A17 通过，A18 部分通过（真实第三方 AI 客户端联调未完成，按 LIM-09 / R6 `BL-35` 登记）；A13 未做跨平台换环境复跑（LIM-12）。
-- 待项目方裁决：v1.0 退出/发布签字与外部独立评审（R6 `BL-40`）——二选一：接受 LIM-09 + `BL-35` 带已知限制发布，或延期补真实客户端联调；当前 [docs/RELEASE-NOTES-v1.0.md](docs/RELEASE-NOTES-v1.0.md) 为「候选发布（待项目方签字）」。**R5 内部关闭不等同于 v1.0 无条件完成**。
+- **R5 严查修正（2026-12-27，已完成）**：①MCP 2026-07-28 协议对齐（勘误 E-11 / [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md)，`tests/mcp/run.js` 33/33、`tests/conformance/run.js` 514/514）；②测试临时目录清理加固（`tests/helpers/tmp-clean.js` + 17 处收尾替换 + `tests/run.js cleanup()` 修正 + `.gitignore` 兜底）；③`docs/CHALK-BOOK.md` 入册并新增 `tests/book/verify-book.js`（22/22）；④文档口径纠偏（运行环境 Node 22 LTS+ 实测 v22.23.4 与 v24.18.0，不使用 `node:test`）。**审计 P0 整改后为 514/514、R4 215/215，见 [AUDIT-P0.md](docs/phase-reports/AUDIT-P0.md)。上述 R5 严查修正与审计 P0 整改已一并落盘为提交（2026-12-27）。**
+- 待项目方裁决：v1.0 退出/发布签字与外部独立评审（R6 `BL-40`）——二选一：接受 LIM-09 + `BL-35` 带已知限制发布，或延期补真实客户端联调；当前 [docs/RELEASE-NOTES-v1.0.md](docs/RELEASE-NOTES-v1.0.md) 为「候选发布（待项目方签字）」，另 [ADR-0019](docs/adr/0019-R5-mcp-protocol-conformance-erratum.md) 状态为 Proposed 待确认。**R5 内部关闭不等同于 v1.0 无条件完成**。
 - 后续规划：新需求一律进 [docs/phase-reports/R6.md](docs/phase-reports/R6.md)（v1.1 backlog，18 条），不在 R5 落地。
 
 ## 工作约束（已写死在企划书）

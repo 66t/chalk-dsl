@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
@@ -1003,7 +1004,7 @@ test('R3-E14 A06：IMPORT 路径非字符串字面量 → E_MODULE_IMPORT（phas
 });
 
 // ---- cleanup & summary ----
-try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+removeTmpDir(TMP_ABS);
 
 console.log(`R3-TESTS total=${passed + failed} passed=${passed} failed=${failed}`);
 if (failed > 0) {

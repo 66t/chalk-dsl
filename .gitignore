@@ -16,6 +16,12 @@ node_modules/
 
 # 测试生成物
 tests/shots/*.json
+# 测试临时目录（各套件结束即清理；此处兜底，避免异常中断后污染工作区）
+tests/.tmp-*/
+tests/conformance/.tmp-*/
+tests/r4/.tmp-*/
+tests/book/.tmp-*/
+/.tmp-demo-r5-*/
 
 # MCP 受控写审计日志（运行时生成）
 .chalk-audit/

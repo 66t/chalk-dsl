@@ -23,6 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const crypto = require('crypto');
 const http = require('http');
 const readline = require('readline');
@@ -1209,7 +1210,7 @@ test('CONS-18 CLI save migrate 与 Workbench/Host 一致（dryRun/执行/迁后 
 // ---------------------------------------------------------------------------
 
 function cleanup() {
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
 }
 
 async function main() {

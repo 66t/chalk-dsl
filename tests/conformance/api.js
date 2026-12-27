@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { removeTmpDir } = require('../helpers/tmp-clean');
 const cp = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -21,7 +22,7 @@ const ENVELOPE_KEYS = [
 ];
 
 function cleanupTmp() {
-  try { fs.rmSync(TMP_ABS, { recursive: true, force: true }); } catch (_) { /* ignore */ }
+  removeTmpDir(TMP_ABS);
 }
 
 function runApi() {
@@ -53,9 +54,49 @@ function runApi() {
     check('API-VALIDATE-2', valInf.ok === false && valInf.code === 'E_EVAL_LIMIT' && /300/.test(valInf.message || ''),
       valInf.code + ' ' + valInf.message);
 
+    // 审计 P0：evalLimit 入参校验（Host validate/open 同口径：非正/非整数/字符串 → E_ARG_TYPE phase=load；null 视为缺省）
+    const badLimits = ['abc', 0, -1, 1.5, true];
+    const vBadLimits = badLimits.map(el => host.invoke('workspace.validate', {
+      systemPaths: [sysPath], contentPaths: [contentPath], evalLimit: el,
+    }));
+    const vNullLimit = host.invoke('workspace.validate', {
+      systemPaths: [sysPath], contentPaths: [contentPath], evalLimit: null,
+    });
+    check('API-EVAL-1',
+      vBadLimits.every(r => r.ok === false && r.code === 'E_ARG_TYPE' && r.phase === 'load')
+      && vNullLimit.ok === true && vNullLimit.data && vNullLimit.data.valid === true,
+      JSON.stringify(vBadLimits.map(r => ({ code: r.code, phase: r.phase }))) + ' null=' + vNullLimit.code);
+
+    const oBadLimits = badLimits.map(el => host.invoke('workspace.open', {
+      systemPaths: [sysPath], contentPaths: [contentPath], evalLimit: el,
+    }));
+    const oLimit = host.invoke('workspace.open', {
+      systemPaths: [sysPath], contentPaths: [contentPath], evalLimit: 500,
+    });
+    check('API-EVAL-2',
+      oBadLimits.every(r => r.ok === false && r.code === 'E_ARG_TYPE' && r.phase === 'load')
+      && oLimit.ok === true && oLimit.data && oLimit.data.evalLimit === 500,
+      JSON.stringify(oBadLimits.map(r => ({ code: r.code, phase: r.phase }))) + ' ok=' + JSON.stringify(oLimit.data || oLimit.code));
+    if (oLimit.ok) host.invoke('workspace.close', { workspaceId: oLimit.data.workspaceId });
+
     const op = host.invoke('workspace.open', { systemPaths: [sysPath], contentPaths: [contentPath] });
     check('API-OPEN-1', op.ok === true && op.data.revision === 0, op.code + ' ' + op.message);
     wsId = op.data.workspaceId;
+
+    // 审计 P0：Runtime 构造器同样校验 evalLimit（0 不再被 `||` 吞成默认 200000）
+    {
+      const { Runtime } = require(path.join(ROOT, 'src', 'runtime', 'runtime.js'));
+      const model = host._getWorkspace({ workspaceId: wsId }).model;
+      let threwCode = null;
+      let zeroThrew = false;
+      try { new Runtime(model, { evalLimit: 'abc' }); } catch (e) { threwCode = e && e.code; }
+      try { new Runtime(model, { evalLimit: 0 }); } catch (e) { zeroThrew = e && e.code === 'E_ARG_TYPE'; }
+      const def = new Runtime(model, {});
+      const explicit = new Runtime(model, { evalLimit: 5 });
+      check('API-EVAL-3',
+        threwCode === 'E_ARG_TYPE' && zeroThrew && def.evalLimit === 200000 && explicit.evalLimit === 5,
+        JSON.stringify({ threwCode, zeroThrew, def: def.evalLimit, explicit: explicit.evalLimit }));
+    }
 
     // ---- query.run 成功字段 ----
     const q1 = host.invoke('query.run', {
@@ -166,6 +207,111 @@ function runApi() {
       && v200.ok === true && v200.data.valid === true
       && v201.ok === false && v201.code === 'E_PARSE_UNEXPECTED',
       JSON.stringify({ q200: e5a.ok, q201: e5b.code, r200: v200.ok, r201: v201.code }));
+
+    // 审计 P0：求值期错误保留诊断位置（QRY-15 / ERR-03；此前 Runtime._errorResult → Host._wrapRaw 丢弃 file/line/col/related）
+    const e6 = host.invoke('query.run', { workspaceId: wsId, query: 'SELECT i.id / 0 AS x FROM Item AS i' });
+    check('API-ERR-6',
+      e6.ok === false && e6.code === 'E_EVAL_DIV_ZERO' && e6.phase === 'query'
+      && Array.isArray(e6.diagnostics) && e6.diagnostics[0]
+      && e6.diagnostics[0].code === 'E_EVAL_DIV_ZERO' && e6.diagnostics[0].file === '<query>'
+      && e6.diagnostics[0].line === 1 && Number.isInteger(e6.diagnostics[0].col) && e6.diagnostics[0].col > 0
+      && e6.diagnostics[0].phase === 'query' && Array.isArray(e6.diagnostics[0].related),
+      JSON.stringify({ code: e6.code, phase: e6.phase, diag: e6.diagnostics }));
+
+    // 命中期命令求值错误：导诊指向命令 WHERE 的触发点（系统文件真实行列，phase=command）
+    fs.writeFileSync(path.join(TMP_ABS, 'badcmd.chalk'), `MODULE badcmd
+TABLE Item { KEY(id) id Int, name String, price Int };
+SAVE TABLE Log { KEY(id) id Int, v Int };
+OPERATION Boom(x: Int) { REQUIRES { Item(x, _, _) } WHERE { y = x / 0 } EFFECTS { add Log(x, y) } };
+COMMAND BoomIt(x: Int) -> Boom(x);
+`, 'utf8');
+    fs.writeFileSync(path.join(TMP_ABS, 'badcmd.chalkc'), 'CONTENT PACK "badcmd" VERSION 1;\nItem: (1, "a", 10);\n', 'utf8');
+    const badCmdOpen = host.invoke('workspace.open', {
+      systemPaths: [`${TMP_REL}/badcmd.chalk`], contentPaths: [`${TMP_REL}/badcmd.chalkc`],
+    });
+    const badCmd = badCmdOpen.ok ? host.invoke('command.execute', {
+      workspaceId: badCmdOpen.data.workspaceId, command: 'BoomIt', args: { x: 1 }, expectedRevision: 0, requestId: 'api-badcmd-1',
+    }) : null;
+    const badDiag = badCmd && badCmd.diagnostics && badCmd.diagnostics[0];
+    check('API-ERR-7',
+      badCmdOpen.ok === true && badCmd && badCmd.ok === false && badCmd.code === 'E_EVAL_DIV_ZERO' && badCmd.phase === 'command'
+      && badDiag && badDiag.code === 'E_EVAL_DIV_ZERO' && badDiag.file === `${TMP_REL}/badcmd.chalk`
+      && Number.isInteger(badDiag.line) && badDiag.line > 0 && Number.isInteger(badDiag.col) && badDiag.col > 0
+      && badDiag.phase === 'command' && Array.isArray(badDiag.related),
+      JSON.stringify(badCmd && { code: badCmd.code, phase: badCmd.phase, diag: badDiag }));
+    if (badCmdOpen.ok) host.invoke('workspace.close', { workspaceId: badCmdOpen.data.workspaceId });
+
+    // 审计 P0：E_EVAL_LIMIT 归因（query/command 期超步数：data.reason/steps/limit + 诊断位置 + phase）
+    fs.writeFileSync(path.join(TMP_ABS, 'lim.chalk'), `MODULE limapi
+TABLE A { KEY(id) id Int, v Int };
+SAVE TABLE T { KEY(id) id Int, n Int };
+OPERATION Bump(k: Int) { REQUIRES { A(y, z) } EFFECTS { add T(y, k) } };
+COMMAND BumpUp(k: Int) -> Bump(k);
+`, 'utf8');
+    fs.writeFileSync(path.join(TMP_ABS, 'lim.chalkc'), 'CONTENT PACK "limapi" VERSION 1;\nA: (1, 1), (2, 2), (3, 3), (4, 4), (5, 5);\n', 'utf8');
+    const limOpen = host.invoke('workspace.open', {
+      systemPaths: [`${TMP_REL}/lim.chalk`], contentPaths: [`${TMP_REL}/lim.chalkc`], evalLimit: 3,
+    });
+    const limWs = limOpen.ok ? limOpen.data.workspaceId : null;
+    const qLim = limWs ? host.invoke('query.run', {
+      workspaceId: limWs, query: 'SELECT a.id AS id, b.id AS b FROM A AS a JOIN A AS b ON a.v = b.v ORDER BY a.id ASC',
+    }) : null;
+    const cLim = limWs ? host.invoke('command.dryRun', { workspaceId: limWs, command: 'BumpUp', args: { k: 9 } }) : null;
+    const cLimExe = limWs ? host.invoke('command.execute', {
+      workspaceId: limWs, command: 'BumpUp', args: { k: 9 }, expectedRevision: 0, requestId: 'api-lim-1',
+    }) : null;
+    const limDataOk = (env) => env && env.ok === false && env.code === 'E_EVAL_LIMIT' && env.data
+      && env.data.reason === 'eval-steps' && env.data.limit === 3 && Number.isInteger(env.data.steps) && env.data.steps > 3;
+    const limDiagOk = (env, file, phase) => Array.isArray(env.diagnostics) && env.diagnostics[0]
+      && env.diagnostics[0].code === 'E_EVAL_LIMIT' && env.diagnostics[0].file === file
+      && Number.isInteger(env.diagnostics[0].line) && env.diagnostics[0].line > 0
+      && Number.isInteger(env.diagnostics[0].col) && env.diagnostics[0].col > 0
+      && env.diagnostics[0].phase === phase;
+    check('API-LIMIT-1',
+      limOpen.ok === true && limOpen.data.evalLimit === 3
+      && qLim && qLim.phase === 'query' && limDataOk(qLim) && limDiagOk(qLim, '<query>', 'query')
+      && cLim && cLim.phase === 'command' && limDataOk(cLim) && limDiagOk(cLim, `${TMP_REL}/lim.chalk`, 'command')
+      && cLimExe && cLimExe.phase === 'command' && limDataOk(cLimExe) && limDiagOk(cLimExe, `${TMP_REL}/lim.chalk`, 'command')
+      && cLimExe.revision === 0,
+      JSON.stringify({
+        open: limOpen.code, q: qLim && { code: qLim.code, data: qLim.data, diag: qLim.diagnostics },
+        dry: cLim && { code: cLim.code, data: cLim.data, diag: cLim.diagnostics },
+        exe: cLimExe && { code: cLimExe.code, data: cLimExe.data, diag: cLimExe.diagnostics, rev: cLimExe.revision },
+      }));
+    if (limWs) host.invoke('workspace.close', { workspaceId: limWs });
+
+    // 审计 P0：E_EVAL_LIMIT 规则不动点归因（规则名 + 迭代轮次 + 规则体目标定位；open 与 validate 同口径）
+    fs.writeFileSync(path.join(TMP_ABS, 'limrule.chalk'), `MODULE limrule
+TABLE Edge { KEY(a, b) a Int, b Int };
+SAVE TABLE T { KEY(id) id Int, n Int };
+RULE Reach(a, b) { Edge(a, b) }
+RULE Reach(a, c) { Reach(a, b), Edge(b, c) }
+`, 'utf8');
+    fs.writeFileSync(path.join(TMP_ABS, 'limrule.chalkc'), 'CONTENT PACK "limrule" VERSION 1;\nEdge: (1, 2), (2, 3), (3, 4), (4, 5), (5, 6);\n', 'utf8');
+    const ruleOpen = host.invoke('workspace.open', {
+      systemPaths: [`${TMP_REL}/limrule.chalk`], contentPaths: [`${TMP_REL}/limrule.chalkc`], evalLimit: 20,
+    });
+    const ruleVal = host.invoke('workspace.validate', {
+      systemPaths: [`${TMP_REL}/limrule.chalk`], contentPaths: [`${TMP_REL}/limrule.chalkc`], evalLimit: 20,
+    });
+    const rDiagOk = (env) => Array.isArray(env.diagnostics) && env.diagnostics[0]
+      && env.diagnostics[0].code === 'E_EVAL_LIMIT' && env.diagnostics[0].file === `${TMP_REL}/limrule.chalk`
+      && Number.isInteger(env.diagnostics[0].line) && env.diagnostics[0].line > 0
+      && Number.isInteger(env.diagnostics[0].col) && env.diagnostics[0].col > 0 && env.diagnostics[0].phase === 'load';
+    check('API-LIMIT-2',
+      ruleOpen.ok === false && ruleOpen.code === 'E_EVAL_LIMIT' && ruleOpen.phase === 'load'
+      && /规则 Reach，第 \d+ 轮迭代/.test(ruleOpen.message || '')
+      && ruleOpen.data && ruleOpen.data.reason === 'eval-steps' && ruleOpen.data.rule === 'Reach'
+      && JSON.stringify(ruleOpen.data.rules) === JSON.stringify(['Reach'])
+      && Number.isInteger(ruleOpen.data.iteration) && ruleOpen.data.iteration >= 1
+      && ruleOpen.data.limit === 20 && ruleOpen.data.steps > 20 && rDiagOk(ruleOpen)
+      && ruleVal.ok === false && ruleVal.code === 'E_EVAL_LIMIT' && ruleVal.phase === 'load'
+      && /规则 Reach，第 \d+ 轮迭代/.test(ruleVal.message || '') && rDiagOk(ruleVal)
+      && ruleVal.data && ruleVal.data.valid === false,
+      JSON.stringify({
+        open: { code: ruleOpen.code, msg: ruleOpen.message, data: ruleOpen.data, diag: ruleOpen.diagnostics },
+        val: { code: ruleVal.code, msg: ruleVal.message, data: ruleVal.data, diag: ruleVal.diagnostics },
+      }));
 
     // ---- 纯度：查询内 RANDOM 拒绝 ----
     const r1 = host.invoke('query.run', { workspaceId: wsId, query: 'SELECT RANDOM(1, 6) AS r FROM Item AS i' });

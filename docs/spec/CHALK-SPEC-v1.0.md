@@ -56,6 +56,9 @@ FROZEN: 2026-12-27
 | E-08 | R4 §12 | 列出过 `E_EXPAND_*` 错误族名 | 不存在该族：模板展开错误码为 `E_TEMPLATE_*`（`E_TEMPLATE_ARG/ARITY/CYCLE/DEPTH/LIMIT/UNDEFINED`），装载为 `E_MODULE_*`；错误码全集以 `R4-ERROR-CODES.md` 与 `tests/conformance/error-codes.js`（104 码）为准 |
 | E-09 | R3 §3.2 | 模块可见性像"严格命名空间" | 为 R3 冻结的简化口径：模板全局唯一、导出模板对整个装载图可见（传递合并）；顶层普通声明不跨模块可见 |
 | E-10 | R2 §2.1 | 聚合函数名是否关键字的表述易混 | `COUNT/SUM/MIN/MAX/PRODUCT` **不是关键字**，仅在聚合位置按 `IDENT "("` 识别；其他位置按未知函数报 `E_SEM_UNDEFINED` |
+| E-11 | R4 §7 / MCP-01、MCP-07、MCP-12 | 原条款把缺省 `_meta` 写作“按 2026-07-28 兼容”、版本不符写 `-32602`、缺 elicitation 写 `E_APPROVAL_REQUIRED` 信封、`server/discover` 返回 `protocolVersion/serverInfo` 顶层字段 | 按官方 **MCP 2026-07-28** 规范纠正（ADR-0019）：①`server/discover` 返回 `resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`；②每请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象），缺任一 `-32602`（`data.code:"E_MCP_INVALID_PARAMS"`、`data.missing[]`）；③版本不符 `-32022`（`data:{supported,requested}`）；④客户端未声明 elicitation 能力的写调用 `-32021`（`data.requiredCapabilities`）；⑤`initialize` `-32601` 且 `data.supported:["2026-07-28"]` |
+| E-12 | QRY-14 / QRY-15 / ERR-03 / HOST-05 / MCP-10 | 实现曾把 `evalLimit` 非正/非整数静默回落或透传（`"abc"` 被接受、`0` 被 `\|\|` 吞成 200000）；求值期错误经 `Runtime._errorResult` → `Host._wrapRaw` 丢失 `file/line/col/related`（`E_EVAL_DIV_ZERO` 等诊断位置为 null）；`E_EVAL_LIMIT` 无规则名/迭代数归因 | 以实现对齐既有条款：①`evalLimit` 缺省/`null` 为 200000，显式值必须是正安全整数（`Number.isSafeInteger(v) && v>=1`），否则 Host `workspace.validate`/`workspace.open` 报 `E_ARG_TYPE`（`phase:'load'`、`data.parameter:'evalLimit'`），MCP 读工具按 `-32602`（`E_MCP_INVALID_PARAMS`、`data.field:'evalLimit'`、`data.reason:'invalid_range'`）拒绝，Runtime 构造器同口径拒绝；②求值期错误（查询/命令 `WHERE`/规则/视图）诊断保留触发点 `file/line/col/related` 与 `phase`；③`E_EVAL_LIMIT` 的 `data` 附归因：`reason` ∈ `eval-steps`/`rule-fixpoint-iterations`/`view-recursion-iterations`/`query-rows`/`nesting-depth`，并附 `steps`/`limit`（或 `rules`/`rule`/`iteration`，或 `views`/`view`，或 `rows`）；步数超限 `message` 附当前规则/视图名与迭代轮次；`workspace.validate` 的 `data` 仍为 `{valid:false,diagnostics,summary:null}`，归因见 `message` 与诊断 |
+| E-13 | SAVE-11 / WB-08 | 原文“迁移完成后的存档可 `save.verify`、`save.replay` 通过”与 R4 子集 §3.2 / 测试（R4-MIG-26、Workbench G09）不一致 | 以 R4 子集 §3.2“历史日志不重写”为准：迁移完成后 `save.verify` 通过（契约与不变量成立）；`save.replay` 以当前模型重放原 `actionLog`——表数据/当前模型与日志一致（如 `ops: []` 的元数据迁移，R4-MIG-32）时通过，表结构或存档表数据被迁移改变时如实报 `E_SAVE_REPLAY_MISMATCH`（如 R4-MIG-26、G09），不是迁移缺陷 |
 
 ---
 
@@ -244,8 +247,16 @@ FROZEN: 2026-12-27
 - **SAVE-08** 重放比较项：每步结果码（`committed`/`unavailable`/错误码）、`revision`、`rngDraws`、RNG 状态、存档表全量行、`diff`，以及终点状态；首个不一致立即停止并报 `E_SAVE_REPLAY_MISMATCH`（含步骤号），成功返回 `{verified:true, steps, tables, rng, revision, actionLog, factsPerStep}`。
 - **SAVE-09** 存档 `schemaVersion` 与当前 Host `schemaVersion` 不符 → `E_MIGRATION_REQUIRED`（见勘误 E-03；`options.migrationRequiredCode` 不存在）。
 - **SAVE-10** 迁移规格文件 `migrations/chalk-migrations.json`（`format: 'chalk-migrations'`, `version: 1`，`migrations[]` 含 `from/to/ops`，可选 `schemas`）；操作仅 `renameTable/renameColumn/addColumn/dropColumn/mapValues/setValue`；错误族 `E_MIGRATION_FORMAT/NO_PATH/OP/VERSION/REQUIRED`；无路径 → `E_MIGRATION_NO_PATH`。
-- **SAVE-11** `save.migrate` 支持 `dryRun`（无副作用预览步骤/目标版本）；执行时原子写（临时文件 + 改名），失败原档不变（每步诊断）且**不改写 actionLog**；迁移完成后的存档可 `save.verify`、`save.replay` 通过。
+- **SAVE-11** `save.migrate` 支持 `dryRun`（无副作用预览步骤/目标版本）；执行时原子写（临时文件 + 改名），失败原档不变（每步诊断）且**不改写 actionLog**；迁移完成后的存档可 `save.verify` 通过；`save.replay` 以当前模型重放原 `actionLog`，一致时通过、不一致时如实报 `E_SAVE_REPLAY_MISMATCH`（见勘误 E-13）。
 - **SAVE-12** 存档只读操作族：`save.list`（列表）、`save.inspect`（概览）、`save.verify`（校验结论与诊断）均无副作用；只读模式下可用。
+
+### 14.1 版本契约与重放语义（v1.0 澄清）
+
+- 存档只记录身份字段 `systemVersion`、`contentPack{name,version}`、`languageVersion` 与 `schemaVersion`，不携带规则正文、静态表行或内容摘要（`modelDigest` 列入 v1.1 backlog）；`checksum` 为 FNV-1a，只用于发现意外损坏/字段篡改，不是密钥签名。
+- `save.replay` 使用**当前工作区模型**（当前规则、当前静态表与内容包初始行）加存档内 `rng.seed/state` 与 `actionLog` 重建并重放；`save.verify`/`save.load` 只比对上述身份字段与存档表契约（SAVE-02/SAVE-04）。
+- 因此修改规则、静态表或内容包初始行时必须提升 `systemVersion`（规则/系统语义变化）或 `contentPack.version`（内容变化）；未提升时不会在契约阶段被拦截，差异会在后续查询结果或 `save.replay` 的 `E_SAVE_REPLAY_MISMATCH` 中暴露。
+- 迁移不改写 `actionLog`（R4 子集 §3.2）；改变表结构/存档表数据的迁移后 `save.replay` 如实报 `E_SAVE_REPLAY_MISMATCH`，仅不改变重放所依赖表数据的迁移可通过（勘误 E-13）。
+- `evalLimit` 入参：缺省/`null` → 200000；显式值须为正安全整数（否则 Host `E_ARG_TYPE`/`phase:'load'`，MCP 读工具 `-32602 E_MCP_INVALID_PARAMS`）；求值期诊断定位与 `E_EVAL_LIMIT` 归因见勘误 E-12。
 
 ---
 
@@ -276,18 +287,18 @@ FROZEN: 2026-12-27
 
 ## 17. MCP 服务端
 
-- **MCP-01** 协议版本 `2026-07-28`；`server/discover`（含 `initialize` 握手到 `server/discover` 的发现流程）返回 `serverInfo` 与 `capabilities`；`params._meta['io.modelcontextprotocol/protocolVersion']` 不符报 JSON-RPC `-32602`（`UnsupportedProtocolVersionError`）；缺省按 `2026-07-28` 兼容。
+- **MCP-01** 协议版本 `2026-07-28`（无状态，见勘误 E-11）：`server/discover` 返回 `DiscoverResult`——`resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`（`{name:"chalk-mcp", version:"1.0.0"}`）与 `instructions`；每个请求（`server/discover`/`tools/list`/`tools/call`/`resources/*`/`ping`）的 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象，可为 `{}`；`clientInfo` 可选），缺任一报 JSON-RPC `-32602`（`data.code:"E_MCP_INVALID_PARAMS"`、`data.missing[]`；`clientCapabilities` 非对象则 `data.reason:"invalid_type"`）；`protocolVersion` 不等于 `2026-07-28` 报 `-32022`（`UnsupportedProtocolVersionError`，`data:{supported:["2026-07-28"], requested}`）。
 - **MCP-02** 默认只读：`tools/list` 恰为 9 个只读工具（`chalk_open`、`chalk_query`、`chalk_list_objects`、`chalk_describe_object`、`chalk_read_table`、`chalk_validate`、`chalk_dry_run`、`chalk_impact`、`chalk_workspace_list`），不含任何写/会话/shell/fs/网络工具；未知工具名 → `-32602 E_MCP_UNKNOWN_TOOL`。
 - **MCP-03** 只读工具全部经 Host API（打开/查询/列举/描述/读表/校验/dryRun/影响/工作区列表），返回 `structuredContent = {…Host 信封, tool}` 且 `content[0].text = JSON.stringify(structuredContent)`；业务错误为正常 tool result（`isError:false`，`ok:false`，带码）。
 - **MCP-04** 只读性：只读工具调用不改变 revision、不改夹具文件、不在工作区写产物。
 - **MCP-05** 资源：`resources/list` 暴露 summary/objects/object/source；`resources/read` 返回标准 `contents`；source 资源经 `workspace.source`（单条上限 64KiB，超限截断并标注 `truncated:true`）；未知资源 `E_MCP_UNKNOWN_RESOURCE` / 找不到 `E_MCP_RESOURCE_NOT_FOUND`。
 - **MCP-06** 写模式开启（`--enable-write` 或 `CHALK_MCP_ENABLE_WRITE=1`，任一为真）后 `tools/list` 追加 4 个写工具（共 13）：`execute_command`、`save_snapshot`、`load_save`、`migrate_save`；输入 schema 严格（`additionalProperties:false`、必填、类型校验），违规 `-32602 E_MCP_INVALID_PARAMS`。
-- **MCP-07** 写工具每次调用须走 MRTR + elicitation 逐次确认：首次调用返回 `resultType:'input_required'` 的 `elicitation/create`（`decision: accept|decline`）与 `requestState`，服务端不执行；业务上已失败（stale/不存在/不可用/无迁移路径/存档非法）则直接返回 Host 信封且不弹确认；客户端未声明 elicitation 能力 → `E_APPROVAL_REQUIRED`（`reason:'client_capability_missing'`）；`decline`/响应缺失/不匹配/篡改/过期/nonce 重放 → `E_APPROVAL_REQUIRED`（对应 `reason`）且不执行，`declined` 消费 nonce。
+- **MCP-07** 写工具每次调用须走 MRTR + elicitation 逐次确认：首次调用返回 `resultType:'input_required'` 的 `elicitation/create`（`decision: accept|decline`）与 `requestState`，服务端不执行；业务上已失败（stale/不存在/不可用/无迁移路径/存档非法）则直接返回 Host 信封且不弹确认；客户端未声明 elicitation 能力 → JSON-RPC `-32021`（`MissingRequiredClientCapabilityError`，`data.requiredCapabilities.elicitation = {form:{}}`，并附 `data.code:'E_APPROVAL_REQUIRED'`、`data.reason:'client_capability_missing'`、`data.tool`；不发放 `requestState`、审计 `approval_rejected`）；`decline`/响应缺失/不匹配/篡改/过期/nonce 重放 → `E_APPROVAL_REQUIRED`（对应 `reason`）且不执行，`declined` 消费 nonce。
 - **MCP-08** `requestState = "v1." + b64url(canonicalJson(payload)) + "." + b64url(HMAC-SHA256(secret, signingInput))`，`payload` 含 `tool/argsDigest/workspaceId/expectedRevision/requestId/nonce/exp`；HMAC 比较用常量时间；nonce 一次性，TTL 默认 120000ms（`CHALK_MCP_APPROVAL_TTL_MS`）；确认通过后带 `approvalId` 调用 Host 并一次性消费 nonce。
 - **MCP-09** 审计：仅写模式写审计；`CHALK_MCP_AUDIT` 指定路径（相对工作区根，默认 `.chalk-audit/mcp-audit.jsonl`，越界启动失败）；JSONL 每行 15 字段；覆盖 `approval_requested/approval_rejected/declined/executed/denied`；不记录整份存档与 args 明文；审计写失败 → `E_MCP_AUDIT_FAILED` 拒绝写（不静默降级）。
 - **MCP-10** 限额：单行请求 ≤ 1 MiB（`CHALK_MCP_MAX_LINE`，超限 `-32600 E_MCP_LIMIT_EXCEEDED`）、每会话 `tools/call` ≤ 500（`CHALK_MCP_MAX_CALLS`，超限 `-32000 E_MCP_LIMIT_EXCEEDED`）、结果序列化 ≤ 1 MiB（`CHALK_MCP_MAX_RESULT_BYTES`，超限 `-32000 E_MCP_RESULT_TOO_LARGE`）、`chalk_open` 的 `evalLimit` 钳制到 `CHALK_MCP_MAX_EVAL_LIMIT`（默认 200000）。
 - **MCP-11** 不可信内容防护：工作区/存档来源的工具结果与资源外层 `structuredContent` 追加 `contentTrust:'untrusted-data'`；命中疑似注入模式（忽略大小写）追加 `warnings:[{code:'E_MCP_UNTRUSTED_CONTENT', message, pattern}]`；工具语义不因文本内指令改变。
-- **MCP-12** 协议健壮性与进程行为：未知方法 `-32601`、坏 JSON `-32700`、非法请求 `-32600 E_MCP_INVALID_REQUEST`、`initialize` 不支持（`-32601`）；stdout 只输出合法 JSON-RPC 帧（逐行可解析、id 保留、无多余日志）；stdin EOF 退出码 0；非法 `CHALK_ROOT` 非 0 退出且 stdout 无输出。
+- **MCP-12** 协议健壮性与进程行为：未知方法 `-32601`（`data.code:"E_MCP_UNKNOWN_METHOD"`）、坏 JSON `-32700`、非法请求 `-32600 E_MCP_INVALID_REQUEST`、`initialize` 不支持（`-32601`，`data.supported:["2026-07-28"]`，message 列出支持版本）；缺少/非法必填 `_meta` 为 `-32602`（见 MCP-01），未知/未注册工具为 `-32602 E_MCP_UNKNOWN_TOOL`；stdout 只输出合法 JSON-RPC 帧（逐行可解析、id 保留、无多余日志）；stdin EOF 退出码 0；非法 `CHALK_ROOT` 非 0 退出且 stdout 无输出。
 - **MCP-13** 写工具执行语义与 Host 一致：`execute_command` 原子生效（revision+1、diff/rngDraws 返回、同 requestId 幂等）；`save_snapshot` 写档（覆盖须在摘要中提示）；`load_save` 替换实例；`migrate_save` 支持 `dryRun` 无副作用预览与确认后原子迁移（`schemaVersion` 推进）。
 
 ---
@@ -301,7 +312,7 @@ FROZEN: 2026-12-27
 - **WB-05** 网络与请求约束：仅监听 `127.0.0.1`；同源校验（跨源 403，无 CORS 通配头）；`Content-Type: application/json`；请求体 ≤ 1 MiB（超大 413）；非法 JSON/缺 method/类型错 400；非法参数或不存在根目录时 CLI 非 0 退出。
 - **WB-06** 前端静态资产安全：无外链、无 `innerHTML`、无 `eval`；写方法仅经统一 `invokeWrite`（带 `confirm:true`）路径；静态文件路径白名单，拒绝目录列举与越界路径。
 - **WB-07** Workbench 不写盘：只读 Journey 后夹具目录哈希不变、无日志/存档/缓存产物；服务端不直接读写数据文件，全程经 Host API，不引用 `src/core|sema|interp|persist`。
-- **WB-08** 存档面板与迁移：写模式下 `save.save → save.list/inspect/verify/replay` 全程一致；`save.load` 确认门与实例替换；`save.migrate` 先 dryRun 预览，失败原档不变，成功后迁后 verify/replay 通过。
+- **WB-08** 存档面板与迁移：写模式下 `save.save → save.list/inspect/verify/replay` 全程一致；`save.load` 确认门与实例替换；`save.migrate` 先 dryRun 预览，失败原档不变，成功后迁后 verify 通过；replay 与不重写的 actionLog 一致时通过、不一致时如实报 `E_SAVE_REPLAY_MISMATCH`（见勘误 E-13）。
 - **WB-09** 契约版本透传：CLI `--schema-version <n>`（≥1 安全整数，非法值非 0 退出）经 `createWorkbenchServer({schemaVersion})` 透传 Host（缺省 1），与 MCP `CHALK_SCHEMA_VERSION` 同口径。
 - **WB-10** 页面自描述：`GET /` 返回含只读/只写徽标（`mode-badge`）与 25 个 `data-testid` 的页面；前端依据 `/api/mode` 渲染并决定写入口可用性。
 
@@ -700,7 +711,7 @@ open
 | 编号 | 领域 | 限制 |
 |---|---|---|
 | LIM-01 | 查询 | 无 NULL、外连接、窗口函数、`UNION ALL`、`INTERSECT/EXCEPT`、`AVG`、`LIKE/BETWEEN/IS`、参数化查询、序号 `ORDER BY 1`（R2 围栏） |
-| LIM-02 | 查询 | 单次查询结果行上限 100000、求值步数预算 `evalLimit` 默认 200000、嵌套深度 200；超限确定性报 `E_EVAL_LIMIT` |
+| LIM-02 | 查询 | 单次查询结果行上限 100000、求值步数预算 `evalLimit` 默认 200000、嵌套深度 200；超限确定性报 `E_EVAL_LIMIT`。求值按朴素不动点/逐行扫描计数：默认预算下链式传递闭包约 66 条边（≤66 通过、67 即 `E_EVAL_LIMIT`），10 万行单表扫描/`COUNT(*)` 亦超默认预算；大闭包或大数据量需提高 `evalLimit` 或拆分输入（`perf-bench` 1 万/10 万规模档实测见 `tests/perf-bench.js`） |
 | LIM-03 | 类型 | `TYPE` 仅登记类型名，无可实例化结构值；无浮点/布尔以外的复合标量 |
 | LIM-04 | 模板 | 结构化替换而非文本宏；实参不能拼接语法碎片；模板体语句 ≤ 200、展开深度 ≤ 16、生成声明 ≤ 2000 |
 | LIM-05 | 模块 | 导出模板对全装载图可见（R3 简化口径 E-09），无命名空间隔离；顶层普通声明不跨模块可见 |

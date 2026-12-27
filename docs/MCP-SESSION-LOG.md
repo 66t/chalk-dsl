@@ -2,7 +2,8 @@
 
 > 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v1.0.md` LIM-09。
 > 接入说明：[MCP-INTEGRATION.md](MCP-INTEGRATION.md)。
-> 本文件 §1–§4 为 **2026-12-27 真实 stdio 子进程会话**的实测记录（非手写示意）；§5 如实记录真实第三方 AI 客户端的尝试结果与边界。
+> 本文件 §1–§4 为 **2026-12-27 真实 stdio 子进程会话**的实测记录（非手写示意）；§5 如实记录真实第三方 AI 客户端的尝试结果与边界；§7 为同日 R5 严查后按官方 2026-07-28 规范（勘误 E-11 / ADR-0019）复测的差异记录。
+> **历史记录说明**：§2–§3 的逐帧文本保留 R5 交付当时的原始响应（当时把版本不符记作 `-32602`、`initialize` 未列支持版本、缺 elicitation 能力为 `E_APPROVAL_REQUIRED` 信封）。E-11 之后这些场景的响应已变化，以 §7 为准。
 
 ## 1. 概览
 
@@ -180,3 +181,27 @@ node tests/mcp/run.js     # 期望 MCP-TESTS total=33 passed=33 failed=0
 ```
 
 > 本轮一次性驱动脚本 `tests/.tmp-mcp-session.js` 与临时夹具 `tests/.tmp-mcp-r5-<pid>/` 已按仓库清理规则删除，不随仓库发布；日志中的请求/响应帧、审计行与文件状态为删除前实测留存。
+
+## 7. R5 严查后的协议复测（2026-12-27，勘误 E-11 / ADR-0019）
+
+> §2–§3 保留 R5 交付时的原始逐帧记录（历史证据，不重写）；本节记录按官方 **MCP 2026-07-28** 规范修正后的实际响应。夹具与 §2/§3 相同（`examples/buy-item` 副本作 `CHALK_ROOT`），真实 stdio 子进程逐行收发。
+
+| # | 请求要点 | E-11 之后实测响应（节选，字段逐字） |
+|---|---|---|
+| 1 | `server/discover`，`_meta` 带 `protocolVersion=2026-07-28` + `clientCapabilities:{}` | `result`：`{"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"chalk-mcp","version":"1.0.0"}},"instructions":"CHALK declarative game-rule service: …"}`（不再有顶层 `protocolVersion`/`serverInfo`） |
+| 2 | `ping` 无 `_meta` | `error`：`{"code":-32602,"message":"Invalid params: 缺少必填协议元数据 _meta[io.modelcontextprotocol/protocolVersion, io.modelcontextprotocol/clientCapabilities]","data":{"code":"E_MCP_INVALID_PARAMS","missing":["io.modelcontextprotocol/protocolVersion","io.modelcontextprotocol/clientCapabilities"]}}` |
+| 3 | `server/discover`，`protocolVersion=2025-11-25` | `error`：`{"code":-32022,"message":"Unsupported protocol version: 2025-11-25 (supported: 2026-07-28)","data":{"supported":["2026-07-28"],"requested":"2025-11-25"}}` |
+| 4 | `initialize`（旧握手，带 `protocolVersion=2025-11-25`） | `error`：`{"code":-32601,"message":"Method not found: initialize. This server implements only the stateless MCP 2026-07-28 protocol (supported versions: 2026-07-28); the legacy initialize handshake is not implemented.","data":{"code":"E_MCP_UNKNOWN_METHOD","method":"initialize","supported":["2026-07-28"]}}` |
+| 5 | `tools/list`，`_meta` 只带 `protocolVersion` 缺 `clientCapabilities` | `error`：`{"code":-32602,"message":"Invalid params: 缺少必填协议元数据 _meta[io.modelcontextprotocol/clientCapabilities]","data":{"code":"E_MCP_INVALID_PARAMS","missing":["io.modelcontextprotocol/clientCapabilities"]}}` |
+| 6 | `tools/list`，`_meta` 带两项（`clientCapabilities:{}`） | `result`：`{"resultType":"complete","tools":[9 个只读工具…],"nextCursor":null}` |
+| 7 | `--enable-write`：`chalk_open` 成功（`ws_1`、revision 0）后 `execute_command`，`clientCapabilities:{}`（未声明 elicitation） | `error`：`{"code":-32021,"message":"Server requires the elicitation capability for this request","data":{"requiredCapabilities":{"elicitation":{"form":{}}},"code":"E_APPROVAL_REQUIRED","reason":"client_capability_missing","tool":"execute_command"}}`；未发放 `requestState`、未执行、审计 `approval_rejected`（与 `tests/mcp/run.js :: MCP-W02` 断言一致） |
+| 8 | 同 #7，`clientCapabilities` 声明 `{"elicitation":{"form":{}}}` | 正常 `result`：`{"resultType":"input_required","inputRequests":[…],"requestState":"v1.…"}`（首调确认流程不变，见 §3） |
+
+复跑命令：
+
+```bash
+node tests/mcp/run.js          # MCP-TESTS total=33 passed=33 failed=0
+node tests/conformance/run.js  # CONFORMANCE total=507 passed=507 failed=0（含 104 码注册表与 MCP 负例）
+```
+
+注意（环境相关）：`CHALK_ROOT` 需传 Windows 路径（Git Bash 下用 `cygpath -w` 或 `pwd -W`），否则 Node 会把 `/e/…` 解析成 `E:/e/…` 报 `fatal: CHALK_ROOT 不可用`。手工联调帧模板已同步更新到 [MCP-INTEGRATION.md](MCP-INTEGRATION.md) §9（每条命令都带完整 `_meta`）。
