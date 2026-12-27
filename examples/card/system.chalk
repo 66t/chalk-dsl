@@ -1,39 +1,85 @@
-GAME CardDuel.
+# R5-2 跨类型回归：卡牌对决（手牌 / 费用 / 出牌结算 / 回合回费）
+# 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §4（六类适配性：卡牌）
+# 说明：原 v0 语法示例（GAME/TYPE/PHASE/ACTION/FACT）在 R5-2 整体改写为冻结后的 CHALK 语法；
+#       与三案例使用同一解释器，不引入任何卡牌专用内置概念（状态与相态由表数据与规则表达，ADR-0015）。
 
-TYPE Player.
-TYPE Card.
-TYPE Phase.
+TABLE Card {
+    id    Int PRIMARY KEY
+    name  String
+    cost  Int
+    power Int
+}
 
-FUNCTIONAL mana(Player, Int).
-FUNCTIONAL enemy_hp(Player, Int).
-RELATION in_hand(Player, Card).
-RELATION card_cost(Card, Int).
-RELATION card_power(Card, Int).
-RELATION phase_state(Phase).
-RELATION hand_size(Player, Int).
-RELATION player(Player).
+TABLE RuleConfig {
+    id          Int PRIMARY KEY
+    mana_refill Int
+}
 
-RULE hand_size(?p, ?n) :- player(?p), ?n = COUNT(?c : in_hand(?p, ?c)).
+SAVE TABLE Hand {
+    card Int PRIMARY KEY
+}
 
-CONSTRAINT mana_non_negative :- mana(?p, ?m), ?m < 0.
-CONSTRAINT hp_non_negative :- enemy_hp(?p, ?h), ?h < 0.
+SAVE TABLE DuelState {
+    duel     Int PRIMARY KEY
+    mana     Int
+    enemy_hp Int
+    turn     Int
+}
 
-PHASE duel.
-  ALLOWED play_card, end_turn.
-  ADVANCE WHEN enemy_hp(?p, ?h), ?h <= 0 -> END victory.
+# 手牌张数：聚合只能出现在查询/视图层，规则与操作读视图
+VIEW HandSize AS SELECT COUNT(*) AS cards FROM Hand;
 
-PHASE victory.
-  ALLOWED .
+# 可出牌判定：在手牌中、费用不超过当前法力、对决尚未结束（enemy_hp > 0）
+RULE Playable(duel, card) {
+    DuelState(duel, mana, enemy_hp, _)
+    Hand(card)
+    Card(card, _, cost, _)
+    mana >= cost
+    enemy_hp > 0
+}
 
-ACTION play_card(?p: Player, ?c: Card).
-  REQUIRES in_hand(?p, ?c), mana(?p, ?m), card_cost(?c, ?cost), ?m >= ?cost.
-  WHERE ?nm = ?m - ?cost, enemy_hp(?e, ?hp), card_power(?c, ?pw),
-        ?nhp = max(0, ?hp - ?pw), ROLL ?r = d6.
-  EFFECTS del in_hand(?p, ?c), set mana(?p, ?nm), set enemy_hp(?e, ?nhp).
+# 胜利条件（数据列表达，不设内置 PHASE）：敌方 HP 为 0
+RULE EnemyDown(duel) {
+    DuelState(duel, _, 0, _)
+}
 
-ACTION end_turn(?p: Player).
-  REQUIRES mana(?p, ?m).
-  EFFECTS set mana(?p, 3).
+CONSTRAINT ManaNonNegative {
+    DuelState(_, mana, _, _), mana < 0
+}
 
-COMMAND play(?c: Card) -> play_card(?self, ?c).
-COMMAND end() -> end_turn(?self).
+CONSTRAINT EnemyHpNonNegative {
+    DuelState(_, _, enemy_hp, _), enemy_hp < 0
+}
+
+OPERATION PlayCard(duel: Int, card: Int) {
+    REQUIRES {
+        DuelState(duel, mana, enemy_hp, _)
+        Playable(duel, card)
+        Card(card, _, cost, power)
+    }
+    WHERE {
+        new_mana = mana - cost
+        new_hp = enemy_hp - power
+    }
+    EFFECTS {
+        del Hand(card)
+        set DuelState(duel) { mana = new_mana, enemy_hp = new_hp }
+    }
+}
+
+OPERATION EndTurn(duel: Int) {
+    REQUIRES {
+        DuelState(duel, _, enemy_hp, turn)
+        RuleConfig(1, refill)
+        enemy_hp > 0
+    }
+    WHERE {
+        new_turn = turn + 1
+    }
+    EFFECTS {
+        set DuelState(duel) { mana = refill, turn = new_turn }
+    }
+}
+
+COMMAND play(duel: Int, card: Int) -> PlayCard(duel, card)
+COMMAND end_turn(duel: Int) -> EndTurn(duel)

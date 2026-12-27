@@ -1,126 +1,230 @@
-# CHALK 系统定义：精灵成长（伤害 / 属性克制 / 经验 / 升级 / 进化 / 道具）
-# 本文件只定义机制，不包含任何具体精灵、招式或数值。
+# R5-2 跨类型回归：精灵成长（属性克制 / 伤害 / 经验 / 升级 / 进化）
+# 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §4（六类适配性：传统 RPG 属性与成长）
+# 说明：原 v0 语法示例（GAME/TYPE/PROPERTY/RELATION/PHASE/ACTION/FACT）在 R5-2 整体改写为冻结后的 CHALK 语法；
+#       种族/招式/克制表/升级曲线/进化链是静态表，个体等级/经验/HP、已学招式 PP、已击败记录是存档表。
+#       属性克制用整数百分比表（100 = 1 倍，200 = 2 倍，50 = 0.5 倍，0 = 免疫），避免浮点。
 
-GAME PokemonProgress.
+ENUM Elem { electric, water, ground }
 
-TYPE Pokemon. TYPE Move. TYPE Item. TYPE Phase.
-ENUM Type { normal, fire, water, grass, electric, ground }.
+TABLE Species {
+    id        Int PRIMARY KEY
+    name      String
+    elem      Elem
+    base_atk  Int
+    base_def  Int
+    base_hp   Int
+    exp_yield Int
+}
 
-PROPERTY Pokemon.level : Int DEFAULT 1 MIN 1 MAX 100.
-PROPERTY Pokemon.cur_hp : Int MIN 0.
-PROPERTY Pokemon.max_hp : Int MIN 1.
-PROPERTY Pokemon.exp : Int DEFAULT 0 MIN 0.
+TABLE Move {
+    id     Int PRIMARY KEY
+    name   String
+    elem   Elem
+    power  Int
+    max_pp Int
+}
 
-FUNCTIONAL species(Pokemon, String).
-RELATION has_type(Pokemon, Type).
-RELATION opponent(Pokemon).
-RELATION base_attack(String, Int).
-RELATION base_defense(String, Int).
-RELATION base_hp(String, Int).
-RELATION move_power(Move, Int).
-RELATION move_type(Move, Type).
-RELATION type_chart(Type, Type, Float).
-RELATION knows(Pokemon, Move).
-FUNCTIONAL pp(Pokemon, Move, Int).
-FUNCTIONAL carries(Pokemon, Item, Int).
-RELATION exp_yield(String, Int).
-RELATION exp_threshold(Int, Int).
-RELATION evolves_to(String, String).
-RELATION evolution_level(String, Int).
-RELATION evolution_type(String, Type).
-RELATION item_exp(Item, Int).
-RELATION defeated(Pokemon, Pokemon).
-RELATION phase_state(Phase).
+TABLE TypeChart {
+    atk Elem
+    def Elem
+    pct Int
+    KEY (atk, def)
+}
 
-RELATION attack_stat(Pokemon, Int).
-RELATION defense_stat(Pokemon, Int).
-RELATION next_level_max_hp(Pokemon, Int).
-RELATION foe_standing(Pokemon).
-RELATION type_mult(Move, Pokemon, Float).
-RELATION damage(Pokemon, Pokemon, Move, Int).
-RELATION can_level_up(Pokemon).
-RELATION can_evolve(Pokemon).
+TABLE LevelCurve {
+    level    Int PRIMARY KEY
+    next_exp Int
+}
 
-RULE attack_stat(?p, ?v) :-
-  species(?p, ?sp), base_attack(?sp, ?b), Pokemon.level(?p, ?l),
-  ?v = floor((2 * ?b * ?l) / 100) + 5.
+TABLE Evolve {
+    from_species Int PRIMARY KEY
+    to_species   Int
+    at_level     Int
+}
 
-RULE defense_stat(?p, ?v) :-
-  species(?p, ?sp), base_defense(?sp, ?b), Pokemon.level(?p, ?l),
-  ?v = floor((2 * ?b * ?l) / 100) + 5.
+SAVE TABLE Monster {
+    id         Int PRIMARY KEY
+    species_id Int
+    level      Int
+    exp        Int
+    hp         Int
+}
 
-RULE derive_max_hp Pokemon.max_hp(?p, ?v) :-
-  Pokemon.level(?p, ?l), species(?p, ?sp), base_hp(?sp, ?b),
-  ?v = floor((2 * ?b * ?l) / 100) + ?l + 10.
+SAVE TABLE Knows {
+    monster Int
+    move    Int
+    pp      Int
+    KEY (monster, move)
+}
 
-RULE next_level_max_hp(?p, ?v) :-
-  Pokemon.level(?p, ?l), species(?p, ?sp), base_hp(?sp, ?b),
-  ?nl = ?l + 1,
-  ?v = floor((2 * ?b * ?nl) / 100) + ?nl + 10.
+SAVE TABLE Defeated {
+    attacker Int
+    defender Int
+    KEY (attacker, defender)
+}
 
-RULE type_mult(?mv, ?dfn, ?m) :-
-  move_type(?mv, ?t1), has_type(?dfn, ?t2), type_chart(?t1, ?t2, ?m).
+# 个体能力值 = 种族值 + 等级（切片公式；当前最大 HP = base_hp + level * 2）
+RULE Attack(monster, atk) {
+    Monster(monster, species_id, level, _, _)
+    Species(species_id, _, _, base_atk, _, _, _)
+    atk = base_atk + level
+}
 
-RULE damage(?att, ?dfn, ?mv, ?dmg) :-
-  knows(?att, ?mv), attack_stat(?att, ?a), defense_stat(?dfn, ?d), move_power(?mv, ?pw),
-  type_mult(?mv, ?dfn, ?m),
-  ?base = floor((2 * ?a * ?pw) / max(1, ?d) / 50) + 2,
-  ?dmg = floor(?base * ?m).
+RULE Defense(monster, def) {
+    Monster(monster, species_id, level, _, _)
+    Species(species_id, _, _, _, base_def, _, _)
+    def = base_def + level
+}
 
-RULE foe_standing(?p) :- opponent(?p), Pokemon.cur_hp(?p, ?h), ?h > 0.
+RULE MaxHp(monster, max_hp) {
+    Monster(monster, species_id, level, _, _)
+    Species(species_id, _, _, _, _, base_hp, _)
+    max_hp = base_hp + level * 2
+}
 
-RULE can_level_up(?p) :-
-  Pokemon.exp(?p, ?e), Pokemon.level(?p, ?l), exp_threshold(?l, ?need), ?e >= ?need.
+RULE NextMaxHp(monster, max_hp) {
+    Monster(monster, species_id, level, _, _)
+    Species(species_id, _, _, _, _, base_hp, _)
+    next_level = level + 1
+    max_hp = base_hp + next_level * 2
+}
 
-RULE can_evolve(?p) :-
-  species(?p, ?sp), evolves_to(?sp, ?to), evolution_level(?sp, ?req),
-  Pokemon.level(?p, ?l), ?l >= ?req.
+# 属性克制：招式属性 × 防守方种族属性 → 百分比
+RULE Effect(move, defender, pct) {
+    Move(move, _, atk_elem, _, _)
+    Monster(defender, species_id, _, _, _)
+    Species(species_id, _, def_elem, _, _, _, _)
+    TypeChart(atk_elem, def_elem, pct)
+}
 
-CONSTRAINT hp_non_negative :- Pokemon.cur_hp(?p, ?h), ?h < 0.
-CONSTRAINT hp_within_max :- Pokemon.cur_hp(?p, ?h), Pokemon.max_hp(?p, ?m), ?h > ?m.
-CONSTRAINT exp_non_negative :- Pokemon.exp(?p, ?e), ?e < 0.
-CONSTRAINT level_min :- Pokemon.level(?p, ?l), ?l < 1.
-CONSTRAINT level_max :- Pokemon.level(?p, ?l), ?l > 100.
+# 伤害 = (攻击方攻击 * 招式威力) / (防守方防御 * 2) * 克制百分比 / 100（整数截断）
+# 三分支：基础伤害 > 0 按克制缩放；基础伤害 <= 0 且免疫 → 0；基础伤害 <= 0 且非免疫 → 1
+RULE Damage(attacker, defender, move, dmg) {
+    Attack(attacker, atk)
+    Defense(defender, def)
+    Move(move, _, _, power, _)
+    Effect(move, defender, pct)
+    raw = (atk * power) / (def * 2)
+    raw > 0
+    dmg = raw * pct / 100
+}
 
-PHASE battle.
-  ALLOWED use_move, award_exp.
-  ADVANCE WHEN ?n = COUNT(?p : foe_standing(?p)), ?n == 0 -> END camp.
-PHASE camp.
-  ALLOWED award_exp, level_up, evolve, use_item.
+RULE Damage(attacker, defender, move, dmg) {
+    Attack(attacker, atk)
+    Defense(defender, def)
+    Move(move, _, _, power, _)
+    Effect(move, defender, pct)
+    raw = (atk * power) / (def * 2)
+    raw <= 0
+    pct = 0
+    dmg = 0
+}
 
-ACTION use_move(?att: Pokemon, ?dfn: Pokemon, ?mv: Move).
-  REQUIRES knows(?att, ?mv), pp(?att, ?mv, ?pp), ?pp > 0.
-  WHERE damage(?att, ?dfn, ?mv, ?dmg), Pokemon.cur_hp(?dfn, ?hp),
-        ?nhp = max(0, ?hp - ?dmg), ?npp = ?pp - 1, ROLL ?r = d100.
-  EFFECTS set Pokemon.cur_hp(?dfn, ?nhp), set pp(?att, ?mv, ?npp).
+RULE Damage(attacker, defender, move, dmg) {
+    Attack(attacker, atk)
+    Defense(defender, def)
+    Move(move, _, _, power, _)
+    Effect(move, defender, pct)
+    raw = (atk * power) / (def * 2)
+    raw <= 0
+    pct > 0
+    dmg = 1
+}
 
-ACTION award_exp(?att: Pokemon, ?dfn: Pokemon).
-  REQUIRES opponent(?dfn), Pokemon.cur_hp(?dfn, 0), species(?dfn, ?dsp),
-           exp_yield(?dsp, ?gain), Pokemon.exp(?att, ?e), not defeated(?att, ?dfn).
-  WHERE ?nexp = ?e + ?gain.
-  EFFECTS set Pokemon.exp(?att, ?nexp), add defeated(?att, ?dfn).
+RULE CanLevelUp(monster) {
+    Monster(monster, _, level, exp, _)
+    LevelCurve(level, need)
+    exp >= need
+}
 
-ACTION level_up(?p: Pokemon).
-  REQUIRES can_level_up(?p), Pokemon.level(?p, ?l), Pokemon.exp(?p, ?e),
-           exp_threshold(?l, ?need), Pokemon.max_hp(?p, ?maxhp), Pokemon.cur_hp(?p, ?hp).
-  WHERE ?nl = ?l + 1, ?newexp = ?e - ?need,
-        next_level_max_hp(?p, ?newmax),
-        ?newhp = min(?newmax, ?hp + (?newmax - ?maxhp)).
-  EFFECTS set Pokemon.level(?p, ?nl), set Pokemon.exp(?p, ?newexp),
-           set Pokemon.cur_hp(?p, ?newhp).
+RULE CanEvolve(monster) {
+    Monster(monster, species_id, level, _, _)
+    Evolve(species_id, _, at_level)
+    level >= at_level
+}
 
-ACTION evolve(?p: Pokemon).
-  REQUIRES can_evolve(?p), species(?p, ?sp), evolves_to(?sp, ?to),
-           has_type(?p, ?oldtype), evolution_type(?to, ?newtype).
-  EFFECTS set species(?p, ?to), del has_type(?p, ?oldtype), add has_type(?p, ?newtype).
+CONSTRAINT HpNonNegative {
+    Monster(_, _, _, _, hp), hp < 0
+}
 
-ACTION use_item(?p: Pokemon, ?it: Item).
-  REQUIRES carries(?p, ?it, ?n), ?n > 0, item_exp(?it, ?gain), Pokemon.exp(?p, ?e).
-  WHERE ?newexp = ?e + ?gain, ?nn = ?n - 1.
-  EFFECTS set Pokemon.exp(?p, ?newexp), set carries(?p, ?it, ?nn).
+CONSTRAINT HpWithinMax {
+    Monster(monster, _, _, _, hp), MaxHp(monster, max_hp), hp > max_hp
+}
 
-COMMAND attack(?tgt: Pokemon, ?mv: Move) -> use_move(?self, ?tgt, ?mv).
-COMMAND award_exp(?dfn: Pokemon) -> award_exp(?self, ?dfn).
-COMMAND level_up() -> level_up(?self).
-COMMAND evolve() -> evolve(?self).
-COMMAND use_item(?it: Item) -> use_item(?self, ?it).
+CONSTRAINT PpNonNegative {
+    Knows(_, _, pp), pp < 0
+}
+
+OPERATION UseMove(attacker: Int, defender: Int, move: Int) {
+    REQUIRES {
+        Knows(attacker, move, pp)
+        pp > 0
+        Monster(attacker, _, _, _, _)
+        Monster(defender, _, _, _, hp)
+        hp > 0
+        Damage(attacker, defender, move, dmg)
+    }
+    WHERE {
+        new_pp = pp - 1
+        new_hp = hp - dmg
+    }
+    EFFECTS {
+        set Knows(attacker, move) { pp = new_pp }
+        set Monster(defender) { hp = new_hp }
+    }
+}
+
+# 经验发放：只有防守方 HP 归零才可结算，且同一对 (attacker, defender) 只发一次
+OPERATION AwardExp(attacker: Int, defender: Int) {
+    REQUIRES {
+        Monster(defender, defender_species, _, _, 0)
+        Species(defender_species, _, _, _, _, _, exp_yield)
+        Monster(attacker, _, _, exp, _)
+        NOT Defeated(attacker, defender)
+    }
+    WHERE {
+        new_exp = exp + exp_yield
+    }
+    EFFECTS {
+        set Monster(attacker) { exp = new_exp }
+        add Defeated(attacker, defender)
+    }
+}
+
+OPERATION LevelUp(monster: Int) {
+    REQUIRES {
+        CanLevelUp(monster)
+        Monster(monster, _, level, exp, hp)
+        LevelCurve(level, need)
+        MaxHp(monster, max_hp)
+        NextMaxHp(monster, next_max_hp)
+    }
+    WHERE {
+        new_level = level + 1
+        new_exp = exp - need
+        new_hp = hp + (next_max_hp - max_hp)
+    }
+    EFFECTS {
+        set Monster(monster) {
+            level = new_level,
+            exp = new_exp,
+            hp = new_hp
+        }
+    }
+}
+
+OPERATION EvolveMonster(monster: Int) {
+    REQUIRES {
+        CanEvolve(monster)
+        Monster(monster, species_id, _, _, _)
+        Evolve(species_id, to_species, at_level)
+    }
+    EFFECTS {
+        set Monster(monster) { species_id = to_species }
+    }
+}
+
+COMMAND use_move(attacker: Int, defender: Int, move: Int) -> UseMove(attacker, defender, move)
+COMMAND award_exp(attacker: Int, defender: Int) -> AwardExp(attacker, defender)
+COMMAND level_up(monster: Int) -> LevelUp(monster)
+COMMAND evolve(monster: Int) -> EvolveMonster(monster)

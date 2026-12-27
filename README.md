@@ -32,6 +32,7 @@ node tests/workbench/e2e.js
 # R4 套件：存档/迁移/重放/并发/影响/证明 214 项；三端一致性 18 项；性能基准；静态扫描（0 命中）
 node tests/r4/run.js
 node tests/consistency/run.js
+node tests/examples/run.js
 node tests/perf-bench.js
 node scripts/scan-no-game-terms.js
 node scripts/scan-no-game-terms.js --self-test
@@ -70,7 +71,7 @@ node src/cli.js validate --system examples/quest/system.chalk --content examples
 - R2 明确未实现：`UNION ALL`/`INTERSECT`/`EXCEPT`/`AVG`、DML/DDL、NULL、外连接、窗口函数、`WITH RECURSIVE` 糖、`LIKE`/`BETWEEN`/参数化查询、性能优化/索引；模板/宏/模块、内置 PHASE/事件触发、集合效果/upsert、迁移链、`prove/impact`、Workbench/MCP 生产代码。
 - R1 明确未实现：`GROUP BY/HAVING`、聚合、子查询、视图、`UNION`、集合效果/upsert、内置 PHASE/事件触发、模板/宏/模块、迁移链、`prove/impact`、性能优化、Workbench/MCP 生产代码（其中查询类能力已在 R2 补齐）。
 - 旧 M0–M4 源码与 61 项测试已归档到 `archive/legacy-chalk-m0-m4/`，迁移映射见 [docs/phase-reports/R1-LEGACY-TEST-MAPPING.md](docs/phase-reports/R1-LEGACY-TEST-MAPPING.md)（改写 31 / 替代 11 / 后置 16 / 废弃 3，无静默删除）。
-- `examples/buy-item`、`examples/battle`、`examples/quest` 为 R1 三案例；`examples/card`、`examples/dnd`、`examples/mud`、`examples/pokemon` 仍是 legacy 旧语法，**未迁移、不属于 R1 验证范围**。
+- `examples/buy-item`、`examples/battle`、`examples/quest` 为 R1 三必验案例（R5-1 补齐失败/回滚/重放夹具与各自 README）；`examples/card`、`examples/dnd`、`examples/mud`、`examples/pokemon` 原为 M0–M4 legacy 旧语法，**R5-2 已全部改写为冻结子集语法**并与三案例同引擎运行（共 7 套规则系统，索引见 [examples/README.md](examples/README.md)，回归 `node tests/examples/run.js` 12/12）。
 
 ## 目录结构
 
@@ -93,13 +94,15 @@ tests/
   r3/run.js                  R3 语言层单测（49 项）
   mcp/run.js                 MCP 协议/只读 + 受控写测试（33 项）
   r4/run.js                  R4 存档/迁移/重放/并发/影响/证明测试（214 项）
+  examples/run.js            R5-2 跨类型回归（card/mud/pokemon/dnd 四套示例 12 项 + 模型摘要）
   workbench/e2e.js           Workbench E2E（37 项：只读外壳 + 写模式七步旅程）
   shots/                     测试临时存档目录（仅保留 .gitkeep）
 prototypes/
   workbench-query/           R2 Workbench 查询组件原型（非生产；仅经 Host API）+ e2e.js
 examples/
-  buy-item/ battle/ quest/   R1 三案例（system.chalk + content.chalkc）
-  card/ dnd/ mud/ pokemon/   M0–M4 legacy 旧语法示例（未迁移，不属 R1/R2）
+  buy-item/ battle/ quest/   R1 三必验案例（R5-1 完整版：README + 多夹具）
+  card/ dnd/ mud/ pokemon/   R5-2 跨类型示例（已改写为冻结子集语法，同一引擎）
+  README.md                  7 套规则系统索引、模型摘要与复跑命令
 docs/
   GRL-PROJECT-PLAN.md        项目企划书 v1.2（主文档）
   HOST-API-V1.md             Host API v1 冻结契约（15 方法、13 字段信封、Host 错误码、分页、路径沙箱、契约测试清单）

@@ -15,7 +15,7 @@
 
 ## 历史/基线文档（M0–M4）
 
-> M0–M4 源码与 61 项旧测试已归档到 `archive/legacy-chalk-m0-m4/`，不再作为当前实现；旧示例 `examples/{card,dnd,mud,pokemon}` 未迁移。R1 当前实现与验收以 `R1 产出` 与 `phase-reports/R1.md` 为准。
+> M0–M4 源码与 61 项旧测试已归档到 `archive/legacy-chalk-m0-m4/`，不再作为当前实现。旧示例 `examples/{card,dnd,mud,pokemon}` 已于 **R5-2 改写为冻结子集语法**（不再使用 legacy 关键字），与三必验案例同库同引擎，索引见 [examples/README.md](../examples/README.md)；R1 的验收范围说明以 `phase-reports/R1.md` 为准（历史记录不改写）。
 
 | 文档 | 状态 | 说明 |
 |---|---|---|

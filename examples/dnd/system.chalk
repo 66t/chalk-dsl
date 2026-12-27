@@ -1,139 +1,326 @@
-# CHALK 系统定义：检定 / 优势劣势 / 豁免 / 行动经济 / 法术位 / 状态持续
-# 本文件只定义机制，不包含任何角色、法术或具体数值。
+# R5-2 跨类型回归：TRPG 检定（d20 检定 / 优势劣势 / 法术位 / 状态持续 / 行动点）
+# 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §4（六类适配性：状态效果与传统 TRPG 检定）
+# 说明：原 v0 语法示例（GAME/TYPE/PROPERTY/ENUM/RELATION/PHASE/ACTION/FACT）在 R5-2 整体改写为冻结后的 CHALK 语法。
+#       ROLL/d20 糖不在 v1.0；统一用 WHERE 中的 RANDOM(1, 20) 抽取。
+#       优势/劣势的「取高/取低」不在 WHERE 中做条件分支，而是把每次抽取逐行落盘（CheckDraw），
+#       由规则 CheckTotal 派生最终总值——这是 ADR-0015「无条件写入 + 后续筛选」的同一做法。
 
-GAME DndAdventure.
+ENUM ConditionKind { stunned, poisoned, blessed }
 
-TYPE Char. TYPE Spell. TYPE Phase.
-ENUM ConditionKind { stunned, poisoned, blessed, inspired }.
+TABLE Hero {
+    id         Int PRIMARY KEY
+    name       String
+    check_mod  Int
+    save_mod   Int
+    action_cap Int
+}
 
-PROPERTY Char.hp : Int MIN 0 MAX 40.
-PROPERTY Char.action_points : Int DEFAULT 2 MIN 0 MAX 3.
-PROPERTY Char.armor_class : Int MIN 1 MAX 30.
+TABLE Spell {
+    id     Int PRIMARY KEY
+    name   String
+    level  Int
+    dc     Int
+    damage Int
+}
 
-FUNCTIONAL ability_mod(Char, Int).
-FUNCTIONAL save_mod(Char, Int).
-FUNCTIONAL spell_slots(Char, Int, Int).
-FUNCTIONAL condition_rounds(Char, ConditionKind, Int).
-FUNCTIONAL pending_spell(Char, Spell).
-FUNCTIONAL pending_hit(Char, Bool).
-RELATION turn_ap(Char, Int).
-RELATION condition_damage(ConditionKind, Int).
-RELATION spell_level(Spell, Int).
-RELATION spell_dc(Spell, Int).
-RELATION spell_damage(Spell, Int).
-RELATION check_result(Char, Int, Int, Bool).
-RELATION save_result(Char, Int, Int, Bool).
-RELATION spell_hit(Char, Spell, Char, Int).
-RELATION spell_miss(Char, Spell).
-RELATION phase_state(Phase).
+TABLE ConditionEffect {
+    kind   ConditionKind PRIMARY KEY
+    damage Int
+}
 
-RELATION stunned(Char).
-RELATION poisoned(Char).
-RELATION blessed(Char).
-RELATION inspired(Char).
-RELATION can_act(Char).
-RELATION conscious(Char).
-RELATION poison_tick(Char, Int).
+SAVE TABLE HeroState {
+    hero          Int PRIMARY KEY
+    hp            Int
+    ap            Int
+    slots         Int
+    pending_spell Int
+    pending_hit   Bool
+}
 
-RULE stunned(?c) :- condition_rounds(?c, @stunned, ?r), ?r > 0.
-RULE poisoned(?c) :- condition_rounds(?c, @poisoned, ?r), ?r > 0.
-RULE blessed(?c) :- condition_rounds(?c, @blessed, ?r), ?r > 0.
-RULE inspired(?c) :- condition_rounds(?c, @inspired, ?r), ?r > 0.
-RULE can_act(?c) :- Char.action_points(?c, ?ap), ?ap > 0, not stunned(?c).
-RULE conscious(?c) :- Char.hp(?c, ?h), ?h > 0.
-RULE poison_tick(?c, ?d) :- poisoned(?c), condition_damage(@poisoned, ?d).
+SAVE TABLE Monster {
+    monster Int PRIMARY KEY
+    name    String
+    hp      Int
+}
 
-CONSTRAINT hp_non_negative :- Char.hp(?c, ?h), ?h < 0.
-CONSTRAINT ap_non_negative :- Char.action_points(?c, ?ap), ?ap < 0.
-CONSTRAINT ap_within_turn_cap :- Char.action_points(?c, ?ap), turn_ap(?c, ?cap), ?ap > ?cap.
-CONSTRAINT slots_non_negative :- spell_slots(?c, ?l, ?n), ?n < 0.
-CONSTRAINT rounds_non_negative :- condition_rounds(?c, ?k, ?r), ?r < 0.
+SAVE TABLE Condition {
+    hero   Int
+    kind   ConditionKind
+    rounds Int
+    KEY (hero, kind)
+}
 
-PHASE combat.
-  ALLOWED ability_check, ability_check_adv, ability_check_dis,
-          saving_throw, saving_throw_dis, cast_spell, resolve_spell,
-          clear_miss, suffer_poison, end_turn.
-  ADVANCE WHEN ?n = COUNT(?c : conscious(?c)), ?n == 0 -> END aftermath.
-PHASE aftermath.
-  ALLOWED .
+# 每次检定（普通 1 次抽取 / 优势与劣势各 2 次抽取）逐槽落盘；seq 由调用方给出且全局唯一
+SAVE TABLE CheckDraw {
+    hero  Int
+    seq   Int
+    mode  String
+    dc    Int
+    slot  Int
+    value Int
+    KEY (hero, seq, slot)
+}
 
-ACTION ability_check(?c: Char, ?dc: Int).
-  REQUIRES can_act(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
-  WHERE ROLL ?r = d20, ?total = ?r + ?mod,
-        ?pass = (?total >= ?dc), ?nap = ?ap - 1.
-  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+RULE Stunned(hero) {
+    Condition(hero, @stunned, rounds)
+    rounds > 0
+}
 
-ACTION ability_check_adv(?c: Char, ?dc: Int).
-  REQUIRES can_act(?c), blessed(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
-  WHERE ROLL ?a = d20, ROLL ?b = d20, ?hi = max(?a, ?b),
-        ?total = ?hi + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
-  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+RULE Poisoned(hero) {
+    Condition(hero, @poisoned, rounds)
+    rounds > 0
+}
 
-ACTION ability_check_dis(?c: Char, ?dc: Int).
-  REQUIRES can_act(?c), poisoned(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod).
-  WHERE ROLL ?a = d20, ROLL ?b = d20, ?lo = min(?a, ?b),
-        ?total = ?lo + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
-  EFFECTS set Char.action_points(?c, ?nap), add check_result(?c, ?dc, ?total, ?pass).
+RULE Blessed(hero) {
+    Condition(hero, @blessed, rounds)
+    rounds > 0
+}
 
-ACTION saving_throw(?c: Char, ?dc: Int).
-  REQUIRES can_act(?c), Char.action_points(?c, ?ap), save_mod(?c, ?mod).
-  WHERE ROLL ?r = d20, ?total = ?r + ?mod,
-        ?pass = (?total >= ?dc), ?nap = ?ap - 1.
-  EFFECTS set Char.action_points(?c, ?nap), add save_result(?c, ?dc, ?total, ?pass).
+RULE CanAct(hero) {
+    HeroState(hero, hp, ap, _, _, _)
+    hp > 0
+    ap > 0
+    NOT Stunned(hero)
+}
 
-ACTION saving_throw_dis(?c: Char, ?dc: Int).
-  REQUIRES can_act(?c), poisoned(?c), Char.action_points(?c, ?ap), save_mod(?c, ?mod).
-  WHERE ROLL ?a = d20, ROLL ?b = d20, ?lo = min(?a, ?b),
-        ?total = ?lo + ?mod, ?pass = (?total >= ?dc), ?nap = ?ap - 1.
-  EFFECTS set Char.action_points(?c, ?nap), add save_result(?c, ?dc, ?total, ?pass).
+RULE PoisonTick(hero, dmg) {
+    Poisoned(hero)
+    ConditionEffect(@poisoned, dmg)
+}
 
-ACTION cast_spell(?c: Char, ?sp: Spell).
-  REQUIRES can_act(?c), Char.action_points(?c, ?ap), ability_mod(?c, ?mod),
-           spell_level(?sp, ?lvl), spell_slots(?c, ?lvl, ?slots), ?slots > 0,
-           spell_dc(?sp, ?dc).
-  WHERE ROLL ?r = d20, ?total = ?r + ?mod, ?hit = (?total >= ?dc),
-        ?nslots = ?slots - 1, ?nap = ?ap - 1.
-  EFFECTS set spell_slots(?c, ?lvl, ?nslots), set Char.action_points(?c, ?nap),
-           set pending_spell(?c, ?sp), set pending_hit(?c, ?hit).
+# 检定总值：普通取唯一一次抽取；优势取两次抽取较高者；劣势取较低者；均加检定调整值
+RULE CheckTotal(hero, seq, total) {
+    CheckDraw(hero, seq, "normal", _, 1, roll)
+    Hero(hero, _, check_mod, _, _)
+    total = roll + check_mod
+}
 
-ACTION resolve_spell(?c: Char, ?sp: Spell, ?target: Char).
-  REQUIRES pending_spell(?c, ?sp), pending_hit(?c, true),
-           spell_damage(?sp, ?dmg), Char.hp(?target, ?hp).
-  WHERE ?nhp = max(0, ?hp - ?dmg).
-  EFFECTS del pending_spell(?c, ?sp), del pending_hit(?c, true),
-           set Char.hp(?target, ?nhp), add spell_hit(?c, ?sp, ?target, ?dmg).
+RULE CheckTotal(hero, seq, total) {
+    CheckDraw(hero, seq, "adv", _, 1, a)
+    CheckDraw(hero, seq, "adv", _, 2, b)
+    Hero(hero, _, check_mod, _, _)
+    a >= b
+    total = a + check_mod
+}
 
-ACTION clear_miss(?c: Char).
-  REQUIRES pending_spell(?c, ?sp), pending_hit(?c, false).
-  EFFECTS del pending_spell(?c, ?sp), del pending_hit(?c, false),
-           add spell_miss(?c, ?sp).
+RULE CheckTotal(hero, seq, total) {
+    CheckDraw(hero, seq, "adv", _, 1, a)
+    CheckDraw(hero, seq, "adv", _, 2, b)
+    Hero(hero, _, check_mod, _, _)
+    a < b
+    total = b + check_mod
+}
 
-ACTION suffer_poison(?c: Char).
-  REQUIRES poison_tick(?c, ?d), Char.hp(?c, ?hp).
-  WHERE ?nhp = max(0, ?hp - ?d).
-  EFFECTS set Char.hp(?c, ?nhp).
+RULE CheckTotal(hero, seq, total) {
+    CheckDraw(hero, seq, "dis", _, 1, a)
+    CheckDraw(hero, seq, "dis", _, 2, b)
+    Hero(hero, _, check_mod, _, _)
+    a <= b
+    total = a + check_mod
+}
 
-ACTION end_turn(?c: Char).
-  REQUIRES turn_ap(?c, ?cap),
-           condition_rounds(?c, @stunned, ?rs),
-           condition_rounds(?c, @poisoned, ?rp),
-           condition_rounds(?c, @blessed, ?rb),
-           condition_rounds(?c, @inspired, ?ri).
-  WHERE ?nrs = max(0, ?rs - 1), ?nrp = max(0, ?rp - 1),
-        ?nrb = max(0, ?rb - 1), ?nri = max(0, ?ri - 1).
-  EFFECTS set Char.action_points(?c, ?cap),
-           set condition_rounds(?c, @stunned, ?nrs),
-           set condition_rounds(?c, @poisoned, ?nrp),
-           set condition_rounds(?c, @blessed, ?nrb),
-           set condition_rounds(?c, @inspired, ?nri).
+RULE CheckTotal(hero, seq, total) {
+    CheckDraw(hero, seq, "dis", _, 1, a)
+    CheckDraw(hero, seq, "dis", _, 2, b)
+    Hero(hero, _, check_mod, _, _)
+    a > b
+    total = b + check_mod
+}
 
-COMMAND check(?dc: Int) -> ability_check(?self, ?dc).
-COMMAND check_adv(?dc: Int) -> ability_check_adv(?self, ?dc).
-COMMAND check_dis(?dc: Int) -> ability_check_dis(?self, ?dc).
-COMMAND save(?dc: Int) -> saving_throw(?self, ?dc).
-COMMAND save_dis(?dc: Int) -> saving_throw_dis(?self, ?dc).
-COMMAND cast(?sp: Spell) -> cast_spell(?self, ?sp).
-COMMAND resolve(?sp: Spell, ?target: Char) -> resolve_spell(?self, ?sp, ?target).
-COMMAND clear_miss() -> clear_miss(?self).
-COMMAND poison() -> suffer_poison(?self).
-COMMAND turn() -> end_turn(?self).
+RULE CheckPass(hero, seq) {
+    CheckTotal(hero, seq, total)
+    CheckDraw(hero, seq, _, dc, _, _)
+    total >= dc
+}
+
+CONSTRAINT HpNonNegative {
+    HeroState(_, hp, _, _, _, _), hp < 0
+}
+
+CONSTRAINT MonsterHpNonNegative {
+    Monster(_, _, hp), hp < 0
+}
+
+CONSTRAINT ApNonNegative {
+    HeroState(_, _, ap, _, _, _), ap < 0
+}
+
+CONSTRAINT SlotsNonNegative {
+    HeroState(_, _, _, slots, _, _), slots < 0
+}
+
+CONSTRAINT RoundsNonNegative {
+    Condition(_, _, rounds), rounds < 0
+}
+
+CONSTRAINT ApWithinCap {
+    HeroState(hero, _, ap, _, _, _), Hero(hero, _, _, _, cap), ap > cap
+}
+
+OPERATION AbilityCheck(hero: Int, seq: Int, dc: Int) {
+    REQUIRES {
+        CanAct(hero)
+        HeroState(hero, hp, ap, slots, _, _)
+    }
+    WHERE {
+        roll = RANDOM(1, 20)
+        new_ap = ap - 1
+    }
+    EFFECTS {
+        add CheckDraw(hero, seq, "normal", dc, 1, roll)
+        set HeroState(hero) { ap = new_ap }
+    }
+}
+
+OPERATION AbilityCheckAdv(hero: Int, seq: Int, dc: Int) {
+    REQUIRES {
+        CanAct(hero)
+        Blessed(hero)
+        HeroState(hero, hp, ap, _, _, _)
+    }
+    WHERE {
+        first = RANDOM(1, 20)
+        second = RANDOM(1, 20)
+        new_ap = ap - 1
+    }
+    EFFECTS {
+        add CheckDraw(hero, seq, "adv", dc, 1, first)
+        add CheckDraw(hero, seq, "adv", dc, 2, second)
+        set HeroState(hero) { ap = new_ap }
+    }
+}
+
+OPERATION AbilityCheckDis(hero: Int, seq: Int, dc: Int) {
+    REQUIRES {
+        CanAct(hero)
+        Poisoned(hero)
+        HeroState(hero, hp, ap, _, _, _)
+    }
+    WHERE {
+        first = RANDOM(1, 20)
+        second = RANDOM(1, 20)
+        new_ap = ap - 1
+    }
+    EFFECTS {
+        add CheckDraw(hero, seq, "dis", dc, 1, first)
+        add CheckDraw(hero, seq, "dis", dc, 2, second)
+        set HeroState(hero) { ap = new_ap }
+    }
+}
+
+OPERATION CastSpell(hero: Int, spell: Int) {
+    REQUIRES {
+        CanAct(hero)
+        Hero(hero, _, check_mod, _, _)
+        HeroState(hero, _, ap, slots, _, _)
+        Spell(spell, _, level, dc, _)
+        slots >= level
+    }
+    WHERE {
+        roll = RANDOM(1, 20)
+        total = roll + check_mod
+        hit = total >= dc
+        new_slots = slots - level
+        new_ap = ap - 1
+    }
+    EFFECTS {
+        set HeroState(hero) {
+            slots = new_slots,
+            ap = new_ap,
+            pending_spell = spell,
+            pending_hit = hit
+        }
+    }
+}
+
+OPERATION ResolveSpell(hero: Int, target: Int) {
+    REQUIRES {
+        HeroState(hero, _, _, _, spell, true)
+        Spell(spell, _, _, _, damage)
+        Monster(target, _, hp)
+    }
+    WHERE {
+        new_hp = hp - damage
+    }
+    EFFECTS {
+        set HeroState(hero) { pending_spell = 0, pending_hit = false }
+        set Monster(target) { hp = new_hp }
+    }
+}
+
+OPERATION ClearMiss(hero: Int) {
+    REQUIRES {
+        HeroState(hero, _, _, _, spell, false)
+        spell > 0
+    }
+    EFFECTS {
+        set HeroState(hero) { pending_spell = 0 }
+    }
+}
+
+OPERATION SufferPoison(hero: Int) {
+    REQUIRES {
+        PoisonTick(hero, tick)
+        HeroState(hero, hp, _, _, _, _)
+    }
+    WHERE {
+        new_hp = hp - tick
+    }
+    EFFECTS {
+        set HeroState(hero) { hp = new_hp }
+    }
+}
+
+OPERATION Stun(hero: Int, n: Int) {
+    REQUIRES {
+        Condition(hero, @stunned, _)
+        n > 0
+    }
+    EFFECTS {
+        set Condition(hero, @stunned) { rounds = n }
+    }
+}
+
+OPERATION TickCondition(hero: Int, kind: ConditionKind) {
+    REQUIRES {
+        Condition(hero, kind, rounds)
+        rounds > 0
+    }
+    WHERE {
+        new_rounds = rounds - 1
+    }
+    EFFECTS {
+        set Condition(hero, kind) { rounds = new_rounds }
+    }
+}
+
+OPERATION ClearCondition(hero: Int, kind: ConditionKind) {
+    REQUIRES {
+        Condition(hero, kind, 0)
+    }
+    EFFECTS {
+        del Condition(hero, kind)
+    }
+}
+
+OPERATION EndTurn(hero: Int) {
+    REQUIRES {
+        Hero(hero, _, _, _, cap)
+        HeroState(hero, _, _, _, _, _)
+    }
+    EFFECTS {
+        set HeroState(hero) { ap = cap }
+    }
+}
+
+COMMAND check(hero: Int, seq: Int, dc: Int) -> AbilityCheck(hero, seq, dc)
+COMMAND check_adv(hero: Int, seq: Int, dc: Int) -> AbilityCheckAdv(hero, seq, dc)
+COMMAND check_dis(hero: Int, seq: Int, dc: Int) -> AbilityCheckDis(hero, seq, dc)
+COMMAND cast(hero: Int, spell: Int) -> CastSpell(hero, spell)
+COMMAND resolve(hero: Int, target: Int) -> ResolveSpell(hero, target)
+COMMAND clear_miss(hero: Int) -> ClearMiss(hero)
+COMMAND poison(hero: Int) -> SufferPoison(hero)
+COMMAND stun(hero: Int, n: Int) -> Stun(hero, n)
+COMMAND tick(hero: Int, kind: ConditionKind) -> TickCondition(hero, kind)
+COMMAND clear_condition(hero: Int, kind: ConditionKind) -> ClearCondition(hero, kind)
+COMMAND end_turn(hero: Int) -> EndTurn(hero)
