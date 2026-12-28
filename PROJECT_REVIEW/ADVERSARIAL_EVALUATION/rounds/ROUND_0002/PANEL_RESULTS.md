@@ -2,7 +2,7 @@
 
 > 日期：2026-12-28
 > 参与：22/22 角色独立会话返回；每角色 5 条 findings，共 110 条结构化发现。
-> 归档：每个角色的完整 JSON 在 [roles/](roles/)。
+> 归档：每个角色的完整 JSON 在 [roles/](roles/)；可读访谈整理在 [22_ROLE_DIALOGUES.md](22_ROLE_DIALOGUES.md)。
 > 性质：AI 模拟角色，不是 22 个独立人类专家，也不是真实用户证据；同一底层模型、独立上下文。
 > 后续更新：V4 已在面板结果与 V2/V3 复核之上作正式跨角色裁决（C / medium），见 [V4_FORMAL.md](V4_FORMAL.md)。本文件保留面板结果。
 

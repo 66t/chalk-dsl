@@ -29,6 +29,7 @@
 - [A2 语义审查](rounds/ROUND_0001/OPPONENT_A2.md)
 - [ROUND_0002 面板结果](rounds/ROUND_0002/PANEL_RESULTS.md)
 - [ROUND_0002 面板综合](rounds/ROUND_0002/PANEL_SYNTHESIS.md)
+- [ROUND_0002 22 角色访谈整理](rounds/ROUND_0002/22_ROLE_DIALOGUES.md)
 - [ROUND_0002 V4 正式裁决](rounds/ROUND_0002/V4_FORMAL.md)
 - [V2 复核报告](rounds/ROUND_0002/verification/V2_REPORT.md)
 - [V3 证据审查](rounds/ROUND_0002/verification/V3_REPORT.md)
