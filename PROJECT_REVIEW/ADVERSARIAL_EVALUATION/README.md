@@ -18,6 +18,7 @@
 | 第一批可执行任务 | [tasks/TASK_CATALOG.md](tasks/TASK_CATALOG.md) |
 | 第一批问题 | [issues/OPEN/](issues/OPEN/) |
 | 项目当前问题清单（ROUND_0002 后） | [CURRENT_ISSUES.md](CURRENT_ISSUES.md) |
+| 下一版产品切片提案 | [NEXT_PRODUCT_PLAN.md](rounds/ROUND_0002/NEXT_PRODUCT_PLAN.md) |
 | 首轮安排 | [rounds/ROUND_0001/PLAN.md](rounds/ROUND_0001/PLAN.md) |
 
 ## 首轮记录
