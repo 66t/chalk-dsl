@@ -1,0 +1,11 @@
+# 统一行尾 LF：保证干净检出（任意 core.autocrlf）可复跑
+# 依据：2026-12-29 独立复跑在默认 autocrlf=true 的克隆中出现 CRLF 导致的
+# 函数解析/黄金集字节比对失败；源码与文本资产须固定 LF。
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.docx binary
+*.zip binary
