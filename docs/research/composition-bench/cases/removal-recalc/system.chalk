@@ -1,0 +1,38 @@
+TABLE Hero {
+  id Int PRIMARY KEY
+  name String
+  base_atk Int
+}
+
+SAVE TABLE BuffState {
+  hero_id Int PRIMARY KEY
+  active Bool
+  amount Int
+}
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  BuffState(hero, active, amt),
+  active = true,
+  atk = base + amt
+}
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  BuffState(hero, active, _),
+  active = false,
+  atk = base
+}
+
+OPERATION AttachBuff(hero: Int) {
+  REQUIRES { BuffState(hero, _, _) }
+  EFFECTS { set BuffState(hero) { active = true } }
+}
+
+OPERATION DetachBuff(hero: Int) {
+  REQUIRES { BuffState(hero, _, _) }
+  EFFECTS { set BuffState(hero) { active = false } }
+}
+
+COMMAND attachBuff(hero: Int) -> AttachBuff(hero)
+COMMAND detachBuff(hero: Int) -> DetachBuff(hero)
