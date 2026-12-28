@@ -20,12 +20,15 @@
 | E-0011 | U2/U4 用户任务 | V1/V2 | 可用原型/任务 | PENDING | — | 设计任务 |
 | E-0012 | 项目方逐条答辩 | D1/D2/D3 | E-0004/E-0005 | PENDING | — | 需项目方会话 |
 | E-0013 | V3 证据审查 | V3 | E-0012 | PENDING | — | 原始证据 |
-| E-0014 | V4 正式裁决 | V4 | E-0013 | PENDING | — | 本轮结束 |
+| E-0014 | ROUND_0001 V4 正式裁决 | V4 | E-0013 | CANCELLED（由 E-0016 取代） | — | 已由 ROUND_0002 正式裁决覆盖 |
 | E-0015 | ROUND_0002 22 角色面板 | lead/22 角色 | G0/WP1 | DONE | EVD-0015；PANEL_RESULTS | 14 C / 8 D |
-| E-0016 | V4 跨角色正式汇总 | V4 | E-0015 | PENDING | — | 需读取 22 份意见 |
-| E-0017 | 复核 A3 存档版本 / D4 默认入口 | V2/V3 | E-0015 | PENDING | — | 未独立复跑 |
+| E-0016 | V4 跨角色正式汇总 | V4 | E-0015/E-0017 | DONE | V4_FORMAL；C / medium | 维持 C |
+| E-0017 | 复核 A3 存档版本 / D4 默认入口 | V2/V3 | E-0015 | DONE | EVD-0016/0017；V2/V3_REPORT | A3 机制成立/政策定性；D4 默认入口成立 |
 | E-0018 | 修复 analyze.prove 赋值型失败 | D3 | G5/授权 | PENDING | ADV-0013 | 需项目负责人授权 |
 | E-0019 | WP2 增加 Lua/C# 基线 | A1/A7/V1 | G2 | PENDING | 面板发现 | 当前六方案遗漏 |
+| E-0020 | D9 版本契约 + 4 格兼容矩阵 | D1/D3/V2 | E-0017 | PENDING | A3/V2/V3 | systemVersion/languageVersion |
+| E-0021 | 首次打开浏览器级冒烟 + E2E 默认断言 | D4/V2 | E-0017 | PENDING | D4/V2/V3 | 默认 main.chalk |
+| E-0022 | 非作者复跑 19/19 + 37/37 | V2/V3 | 可写环境 | PENDING | V3 建议 | 目前只有记录级 |
 
 ## 阻塞
 

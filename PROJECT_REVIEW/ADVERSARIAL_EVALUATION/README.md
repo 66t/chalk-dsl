@@ -1,7 +1,7 @@
 # CHALK 持续对抗评估系统
 
 > 建立日期：2026-12-28
-> 当前轮次：ROUND_0002（22/22 角色面板已返回；V4 跨角色正式汇总待做；G0 已收口；WP1 已补 10/10 类/12 例）
+> 当前轮次：ROUND_0002（V4 正式裁决 C / medium；22/22 面板已返回；V2/V3 对 A3/D4 的复核完成；G0 已收口；WP1 已补 10/10 类/12 例）
 > 适用基线：CHALK 0.1 开发基线；0.2 规则数据模型与规则组合研究
 > 依据：用户输入的三份文件（`docs/提示词.txt`、`docs/对抗.txt`、`docs/CHALK规则.txt`）与仓库现有材料建立
 
@@ -28,6 +28,9 @@
 - [A2 语义审查](rounds/ROUND_0001/OPPONENT_A2.md)
 - [ROUND_0002 面板结果](rounds/ROUND_0002/PANEL_RESULTS.md)
 - [ROUND_0002 面板综合](rounds/ROUND_0002/PANEL_SYNTHESIS.md)
+- [ROUND_0002 V4 正式裁决](rounds/ROUND_0002/V4_FORMAL.md)
+- [V2 复核报告](rounds/ROUND_0002/verification/V2_REPORT.md)
+- [V3 证据审查](rounds/ROUND_0002/verification/V3_REPORT.md)
 - [基线运行记录](experiments/RUNS/RUN-0001-baseline.md)
 - [`analyze.prove` 复核记录](experiments/RUNS/RUN-0002-prove-probe.md)
 

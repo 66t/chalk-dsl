@@ -20,6 +20,8 @@
 | EVD-0013 | E3 | WP1 组合基准 runner | WP1 覆盖 10/10 计划类别、12 例，逐例断言实际观察符合固定预期 | `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`；含 1 个 unsupported（override-tie）与 1 个 partial（removal） | runner 断言“当前观察”，unsupported/partial 被编码为预期，不代表能力成立；未并入 run-all；WP7 逐例打标未做 | T-01/T-03；ADV-0006/0007 |
 | EVD-0014 | E3 | 自动回归（WP1 补全后） | WP1 文档/案例新增后，0.1 冻结回归仍全绿 | `FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=117754` | 只证明 0.1 冻结行为；不代表 WP1 能力或产品价值 | G1；T-01/T-03 |
 | EVD-0015 | SIM | ROUND_0002 22 角色面板（独立子会话） | 22/22 返回结构化意见；14 C、8 D、0 A/B/E | 每角色 5 条 findings，共 110 条；见 `rounds/ROUND_0002/roles/*.json`、`PANEL_RESULTS.md` | AI 模拟角色、同一底层模型；不是真实用户/外部独立评审；V4 跨角色正式汇总未做 | ROUND_0002 |
+| EVD-0016 | E3 | V2 独立复核（隔离临时目录） | A3 的 systemVersion/languageVersion 行为与 D4 默认 main.chalk/HTTP 打开失败成立；但版本行为属 fail-closed 设计，非 0.1 实现缺陷；浏览器级未做 | 见 `rounds/ROUND_0002/verification/V2_REPORT.md`：E_SAVE_CONTRACT / E_SAVE_FORMAT / E_ARG_MISSING 实测；版本升级与 D4 均复核 | 仅 examples/buy-item、定向路径；未复跑 19/19、37/37；未做浏览器点击 | A3/D4；ROUND_0002 |
+| EVD-0017 | E2 | V3 独立证据审查 | A3 = partially_confirmed（机制成立，critical/死结是政策判断，approvalId 描述失真）；D4 = confirmed 附限定（默认入口摩擦/测试覆盖缺口，浏览器级未证实） | 见 `rounds/ROUND_0002/verification/V3_REPORT.md` | 未读 V2（独立）；未复跑全量；部分为代码静态审查 | A3/D4；ROUND_0002 |
 
 ## 追加规则
 

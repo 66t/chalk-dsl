@@ -171,6 +171,8 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - EVD-0013：WP1 10/10 类、12 例与 runner 断言
 - EVD-0014：WP1 补全后 0.1 全量回归仍 19/19
 - EVD-0015：ROUND_0002 22 角色面板（SIM）
+- EVD-0016：V2 对 A3 存档版本 / D4 首次打开的独立复核
+- EVD-0017：V3 对 A3 / D4 的证据审查
 
 ## 7. 后续更新：WP1 补全（2026-12-28）
 
@@ -188,5 +190,6 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - 22/22 角色返回结构化意见；14 个 C、8 个 D、0 个 A/B/E（EVD-0015）。
 - 全阵营共同点：0.1 工程基线可信；规则组合仍是模式；`analyze.prove` 对赋值型规则失败；没有真实用户/市场证据与同题对照。
 - D 集中在传统开发者、独立开发者、技术负责人与多数使用者立场，主要含义是“此刻采用/迁移不划算”，不是“应停止项目”。
-- V4 角色的独立裁决为 C；跨角色的正式 V4 汇总尚未进行。
-- 详见 [PANEL_RESULTS.md](rounds/ROUND_0002/PANEL_RESULTS.md)、[PANEL_SYNTHESIS.md](rounds/ROUND_0002/PANEL_SYNTHESIS.md)、[roles/](rounds/ROUND_0002/roles/)。
+- V4 角色的独立裁决为 C；V4 跨角色正式裁决仍为 **C / medium**（2026-12-28）。
+- V2/V3 复核：A3 的 `systemVersion`/`languageVersion` 行为成立，但属 fail-closed 设计与 0.2 版本契约缺口，不是 0.1 实现缺陷；D4 的默认 `main.chalk`/7 示例 `system.chalk`/默认打开失败成立，但浏览器级点击未验证，且手册已有一步修复。
+- 详见 [PANEL_RESULTS.md](rounds/ROUND_0002/PANEL_RESULTS.md)、[PANEL_SYNTHESIS.md](rounds/ROUND_0002/PANEL_SYNTHESIS.md)、[V4_FORMAL.md](rounds/ROUND_0002/V4_FORMAL.md)、[verification/](rounds/ROUND_0002/verification/)、[roles/](rounds/ROUND_0002/roles/)。
