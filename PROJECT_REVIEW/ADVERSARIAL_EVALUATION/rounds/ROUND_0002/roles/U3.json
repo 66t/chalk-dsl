@@ -1,0 +1,42 @@
+{
+  "role": "U3",
+  "camp": "使用者",
+  "verdict": "D",
+  "confidence": "medium",
+  "headline": "先快后断：示例级首次成功在秒级（validate 75ms；dry-run 第 2 次尝试 66ms），放弃点在“给自己的属性加多来源修饰”——12/12 基准全是手工模式，prove 对赋值型有效值报错；就“今天做出可玩功能”的路由我判 D。",
+  "findings": [
+    {
+      "claim": "首次失败出现在按文档复制命令时：Windows PowerShell 把 --args 的 JSON 双引号剥掉，dry-run 直接报 E_ARG_TYPE；我第二次加反斜杠转义才成功。",
+      "evidence": "examples/buy-item/README.md 第 84 行与 `node src/cli.js --help` 都只写 `--args '<json>'`。实跑 `node src/cli.js dry-run --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args '{\"player\":1,\"item\":1,\"quantity\":3}' --json` → `ok=false code=E_ARG_TYPE message=--args 不是合法 JSON 对象: Expected property name or '}'`；改为 `--args '{\\\"player\\\":1,\\\"item\\\":1,\\\"quantity\\\":3}'` → `available=true`，命令耗时 66ms。错误信息未提示需要转义。",
+      "kind": "fact",
+      "severity": "medium"
+    },
+    {
+      "claim": "现有模型能秒级给出可见结果，首次“看见结果”本身不是障碍。",
+      "evidence": "`node src/cli.js validate --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --json` → `ok=true, valid=true`，耗时 75ms；`node docs/research/composition-bench/run.js` → `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`，耗时 124ms；运行前后 `git status --porcelain` 无新增文件。",
+      "kind": "fact",
+      "severity": "low"
+    },
+    {
+      "claim": "我的核心需求（多来源修饰、装备加成）在 0.1 没有任何原生语义，必须手写表、视图、规则；这也是我推演的放弃点：12 例全部是 pattern/unsupported/partial。",
+      "evidence": "docs/research/composition-bench/README.md 第 25–41 行判定表（10 类 + add-mul：10 例 pattern、override-tie 为 unsupported 静默多解、removal-recalc 为 partial）；第 60–129 行写明 add-mul 需 1 表+2 视图+6 规则并写死“先加后乘”，mul 依赖因子数固定的 `/10000`，stacking 无上限；`node docs/research/composition-bench/run.js` 实跑 12/12 通过只证明“预期含缺陷”。docs/research/16-RULE-DATA-MODEL.md §6 承认 0.1 无 stacks/provenance。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "能算不能解释：对由规则体赋值产生的派生值，query 给得出 150，prove 却直接失败，命中我“调试看不到原因”的放弃条件。",
+      "evidence": "`node src/cli.js prove --system docs/research/composition-bench/cases/add/system.chalk --content docs/research/composition-bench/cases/add/content.chalkc --relation EffectiveAtk --tuple '[1,150]' --json` → `ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk`；同模型 `node src/cli.js query ... --query \"SELECT hero, atk FROM EffectiveAtk\" --json` → rows `[[1,150],[2,100]]`。WP4 产物 `docs/research/15-*` 不存在（glob 无匹配）；docs/adr/0021-rule-artifact-vs-execution-ir.md 第 3 行状态为 Proposed。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "入门路径是“跑别人的例子”，不是“写自己的第一条规则”：README 快速开始全是测试/演示命令；最小的自建程序在 3,070 行的《CHALK 语言之书》第 79 行，完整从零实战在第 2391 行。按我的档案（读长文档即放弃），我推演会在“给自己的属性加修饰”这一步回退 Lua/C#。",
+      "evidence": "README.md 第 26–69 行“快速开始与回归基线”只有 `node scripts/run-all.js`、各 tests 与演示命令，无自建示例；文件统计 `node -e` 读 docs/CHALK-BOOK.md = 3070 行 / 96978 字符，docs/spec/CHALK-SPEC-v0.1.md = 899 行 / 62689 字符；docs/CHALK-BOOK.md 第 79 行“1.1 最小的程序”、第 2391 行“第 15 章 实战：酒馆悬赏”；docs/research/composition-bench/README.md 第 146–150 行把“12 例元模型标注”列为尚未完成。",
+      "kind": "inference",
+      "severity": "medium"
+    }
+  ],
+  "strongest_counterpoint": "对我 D 判断的最强反方是：本次核验里 validate/dry-run/基准全部在 0.1 秒内跑通，12/12 基准说明十类组合确实都能用现有语义建出来（虽然要手工），我遇到的唯一硬失败是文档引号写法，改一行文档即可；WP1 刚补齐，WP2/WP4 与 ADR 决策尚未做，用“0.2 研究中途”的状态判 D 对项目不公平。若换一个只做商店/战斗/任务、不涉及多来源修饰的独立开发者，今天很可能就能跑出可玩原型——那时该是 B 或 C。",
+  "what_would_change": "出现任一条我会从 D 改到 B/C 并愿意回访：(1) README 首页给出 Windows PowerShell 可直接粘贴的 5 分钟路径（复制 buy-item → 给属性加 +20 修饰 → dry-run 看到结果），并修正 `--args` 写法；(2) WP4 原型能对 `atk=150` 输出“基础 100 + gear 20 + buff 30”这类贡献分解；(3) 有可复用的修饰模式库，add/mul 不必再写 `/10000` 与空集兜底规则。反之，若首次失败仍是引号类文档错误、到 G7 仍无两分钟级入门，我维持 D。",
+  "next_action": "项目方补一个 Windows 可直接复制粘贴的 5 分钟最小修饰示例：复制 examples/buy-item，加一条“+20 攻”修饰规则，给出 validate / dry-run / query 三条命令及 Windows 下正确的 `--args` 写法（或改为参数文件），并在本机 PowerShell 实测；验收标准 = 读者不看其它文档、5 分钟内首次成功，且失败时报错能直接指出下一步。"
+}

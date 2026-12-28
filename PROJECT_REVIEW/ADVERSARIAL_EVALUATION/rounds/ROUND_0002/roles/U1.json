@@ -1,0 +1,42 @@
+{
+  "role": "U1",
+  "camp": "使用者",
+  "verdict": "D",
+  "confidence": "medium",
+  "headline": "U1 立场：对我这类已有成熟 Unity/Godot/RPG Maker 管线、只想改规则并按时交付的人，现在继续用旧工具更划算；CHALK 0.1 在我要改的规则上仍会静默多解、说不清有效值来源，迁移也没有通路。这是对我这一使用场景的 D，不是对整条技术路线的否定。",
+  "findings": [
+    {
+      "claim": "我按 T-01/T-03 的真实子任务「同优先级覆盖必须唯一或明确报错」操作，0.1 失败：查询返回两个有效值，接口仍 ok:true、无告警；WP1 runner 把这个两解写成预期并显示 PASS。",
+      "evidence": "命令：node src/cli.js query --system docs/research/composition-bench/cases/override-tie/system.chalk --content docs/research/composition-bench/cases/override-tie/content.chalkc --query \"SELECT hero, atk FROM EffectiveAtk ORDER BY hero ASC, atk ASC\" --json → ok:true，rows=[[1,300],[1,500],[2,900],[3,100]]；node docs/research/composition-bench/run.js → COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228；docs/research/composition-bench/README.md:51、:89 明确标该例为 unsupported（静默多解）。",
+      "kind": "fact",
+      "severity": "critical"
+    },
+    {
+      "claim": "我按 T-01 第 8 条要求「解释有效值由哪些基础值与修饰贡献构成」时，0.1 无法回答：explain 只返回可用性与空 bindings，prove 对赋值型派生值直接报 E_EVAL_TYPE（退出码 1），我只能滚回去看脚本/加日志。",
+      "evidence": "命令1：node src/cli.js explain --system docs/research/composition-bench/cases/removal-recalc/system.chalk --content .../content.chalkc --command attachBuff --args '{\\\"hero\\\":1}' --json → ok:true，data={\\\"available\\\":true,\\\"bindings\\\":{}}（该方法是 analyze.explainUnavailable，不提供数值来源分解）。命令2：node src/cli.js prove --system docs/research/composition-bench/cases/add/system.chalk --content .../add/content.chalkc --relation EffectiveAtk --tuple '[1,150]' --json → ok:false，code=E_EVAL_TYPE，message=「赋值不得覆盖已绑定变量: atk」，[exit code: 1]。对应缺口见 docs/research/composition-bench/README.md:137 与 CURRENT_STATE.md §2.7。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "迁移没有通路：仓库里没有任何 C#/GDScript/Lua 代码或引擎接入样例，docs 中 Unity/Godot/RPG Maker 零命中（Lua 只在「未检索」参考清单里），也不存在面向采纳者的迁移指南；项目自己的整改记录还承认七套示例不等于真实项目迁移，且「改规则可能要求内容升版或迁移」。",
+      "evidence": "glob **/*.{cs,gd,gdscript,lua} → No files found；glob docs/**/*MIGRAT* → No files found；grep docs 模式 'Unity|Godot|RPG Maker|RPGMaker|Lua|C#' 只命中 docs/research/01-PROBLEM-DEFINITION.md:29、08-REFERENCE-RESEARCH.md（均非接入样例）；docs/CHALK-0.1-REVIEW-RECTIFICATION.md:41「改规则可能要求内容升版或迁移」、:43「不等于七个真实项目迁移成功，也不等于复用节省工时」；README.md:28 起步要求 Node.js 22，现有 CLI/Workbench/MCP 全经 Host API（src/host/api.js）。另：本轮未在本机用 Unity/Godot/Lua 实现同一任务，迁移工时的差异判断是推演，不是实测。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "项目自评的公理 D（贴合人的思维）在修饰/组合上「不达标」：这类规则只能以表+视图+规则手工编排。add 例需要 1 表 + 1 视图 + 3 条规则并另写空集兜底，mul 固定两个因子并用 /10000 缩放；12 例中没有任何一例是原生组合语义。对我这种不准备学新规则语言的用户，迁移意味着先重写、再替项目补手工约定。",
+      "evidence": "docs/CHARTER.md:24「不达标：修饰/组合需手工建模（探针约 97 行、/10000 缩放、哨兵兜底）」；docs/research/composition-bench/cases/add/system.chalk:2-32（表 Hero/Modifier + AddSum 视图 + HasAdd + 两条 EffectiveAtk 兜底）；docs/research/composition-bench/README.md:133「没有一例是 0.1 的原生修饰/组合能力」、:134 百分比/10000 缩放说明、:71、:134 空集兜底说明。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "0.1 并非不可用：12 例基准全部可复跑，装卸重算（T-01 第 2 条）在 runner 中通过，impact 能对存档表 BuffState 列出受影响的规则/操作/命令。这构成我愿意第二次尝试的最低条件——先给出与现有引擎同任务、同断言的并排对照和接入样例；否则我继续用旧工具。",
+      "evidence": "node docs/research/composition-bench/run.js → COMPOSITION-BENCH PASS cases=12 passed=12 failed=0（removal-recalc 的固定预期见 docs/research/composition-bench/run.js:172-180：100→150→100）；node src/cli.js impact --system docs/research/composition-bench/cases/removal-recalc/system.chalk --content .../content.chalkc --target save-table:BuffState --json → affectedRules=[\\\"EffectiveAtk\\\"]、affectedOperations=[\\\"AttachBuff\\\",\\\"DetachBuff\\\"]、affectedCommands=[\\\"attachBuff\\\",\\\"detachBuff\\\"]；但同命令下 queries=[]，说明查询影响面仍需用户显式提供。",
+      "kind": "inference",
+      "severity": "medium"
+    }
+  ],
+  "strongest_counterpoint": "支持 CHALK 的一方会说：同一任务在 0.1 上 12 例已全部可跑，impact 还能定位到 Attach/Detach 与对应命令，说明规则修改并不需要动引擎；而我的两个失败点（并列多解、无来源分解）正是 0.2 的 WP3/WP4 已知缺口，ADR-0021/0022 若 Accepted 后补上 tie_break 与 Result 分解，我只需写表/规则和改内容，不必改代码。反倒是我在 Unity 里自己实现叠加/覆盖/互斥/重算，会重复造轮子并留下无测试的手工约定。我的 D 只说明「此刻从我的项目迁移不划算」，不证明 CHALK 对新建项目、换引擎或需要跨页复用的团队更差。",
+  "what_would_change": "若同时出现三件事，我会从 RESISTANT 变为 CURIOUS 并安排第二次尝试：(1) ADR-0021/0022 变为 Accepted，且 0.2 落地 override 默认报错 E_OVERRIDE_TIE、stacking/refresh、移除重算与 Result.contributions/provenance；(2) 至少一个 Unity(C#) 或 Godot(GDScript) 的引擎内接入样例，并提供同任务、同输入、同断言的并排对照记录；(3) 对照显示改一条规则的改动点与定位时间不高于现有脚本，且不增加必须额外跑的 Node 旁路成本。任一项缺失，我继续用旧工具。",
+  "next_action": "本轮不迁移：我继续在现有 Unity/Godot 项目里用旧脚本完成同类规则修改；同时把复测条件写成一条准入项交给项目方——先提供「同优先级覆盖 + 卸装重算」在现有引擎与 CHALK 上的并排对照和接入样例，拿到后再约第二次尝试。"
+}

@@ -19,6 +19,7 @@
 | EVD-0012 | E3+E2 | G0 收口复跑与本机版本状态 | G0 收口后，文档链接 0 断链、全量回归 19/19，0.2 草稿/评估目录/输入提示词已入库 | `DOC-LINKS files=100 checked=216 broken=0`；`FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=113338`；commit `07d27d9` | 只本机；未推送；0.2 语义/用户/市场价值不受此影响 | G0；ADV-0008/0009 |
 | EVD-0013 | E3 | WP1 组合基准 runner | WP1 覆盖 10/10 计划类别、12 例，逐例断言实际观察符合固定预期 | `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`；含 1 个 unsupported（override-tie）与 1 个 partial（removal） | runner 断言“当前观察”，unsupported/partial 被编码为预期，不代表能力成立；未并入 run-all；WP7 逐例打标未做 | T-01/T-03；ADV-0006/0007 |
 | EVD-0014 | E3 | 自动回归（WP1 补全后） | WP1 文档/案例新增后，0.1 冻结回归仍全绿 | `FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=117754` | 只证明 0.1 冻结行为；不代表 WP1 能力或产品价值 | G1；T-01/T-03 |
+| EVD-0015 | SIM | ROUND_0002 22 角色面板（独立子会话） | 22/22 返回结构化意见；14 C、8 D、0 A/B/E | 每角色 5 条 findings，共 110 条；见 `rounds/ROUND_0002/roles/*.json`、`PANEL_RESULTS.md` | AI 模拟角色、同一底层模型；不是真实用户/外部独立评审；V4 跨角色正式汇总未做 | ROUND_0002 |
 
 ## 追加规则
 

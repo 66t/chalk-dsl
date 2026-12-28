@@ -1,0 +1,42 @@
+{
+  "role": "V1",
+  "camp": "独立验证",
+  "verdict": "C",
+  "confidence": "medium",
+  "headline": "仓库内至今没有任何「CHALK vs 传统工具」的对照实验，C（理论路线可能成立、产品价值未证实）只能维持、不能上移到 B；我给出 EXP-0002（4 例固定输入 + 独立冻结验收表）与 EXP-0003（脚本预演/SIM）作为可立即执行的下一步。",
+  "findings": [
+    {
+      "claim": "基线可核验且与 CURRENT_STATE 一致：HEAD=1af3a40，工作区只有本轮新增的 rounds/ROUND_0002 目录，Node v22.14.0，WP2/WP4 产物（14、15 号）仍缺失；但 19/19 与 12/12 本轮未由我复跑（run.js 用 allowWrite:true 打开 case 目录、run-all 使用临时根），属引用 EVD-0013/0014，不是本轮实测。",
+      "kind": "fact",
+      "severity": "medium",
+      "evidence": "只读命令（cwd=仓库根）：`git rev-parse --short HEAD` → `1af3a40`；`git status --porcelain` → `?? PROJECT_REVIEW/ADVERSARIAL_EVALUATION/rounds/ROUND_0002/`；`node --version` → `v22.14.0`；`Get-ChildItem docs\\research -File` 列出 01…13 与 16，无 14/15；`Get-ChildItem docs\\research\\composition-bench\\cases` → 12 个目录（add, add-mul, conditional, forbid, max, min, mul, mutex, override-tie, priority, removal-recalc, stacking）。与 PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_STATE.md:11、:130-139、:174-181 一致。"
+    },
+    {
+      "claim": "0.2 的并列消解与 tier 语义目前只存在于文档：`E_OVERRIDE_TIE`/`E_TIER_CYCLE` 在 `src/**` 0 命中，ADR-0021/0022 状态行仍为 Proposed。因此本轮任何以「验证 tie_break/tier 是否成立」为目标的实验都不可执行，只能做纸面推演；可实测的只有 0.1 现有语义下的缺口与代价。",
+      "kind": "fact",
+      "severity": "high",
+      "evidence": "`Select-String -Path src,docs -Recurse -Include *.js,*.md -Pattern 'E_OVERRIDE_TIE|E_TIER_CYCLE'` → 仅 5 处，全在 docs：docs/research/16-RULE-DATA-MODEL.md:110,131,139,166 与 docs/research/composition-bench/README.md:90；src 下 0 处。`Select-String` 两 ADR 的「状态」行 → docs/adr/0021-rule-artifact-vs-execution-ir.md:3 与 docs/adr/0022-page-rulebase-structure.md:3 均为「- 状态：Proposed（待项目方确认）」。对应 ORPERATING_WORKFLOW.md:16（G1 未通过）与 :20（G5 冻结）。"
+    },
+    {
+      "claim": "现有实验档案里没有任何「CHALK vs 传统工具」的对照计划：plans 只有基线审计，runs 只有基线与 prove 探针，且 METRIC_DEFINITIONS 中「规则模型行数/手工约定数」没有对照分量、「真实用户样本=0」。即：当前既支持不了、也反对不了「相对传统工具更高效」这一核心价值主张。",
+      "kind": "fact",
+      "severity": "high",
+      "evidence": "`Get-ChildItem PROJECT_REVIEW\\ADVERSARIAL_EVALUATION\\experiments -Recurse` → EXP-0001-baseline-audit.md；RUN-0001-baseline.md、RUN-0002-prove-probe.md；RESULTS 仅 RESULT-0001-baseline.md。`metrics\\METRIC_DEFINITIONS.md:12-13` 的规则模型行数只写探针约 97 行与三案例 41/31/38 行，真实用户样本=0；同文件 :20 明确「不能只用一个指标推出产品价值」。EXP-0001 全文（PLANS\\EXP-0001-baseline-audit.md:5）只声明「不验证产品价值」。"
+    },
+    {
+      "claim": "不能把 `run.js` 的 expected 表当作对照实验验收表：它把 override-tie 已知缺陷（hero1 两个值）写成通过条件，且 benchmark 未并入 run-all（不是门禁）。若沿用，EXP 会把「静默多解」判为 PASS，验收失效。",
+      "kind": "fact",
+      "severity": "high",
+      "evidence": "docs/research/composition-bench/run.js:87-96 采集 byHero 多值、:143-149 把 expected 写为 `{rows:[[1,300],[1,500],[2,900],[3,100]], byHero:{1:[300,500]}, ambiguousHeroes:['1']}`，:196 assert.deepStrictEqual(actual, expected) 即以缺陷为预期；:55 `createHost({rootDir: dir, allowWrite: true})`；`Select-String scripts\\run-all.js -Pattern 'composition-bench'` 0 命中（SUITES 见 :23-42）。README.md:138 亦写明「runner 的 PASS 只表示实际观测符合固定预期，包括把已知缺陷写成预期」。另：`analyze.prove` 对赋值型规则返回 `E_EVAL_TYPE`（RUN-0002-prove-probe.md:45-46），故验收不能用证明树，只能用查询输出与差异判定。"
+    },
+    {
+      "claim": "本轮交付两个对照实验设计：EXP-0002（可立即执行）固定输入 = composition-bench 的 add(31行)/add-mul(56行)/stacking(31行)/override-tie(41行) 四个 case + 同一内容数据的手写 JavaScript 参考实现，seed=20261228、Node v22.14.0、Windows；验收表运行前冻结且不沿用 run.js：A1 add-mul 输出 [[1,360],[2,300],[3,120],[4,100]]；A2 override-tie 必须唯一值或显式错误码（≥2 值且 ok=true 判 FAIL）且重复 3 次字节一致；A3 若任务书给 cap(3)，第 4 次施加后须 ≤130 或显式拒绝（当前得 140→FAIL）；A4 与 JS 实现输出差异=0。指标：通过用例数/4、模型件计数（表/视图/规则/约束/操作）、隐含约定数（checklist：/10000、空集兜底、priority 唯一、整数截断）、3 项固定变更（加 flat 来源／因子 2→1／新增同优先级来源）的 diff 行数、3 次复跑一致性、返工次数；时间只记录不作结论（操作者是作者）。样本 4 例×2 实现=8 数据点。EXP-0003（脚本预演/SIM）：用仓库外新输入（Hero base 120 + 3 条修饰，避免抄 add-mul 答案）写 30 分钟任务书，从零完成工作区并回答「哪条来源贡献多少」（WP4 探测），验收同 A1 口径、贡献分解允许「无法回答」并记原因；指标为完成率、首次正确耗时、文档查阅次数、求助次数、放弃点、错误数；先 1 次 AI dry-run 只验证脚本可执行与无歧义（标 SIM），再 2 名参与者（1 熟悉 CHALK、1 传统开发背景），两者均不得作为用户证据或宣布 G7/G8 通过。",
+      "kind": "inference",
+      "severity": "high",
+      "evidence": "输入与规模取自只读清单：`Get-ChildItem docs\\research\\composition-bench\\cases -Recurse -File` → add 31 行、add-mul 56 行、stacking 31 行、override-tie 41 行（system.chalk）；固定内容数据见 add-mul/content.chalkc:2-3（Hero base 100、6 条 Modifier）。验收口径依据 docs/research/composition-bench/README.md:133-138 与 docs/research/16-RULE-DATA-MODEL.md:106-119（当前 0.1 无 tie_break/cap/来源分解）；证据等级按 EVIDENCE_POLICY.md:11-31，EXP-0002 只能产生 E3（特定条件下行为），EXP-0003 的 AI 部分为 SIM。"
+    }
+  ],
+  "strongest_counterpoint": "最强反方：这组实验对 C→B 的判断几乎没有信息增益，反而拖延主线。理由：①所谓「传统工具」的对照实现仍由项目方自己写、由作者执行，CHALK 侧与 JS 侧出自同一只手，本质是自证，仍停在 E2/E3，无法支持「更高效」；②G1 已有 12 例证据、真正卡住的是 G2 外部对照与 G8 真实用户，再做一个实验只是在已有 3 个反例上重新量化已知缺口；③EXP-0002 的 A2/A3 验收点（并列必须报错、cap 截断）本身就是 ADR-0021/0022 里未获 Accepted 的 D1/D3 决策，实验会在决策未定时提前把某个语义写成验收标准，可能反过来绑死 WP3。",
+  "what_would_change": "若 EXP-0002 由非项目作者（独立实现者）执行、验收表预注册且不沿用 run.js 的预期表，且结果是 0.1 在 4 例上验收通过率低（A2/A3 均 FAIL）、隐含约定 ≥3、3 项变更的 diff 行数不优于手写 JS，则「0.1 已能用模式绕过达到同等表达」的说法应被下调，C 中「理论成立」的部分需要补上「当前 0.1 语言层对组合无贡献」的限定，甚至逼近 D；反之若 0.1 能以不超过手写实现的行数与零隐含约定通过 A1–A4，则现有「模式绕过代价」结论需要修订。另：若实验必须依赖未接受的 D1/D3 才能写出验收标准，则说明正确顺序是先做 G2 外部对照、而不是继续加基准。",
+  "next_action": "由项目负责人批准并写入 `experiments/PLANS/EXP-0002-composition-cost.md`（先用一份手工契约固定 A1–A4 验收 JSON 与隐含约定 checklist），下一轮交 V2 以非作者身份执行并产出 RUN-0003；本轮不执行任何写盘或跑测。"
+}

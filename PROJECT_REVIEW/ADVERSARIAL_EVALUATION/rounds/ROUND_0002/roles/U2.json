@@ -1,0 +1,42 @@
+{
+  "role": "U2",
+  "camp": "使用者",
+  "verdict": "D",
+  "confidence": "medium",
+  "headline": "U2：0.1 不能“不写代码”完成属性/装备规则——没有新建入口、没有装备示例，最危险的覆盖并列还静默返回两个值；按 U2 场景判 D（传统工具更好），技术路线本身未被证伪。",
+  "findings": [
+    {
+      "claim": "0.1 产品没有提供“新建规则/属性/装备”的可见入口：Workbench 只能打开、校验、浏览、查询、执行已有命令；CLI 也没有新建/编辑命令。要写装备规则只能离开产品编辑 .chalk 文本。",
+      "evidence": "workbench/public/index.html 的控件清单只有工作区、对象树、只读表格、查询、命令、分析、存档面板，没有规则/属性编辑控件；对 workbench/public/app.js grep “新建|新增|创建” 无命中。workbench/server.js:40-67 的 17 个只读方法 + 4 个写方法（command.execute / save.save / save.load / save.migrate）中没有创建或修改规则源的方法。实跑 `node src/cli.js --help`（Node v22.14.0，HEAD 1af3a40）列出的 validate/objects/table/query/run/save/load/replay/explain/impact/prove/source 也无新建/编辑。docs/WORKBENCH-MANUAL.md:19-20、223-224 明写不直接读写 .chalk、静态/存档表只读、无编辑/撤销、查询编辑器无语法高亮/自动补全。受只读约束未启动服务做点击级走查，此项入口缺失依据静态控件与方法清单，属静态核验。",
+      "kind": "fact",
+      "severity": "critical"
+    },
+    {
+      "claim": "示例层面也没有可照抄的“装备”：7 套示例不含装备模型；最近的范例是组合基准 add（表+视图+2 条规则）和 removal-recalc（表+存档表+2 规则+2 操作+2 命令）。U2 必须先把“装备”翻译成 Modifier/BuffState 等表，且漏写无装备兜底时表现为静默少行。",
+      "evidence": "实跑 `grep 装备 examples/` → No matches found；examples/README.md 的 7 套系统（buy-item/battle/quest/card/mud/pokemon/dnd）无装备。docs/research/composition-bench/cases/add/system.chalk:1-32 需 Hero+Modifier 两表、AddSum 视图、HasAdd、两条 EffectiveAtk（28-32 行为 NOT HasAdd 兜底）；removal-recalc/system.chalk:1-38 另需 Hero+BuffState、2 规则、2 操作、2 命令。只读查询 `node src/cli.js query --system docs/research/composition-bench/cases/add/system.chalk --content docs/research/composition-bench/cases/add/content.chalkc --query \"SELECT h.id AS hero, h.base_atk + s.total AS atk FROM Hero AS h JOIN AddSum AS s ON h.id = s.hero ORDER BY h.id ASC\" --json` 只返回 [[1,150]]（hero2 因无修饰被内连接丢掉），而完整 add 模型返回 [[1,150],[2,100]]。未实际新建装备模型（只读约束），“漏写兜底→不报错只少行”是由此对照的推演。",
+      "kind": "inference",
+      "severity": "high"
+    },
+    {
+      "claim": "覆盖并列这种高风险情况不报错，而是一次返回两个有效值；基准 runner 把两解写成固定预期后仍报 PASS。U2 极易把其中一个数当成实际规则结果。",
+      "evidence": "实跑 `node docs/research/composition-bench/run.js`：第 5/12 例 override-tie 输出 rows [[1,300],[1,500],[2,900],[3,100]]、byHero {1:[300,500]}、ambiguousHeroes ['1']，末尾 `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`。docs/research/composition-bench/README.md:86-90 判 unsupported、117-118 记“静默多解”、138 注明 runner 的 PASS 只表示命中固定预期；docs/research/16-RULE-DATA-MODEL.md:110 仅建议 tie_break=error（未实现）；docs/CHARTER.md:98 的 C1 仍待项目方确认；CURRENT_STATE.md:142 记 ADR-0021/0022 仍 Proposed。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "“规则种类”有三套并存口径，U2 无法判断“装备加攻”该归哪类：CHARTER §4 的 kind 是 RULE/VIEW/CONSTRAINT/OPERATION，§6 与 0.2 计划是七类游戏语义，16 号草案的 kind 是五类 fact/derive/modify/guard/effect；ADR-0022 又用七类作为 role。",
+      "evidence": "docs/CHARTER.md:54 把 RULE/VIEW/CONSTRAINT/OPERATION 作为 kind 取值；:90 的“规则种类”是七类（属性定义/派生/修饰/状态约束/操作许可/状态转移/事件响应），且 §6 标为“强制口径”。docs/CHALK-0.2-PLAN.md:31 同样用七类。docs/research/16-RULE-DATA-MODEL.md:33、45-53 的 kind 是五类 fact/derive/modify/guard/effect，:160 的 D2 记“已定”五类。docs/adr/0022-page-rulebase-structure.md:35 另用七类作 role。CURRENT_STATE.md:143 指出 D2/D6/D7/D8 没有批准记录，CHARTER 与 0.2 计划未回改，四构件/七类/五类三套口径未收口。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "U2 想确认“这个 150 为什么来”时，证明功能对赋值型属性规则直接失败，还给出实现层错误；其他错误虽有中文，也用“表或关系”这类非策划词汇，不能给出改法。",
+      "evidence": "实跑 `node src/cli.js prove --system docs/research/composition-bench/cases/add/system.chalk --content docs/research/composition-bench/cases/add/content.chalkc --relation EffectiveAtk --tuple '[1,150]' --json` → ok:false、code E_EVAL_TYPE、message “赋值不得覆盖已绑定变量: atk”、phase query，diagnostics 的 file/line/col 均为 null；同一模型 `node src/cli.js query ... --query \"SELECT hero, atk FROM EffectiveAtk ORDER BY hero ASC\" --json` 返回 [[1,150],[2,100]]；与 CURRENT_STATE.md:116-127 的复核一致。另实跑两错：`--query \"SELECT hero, atk FROM EffectiveAttack ORDER BY hero ASC\"` → E_SEM_UNDEFINED “未声明的表或关系: EffectiveAttack”；examples/buy-item 上 `--query \"SELECT id FROM Player LIMIT 1\"` → E_SEM_LIMIT_ORDER “LIMIT 必须与 ORDER BY 同时出现”。",
+      "kind": "fact",
+      "severity": "high"
+    }
+  ],
+  "strongest_counterpoint": "项目可能根本没把 U2 这种“不写代码”的人当目标：docs/archive/plans/GRL-PROJECT-PLAN.md:1523 写着“不承诺拖拽式低代码/非程序员零代码创作；Workbench 面向能读写规则/查询/命令的用户”。CHALK 是声明式语言，改 .chalk 不等于传统编程；7 套示例和《CHALK 语言之书》可能已足够让“能读写规则”的策划上手。更关键的是本轮没有真实用户，也没做 U2 与传统工具的同一任务对照，用入口缺失直接判 D 可能把非目标角色当成目标用户；按证据强度，C（理论可能、产品价值未证实）更稳。",
+  "what_would_change": "若我能在 Workbench 里不编辑 .chalk 就从零做出“两件装备各 +20/+30、卸下一件后回到 130”并看到查询结果，“规则种类”收敛为一套口径，同优先级覆盖默认报错，且 prove 能给出“基础 100 + 装备 30 = 130”的可读分解，我会从 D 改判 C（或 B）；若再做同任务对照显示比 Excel+程序翻译用时更短、错误更少，才是 B 的必要证据。",
+  "next_action": "先跑一次只读的 U2 走查并登记：`node workbench/server.js --root examples/buy-item --port 8787` 启动后，只用界面完成“找新建属性/装备入口 → 打开工作区 → 尝试新增两件装备并卸下”，把第一个卡点（默认 main.chalk 的 E_ARG_MISSING、无新建控件、必须改 .chalk、无撤销）连截图/错误码写入 T-01，再决定是否为 Workbench 增补新建入口。"
+}

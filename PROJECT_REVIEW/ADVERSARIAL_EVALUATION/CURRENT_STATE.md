@@ -8,9 +8,9 @@
 | 项 | 事实 |
 |---|---|
 | 分支 | `master`，跟踪 `origin/master` |
-| HEAD（审计时） | `c8b636f chore: 可复现基线闭环（测试独立临时根与容错清理、6 处文档口径校准、审计报告补记）`；G0 收口提交为 `07d27d9` |
+| HEAD | 审计时 `c8b636f`；G0 收口 `07d27d9`；WP1 补全 `1af3a40` |
 | 产品版本 | CHALK **0.1 开发基线**（不是正式发布）；0.2 为下一版本，尚在研究 |
-| 工作区状态 | 审计时：已跟踪文件无改动；`PROJECT_REVIEW/`、三份输入提示词、`docs/research/16-RULE-DATA-MODEL.md`、`docs/research/composition-bench/` 未跟踪。G0 收口后：以上均随 `07d27d9` 入库，工作区干净 |
+| 工作区状态 | 审计时：已跟踪文件无改动，0.2 草稿与评估目录未跟踪；G0 收口后随 `07d27d9` 入库；WP1 补全后 12 例随 `1af3a40` 入库 |
 | 环境 | Windows；Node.js **v22.14.0** |
 | 正式规范 | `docs/spec/CHALK-SPEC-v0.1.md`（164 条款、E-01…E-14、LIM-01…LIM-12） |
 | 0.2 计划 | `docs/CHALK-0.2-PLAN.md`（WP1–WP7；先证据后语法） |
@@ -129,26 +129,26 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 
 | WP | 应有产物 | 当前 | 证据 |
 |---|---|---|---|
-| WP1 组合基准 | 10 类、12–15 例、逐例代价标注 | 只有 3/10 类，3 例；README 明确写“3/10” | `docs/research/composition-bench/`；`docs/research/composition-bench/README.md` |
+| WP1 组合基准 | 10 类、12–15 例、逐例代价标注 | 初始快照为 3/10；2026-12-28 后续已补 10/10 类、12 例（见 §7） | `docs/research/composition-bench/`；EVD-0013 |
 | WP2 外部对照 | `docs/research/14-EXTERNAL-COMPARISON.md` | 文件不存在 | 目录只有 16，没有 14 |
 | WP3 语义决策 | 修饰/组合语义 ADR | 未开始 | 无 Accepted 决策 |
 | WP4 可解释性 | `docs/research/15-EFFECTIVE-VALUE-EXPLAINABILITY.md` + 可选原型 | 文件不存在 | 没有 15 |
 | WP5 口径复核 | 对外材料核对表 | 未见专用产物 | `docs/CHALK-0.2-PLAN.md` WP5 |
 | WP6 基线维护 | 回归、链接、扫描 | 19/19 与扫描通过；链接 1 断；0.2 产物未入库 | 本轮输出 |
-| WP7 规则数据模型 | `docs/research/16-RULE-DATA-MODEL.md` + 逐例打标 | 有 DRAFT；未完成全部案例打标 | 16 号文件；只有 3 个基准 |
+| WP7 规则数据模型 | `docs/research/16-RULE-DATA-MODEL.md` + 逐例打标 | 有 DRAFT；12 例逐例打标未完成（初始仅覆盖 3 例） | 16 号文件；WP7 打标未做 |
 
 ## 4. 关键依赖与未决项
 
 1. **ADR-0021、ADR-0022 当前为 Proposed（待项目方确认）**（`docs/adr/0021-rule-artifact-vs-execution-ir.md`、`docs/adr/0022-page-rulebase-structure.md`）。16 号草案引用它们作为来源，但尚未获得 Accepted 决策。
 2. 16 号草案的决策点：D1 `tie_break` 默认值、D3 `Composition` 字段还是独立声明的表面形式、D4 `Instance` 是否落 `SAVE TABLE`、D5 `Result.provenance` 是否 0.2 落地。D2/D6/D7/D8 已写“已定”，但当前仓库没有对应的批准记录可供核对。
-3. 0.2 计划 WP3 明确要求“先 WP7 草案成形”；但 WP1 只完成 3/10，WP2 未开始，因此不足以做语言级决策。
+3. 0.2 计划 WP3 明确要求“先 WP7 草案成形”；WP1 已补 10/10，但 WP7 的 12 例逐例打标、WP2 外部对照仍未完成，因此不足以做语言级决策。
 4. 当前没有真实目标用户证据、没有 M 级市场证据、没有真实第三方 MCP 客户端联调记录。
 5. 当前没有 CI 配置；历史材料显示只在 Windows 10 实测。该点属持续复现风险，不应在 0.2 语义未稳前抢占主线。
 
 ## 5. 本轮结论
 
 - **工程基线层**：0.1 的 19 项回归与静态扫描可复跑通过；这是本项目目前最可靠的部分。
-- **0.2 研究层**：有真实起步（3 个反例、L1 草稿），但离 G1 的 10 类/12–15 例与逐例标注仍有明确缺口。
+- **0.2 研究层**：有真实起步（WP1 10/10 类、12 例、L1 草稿），但 WP7 逐例打标、WP2/WP4 与语义决策仍未完成。
 - **产品证据层**：规则组合尚未成为语言能力；真实用户与市场价值均未验证。
 - **当前总判断（初步，待独立裁决）**：符合 `对抗.txt` 的分类 **C（理论路线可能成立，产品价值未证实）**，不满足 A/B；由于没有真实用户证据，不能声称已验证。最终裁决需 V4 基于证据作出，不由本文件代替。
 
@@ -170,6 +170,7 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - EVD-0012：G0 收口后的 19/19、216/0 与入库状态
 - EVD-0013：WP1 10/10 类、12 例与 runner 断言
 - EVD-0014：WP1 补全后 0.1 全量回归仍 19/19
+- EVD-0015：ROUND_0002 22 角色面板（SIM）
 
 ## 7. 后续更新：WP1 补全（2026-12-28）
 
@@ -181,3 +182,11 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - G1 **仍未通过**：WP7 的 12 例逐例元模型打标、WP2 外部对照、ADR/决策闭环仍未完成。
 - 本基准**未并入 `run-all`**；0.1 冻结回归仍为 19 项。是否并入由项目负责人决定。
 - 详见 [composition-bench/README.md](../../docs/research/composition-bench/README.md)。
+
+## 8. 后续更新：ROUND_0002 全角色面板（2026-12-28）
+
+- 22/22 角色返回结构化意见；14 个 C、8 个 D、0 个 A/B/E（EVD-0015）。
+- 全阵营共同点：0.1 工程基线可信；规则组合仍是模式；`analyze.prove` 对赋值型规则失败；没有真实用户/市场证据与同题对照。
+- D 集中在传统开发者、独立开发者、技术负责人与多数使用者立场，主要含义是“此刻采用/迁移不划算”，不是“应停止项目”。
+- V4 角色的独立裁决为 C；跨角色的正式 V4 汇总尚未进行。
+- 详见 [PANEL_RESULTS.md](rounds/ROUND_0002/PANEL_RESULTS.md)、[PANEL_SYNTHESIS.md](rounds/ROUND_0002/PANEL_SYNTHESIS.md)、[roles/](rounds/ROUND_0002/roles/)。

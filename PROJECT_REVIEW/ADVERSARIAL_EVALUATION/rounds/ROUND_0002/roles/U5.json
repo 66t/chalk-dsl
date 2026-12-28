@@ -1,0 +1,42 @@
+{
+  "role": "U5",
+  "camp": "使用者",
+  "verdict": "D",
+  "confidence": "medium",
+  "headline": "【U5·使用者】D（仅对我这类用户与当前时点）：找不到任何“别人怎么评价”——没有外部对照、没有真实用户、没有提问渠道；照文档跑第一条命令就在 Windows PowerShell 5.1 报 E_ARG_TYPE，组合基准头条 PASS 12/12 实为 0 例原生支持。最稳的选择是暂不采用、留用并回流同事推荐的 Lua/C# 规则系统；若项目只能先做一个动作，让非技术用户照 README 跑通第一条命令。",
+  "findings": [
+    {
+      "claim": "照项目文档跑第一条 Windows CLI 命令会在默认 Windows PowerShell 5.1 下失败：单引号 JSON 里的双引号被 Shell 剥掉，返回 E_ARG_TYPE；而项目全部实测都在 PowerShell 7.5，README 与版本说明从未声明 Shell 版本要求。",
+      "evidence": "本轮只读实跑（`node --version`→`v22.14.0`；`git rev-parse --short HEAD`→`1af3a40`）：`$PSVersionTable.PSVersion`→`5.1.19041.6456`、`PSEdition=Desktop`。按 `examples/buy-item/README.md:84` 原样执行 `node src/cli.js dry-run --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args '{\"player\":1,\"item\":1,\"quantity\":3}' --json` → `ok:false, code:E_ARG_TYPE, message:--args 不是合法 JSON 对象`；同 Shell 的 argv 探针显示 node 收到的是 `{a:1}`（双引号已被剥）；把 `--args` 改为反斜杠转义双引号的写法后同一命令 → `ok:true, available:true, bindings:{gold:50,price:10}`。文档出处：`docs/CHALK-BOOK.md:1000` 同样用单引号包 JSON；`docs/ACCEPTANCE.md:6` 实测环境是 PowerShell 7.5 + Node v24.18.0；`README.md:28`、`docs/RELEASE-NOTES-v0.1.md:9-10` 只写 Windows/Node，未写 Shell 版本；`docs/CHALK-BOOK.md:1346` 提过 PowerShell 引号转义，但 `--args` 示例未采用。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "组合基准的对外标题是 `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0`，但 12 例实为 10 例 pattern、1 例 unsupported（覆盖并列静默多解）、1 例 partial，0 例是 0.1 原生组合能力，且 unsupported 例仍以退出码 0 通过。",
+      "evidence": "本轮实跑 `node docs/research/composition-bench/run.js` → 逐例标题：add/mul/max/min/mutex/forbid/conditional/stacking/priority/add-mul=pattern、override-tie=unsupported、removal-recalc=partial；末行 `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`，`EXIT=0`。脚本只调用 query/command、不调用 save（写盘仅在 `src/host/api.js:1265,1677` 的 save 路径），运行后 `git --no-optional-locks status --porcelain` 无新增文件。`docs/research/composition-bench/README.md:133` 写明“没有一例是 0.1 的原生修饰/组合能力”，`:138` 写明 PASS 只表示“实际观测符合本基准的固定预期，包括把已知缺陷写成预期”。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "仓库没有外部方案对照、没有真实用户证据、没有对外提问/反馈渠道；我这类“先看别人怎么评价”的用户在现有材料里找不到任何社会性依据。",
+      "evidence": "`docs/research/` 文件清单（glob `docs/research/*`）只有 01–13、16 与 README，无 `14-EXTERNAL-COMPARISON.md`、无 `15-EFFECTIVE-VALUE-EXPLAINABILITY.md`；`PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_STATE.md:142,145` 记 ADR-0021/0022 为 Proposed、无真实用户/市场/第三方 MCP 证据；`docs/adr/0021-rule-artifact-vs-execution-ir.md:3`、`docs/adr/0022-page-rulebase-structure.md:3` 状态均 Proposed；`PROJECT_REVIEW/ADVERSARIAL_EVALUATION/OPERATING_WORKFLOW.md` 的 G2/G4 为“未开始”、G8 为“尚未验证”；grep `README.md` 的 社区/论坛/Issues/提问/反馈渠道 0 命中，grep `docs` 的 github.com/discord/slack/反馈渠道 仅命中 `docs/research/08-REFERENCE-RESEARCH.md:27` 的外部资料链接，无支持入口。未实测（推演/引用）：19/19 全量回归与三案例演示会写 `tests/.tmp-*`（`README.md:71`；`scripts/demo-three-cases.js:21,532` 有 mkdirSync），只读约束下未运行。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "“为什么是这个值”的链路对赋值型规则不可靠：同一关系 prove(1,100) 报 E_EVAL_TYPE，prove(1,150) 却返回 ok=true/proven=false；explain 的失败原因只有表达式、没有实际数值。",
+      "evidence": "本轮实跑 `node src/cli.js prove --system docs/research/composition-bench/cases/removal-recalc/system.chalk --content docs/research/composition-bench/cases/removal-recalc/content.chalkc --relation EffectiveAtk --tuple '[1,100]' --json` → `ok:false, code:E_EVAL_TYPE, message:赋值不得覆盖已绑定变量: atk`；同命令 `--tuple '[1,150]'` → `ok:true, proven:false, nodes:0`。`node src/cli.js explain --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args '{\"player\":1,\"item\":2,\"quantity\":1}' --json` → `ok:false, kind:unavailable, failedGoal:gold >= (price * quantity), bindings:{}`，没有 gold=50、price=100 等实际值。`docs/research/15-EFFECTIVE-VALUE-EXPLAINABILITY.md` 不存在（WP4 未产出）。",
+      "kind": "fact",
+      "severity": "medium"
+    },
+    {
+      "claim": "以 U5 的角色，本轮我会“不采用、留用并回流传统工具”：让我失去信任的是项目自己的文档与首次命令/ prove 的失败，而不是我读到的他人评价——因为我也没找到任何他人评价。",
+      "evidence": "触发怀疑的文档：`README.md:7`（0.1 是开发基线、不是正式发布）、`README.md:11`（规则修饰与组合尚未成为一等语义，只能以普通表+视图+规则手工建模）、`docs/CHARTER.md:24`（公理 D 判定“不达标”）、`docs/CHALK-0.2-PLAN.md:5`（先证据后语法，0.2 尚无新语法）；失败记录见上方 F1/F4 的命令输出。路径改变：从“照教程跑通”变为“停手、只读文档、等别人评价”；写自己的 `.chalk` 模型属推演（本轮只读约束，未执行）。回流：按角色档案的替代工具，当前选同事推荐的 Lua/C# 或现成规则系统。",
+      "kind": "inference",
+      "severity": "high"
+    }
+  ],
+  "strongest_counterpoint": "我可能越权把“没有社会证据”投成了 D：CHALK 明确是 0.1 开发基线，G2–G4/G8 都还没开始，缺外部对照与真实用户是时点问题，只能推出 C（尚未证实），推不出“传统更好”；而且我唯一的硬失败是 PowerShell 5.1 的引号转义（换写法即通过），validate/query 均成功，19/19 有可复跑证据——U5 的稳妥应是“等”，不是“回流”。",
+  "what_would_change": "① 出现非项目成员的实测或访谈记录（G7/G8），显示新手能照文档独立完成任务；② WP2 外部对照落地，能指向可复现的外部案例或同事口中的“他人评价”；③ README/手册的首条 Windows 命令在 PowerShell 5.1 实测通过，或明示需 PowerShell 7；④ 0.2 至少一个 Accepted ADR 给出组合语义（并列默认报错、层数/移除重算可解释），且 prove/explain 能给出带实际数值的来源分解。",
+  "next_action": "做一次“新手 10 分钟首跑”复测并把结果公开：在 Windows PowerShell 5.1 + Node 22 上照抄 `examples/buy-item/README.md:82-88` 的全部命令，修掉引号/版本说明使其可原样复制，并把 `validate → dry-run → query` 的实跑输出作为第一条“他人可复现的成功案例”；验收=首条命令 0 报错、3 条命令内看到一次成功与一次失败原因、全程无需口头求助。"
+}

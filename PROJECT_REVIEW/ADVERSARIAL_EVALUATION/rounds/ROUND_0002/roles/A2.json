@@ -1,0 +1,42 @@
+{
+  "role": "A2",
+  "camp": "反对者",
+  "verdict": "C",
+  "confidence": "high",
+  "headline": "L1 还不构成可判定的组合语义：字段与权威术语/§5 相互矛盾，跨 policy、tier、tie、stacking 在边界上无唯一结果；它可作为 WP2/WP3 的研究输入，但不能直接进入 G3 或被当成语言保证。",
+  "findings": [
+    {
+      "claim": "L1 的『稳健』字段与 §5 语义冲突，且引用不存在的字段：`policy` 枚举（union/add/mul/max/min/override/forbid/mutex）不等于 CHARTER §6 的 CombinePolicy（Add/Mul/Max/Min/Override/Mutex/Conditional/Stacking/Lifecycle）；§1.1 使用枚举外的 `none`，§5.1 使用 §1 没有的 `priority`/`rank`，§5.3 使用 §1 没有的 `Lifecycle{attach,detach,expire}`。另外 `policy=mutex` 放在单条规则上缺少第二个操作数，与 §2 的 `excludes` 边关系未定义。按现表 WP7 的『12 例逐例标注』无法完成。备选：先出枚举/字段对齐决策（改 L1 或修订 CHARTER §6）、补 kind×policy 合法性矩阵，并明确 mutex 只走 excludes 边或给出操作数定义。",
+      "evidence": "docs/research/16-RULE-DATA-MODEL.md:36,39-40,49,108-112,123,173；docs/CHARTER.md:55,89；PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_STATE.md:143（D2/D6/D7/D8 无批准记录）。只读 grep：对 `tie_break`、`stacking`、`tier`（词边界）等字段在 `src/` 与 `docs/spec/CHALK-SPEC-v0.1.md` 均为 0 命中；`git rev-parse --short HEAD` → `1af3a40`。",
+      "kind": "fact",
+      "severity": "critical"
+    },
+    {
+      "claim": "`tier` 的『静态可判定无环』不成立：§1 将其定义为每条规则的 `Int`，§5.5 却要求装载期拓扑检查并报 `E_TIER_CYCLE`。每条规则给定整数后偏序天然无环，该错误码按现 schema 永不触发；若 tier 实际是规则间关系，则类型应为关系/边而非 `Int`。跨 tier 算子也未定义：base=100、tier1 加 50、tier2 加 30，『低 tier 先合成、高 tier 覆盖/再合成』可同时读成 180 与 130（推演，L1 无实现）。可证伪实验 EXP-L1-02（推演，未执行）：若存在 L1-合法输入触发 E_TIER_CYCLE，我的『空转』判断被证伪；否则须把 tier 限定为 override 专用并给出跨 tier 合成表。",
+      "evidence": "docs/research/16-RULE-DATA-MODEL.md:37,131,166；PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_STATE.md:143 记 D8 等无批准记录；只读 grep 0 命中表明当前无实现/测试可复跑该检查。",
+      "kind": "inference",
+      "severity": "high"
+    },
+    {
+      "claim": "同一 Subject 命中不同 `policy` 的规则时没有合成函数，WP1 的 add-mul 即最小反例（推演，L1 无实现）：base=100、规则 A `policy=add` 加 50、规则 B `policy=mul` 乘 2、同 tier，结果可在 300（先加后乘）与 250（先乘后加）之间摆动；§1 的 policy 是逐规则字段，§5 只定义同一 policy 的代数。`add-mul` README 已承认『先加后乘是模型里写死的约定，不是语言给出的组合顺序』。可证伪实验 EXP-L1-01（推演，未执行）：项目若给出跨 policy 合并函数（或规定同一 Subject 只能有一个 policy 并在装载期报 `E_POLICY_CONFLICT`），且两种书写次序复跑同一结果，本反例被证伪。备选：Subject 级 policy 唯一 + 冲突错误码，或一份可测试的 policy 合成优先级表。",
+      "evidence": "docs/research/composition-bench/README.md:128；docs/research/composition-bench/cases/add-mul/system.chalk:35；docs/research/16-RULE-DATA-MODEL.md:36,104。只读核验（Node v22.14.0；未跑 run.js:55 硬编码 allowWrite:true）：以 `createHost({allowWrite:false})` 经 `workspace.open`/`query.run` 复跑，add-mul → `[[1,360],[2,300],[3,120],[4,100]]`；该值来自手写 `(base+flat)*factor/10000`，不是 L1 的合成语义。",
+      "kind": "inference",
+      "severity": "high"
+    },
+    {
+      "claim": "`override` 并列的静态/运行期划分没有判定域与算法，字段也不闭合：§5.1 以『同优先级』为前提但 §1 无 `priority`；`explicit_rank` 要求 `rank` 唯一但 §1 无 `rank`；`deterministic_id` 依赖的 id 唯一性/作用域未定。活动实例可由内容、操作与存档产生（D4 未决），因此『装载期可判定的并列』集合未定义；文本只处理『不同值』并列，同值并列的 `winners[]` 仍不唯一（推演，L1 无实现）。`E_OVERRIDE_TIE` 不在 104 码注册表/测试中。备选：取消装载期承诺、统一在求值期报错并入 `Result.blocked`；或明确静态域仅含 EDB/常量并定义其余运行期行为。",
+      "evidence": "docs/research/16-RULE-DATA-MODEL.md:108-112,158-162；docs/ERROR-CODES.md 无 `E_OVERRIDE_TIE`；docs/spec/CHALK-SPEC-v0.1.md:72,282（SCO-05 封闭 104 码、ERR-01 双向校验）；`grep E_OVERRIDE_TIE tests/` 0 命中。只读核验：override-tie → `[[1,300],[1,500],[2,900],[3,100]]`（allowWrite:false），证明 0.1 实际静默多解；L1 仍须决定静态/运行期归属。",
+      "kind": "inference",
+      "severity": "high"
+    },
+    {
+      "claim": "`stacking`/`ttl`/`Instance` 的可判定条件缺失，重放确定性不可证：§5.2 列出 `ADD_STACK/REFRESH/IGNORE`，§1 只有 `stacking: none|cap(n)|stack`，没有 `refresh` 字段；对 cap(3) 的第 4 次施加，可能是 130（封顶）、130 并刷新时长、或报错，文本不能选一（推演）。`stacking=none` 称重复施加视为刷新，但刷新所需的 `ttl`（仅 ScopeSpec）与 `window` 关系未定义。§5.3 的 `Lifecycle{attach,detach,expire}` 不在 §1；`Instance` 无 id/唯一性，重复 attach 是新实例、叠层还是刷新未定义；D4 未决使 stack/lifecycle 是否进存档未定。备选：补 `refresh`/`Lifecycle` 字段、定义 Instance 稳定键与唯一约束、绑定 window/ttl、并把 Instance 纳入 SAVE 或明确降级语义。",
+      "evidence": "docs/research/16-RULE-DATA-MODEL.md:39-40,91-94,116-123,162。只读运行 stacking → `[[1,140],[2,200]]`（4 层无 cap，每层加 10；allowWrite:false）；`grep` 在 `src/` 对相关字段 0 命中，`tests/` 未见对应错误码，说明没有静态/运行期检查可复跑。",
+      "kind": "inference",
+      "severity": "high"
+    }
+  ],
+  "strongest_counterpoint": "最强反方：这五条只证明『L1 不能当规范』，不能证明项目应判得比 C 更差；C 的缺证原因是真实用户/市场证据尚未取得，属于门禁阶段事实。L1 明示 DRAFT、把 D1–D8 列为待决，WP1 也如实把覆盖并列标为 unsupported；项目恰恰是在按『先证据后语法』做对的事。以草稿的未定义性要求 G3 前闭合，等于把 WP3 的职责提前成 WP7 的验收，可能拖慢唯一主线。更公平的读法是：这些缺口只禁止把 L1 当作『语言保证』，不妨碍它继续作为 WP2/WP3 的研究输入；我应保留『L1 需要语义判定表』，而不是『L1 不可用』。",
+  "what_would_change": "要撤销我对 L1 的阻断判断：下一版须（a）用有记录的决策对齐 CHARTER §6 与 `policy` 枚举并补齐/删除字段；（b）给出跨 policy 与跨 tier 的唯一合成或明确报错，附同题复跑断言；（c）给出 tie 的静态判定域与 Instance 持久化（D4）结论；（d）WP1 12/12 案例可逐例标注。要改变项目分类 C→B，必须有真实目标用户完成任务的记录；C→D 需要 WP2 证明传统方案在同一任务上全面占优。L1 修好本身不足以把 C 变为 B。",
+  "next_action": "下一轮由项目方书面裁决 EXP-L1-01 并落一条可复跑断言：在 `docs/research/composition-bench/` 增加同 Subject 同 tier 的 add(+50) 与 mul(×2) 最小例，明确唯一结果或明确错误码，写入 runner 断言；该条关闭前 G3 不启动，避免把未定义语义带进规范。"
+}

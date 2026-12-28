@@ -1,0 +1,42 @@
+{
+  "role": "D1",
+  "camp": "项目答辩",
+  "verdict": "C",
+  "confidence": "high",
+  "headline": "目标与边界不变：本轮只能为工程基线与 WP1 反例清单答辩；组合能力、有效值解释、产品价值均未成立，项目方立场 C（最终交 V4 裁决）。",
+  "findings": [
+    {
+      "claim": "答辩边界与目标口径不变：目标仍是让规则成为可组合、可解释的一等数据结构，范围仍限于 L1 证据与 ADR，G3 前不新增语法、不改运行时、不落 IR；在 G1 通过前维持 WP1 不并入 0.1 冻结的 19 项计数。项目方只对“工程基线的文档口径 + WP1 的 12 个反例可复跑”答辩，不确认组合能力、有效值解释与产品价值；立场为 C，最终裁决交 V4。",
+      "evidence": "docs/CHARTER.md §8（主线与不做）及 §4 边界；docs/CHALK-0.2-PLAN.md 总原则“先证据后语法”与 §2.6 分层；docs/research/composition-bench/README.md:5（不并入 19 项、是否并入由项目负责人决定）；PROJECT_REVIEW/ADVERSARIAL_EVALUATION/OPERATING_WORKFLOW.md §1（G1 未过、G5 冻结）；CURRENT_STATE.md §5。本轮真实只读核验：`git rev-parse --short HEAD` → 1af3a40；`git status --porcelain` → 仅 `?? PROJECT_REVIEW/ADVERSARIAL_EVALUATION/rounds/ROUND_0002/`（未读其内容）；`node scripts/check-doc-links.js` → `files=100 checked=216 broken=0`；`node scripts/scan-no-game-terms.js` → `files=25 hits=0`；`node --version` → v22.14.0。全量 19/19 本轮未重跑（测试需临时根写盘，遵守只读约束），依据 CURRENT_STATE.md §2.1/§7 的 EVD-0001/0012/0014。",
+      "kind": "inference",
+      "severity": "medium"
+    },
+    {
+      "claim": "组合能力缺口是真实的：WP1 12 例全部依赖表/视图/规则/约束/操作手工编排，没有一例是 0.1 原生修饰/组合语义；覆盖并列 unsupported（同优先级静默多解），移除重算 partial（无贡献分解），叠加层数仅能表示“每层一行 + SUM”，cap/刷新未证明。",
+      "evidence": "docs/research/composition-bench/README.md:131-138“关键限制”第 1、4 条，及 :86-90（override-tie）、:108-117（stacking、removal-recalc）逐例判定；本轮 glob 实测 composition-bench/cases 下 12 个案例目录、24 个 system.chalk/content.chalkc 文件；run.js:196 使用 assert.deepStrictEqual、:215 失败置 process.exitCode=1（assert 存在已核验）。12/12 PASS 本轮未重跑（避免临时根写盘），证据来自 EVD-0013 与 README。",
+      "kind": "fact",
+      "severity": "critical"
+    },
+    {
+      "claim": "G1 未通过、G2/G3 未开始：WP2 的 14-EXTERNAL-COMPARISON.md 与 WP4 的 15-EFFECTIVE-VALUE-EXPLAINABILITY.md 不存在；16 号 L1 仍为 DRAFT，12 例逐例打标未完成，D1/D3/D4/D5 未决；其引用的 ADR-0021/0022 仍为 Proposed（ADR-README 口径为 19 Accepted、3 Proposed）。",
+      "evidence": "本轮 `git ls-files docs/research/` 无 14-/15-；`git ls-files` 无 .github/、azure-pipelines、.gitlab-ci、Jenkinsfile；glob docs/research/*.md 仅见 01–13、16，无 14/15；docs/research/16-RULE-DATA-MODEL.md:3 标注 DRAFT、§8 列出 D1/D3/D4/D5 为待定/待评；grep 实测 docs/adr/0021-rule-artifact-vs-execution-ir.md:3 与 docs/adr/0022-page-rulebase-structure.md:3 均为“状态：Proposed（待项目方确认）”；docs/adr/README.md:5；CURRENT_STATE.md §3、§4、§7。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "有效值解释的现有能力不足以支撑 WP4：analyze.prove 对“规则体赋值产生派生值”的规则报 E_EVAL_TYPE（赋值不得覆盖已绑定变量），连证明树都不产生，更不能替代“基础值 + 修饰贡献”的来源分解。",
+      "evidence": "src/interp/prove.js:203-204（头变量已被绑定后遇 assignment 即 proveErr）与 src/interp/eval.js:496（同错误）；CURRENT_STATE.md §2.7 记录实际调用返回 `ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk`；PROJECT_REVIEW/ADVERSARIAL_EVALUATION/issues/OPEN/ADV-0013_prove-assignment-failure.md:11,27-28,38,79。本轮为源码路径与既有运行记录核验，未重跑该 API 调用。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "产品价值层没有真实证据：无真实目标用户、无市场/采用/付费/维护成本数据、无真实第三方 MCP 客户端联调；G7/G8/G9 未开始或尚未验证；仓库没有 CI 配置，持续复现仍仅依赖本机 Windows 单环境。",
+      "evidence": "OPERATING_WORKFLOW.md §1 门禁表 G7/G8/G9（未开始/尚未验证）；CURRENT_STATE.md §4 第 4–5 条；本轮 `git ls-files` 检索 CI 配置文件无结果、glob `.github/**` 无文件。",
+      "kind": "fact",
+      "severity": "critical"
+    }
+  ],
+  "strongest_counterpoint": "最强反方：0.1 全量回归 19/19、文档链接 216/0、扫描 0 命中且 G0 已收口，WP1 已覆盖 10/10 类、12 例入库，这已证明“语言可执行、规则可检查”的工程底座与“先证据后语法”的方法成立；WP2/WP4 未产出、ADR 未批只是 0.2 起步阶段的正常未完成项，不是能力反证。把尚未到期的研究项算作项目当前价值不足，等于用路线图/时间表代替验收标准，按“工程可信 + 方向成立”应评 B 而非 C。这一反方迫使我承认：C 评的是当前可证实的能力与价值，不是判定路线必然失败；但它不能把“尚未证明”改写成“已证明”。",
+  "what_would_change": "上调到 B 需同时具备：G1 通过（WP7 的 12 例逐例完成 kind/layer/policy/stacking/tier 打标）、WP2 六方案五维对照完成且每条有来源与核对日期；并至少有一项真实用户或外部对照证据，证明同一任务下组合建模成本/可解释性明显优于传统写法。下调到 D 的条件：WP1/WP2 证明 10 类组合的模式绕过代价不低于直接写代码，或真实用户任务持续失败、无留存。仅 ADR 变为 Accepted 或仅修复 prove，都不足以改判。",
+  "next_action": "下一轮开工前，D1 以项目负责人身份对 ADR-0021、ADR-0022 出具书面 Accepted 或 Rejected 决定（含日期与理由），记入 decisions/DECISION_LOG.md 并同步 docs/adr/README.md 状态计数；验收：两 ADR 不再处于 Proposed、ADR 状态行与 README 计数一致、16 号草案对两者的引用状态与决定一致，并复跑 `node scripts/check-doc-links.js` 仍为 216/0。"
+}

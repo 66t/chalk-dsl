@@ -1,0 +1,42 @@
+{
+  "role": "A1",
+  "camp": "反对者",
+  "verdict": "D",
+  "confidence": "medium",
+  "headline": "同题对照为零、迁移收益未成立：当前证据下传统 Lua/C#/引擎脚本仍是默认方案",
+  "findings": [
+    {
+      "claim": "T-01 的核心属性合成在 0.1 仍要穷举组合：add-mul 用 2^2=4 个分支规则覆盖两种修饰的有/无，模型 57 行、6 条 RULE、2 条 VIEW。相同输入与查询断言下，我实跑的传统引擎脚本（Node 代理）9 行得到同样 4 个结果。该脚本不含静态检查/存档，因此只证明初始表达与查询口径没有成本优势，不证明 CHALK 全面更差。可证伪预测（推演）：新增第三种修饰维度后，分支从 4 增至 8，至少新增 4 条规则、1 个视图并改 2 处 /10000 缩放。",
+      "evidence": "docs/research/composition-bench/cases/add-mul/system.chalk：57 行，6 RULE（第 28–56 行为 2 条 Has 辅助 + 4 条分支）、2 VIEW；`node docs/research/composition-bench/run.js` 实测 `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`，add-mul 期望 [1,360],[2,300],[3,120],[4,100]；`node -e` 9 行脚本实测输出 1 360 / 2 300 / 3 120 / 4 100；README 逐例标注第 128 行写明「每增加一个有/无条件就增多分支」；本机 `lua/luajit` 不可用、dotnet 编译会写盘（本轮禁止），故 C#/Lua 侧为推演。",
+      "kind": "inference",
+      "severity": "high"
+    },
+    {
+      "claim": "最需要解释的赋值型派生值无法用 analyze.prove 证明：对 add-mul 的 EffectiveAtk(1,360) 实测返回 E_EVAL_TYPE，且 file/line 为 null。「可解释/可验证」在这个旗舰组合案例上不可用，调试只能靠查询输出反推。",
+      "evidence": "本机复核命令：`node -e` 以 allowWrite:false 打开 add-mul 工作区后调用 analyze.prove {relation:'EffectiveAtk', tuple:[1,360]}，返回 {\"ok\":false,\"code\":\"E_EVAL_TYPE\",\"message\":\"赋值不得覆盖已绑定变量: atk\",\"file\":null,\"line\":null,...}；add-mul 的 4 条分支规则全部用 `atk = ...` 赋值；同一事实见 PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_STATE.md §2.7 与 issues/OPEN/ADV-0013。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "与 Unity/C#/Lua 的集成不是已有能力，只有 Node 进程边界：运行时为零依赖 CommonJS；CLI 每条命令独立装载工作区；MCP 是自定义 2026-07-28 stdio 协议，常见第三方客户端无法握手；仓库无任何 .cs/.lua 绑定。现有引擎要调用 CHALK，只能自建 Node 侧车子进程或移植约 1.03 万行解释器，且无任何集成成本估算。",
+      "evidence": "README.md 第 28 行（Node 22、零依赖、CommonJS）与第 76 行（src 20 文件约 1.03 万行）；src/host/api.js 为 require 模块；`node src/cli.js --help` 显示每个子命令都要 --system/--content 后退出；docs/MCP-INTEGRATION.md 第 82 行「这些客户端当前无法直接握手」；`glob **/*.cs` 与 `glob **/*.lua` 均返回 0 个文件；docs/CHALK-0.2-PLAN.md 第 85 行 WP2 六方案不含任何传统脚本/引擎脚本基线。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "迁移成本既无对照组也无通道：仓库里的「迁移」只是存档 schema 的 6 种声明式 op、不支持自定义代码迁移，更不存在 Lua/C# 规则导入器。WP2 的 6 个对照对象全是其他规则/声明式系统，恰好漏掉反对者要对比的传统脚本；T-01 的传统工具对照明确写「计划，尚未执行」，T-02 仍是 PENDING。",
+      "evidence": "docs/spec/CHALK-SPEC-v0.1.md SAVE-10（第 250 行）与 LIM-08（第 721 行）：仅 renameTable/renameColumn/addColumn/dropColumn/mapValues/setValue，无自定义代码迁移；migrations/chalk-migrations.json 为 0 字节；docs/CHALK-0.2-PLAN.md 第 85 行对照清单为 Dota 2 Modifier/Drools/VGDL/Ludii/boardgame.io/Machinations；docs/research/ 下不存在 14-EXTERNAL-COMPARISON.md 与 15-EFFECTIVE-VALUE-EXPLAINABILITY.md（按 ^(14|15)- 枚举为空）；tasks/T-01_RPG_ATTRIBUTES_EQUIPMENT.md 第 48–57 行；tasks/T-02_SKILLS_STATUS.md 第 13 行 PENDING。",
+      "kind": "fact",
+      "severity": "high"
+    },
+    {
+      "claim": "需要事件/时间调度或任意算法兜底的规则会退回宿主代码：0.1 明确没有内置 PHASE/事件/时间触发，迁移遇到复杂转换时文档要求「在应用层做完再导回」。T-02 的冷却、持续、触发、结束效果没有独立可复跑基准，最可能的结果是 C#/Lua 与 CHALK 双轨维护，直接削弱公理 E（同一份规则制品）。",
+      "evidence": "docs/spec/CHALK-SPEC-v0.1.md 第 52 行 E-04 与第 163 行 OP-14（无内置 PHASE/事件/时间触发）；docs/CHALK-BOOK.md 第 2692 行 LIM-08「复杂转换用多次声明的 op 组合，或在应用层做完再导回」；docs/CHALK-0.2-PLAN.md §5 不做清单（未经验证的 PHASE/事件/定时器）；T-02 第 13/38 行（PENDING，计划优先 Lua 或 TypeScript 对照）。",
+      "kind": "inference",
+      "severity": "medium"
+    }
+  ],
+  "strongest_counterpoint": "我的 9 行 Node 脚本只是查表求和，没有静态类型、约束、事务、存档/重放、三端一致性和可检查性；CHALK 的 57 行买的是「规则可校验、可重放、可被设计师/AI 当作制品」，这恰是公理 D/E 的价值，不能只用行数抹掉。同时 0.2 还在 G1 证据阶段，此时要求它拿出迁移收益，等于用尚未交付的版本否定立项；Node 侧车在工具链里也常见，未必不可接受。若 L1/L2 落地后 prove/explain 可用，或同题对照显示变更成本更低，我可能把结论从 D 上调到 C。",
+  "what_would_change": "在至少两个真实任务（T-01 装备/技能百分比/状态覆盖；T-02 冷却/触发/结束效果）上、同输入同验收同开发者水平：①首次实现与两次需求变更（新增第三种修饰、叠加上限/刷新）的改动点数与耗时，CHALK 不高于 Lua/C#；②analyze.prove 能对 EffectiveAtk 类赋值规则给出可读贡献分解且错误定位到 file/line；③给出 C#/Unity 或 Lua 宿主的集成样例与每次规则求值开销，且不要求团队维护第二套规则。三项同时成立，我把 D 改为至少 C 并承认局部优势。",
+  "next_action": "下一轮由 V1/V2 按 T-01 §5 建一个可复跑实验：用同一份装备/状态数据，对比 Lua 版与 CHALK 版在「新增第三种修饰」和「叠加上限」两次变更上的改动点数、调试定位与 prove 结果，原始命令与输出入库；我依据该实验维持或撤回 D。"
+}
