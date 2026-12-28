@@ -46,6 +46,7 @@
 | [CHALK-0.1-REVIEW-RECTIFICATION.md](CHALK-0.1-REVIEW-RECTIFICATION.md) | 2026-12-28 复盘整改报告（逐条核实、探针证据、目标层级调整） |
 | [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md) | 0.1 阶段总结（见 §1） |
 | [archive/phase-reports/R6.md](archive/phase-reports/R6.md) | 0.2 backlog（24 条；§6 为 BL-50…BL-55） |
+| [CI-AND-RERUN.md](CI-AND-RERUN.md) | 最小 CI（`.github/workflows/ci.yml`）与干净克隆独立复跑记录（2026-12-29，F-4） |
 
 ## 6. 阶段历史（R0–R5 均内部关闭，报告在归档）
 
