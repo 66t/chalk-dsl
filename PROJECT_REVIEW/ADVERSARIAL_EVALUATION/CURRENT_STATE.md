@@ -1,7 +1,7 @@
 # 项目事实基线（2026-12-28）
 
 > 审计方式：只读检查仓库；实际运行回归、探针、组合基准与检查脚本；未修改 `src/`、`workbench/`、`src/mcp/`、`examples/`、`tests/` 或冻结规范。
-> 本文件为 G0 收口前的初始基线快照；G0 收口后的版本与门禁状态见 [G0_REPORT.md](G0_REPORT.md)。
+> 本文件为 G0 收口前的初始基线快照；G0 收口后的版本与门禁状态见 [G0_REPORT.md](G0_REPORT.md)，WP1 补全后的状态见 §7。
 
 ## 1. 仓库口径
 
@@ -168,3 +168,16 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - EVD-0010：未发现 CI 配置、迁移规格为空
 - EVD-0011：`analyze.prove` 赋值型规则失败
 - EVD-0012：G0 收口后的 19/19、216/0 与入库状态
+- EVD-0013：WP1 10/10 类、12 例与 runner 断言
+- EVD-0014：WP1 补全后 0.1 全量回归仍 19/19
+
+## 7. 后续更新：WP1 补全（2026-12-28）
+
+- WP1 从 3/10 类补齐到 **10/10 计划类别**，共 **12 例**；`add-mul` 为跨类别附加例（所以 runner 报 `categories=11`）。
+- `node docs/research/composition-bench/run.js` → `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`（EVD-0013）。
+- runner 已从“只打印”升级为“逐例断言固定预期”，失败退出码 1；`ADV-0007` 的“无断言”部分已实现。
+- WP1 补全后再次运行 0.1 全量回归：`FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=117754`（EVD-0014）。
+- 判定：1 例 unsupported（覆盖并列），1 例 partial（移除重算），其余为 pattern；**没有发现 0.1 原生规则组合语义**。
+- G1 **仍未通过**：WP7 的 12 例逐例元模型打标、WP2 外部对照、ADR/决策闭环仍未完成。
+- 本基准**未并入 `run-all`**；0.1 冻结回归仍为 19 项。是否并入由项目负责人决定。
+- 详见 [composition-bench/README.md](../../docs/research/composition-bench/README.md)。

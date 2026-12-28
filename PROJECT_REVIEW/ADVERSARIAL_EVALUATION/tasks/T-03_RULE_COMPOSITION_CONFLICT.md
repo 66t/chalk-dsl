@@ -10,7 +10,7 @@
 | 执行角色 | A2/A5 主要攻击；U4/U7 使用；D2/D3 答辩；V1/V2/V3/V4 |
 | 输入材料 | `docs/research/composition-bench/`（3 例）；`docs/research/16-RULE-DATA-MODEL.md`；`docs/CHARTER.md` §2–§4；`docs/CHALK-0.2-PLAN.md` WP1/WP3 |
 | 前置依赖 | G1 基准补齐；G2 外部对照至少部分完成 |
-| 状态 | **IN_PROGRESS**（只有 3 个反例） |
+| 状态 | **IN_PROGRESS**（WP1 已补 10/10 类、12 例；用户任务/对照未完成） |
 | 对应问题 | ADV-0001、ADV-0002、ADV-0003、ADV-0004、ADV-0005、ADV-0006、ADV-0013、ADV-0014、ADV-0015、ADV-0016 |
 | 证据编号 | EVD-0002、EVD-0003、EVD-0006 |
 

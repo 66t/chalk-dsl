@@ -10,7 +10,7 @@
 | 执行角色 | 任务设计 V1；执行 V2；使用者 U2/U4/U7；反对者 A1/A2；项目答辩 D2/D3 |
 | 输入材料 | `docs/research/composition-bench/`（3 例）；`docs/archive/phase-reports/composition-probe/`；`docs/spec/CHALK-SPEC-v0.1.md`；`docs/research/16-RULE-DATA-MODEL.md` |
 | 前置依赖 | EVD-0001/0002/0003；G0 文档收口建议 |
-| 状态 | **IN_PROGRESS**（基线已有，完整任务未完成） |
+| 状态 | **IN_PROGRESS**（WP1 已 12 例；完整用户任务/对照未完成） |
 | 对应问题 | ADV-0001、ADV-0002、ADV-0003、ADV-0006、ADV-0007、ADV-0013 |
 | 证据编号 | EVD-0002、EVD-0003 |
 
@@ -75,4 +75,4 @@
 
 ## 8. 当前结论
 
-**T-01 尚未完成。** 已获得三个可复跑反例和一个组合探针，能支持“0.1 规则组合需要手工约定且存在静默多解/无来源解释”的判断；不能支持“CHALK 已能表达 RPG 属性与装备系统”，也不能支持“传统工具一定更好”。对照实验与用户任务仍待执行。
+**T-01 尚未完成。** WP1 已补到 10/10 类、12 例（`docs/research/composition-bench/README.md`，EVD-0013），其中仍包含一个 unsupported 与一个 partial 案例；能支持“0.1 规则组合需要手工约定且存在静默多解/无来源解释”的判断，不能支持“CHALK 已能表达 RPG 属性与装备系统”，也不能支持“传统工具一定更好”。对照实验与用户任务仍待执行。

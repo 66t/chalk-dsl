@@ -6,7 +6,7 @@
 | 编号 | 类型 | 来源 | 主张 | 结果 | 限制 | 关联任务/问题 |
 |---|---|---|---|---|---|---|
 | EVD-0001 | E3 | 自动回归（本机） | 0.1 冻结面 19 项回归全部通过 | `suites=19 passed=19 failed=0`；121716ms | 只证明测试覆盖行为；本机环境；不证明组合、用户、市场 | T-01、T-02、T-03；ADV-0010 |
-| EVD-0002 | E3 | 组合基准草稿（3 例） | 0.1 在覆盖并列、叠加上限、来源分解上的缺口可复现 | hero1 多解 `[300,500]`；叠层 140；attach/detach 可重算但无来源 | runner 无断言；只覆盖 3/10 类；模型是模式绕过 | T-01；ADV-0001/0002/0003/0006/0007 |
+| EVD-0002 | E3 | 组合基准草稿（3 例） | 0.1 在覆盖并列、叠加上限、来源分解上的缺口可复现 | hero1 多解 `[300,500]`；叠层 140；attach/detach 可重算但无来源 | 当时 runner 无断言、只覆盖 3/10 类；后续扩展与断言见 EVD-0013 | T-01；ADV-0001/0002/0003/0006/0007 |
 | EVD-0003 | E3 | 组合探针 | 用表+视图+规则可以部分建模加法/百分比/覆盖/禁止 | 输出 `[[1,138],[2,80],[3,500],[4,250]]`；眩晕后 `[[2],[3],[4]]` | 手工约定 `/10000`、兜底规则；不能证明组合语义 | T-01、T-03；ADV-0001/0002/0003 |
 | EVD-0004 | E3 | `check-doc-links.js` | 当前文档链接存在 1 处断链 | 216 条中 broken=1，位置在 composition-bench README | 只检查本地相对链接；不检查内容真假 | ADV-0009 |
 | EVD-0005 | E3 | `scan-no-game-terms.js` | 被扫描文件没有游戏专用术语命中 | `files=25 hits=0` | 静态扫描覆盖范围有限；不证明产品设计 | 未建卡（基线证据） |
@@ -17,6 +17,8 @@
 | EVD-0010 | E2 | 配置文件检查 | 当前仓库未发现 `.github/workflows` 等 CI 配置；默认迁移规格为空 | 未找到 CI 配置；`migrations/chalk-migrations.json` 的 `migrations` 为空数组 | 可证明未发现配置；不代表未来不会补；本项未建独立问题卡 | 未建卡（工程风险） |
 | EVD-0011 | E3 | `analyze.prove` 探针（本机） | 对含“头变量在体部赋值”的规则，`analyze.prove` 返回 E_EVAL_TYPE，而查询求值可得到该元组 | removal-recalc attach 后 `EffectiveAtk(1,150)`：`ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk`；组合探针 `EffectiveAtk(1,138)` 同 | 只确认这两个模型；未修代码；未检查现有测试是否覆盖；对整体可解释性影响待评估 | T-01/T-03；ADV-0003、ADV-0013 |
 | EVD-0012 | E3+E2 | G0 收口复跑与本机版本状态 | G0 收口后，文档链接 0 断链、全量回归 19/19，0.2 草稿/评估目录/输入提示词已入库 | `DOC-LINKS files=100 checked=216 broken=0`；`FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=113338`；commit `07d27d9` | 只本机；未推送；0.2 语义/用户/市场价值不受此影响 | G0；ADV-0008/0009 |
+| EVD-0013 | E3 | WP1 组合基准 runner | WP1 覆盖 10/10 计划类别、12 例，逐例断言实际观察符合固定预期 | `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`；含 1 个 unsupported（override-tie）与 1 个 partial（removal） | runner 断言“当前观察”，unsupported/partial 被编码为预期，不代表能力成立；未并入 run-all；WP7 逐例打标未做 | T-01/T-03；ADV-0006/0007 |
+| EVD-0014 | E3 | 自动回归（WP1 补全后） | WP1 文档/案例新增后，0.1 冻结回归仍全绿 | `FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=117754` | 只证明 0.1 冻结行为；不代表 WP1 能力或产品价值 | G1；T-01/T-03 |
 
 ## 追加规则
 

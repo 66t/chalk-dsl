@@ -1,0 +1,58 @@
+# WP1 组合基准：禁止（Forbid）——状态禁止加值生效
+TABLE Hero {
+  id Int PRIMARY KEY
+  name String
+  base_atk Int
+}
+
+TABLE Modifier {
+  id Int PRIMARY KEY
+  hero_id Int
+  source String
+  value Int
+}
+
+SAVE TABLE HeroState {
+  hero_id Int PRIMARY KEY
+  sealed Bool
+}
+
+VIEW AddSum AS
+SELECT hero_id AS hero, SUM(value) AS total
+FROM Modifier
+GROUP BY hero_id;
+
+RULE HasAdd(hero) { AddSum(hero, _) }
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  HeroState(hero, true),
+  atk = base
+}
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  HeroState(hero, false),
+  AddSum(hero, total),
+  atk = base + total
+}
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  HeroState(hero, false),
+  NOT HasAdd(hero),
+  atk = base
+}
+
+OPERATION Seal(hero: Int) {
+  REQUIRES { HeroState(hero, false) }
+  EFFECTS { set HeroState(hero) { sealed = true } }
+}
+
+OPERATION Unseal(hero: Int) {
+  REQUIRES { HeroState(hero, true) }
+  EFFECTS { set HeroState(hero) { sealed = false } }
+}
+
+COMMAND seal(hero: Int) -> Seal(hero)
+COMMAND unseal(hero: Int) -> Unseal(hero)

@@ -2,6 +2,7 @@
 
 > 日期：2026-12-28
 > 状态：**IN_PROGRESS**。本报告不声称首轮已完成。
+> 后续更新：WP1 已补齐 10/10 类、12 例、逐例断言（EVD-0013，见 [composition-bench](../../../../docs/research/composition-bench/README.md)）；本报告中的 3/10 为当时快照。
 > 依据：EXP-0001、RUN-0001、RUN-0002、EVD-0001…EVD-0011、A1/A2 独立意见、现有项目书面文档。
 
 ## 1. 本轮目的

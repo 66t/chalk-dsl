@@ -1,0 +1,32 @@
+# WP1 组合基准：乘法（Mul）——百分比因子连乘
+TABLE Hero {
+  id Int PRIMARY KEY
+  name String
+  base_atk Int
+}
+
+TABLE Modifier {
+  id Int PRIMARY KEY
+  hero_id Int
+  source String
+  factor Int
+}
+
+VIEW MulProduct AS
+SELECT hero_id AS hero, PRODUCT(factor) AS factor
+FROM Modifier
+GROUP BY hero_id;
+
+RULE HasMul(hero) { MulProduct(hero, _) }
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  MulProduct(hero, factor),
+  atk = base * factor / 10000
+}
+
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, _, base),
+  NOT HasMul(hero),
+  atk = base
+}

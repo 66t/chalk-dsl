@@ -1,6 +1,6 @@
 # ADV-0007 组合基准脚本没有断言，缺陷不会被门禁拦下
 
-> 状态：OPEN
+> 状态：IMPLEMENTED（runner 已逐例断言 12/12；仍以“当前缺陷”为预期，待 G3 后改为目标语义断言；待 V3/V4）
 > 初始提出：基线审查（lead）；建议独立复核：A1、V3
 > 证据：EVD-0002、`docs/research/composition-bench/run.js`
 > 关联任务：T-01、T-03

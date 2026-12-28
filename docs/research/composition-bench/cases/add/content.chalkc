@@ -1,0 +1,3 @@
+CONTENT PACK "bench-add" VERSION 1;
+Hero: (1, "A", 100), (2, "B", 100);
+Modifier: (1, 1, "gear", 20), (2, 1, "buff", 30);

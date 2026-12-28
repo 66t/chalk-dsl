@@ -1,0 +1,4 @@
+CONTENT PACK "bench-forbid" VERSION 1;
+Hero: (1, "A", 100), (2, "B", 100);
+Modifier: (1, 1, "gear", 20), (2, 2, "gear", 20);
+HeroState: (1, false), (2, false);

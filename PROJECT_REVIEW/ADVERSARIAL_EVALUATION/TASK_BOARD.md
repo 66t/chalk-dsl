@@ -13,7 +13,8 @@
 | E-0005 | A2 语义审查 | A2 | E-0002 | DONE | OPPONENT_A2.md | 转 ADV-0004/0005/0014/0015/0016 |
 | E-0006 | 修断链与文档口径 | D1/A3 | G0 | DONE | G0_REPORT / EVD-0012 | 保留修复前证据 EVD-0004 |
 | E-0007 | 0.2 草稿与评估目录入库 | D1 | 授权 | DONE（07d27d9） | G0_REPORT / EVD-0012 | 未推送远程 |
-| E-0008 | WP1 10 类 / 12–15 例 | V1/V2/D2 | G1 | PENDING | ADV-0006 | 补 7 类 |
+| E-0008 | WP1 10 类 / 12–15 例 | V1/V2/D2 | G1 | DONE | EVD-0013；12/12，10/10 类 | 未并入 run-all，待决定 |
+| E-0008b | WP7 对 12 例逐例元模型打标 | D2/V1 | E-0008 | PENDING | 16 号 DRAFT | 填 kind/policy/tier/Instance |
 | E-0009 | WP2 外部对照 | A2/A3 | G2 | PENDING | — | 统一维度 |
 | E-0010 | 独立属性/技能/状态案例 | D2/D3 | WP1 | PENDING | — | 按 T-01/T-02 |
 | E-0011 | U2/U4 用户任务 | V1/V2 | 可用原型/任务 | PENDING | — | 设计任务 |
