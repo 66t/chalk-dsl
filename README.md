@@ -71,6 +71,22 @@ node src/cli.js --help
 
 测试夹具放在仓库内 `tests/.tmp-*` 并在套件结束时清理（`tests/helpers/tmp-clean.js`）；若宿主拦截批量删除导致清尾失败，请在普通终端复跑。
 
+## CI 与 GitHub Actions 核验
+
+最小 CI 定义在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)（`windows-latest` + Node 22，零 npm 依赖），触发为 `push`（`master`/`main`）、`pull_request`、`workflow_dispatch`，依次执行 4 步：`run-all --with-verify`（15 套件 + verify-r1..r5 = 20 项）、`check-doc-links`、`scan-no-game-terms`、`verify-r0`。记录见 [docs/CI-AND-RERUN.md](docs/CI-AND-RERUN.md) §4。
+
+**核验条件**（本机无 `gh`/token 时以 GitHub REST API 返回的 `conclusion` 为准，不下载 step 原始日志）：
+
+| 核验项 | 通过判据 | 查看命令 |
+|---|---|---|
+| 工作流已注册 | `chalk-ci` 在工作流列表中且 `state=active`（id `471840432`） | `curl -s https://api.github.com/repos/66t/chalk-dsl/actions/workflows` |
+| 本次提交有运行 | 最近 runs 中存在 `event=push` 且 `head_sha` = `git rev-parse HEAD` 的记录 | `curl -s "https://api.github.com/repos/66t/chalk-dsl/actions/runs?per_page=5"` |
+| Run 结论 | 该 run `status=completed` 且 `conclusion=success` | 同上（取该记录的 `id`） |
+| Job 结论 | `regression (22.x)`（`windows-latest`）`conclusion=success` | `curl -s https://api.github.com/repos/66t/chalk-dsl/actions/runs/<id>/jobs` |
+| Step 结论 | `Full regression (run-all --with-verify, 20 items)`、`Doc links (0 broken)`、`Static scan (no game terms)`、`R0 self-check` 均为 `success` | 同上（`jobs[].steps[].conclusion`） |
+
+**已核验记录（2026-12-29）**：run `52342247573`（push `6d11080`）与 run `52342955657`（push `b304cd5`）均 `completed` / `success`，job `regression (22.x)` 及全部 step 均 `success`；同 HEAD 从远端干净克隆本地复跑 `run-all --with-verify` → `FULL-REGRESSION PASS suites=20 passed=20 failed=0`，`check-doc-links` / `scan-no-game-terms` / `verify-r0` 均通过。残余：第二人类复核（见 [docs/CI-AND-RERUN.md](docs/CI-AND-RERUN.md)）。
+
 ## 目录结构
 
 ```text
@@ -110,6 +126,7 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 | [docs/CHALK-0.1-REVIEW-RECTIFICATION.md](docs/CHALK-0.1-REVIEW-RECTIFICATION.md)                          | 复盘整改报告（逐条核实、探针证据、目标调整）                                                                                          |
 | [docs/adr/README.md](docs/adr/README.md)                                                                  | 架构决策记录总表（ADR-0020 目标层级；ADR-0021 规则制品 vs 执行 IR）                                                                  |
 | [docs/archive/phase-reports/R6.md](docs/archive/phase-reports/R6.md)                                      | 0.2 backlog（24 条 = 18 + BL-50…BL-55；非排期承诺）                                                                      |
+| [docs/CI-AND-RERUN.md](docs/CI-AND-RERUN.md)                                                              | 最小 CI（`.github/workflows/ci.yml`）与干净克隆独立复跑记录；§4 为 GitHub Actions 首跑实测（run `52342247573`、`52342955657`）           |
 | [docs/CHALK-BOOK.md](docs/CHALK-BOOK.md) · [docs/manual/index.html](docs/manual/index.html)               | 《CHALK 语言之书》5 部 16 章；单页网页教程 14 章                                                                                |
 | [docs/WORKBENCH-MANUAL.md](docs/WORKBENCH-MANUAL.md) · [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) | Workbench 用户手册（手测见 [HANDTEST](docs/WORKBENCH-HANDTEST.md)）；MCP 接入说明（联调见 [SESSION-LOG](docs/MCP-SESSION-LOG.md)） |
 | [docs/archive/](docs/archive/)                                                                            | 归档：R0–R5 报告与审查/返工/复审、主企划书、历史规范、论文、视频稿                                                                           |
