@@ -4,7 +4,7 @@ SPEC-VERSION: 0.1
 FROZEN: 2026-12-27
 
 > 状态：**v0.1 冻结（R5-3）**。本文是 CHALK 在 v0.1 的**唯一规范性总纲**：把 R1–R4 四个阶段冻结的增量子集合并为一份带编号的规范，补齐勘误、条款↔测试互查表与逐字示例，并登记已知限制。
-> 冻结政策：自 2026-12-27 起 v0.1 **功能冻结**——语言语义、查询语义、存档格式、Host API、MCP 协议面、Workbench 路由与权限均只接受勘误级澄清（不改变可观察行为）；任何新增能力进入 v0.2 backlog（见 `docs/phase-reports/R5.md`），不得在 v0.1 分支静默实现。
+> 冻结政策：自 2026-12-27 起 v0.1 **功能冻结**——语言语义、查询语义、存档格式、Host API、MCP 协议面、Workbench 路由与权限均只接受勘误级澄清（不改变可观察行为）；任何新增能力进入 v0.2 backlog（见 `docs/archive/phase-reports/R5.md`），不得在 v0.1 分支静默实现。
 > 机器校验：`node tests/conformance/spec-v0.1.js`（冻结标记、条款编号完整性、互查表证据可解析、示例块逐字执行）。
 
 ---
@@ -20,14 +20,14 @@ FROZEN: 2026-12-27
 | `docs/spec/CHALK-R3-SUBSET.md` | R3 模块/导入导出/模板/APPLY/展开/卫生/限制 |
 | `docs/spec/CHALK-R4-SUBSET.md` | R4 存档加固/迁移/重放加固/并发/Host API 补充/MCP 受控写/Workbench MVP/性能/扫描/一致性/错误码 |
 | `docs/HOST-API-V1.md` | Host API v1 契约（21 方法、信封、诊断、游标、写约束、幂等） |
-| `docs/phase-reports/R4-ERROR-CODES.md` | 错误码全集（104 码，含层级、产生源、正负例） |
-| `docs/spec/CHALK-SPEC-v0.1-draft.md` | 历史语义草稿（仅作设计意图参考，**非规范**） |
+| `docs/ERROR-CODES.md` | 错误码全集（104 码，含层级、产生源、正负例） |
+| `docs/archive/spec/CHALK-SPEC-v0.1-draft.md` | 历史语义草稿（仅作设计意图参考，**非规范**） |
 
 ### 1.2 判读优先级
 
 1. 本文（v0.1）条款与勘误表；
 2. R1–R4 冻结子集（按其增量覆盖关系，后者覆盖前者中与之冲突的表述）；
-3. `docs/HOST-API-V1.md` 与 `R4-ERROR-CODES.md`（协议面与错误码）；
+3. `docs/HOST-API-V1.md` 与 `docs/ERROR-CODES.md`（协议面与错误码）；
 4. `CHALK-SPEC-v0.1-draft.md` 与 `docs/research/*`（仅作意图参考，冲突时不生效）。
 
 ### 1.3 条款编号规则
@@ -53,12 +53,13 @@ FROZEN: 2026-12-27
 | E-05 | R4 §8.1 | Workbench 只读白名单写作 11 个 | 实际为 **17** 个只读/会话方法（追加 `workspace.source`、`save.list`、`save.inspect`、`save.verify`、`save.replay`、`analyze.prove` 等）；写方法 4 个由 `--enable-write` 开启 |
 | E-06 | R1 草稿 | "内容行重复"曾单列错误码 | 并入 `E_CONTENT_KEY`（内容包键唯一与跨块全局去重均报此码） |
 | E-07 | R1 §6 示例 | 信封示例写 `apiVersion: "0.9-r1"` | v0.1 实际 `API_VERSION = '1.0'`，方法共 21 个（R1 12 → R2/R3 15 → R4 追加至 21）；R1 示例仅作历史快照 |
-| E-08 | R4 §12 | 列出过 `E_EXPAND_*` 错误族名 | 不存在该族：模板展开错误码为 `E_TEMPLATE_*`（`E_TEMPLATE_ARG/ARITY/CYCLE/DEPTH/LIMIT/UNDEFINED`），装载为 `E_MODULE_*`；错误码全集以 `R4-ERROR-CODES.md` 与 `tests/conformance/error-codes.js`（104 码）为准 |
+| E-08 | R4 §12 | 列出过 `E_EXPAND_*` 错误族名 | 不存在该族：模板展开错误码为 `E_TEMPLATE_*`（`E_TEMPLATE_ARG/ARITY/CYCLE/DEPTH/LIMIT/UNDEFINED`），装载为 `E_MODULE_*`；错误码全集以 `docs/ERROR-CODES.md` 与 `tests/conformance/error-codes.js`（104 码）为准 |
 | E-09 | R3 §3.2 | 模块可见性像"严格命名空间" | 为 R3 冻结的简化口径：模板全局唯一、导出模板对整个装载图可见（传递合并）；顶层普通声明不跨模块可见 |
 | E-10 | R2 §2.1 | 聚合函数名是否关键字的表述易混 | `COUNT/SUM/MIN/MAX/PRODUCT` **不是关键字**，仅在聚合位置按 `IDENT "("` 识别；其他位置按未知函数报 `E_SEM_UNDEFINED` |
 | E-11 | R4 §7 / MCP-01、MCP-07、MCP-12 | 原条款把缺省 `_meta` 写作“按 2026-07-28 兼容”、版本不符写 `-32602`、缺 elicitation 写 `E_APPROVAL_REQUIRED` 信封、`server/discover` 返回 `protocolVersion/serverInfo` 顶层字段 | 按官方 **MCP 2026-07-28** 规范纠正（ADR-0019）：①`server/discover` 返回 `resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`、`_meta["io.modelcontextprotocol/serverInfo"]`、`instructions`；②每请求 `params._meta` 必填 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象），缺任一 `-32602`（`data.code:"E_MCP_INVALID_PARAMS"`、`data.missing[]`）；③版本不符 `-32022`（`data:{supported,requested}`）；④客户端未声明 elicitation 能力的写调用 `-32021`（`data.requiredCapabilities`）；⑤`initialize` `-32601` 且 `data.supported:["2026-07-28"]` |
 | E-12 | QRY-14 / QRY-15 / ERR-03 / HOST-05 / MCP-10 | 实现曾把 `evalLimit` 非正/非整数静默回落或透传（`"abc"` 被接受、`0` 被 `\|\|` 吞成 200000）；求值期错误经 `Runtime._errorResult` → `Host._wrapRaw` 丢失 `file/line/col/related`（`E_EVAL_DIV_ZERO` 等诊断位置为 null）；`E_EVAL_LIMIT` 无规则名/迭代数归因 | 以实现对齐既有条款：①`evalLimit` 缺省/`null` 为 200000，显式值必须是正安全整数（`Number.isSafeInteger(v) && v>=1`），否则 Host `workspace.validate`/`workspace.open` 报 `E_ARG_TYPE`（`phase:'load'`、`data.parameter:'evalLimit'`），MCP 读工具按 `-32602`（`E_MCP_INVALID_PARAMS`、`data.field:'evalLimit'`、`data.reason:'invalid_range'`）拒绝，Runtime 构造器同口径拒绝；②求值期错误（查询/命令 `WHERE`/规则/视图）诊断保留触发点 `file/line/col/related` 与 `phase`；③`E_EVAL_LIMIT` 的 `data` 附归因：`reason` ∈ `eval-steps`/`rule-fixpoint-iterations`/`view-recursion-iterations`/`query-rows`/`nesting-depth`，并附 `steps`/`limit`（或 `rules`/`rule`/`iteration`，或 `views`/`view`，或 `rows`）；步数超限 `message` 附当前规则/视图名与迭代轮次；`workspace.validate` 的 `data` 仍为 `{valid:false,diagnostics,summary:null}`，归因见 `message` 与诊断 |
 | E-13 | SAVE-11 / WB-08 | 原文“迁移完成后的存档可 `save.verify`、`save.replay` 通过”与 R4 子集 §3.2 / 测试（R4-MIG-26、Workbench G09）不一致 | 以 R4 子集 §3.2“历史日志不重写”为准：迁移完成后 `save.verify` 通过（契约与不变量成立）；`save.replay` 以当前模型重放原 `actionLog`——表数据/当前模型与日志一致（如 `ops: []` 的元数据迁移，R4-MIG-32）时通过，表结构或存档表数据被迁移改变时如实报 `E_SAVE_REPLAY_MISMATCH`（如 R4-MIG-26、G09），不是迁移缺陷 |
+| E-14 | RULE-01 / RULE-02 / `research/03-RULE-MODEL.md` §3.6 | RULE-01 第③阶段写作“比较/否定按书写顺序求值”，字面易被读成“规则解集依赖书写顺序”，与 RULE-02“否定写在正原子之前不改变语义”及研究稿 §3.6“求值顺序与书写顺序无关”相抵 | 以**规则解集与书写顺序无关**为准：RULE-01 的 ①②③ 是求值实现顺序（用于确定性步数计费与首个失败目标归因），不构成语义优先级；正原子、赋值、比较/否定、否定目标的书写先后均不改变解集。**顺序依赖只存在于操作层与查询排序**：`OPERATION.WHERE` 赋值绑定序列（OP-01/OP-04）、`RANDOM` 抽取序列（OP-13）、`ORDER BY`（QRY-03）。此条为措辞澄清，不改变任何可观察行为（见 [CHARTER.md](../CHARTER.md) §3、ADR-0021） |
 
 ---
 
@@ -68,7 +69,7 @@ FROZEN: 2026-12-27
 - **SCO-02** 三个必验案例（`examples/buy-item`、`examples/battle`、`examples/quest`）是语言纵切的验收基线：必须可装载、可查询、可执行、可回滚、可存档与重放；其脚本化演示为 `scripts/demo-three-cases.js`。
 - **SCO-03** 四端一致性：CLI、Workbench、MCP、Host 四个入口对同一工作区/同一请求必须给出一致结果（见 `tests/consistency/run.js` 的 18 项 `CONS-01`…`CONS-18`；MCP 不提供的只读能力按登记偏差处理）。
 - **SCO-04** 工程边界：`src/` 中不得出现游戏领域术语；核心层（lexer/parser/sema/interp/persist/runtime）不得引用 `fs/child_process/net/http`；MCP 服务端不得直读文件；Workbench 服务端仅经 Host API 且方法白名单化。由 `scripts/scan-no-game-terms.js` 静态扫描。
-- **SCO-05** 错误码为封闭集合：全部可观察错误必须属于 `R4-ERROR-CODES.md` 注册的 104 个码之一；`tests/conformance/error-codes.js` 对 `src/`、规范文档与注册表做双向静态提取校验。
+- **SCO-05** 错误码为封闭集合：全部可观察错误必须属于 `docs/ERROR-CODES.md` 注册的 104 个码之一；`tests/conformance/error-codes.js` 对 `src/`、规范文档与注册表做双向静态提取校验。
 
 ---
 
@@ -278,7 +279,7 @@ FROZEN: 2026-12-27
 
 ## 16. 错误模型
 
-- **ERR-01** 错误码全集 104 个，注册表 `docs/phase-reports/R4-ERROR-CODES.md` 与 `tests/conformance/error-codes.js` 双向校验：`src/` 引用的每个码在注册表存在，注册表每码有产生源及正/负例测试。
+- **ERR-01** 错误码全集 104 个，注册表 `docs/ERROR-CODES.md` 与 `tests/conformance/error-codes.js` 双向校验：`src/` 引用的每个码在注册表存在，注册表每码有产生源及正/负例测试。
 - **ERR-02** 每个错误带 `phase`（`lex`/`parse`/`load`/`query`/`command`/`save`/`host` 等）且与来源阶段一致：静态错在装载期报告；`query.run` 的查询错误 `phase: 'query'`；命令执行错误 `phase: 'command'`；存档错误 `phase: 'save'`。
 - **ERR-03** 诊断定位：主诊断 `file/line/col` 指向触发点（模板生成物指向 `APPLY` 调用点）；`related` 链用于环、重名、展开帧等次要位置；错误不携带不可信 HTML/脚本。
 - **ERR-04** 未知/未注册内部缺陷以 `E_INTERNAL` 兜底（不得静默成功）；参数类问题不得落入 `E_INTERNAL`。
@@ -322,7 +323,7 @@ FROZEN: 2026-12-27
 
 - **NFR-01** 静态扫描（`scripts/scan-no-game-terms.js`）：`src/` 25 个文件零游戏领域术语（词边界匹配）；核心层禁 `fs/child_process/net/http`；MCP 服务端不直读文件；Workbench 服务端方法白名单化；扫描结果 0 命中。
 - **NFR-02** 无编译产物（SCO-01）：`src/` 不含 `compiler/ir/bytecode/artifacts` 目录或 `compiler.js`；解释器直解。
-- **NFR-03** 性能基线：查询/规则不动点/命令执行/存档读写有基准脚本与阈值记录（`docs/phase-reports/R4.md` 性能节）；基线为参考性指标（非 SLA）。
+- **NFR-03** 性能基线：查询/规则不动点/命令执行/存档读写有基准脚本与阈值记录（`docs/archive/phase-reports/R4.md` 性能节）；基线为参考性指标（非 SLA）。
 - **NFR-04** 四端一致性 18 项（CONS-01…CONS-18）：validate/objects/describe/table.read/query.run/dryRun/explainUnavailable/impact/prove/source/只读性/写一致性/存档一致性/存档只读族/写后读取/过期 revision/错误信封/迁移一致性。
 - **NFR-05** 规范示例逐字测试：R1/R2（`tests/conformance/spec-examples.js`）、R3（`tests/conformance/r3-spec-examples.js`）与本文（`tests/conformance/spec-v0.1.js`）的 `chalk-*` 代码块均被抽取并逐字执行。
 - **NFR-06** 一致性与回归入口：`node tests/conformance/run.js` 汇总特性矩阵、示例、Host v1、错误码与本文校验；`node tests/run.js`、`node tests/r3/run.js`、`node tests/r4/run.js`、`node tests/mcp/run.js`、`node tests/workbench/e2e.js`、`node tests/consistency/run.js`、`node tests/examples/run.js` 逐层覆盖。
@@ -706,7 +707,7 @@ open
 
 ## 21. 已知限制
 
-以下为 v0.1 有意保留的边界，不属于缺陷；新增需求进 v0.2 backlog（`docs/phase-reports/R5.md` 登记）。
+以下为 v0.1 有意保留的边界，不属于缺陷；新增需求进 v0.2 backlog（`docs/archive/phase-reports/R5.md` 登记）。
 
 | 编号 | 领域 | 限制 |
 |---|---|---|
@@ -718,8 +719,8 @@ open
 | LIM-06 | 运行时 | 无内置 PHASE/事件/时间调度（ADR-0015），阶段推进须显式命令；随机仅整数闭区间 `RANDOM(lo, hi)` |
 | LIM-07 | 并发 | 本地单写者模型：同工作区并发写互斥（`E_HOST_CONCURRENT_WRITE`），无多进程写锁/事务隔离级别 |
 | LIM-08 | 迁移 | 仅支持 `renameTable/renameColumn/addColumn/dropColumn/mapValues/setValue`；不支持自定义代码迁移 |
-| LIM-09 | MCP | 真实第三方 MCP 客户端联调环境在 R5 不具备：协议面以进程内 JSON-RPC 驱动（`tests/mcp/run.js`）验证，已在 `docs/phase-reports/R5.md` 如实登记；只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族（CONS-07/10/14 登记偏差） |
-| LIM-10 | Workbench | MVP：仅 `127.0.0.1`、单用户、无认证；手测清单为模板（`docs/phase-reports/R5.md`）；页面功能以七步旅程为限 |
+| LIM-09 | MCP | 真实第三方 MCP 客户端联调环境在 R5 不具备：协议面以进程内 JSON-RPC 驱动（`tests/mcp/run.js`）验证，已在 `docs/archive/phase-reports/R5.md` 如实登记；只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族（CONS-07/10/14 登记偏差） |
+| LIM-10 | Workbench | MVP：仅 `127.0.0.1`、单用户、无认证；手测清单为模板（`docs/archive/phase-reports/R5.md`）；页面功能以七步旅程为限 |
 | LIM-11 | 性能 | 性能基线为参考性基准（非 SLA），数值随机器变化；无索引/查询优化器 |
 | LIM-12 | CLI/宿主 | 仅支持本地文件系统工作区与本地存档目录；无远程存储/网络同步 |
 
@@ -734,8 +735,8 @@ open
 | SCO-01 | 解释器直解、无编译产物 | `tests/run.js :: shape: no compiler/IR/bytecode/artifacts directories or compiler.js under src` |
 | SCO-02 | 三案例必验 | `tests/run.js :: three example models load with expected summaries`<br>`scripts/demo-three-cases.js` |
 | SCO-03 | 四端一致性 | `tests/consistency/run.js :: CONS-01 workspace.validate 四端同结果（valid/summary）`<br>`tests/consistency/run.js :: CONS-18 CLI save migrate 与 Workbench/Host 一致（dryRun/执行/迁后 verify；--schema-version 透传）` |
-| SCO-04 | 静态扫描与工程边界 | `scripts/scan-no-game-terms.js`<br>`docs/phase-reports/R4.md :: scan-no-game-terms` |
-| SCO-05 | 错误码封闭集合 | `tests/conformance/error-codes.js`<br>`docs/phase-reports/R4-ERROR-CODES.md :: E_EVAL_EMPTY_MINMAX` |
+| SCO-04 | 静态扫描与工程边界 | `scripts/scan-no-game-terms.js`<br>`docs/archive/phase-reports/R4.md :: scan-no-game-terms` |
+| SCO-05 | 错误码封闭集合 | `tests/conformance/error-codes.js`<br>`docs/ERROR-CODES.md :: E_EVAL_EMPTY_MINMAX` |
 | LEX-01 | 关键字集合与大小写 | `src/core/lexer.js`<br>`tests/run.js :: lexer: comments, escapes, literals and spans` |
 | LEX-02 | 标识符规则 | `tests/run.js :: lexer: comments, escapes, literals and spans` |
 | LEX-03 | 整数安全范围 | `tests/run.js :: lexer errors: unexpected char, unterminated string, invalid escape, ranges, float format` |
@@ -862,7 +863,7 @@ open
 | HOST-09 | 存档方法契约 | `tests/r4/run.js :: R4-INS-1`<br>`tests/r4/run.js :: R4-VER-1`<br>`tests/r4/run.js :: R4-RPL-1` |
 | HOST-10 | 只读模式默认安全 | `tests/r4/run.js :: R4-RO-1`<br>`tests/run.js :: host: read-only mode permits open/query/dryRun but denies writes` |
 | HOST-11 | CLI 薄封装 | `tests/run.js :: rework A10: CLI 子进程覆盖 objects 列表/描述、table 过滤、save、load`<br>`tests/run.js :: cli: spawn validate / run --json / query / replay` |
-| ERR-01 | 错误码注册表双向校验 | `docs/phase-reports/R4-ERROR-CODES.md :: E_EVAL_EMPTY_MINMAX`<br>`tests/conformance/error-codes.js` |
+| ERR-01 | 错误码注册表双向校验 | `docs/ERROR-CODES.md :: E_EVAL_EMPTY_MINMAX`<br>`tests/conformance/error-codes.js` |
 | ERR-02 | phase 归属 | `tests/run.js :: host: query.run errors, pagination, phase=query` |
 | ERR-03 | 诊断定位与 related | `tests/r3/run.js :: R3-C11 嵌套展开出错：message 前缀用最内层模板，related 帧由外到内` |
 | ERR-04 | E_INTERNAL 兜底 | `tests/run.js :: rework A13: Host 写参数缺失/含 undefined 不报 E_INTERNAL；未绑定诊断定位真实变量` |
@@ -891,7 +892,7 @@ open
 | WB-10 | 页面自描述 | `tests/workbench/e2e.js :: A01 GET / 返回 200 HTML，引用 app.js/styles.css，含只读徽标与页面标记`<br>`tests/workbench/e2e.js :: A02 GET /app.js 与 /styles.css 返回 200 且 Content-Type 正确` |
 | NFR-01 | 静态扫描 | `scripts/scan-no-game-terms.js` |
 | NFR-02 | 无编译产物 | `tests/run.js :: shape: no compiler/IR/bytecode/artifacts directories or compiler.js under src` |
-| NFR-03 | 性能基线 | `docs/phase-reports/R4.md` |
+| NFR-03 | 性能基线 | `docs/archive/phase-reports/R4.md` |
 | NFR-04 | 一致性 18 项 | `tests/consistency/run.js :: CONS-15 写后读取：query.run/table.read Score 四端一致；prove High(1,5) 三面一致（已可证）` |
 | NFR-05 | 规范示例逐字测试 | `tests/conformance/spec-examples.js`<br>`tests/conformance/r3-spec-examples.js`<br>`tests/conformance/spec-v0.1.js` |
 | NFR-06 | 汇总与回归入口 | `tests/conformance/run.js`<br>`tests/run.js`<br>`tests/examples/run.js` |

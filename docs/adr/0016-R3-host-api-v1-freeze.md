@@ -39,7 +39,7 @@ R1/R2 阶段 Host API 以 `'0.9-r1'` 迭代演进（13 方法）。R3 起 MCP �
 
 - `tests/conformance/host-v1.js`：API_VERSION、METHODS 集合、逐方法信封 13 字段与类型、未知方法/工作区、`workspace.list` 与 `analyze.impact` 语义、只读宿主拒写、游标失效；
 - `tests/conformance/api.js`（R1/R2 回归）、`tests/r3/run.js`（展开产物经 Host 查询/影响面）；
-- `docs/phase-reports/verify-r3.mjs` 检查 `API_VERSION==='1.0'`、方法数 15、`analyze.prove` 未注册。
+- `scripts/verify/verify-r3.mjs` 检查 `API_VERSION==='1.0'`、方法数 15、`analyze.prove` 未注册。
 
 ## 变更影响
 

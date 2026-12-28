@@ -1,6 +1,6 @@
 # CHALK v0.1 验收记录（A1–A18）
 
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-7、§5.13（验收项—阶段映射）、§6（v0.1 验收清单 A1–A18）。
+> 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-7、§5.13（验收项—阶段映射）、§6（v0.1 验收清单 A1–A18）。
 > 环境：Windows 10.0.19045；PowerShell 7.5；Node.js v24.18.0；零第三方依赖（无 `package.json`/`node_modules`）。
 > 实测日期：2026-12-27。实测基线：R5-6 完成后工作树（`1917303`）；本文件在 R5-7 提交时入库。
 > 阅读方式：每条给出**验收条件 / 命令 / 实测输出 / 结论**。`--json` 输出在原文为多行缩进，本文为排版压缩为单行（字段与值未改）；长输出以 `…` 表示省略。临时夹具放在 `tests/.tmp-acc/`（测后删除，不入库）。
@@ -33,7 +33,7 @@ CHALK 全量回归（v0.1 冻结）  套件 14 项
 FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 ```
 
-`--with-verify`：R5-4 时追加 `verify-r1..r4` 实测 18 项全部 0 失败（`FULL-REGRESSION PASS suites=18 passed=18 failed=0 elapsedMs=51159`）；R5-8 起接入 `verify-r5.mjs` 后共 **19 项**（`verify-r1..r5`），R5-8 实跑结果见 `docs/phase-reports/R5.md` §5 R5-8。
+`--with-verify`：R5-4 时追加 `verify-r1..r4` 实测 18 项全部 0 失败（`FULL-REGRESSION PASS suites=18 passed=18 failed=0 elapsedMs=51159`）；R5-8 起接入 `verify-r5.mjs` 后共 **19 项**（`verify-r1..r5`），R5-8 实跑结果见 `docs/archive/phase-reports/R5.md` §5 R5-8。
 
 ## 1. 总表
 
@@ -95,7 +95,7 @@ node src/cli.js validate --system tests/.tmp-acc/bad2.chalk --content examples/b
 {"ok":false,"kind":"error","code":"E_PARSE_UNEXPECTED","message":"顶层期望声明关键字，实际 ident \"BOGUS\"","data":{"valid":false,"diagnostics":[{"severity":"error","code":"E_PARSE_UNEXPECTED","message":"顶层期望声明关键字，实际 ident \"BOGUS\"","file":"tests/.tmp-acc/bad2.chalk","line":4,"col":1,"related":[],"phase":"load"}],"summary":null},"revision":0,"workspaceId":null,"phase":"load","truncated":false,"nextCursor":null,"citations":[],"diagnostics":[{"severity":"error","code":"E_PARSE_UNEXPECTED","message":"顶层期望声明关键字，实际 ident \"BOGUS\"","file":"tests/.tmp-acc/bad2.chalk","line":4,"col":1,"related":[],"phase":"load"}],"apiVersion":"1.0"}
 ```
 
-注：`validate` 必须带 `--content`（缺省报 `E_ARG_TYPE 缺少 --content`）。套件末行：`node tests/run.js` → `SUMMARY total=56 passed=56 failed=0 skipped=0`；`node tests/r3/run.js` → `R3-TESTS total=49 passed=49 failed=0`；`node tests/conformance/run.js` → `CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0`（含 212 错误码契约）。历史证据见 `docs/phase-reports/R1.md`、`R3.md`。
+注：`validate` 必须带 `--content`（缺省报 `E_ARG_TYPE 缺少 --content`）。套件末行：`node tests/run.js` → `SUMMARY total=56 passed=56 failed=0 skipped=0`；`node tests/r3/run.js` → `R3-TESTS total=49 passed=49 failed=0`；`node tests/conformance/run.js` → `CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0`（含 212 错误码契约）。历史证据见 `docs/archive/phase-reports/R1.md`、`R3.md`。
 
 ### A2 静态/存档分离 — 通过
 
@@ -144,7 +144,7 @@ node src/cli.js save verify --system examples/buy-item/system.chalk --content ex
 {"ok":true,"kind":null,"code":null,"message":null,"data":{"saveId":"tests/.tmp-acc/buy.save.json","valid":true,"checksumOk":true,"contractOk":true,"invariantsOk":true,"diagnostics":[]},"revision":0,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
 ```
 
-（复验对象即 A6 的 `execute --save-out tests/.tmp-acc/buy.save.json` 所落盘的同一文件。）篡改/迁移/契约负例由 `tests/r4/run.js` 覆盖（`R4: 214/214 passed`；见 `docs/phase-reports/R4.md`）。
+（复验对象即 A6 的 `execute --save-out tests/.tmp-acc/buy.save.json` 所落盘的同一文件。）篡改/迁移/契约负例由 `tests/r4/run.js` 覆盖（`R4: 214/214 passed`；见 `docs/archive/phase-reports/R4.md`）。
 
 ### A3 查询特性 — 通过
 
@@ -170,7 +170,7 @@ node src/cli.js query --system examples/buy-item/system.chalk --content examples
 {"ok":true,"kind":null,"code":null,"message":null,"data":{"columns":[{"name":"id","type":"Int"},{"name":"gold","type":"Int"}],"rows":[[1,50]],"rowCount":1,"total":1,"truncated":false,"nextCursor":null,"revision":0,"elapsedMs":1},"revision":0,"workspaceId":"ws_1","phase":null,"truncated":false,"nextCursor":null,"citations":[],"diagnostics":[],"apiVersion":"1.0"}
 ```
 
-特性矩阵与查询纯度负例在 `tests/conformance/run.js`：`[matrix] total=94 passed=94 failed=0 features=13 coverageFailures=0`（覆盖 SELECT DISTINCT/FROM/JOIN ON/WHERE/GROUP BY/HAVING/ORDER BY/LIMIT/UNION/聚合/IN·EXISTS·标量子查询/视图/递归视图 13 类，每类含正例与反例）；`[spec-examples] total=17 passed=17 failed=0`、`[error-codes] total=212 passed=212 failed=0`。历史证据见 `docs/phase-reports/R2.md`。
+特性矩阵与查询纯度负例在 `tests/conformance/run.js`：`[matrix] total=94 passed=94 failed=0 features=13 coverageFailures=0`（覆盖 SELECT DISTINCT/FROM/JOIN ON/WHERE/GROUP BY/HAVING/ORDER BY/LIMIT/UNION/聚合/IN·EXISTS·标量子查询/视图/递归视图 13 类，每类含正例与反例）；`[spec-examples] total=17 passed=17 failed=0`、`[error-codes] total=212 passed=212 failed=0`。历史证据见 `docs/archive/phase-reports/R2.md`。
 
 ### A4 查询与规则统一 — 通过
 
@@ -188,7 +188,7 @@ CONFORMANCE total=507 passed=507 failed=0 coverageFailures=0
 GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical
 ```
 
-黄金集覆盖规则/视图/递归视图/分层否定/约束（`card-duel`、`mud-explore`、`pokemon-finish`、`dnd-chain` 等 10 用例 106 步），由 Host API 真实执行并锁定输出字节；`tests/run.js` 56/56 含查询嵌入规则/操作断言。历史证据见 [R2 报告](phase-reports/R2.md)。
+黄金集覆盖规则/视图/递归视图/分层否定/约束（`card-duel`、`mud-explore`、`pokemon-finish`、`dnd-chain` 等 10 用例 106 步），由 Host API 真实执行并锁定输出字节；`tests/run.js` 56/56 含查询嵌入规则/操作断言。历史证据见 [R2 报告](archive/phase-reports/R2.md)。
 
 ### A5 规则语义 — 通过
 
@@ -258,7 +258,7 @@ node tests/r3/run.js    # 末行 R3-TESTS total=49 passed=49 failed=0
 R3-TESTS total=49 passed=49 failed=0
 ```
 
-覆盖 TEMPLATE/APPLY、卫生改名 `<Orig>__<Tpl>_<n>`、展开诊断与 `E_MODULE_*`/`E_TEMPLATE_*` 错误码、深度 ≤16/模板体 ≤200/总顶层声明 ≤2000 上限（详见 `docs/phase-reports/R3.md`）。
+覆盖 TEMPLATE/APPLY、卫生改名 `<Orig>__<Tpl>_<n>`、展开诊断与 `E_MODULE_*`/`E_TEMPLATE_*` 错误码、深度 ≤16/模板体 ≤200/总顶层声明 ≤2000 上限（详见 `docs/archive/phase-reports/R3.md`）。
 
 ### A8 模块 — 通过
 
@@ -391,7 +391,7 @@ node scripts/run-all.js    # 末行 FULL-REGRESSION PASS suites=14 passed=14 fai
 FULL-REGRESSION PASS suites=14 passed=14 failed=0 elapsedMs=15347
 ```
 
-`node scripts/run-all.js --with-verify` → 19 项（14 套件 + `verify-r1..r5.mjs`；R1 52、R2 27、R3 49、R4 73、R5 见 `docs/phase-reports/R5.md` §5 R5-8；R5-4 时 18 项实测 `FULL-REGRESSION PASS suites=18 passed=18 failed=0`）。本文件即逐条验收记录；全部条目均有命令与实测输出，或明确登记为已知限制/未完成子项（A18 真实客户端子项见 §1 诚实声明；A13 换环境复跑见 §4），无「未验证」占位。
+`node scripts/run-all.js --with-verify` → 19 项（14 套件 + `verify-r1..r5.mjs`；R1 52、R2 27、R3 49、R4 73、R5 见 `docs/archive/phase-reports/R5.md` §5 R5-8；R5-4 时 18 项实测 `FULL-REGRESSION PASS suites=18 passed=18 failed=0`）。本文件即逐条验收记录；全部条目均有命令与实测输出，或明确登记为已知限制/未完成子项（A18 真实客户端子项见 §1 诚实声明；A13 换环境复跑见 §4），无「未验证」占位。
 
 ### A15 实现形态 — 通过
 
@@ -493,4 +493,4 @@ MCP-TESTS total=33 passed=33 failed=0
 
 ## 5. 复验脚本
 
-`node docs/phase-reports/verify-r5.mjs`（R5-8，A14 证据链的一部分）：检查 R5 产出文件存在、文档关键数字与命令口径一致、全量回归可达；结果见 `docs/phase-reports/R5.md` §5 R5-8 与 §7 审查与关闭。
+`node scripts/verify/verify-r5.mjs`（R5-8，A14 证据链的一部分）：检查 R5 产出文件存在、文档关键数字与命令口径一致、全量回归可达；结果见 `docs/archive/phase-reports/R5.md` §5 R5-8 与 §7 审查与关闭。

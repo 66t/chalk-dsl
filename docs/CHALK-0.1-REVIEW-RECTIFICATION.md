@@ -5,7 +5,7 @@
 > 决策记录：`docs/adr/0020-v0.1-review-goal-realignment.md`
 > 范围：文档定位、项目目标、研究议程与叙述口径；**不改 v0.1 冻结语义、Host API、错误码与测试基线**
 > 版本说明：本报告初稿沿用当时内部称谓 v1.0/v1.1；2026-12-28 按 `docs/VERSIONING.md` 统一校正为 0.1/0.2（原称 v1.0 即当前 0.1，v1.1 backlog 即 0.2），研究方向与结论不变。
-> 证据约定：`【事实】`来自仓库文件/命令实跑；`【判断】`为本次整改的管理/研究方向决定；`【待研究】`列入 `docs/phase-reports/R6.md` §6
+> 证据约定：`【事实】`来自仓库文件/命令实跑；`【判断】`为本次整改的管理/研究方向决定；`【待研究】`列入 `docs/archive/phase-reports/R6.md` §6
 
 ---
 
@@ -59,14 +59,14 @@
 | 文档 | 现有定位/表述 | 审计发现 | 整改动作 |
 |---|---|---|---|
 | `README.md` | 开篇称"面向游戏规则/玩法的声明式领域语言"；顶部状态以 R0–R5 工程验收、514/514、Workbench/MCP 为主 | ①**目标句缺少"规则组合"这一核心对象**；②首屏被工程验收细节占满，读者先看到"工作台/MCP/测试数"而不是领域问题；③第 16 项论文入口仍是旧版说明 | 开篇补"以规则及其组合关系为中心"的定位句；顶部增加"2026-12-28 方向整改"块并指向本报告；更新论文入口说明 |
-| `docs/GRL-PROJECT-PLAN.md` | 唯一主企划书；§0.1 四交付物；§2.2 提到"规则组合、优先级、冲突"；§3.2 七条成功标准；§4.5 明确 v0.1 不做优先级 | ①主目标写成"四件交付物"，**领域目标（规则组合与求值）被交付物清单掩盖**；②§3.2 七条全部是工程/产品验收标准，没有领域能力判据；③§4.5 的边界只作为实现取舍，没有上升为研究议程 | 新增 §0.6"目标修订"说明层级与 v0.1/v0.2 分界；§0.1 首条补领域目标；§3.2 后补"工程标准不等于领域能力证明"及 v0.2 研究判据；§4.5 加注指向 BL-50…55 |
-| `docs/NEW-PROJECT-PLAN.md` | 2026-12-26 新项目规划（唯一意图、边界、M 里程碑） | 已被 GRL 企划书取代，仅作历史；其中"编译、执行、解释"与解释器直解形态不一致 | 文档索引已标注历史；本次在文首加"历史快照，目标以 GRL-PROJECT-PLAN §0.6 为准"提示，不改正文 |
+| `docs/archive/plans/GRL-PROJECT-PLAN.md` | 唯一主企划书；§0.1 四交付物；§2.2 提到"规则组合、优先级、冲突"；§3.2 七条成功标准；§4.5 明确 v0.1 不做优先级 | ①主目标写成"四件交付物"，**领域目标（规则组合与求值）被交付物清单掩盖**；②§3.2 七条全部是工程/产品验收标准，没有领域能力判据；③§4.5 的边界只作为实现取舍，没有上升为研究议程 | 新增 §0.6"目标修订"说明层级与 v0.1/v0.2 分界；§0.1 首条补领域目标；§3.2 后补"工程标准不等于领域能力证明"及 v0.2 研究判据；§4.5 加注指向 BL-50…55 |
+| `docs/archive/plans/NEW-PROJECT-PLAN.md` | 2026-12-26 新项目规划（唯一意图、边界、M 里程碑） | 已被 GRL 企划书取代，仅作历史；其中"编译、执行、解释"与解释器直解形态不一致 | 文档索引已标注历史；本次在文首加"历史快照，目标以 GRL-PROJECT-PLAN §0.6 为准"提示，不改正文 |
 | `docs/research/01-PROBLEM-DEFINITION.md` | 将问题归为 P1–P4（规则不可独立理解、数据规则混合、规则组合不可控、不可解释/重放） | 已有 P3"规则组合不可控"，但后续实现主要落地 P1/P2/P4；**P3 的证据与验收最弱** | 保留为历史研究；在整改报告与 R6 中把 P3 升级为 v0.2 首要研究问题 |
 | `docs/research/03-RULE-MODEL.md` | 规则模型研究；§3.7 明确多规则并集、功能键冲突回滚、不做优先级；§8 列出不做项 | 准确描述了 v0.1 边界，但**把"规则组合"窄化为"同头并集 + 分层否定"**，没有讨论多来源修饰、叠加、覆盖、状态互斥、移除重算 | 保留原文；R6 BL-50…55 承接；新版论文第 3/4 章补领域模型与差距 |
 | `docs/spec/CHALK-SPEC-v0.1.md` | 冻结规范；164 条款 + E-01…E-13 + LIM-01…LIM-12 | 规范本身没有虚假能力声明；`RULE-06`、`RULE-10`、`QRY-05`、`LIM-06` 等已限定边界 | **不改**（冻结）；在整改报告与论文中把规范边界翻译成领域语言 |
-| `docs/CHALK-PROJECT-MANAGEMENT-PAPER.md` | 项目管理视角论文（7 章 + 14 表） | 复盘指出的主要问题集中地：摘要、§1、§2、§3.1、§3.3、§4 权重、§5 推断、§7 结论；同时缺少规则组合章节 | **重写**（见 §3 与新版论文），保留 3.2/3.4/3.5/6 等仍成立的工程内容但降权/重标 |
-| `docs/phase-reports/R6.md` | v0.2 backlog，18 条（BL-01…42） | 全是查询/引擎/存档/客户端/流程条目，**没有一条规则组合/修饰语义研究** | 新增 §6 BL-50…BL-55，总数 24 条；同步自验脚本计数与索引 |
-| `docs/ACCEPTANCE.md` / `RELEASE-NOTES-v0.1.md` / `docs/phase-reports/R5*.md` | v0.1 验收与发布快照 | 历史证据，不改；但其中"已验收"措辞需避免被引用为治理/组合能力证明 | 不修改快照；新版论文与 README 明确"验收范围"；R6 顶部说明 18→24 为 post-R5 增补 |
+| `docs/archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md` | 项目管理视角论文（7 章 + 14 表） | 复盘指出的主要问题集中地：摘要、§1、§2、§3.1、§3.3、§4 权重、§5 推断、§7 结论；同时缺少规则组合章节 | **重写**（见 §3 与新版论文），保留 3.2/3.4/3.5/6 等仍成立的工程内容但降权/重标 |
+| `docs/archive/phase-reports/R6.md` | v0.2 backlog，18 条（BL-01…42） | 全是查询/引擎/存档/客户端/流程条目，**没有一条规则组合/修饰语义研究** | 新增 §6 BL-50…BL-55，总数 24 条；同步自验脚本计数与索引 |
+| `docs/ACCEPTANCE.md` / `RELEASE-NOTES-v0.1.md` / `docs/archive/phase-reports/R5*.md` | v0.1 验收与发布快照 | 历史证据，不改；但其中"已验收"措辞需避免被引用为治理/组合能力证明 | 不修改快照；新版论文与 README 明确"验收范围"；R6 顶部说明 18→24 为 post-R5 增补 |
 | `docs/manual/index.html` / `docs/VIDEO-*` / `video/` | 使用教程与科普纪录片 | 以语言与运行为主，整体可用；部分表述（如"七套跨类型"）与论文同源，后续需按 BL-55 统一口径 | 本轮不改成品；BL-55 登记为后续口径复核 |
 
 ### 2.1 被点名表述的处置清单
@@ -135,8 +135,8 @@
 
 ## 4. 规则组合能力探针（v0.1 现状证据）
 
-> 可复跑材料：`docs/phase-reports/composition-probe/`（`system.chalk`、`content.chalkc`、`run.js`、`README.md`）。
-> 运行：`node docs/phase-reports/composition-probe/run.js`
+> 可复跑材料：`docs/archive/phase-reports/composition-probe/`（`system.chalk`、`content.chalkc`、`run.js`、`README.md`）。
+> 运行：`node docs/archive/phase-reports/composition-probe/run.js`
 
 ### 4.1 探针设计
 
@@ -151,7 +151,7 @@
 ### 4.2 实测结果（2026-12-28，Node v22.23.4）
 
 ```
-$ node docs/phase-reports/composition-probe/run.js
+$ node docs/archive/phase-reports/composition-probe/run.js
 effective attack: [[1,138],[2,80],[3,500],[4,250]]
 can attack before: [[1],[2],[3],[4]]
 stun committed: true revision: 1
@@ -205,9 +205,9 @@ can attack after: [[2],[3],[4]]
 |---|---|
 | 记录方向决策与边界 | `docs/adr/0020-v0.1-review-goal-realignment.md`（Accepted） |
 | 复盘核实、文档审计、目标调整、探针证据 | 本报告 |
-| 主企划书目标修订 | `docs/GRL-PROJECT-PLAN.md` §0.6 + §0.1/§3.2/§4.5 注记 |
-| 论文按意见重写 | `docs/CHALK-PROJECT-MANAGEMENT-PAPER.md`（新版）+ `.docx` |
-| 研究议程入 backlog | `docs/phase-reports/R6.md` §6（BL-50…BL-55），总数 24 条 |
+| 主企划书目标修订 | `docs/archive/plans/GRL-PROJECT-PLAN.md` §0.6 + §0.1/§3.2/§4.5 注记 |
+| 论文按意见重写 | `docs/archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md`（新版）+ `.docx` |
+| 研究议程入 backlog | `docs/archive/phase-reports/R6.md` §6（BL-50…BL-55），总数 24 条 |
 | 入口与索引同步 | `README.md`、`docs/README.md`、`docs/adr/README.md`、自验计数 |
 
 ### 5.2 v0.2 研究阶段（BL-50…BL-55，未排期）
@@ -241,16 +241,16 @@ can attack after: [[2],[3],[4]]
 
 | 检查 | 结果 |
 |---|---|
-| 探针可复跑 | `node docs/phase-reports/composition-probe/run.js` 输出 `[[1,138],[2,80],[3,500],[4,250]]`、`[[2],[3],[4]]` |
+| 探针可复跑 | `node docs/archive/phase-reports/composition-probe/run.js` 输出 `[[1,138],[2,80],[3,500],[4,250]]`、`[[2],[3],[4]]` |
 | 静态扫描 | `node scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0` |
 | 全量回归 | `node scripts/run-all.js` → `FULL-REGRESSION PASS suites=14 passed=14 failed=0` |
-| R5 自验 | `node docs/phase-reports/verify-r5.mjs` → `R5 SELF-CHECK: 64 passed, 0 failed`（R6 条目断言同步为 24 条） |
+| R5 自验 | `node scripts/verify/verify-r5.mjs` → `R5 SELF-CHECK: 64 passed, 0 failed`（R6 条目断言同步为 24 条） |
 | 规范/语义变更 | 无；v0.1 `SPEC-VERSION 1.0 / FROZEN 2026-12-27` 不变 |
 
 ---
 
 ## 7. 追记：与历史材料的关系
 
-- `docs/CHALK-PROJECT-MANAGEMENT-PAPER.md` 已按领导逐章意见重写为修订版；其旧版不再作为引用依据。
-- `docs/phase-reports/R5*.md`、`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.1.md`、`docs/manual/index.html`、`docs/VIDEO-*`、`video/` 为历史/已交付快照，**本轮不追改**；其中涉及"规则治理/跨项目复用"的表述以本报告与新版论文为准，后续由 BL-55 统一。
+- `docs/archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md` 已按领导逐章意见重写为修订版；其旧版不再作为引用依据。
+- `docs/archive/phase-reports/R5*.md`、`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.1.md`、`docs/manual/index.html`、`docs/VIDEO-*`、`video/` 为历史/已交付快照，**本轮不追改**；其中涉及"规则治理/跨项目复用"的表述以本报告与新版论文为准，后续由 BL-55 统一。
 - 本报告不替项目规划新功能；所有 v0.2 事项均登记为研究/决策项，未排期、未承诺。

@@ -9,12 +9,12 @@
 //   2. 静态提取：从 src/、workbench/、CHALK-R1..R4-SUBSET.md、HOST-API-V1.md
 //      提取全部 E_[A-Z0-9_]+ 标识符（忽略以 `_` 结尾的通配占位），与注册表双向比对：
 //      规范/实现里出现但未登记 → 失败（缺失）；登记了但规范/实现中不存在 → 失败（多余）。
-//   3. 文档一致性：docs/phase-reports/R4-ERROR-CODES.md 必须覆盖每个登记码且不得收录未登记码。
+//   3. 文档一致性：docs/ERROR-CODES.md 必须覆盖每个登记码且不得收录未登记码。
 //
 // 用法：
 //   node tests/conformance/error-codes.js             # 运行全部用例
 //   node tests/conformance/error-codes.js --json      # 机器可读输出
-//   node tests/conformance/error-codes.js --write-doc # 由注册表重写 R4-ERROR-CODES.md 矩阵
+//   node tests/conformance/error-codes.js --write-doc # 由注册表重写 docs/ERROR-CODES.md 矩阵
 
 const fs = require('fs');
 const path = require('path');
@@ -35,7 +35,7 @@ const { evalExpr, makeCtx } = require(src('interp', 'eval.js'));
 const { createMcpServer } = require(src('mcp', 'server.js'));
 const { createWorkbenchServer } = require(path.join(ROOT, 'workbench', 'server.js'));
 
-const DOC_REL = 'docs/phase-reports/R4-ERROR-CODES.md';
+const DOC_REL = 'docs/ERROR-CODES.md';
 const DOC_ABS = path.join(ROOT, DOC_REL);
 const TMP_REL = `tests/.tmp-error-codes-${process.pid}`;
 const TMP_ABS = path.join(ROOT, TMP_REL);
@@ -1049,7 +1049,7 @@ function docMarkdown() {
   lines.push('');
   lines.push('- `E_EVAL_TYPE` / `E_EVAL_UNBOUND` 为内核防御性错误码，静态分析不可达路径不会产生；正反例通过 `src/interp/eval.js` 导出的 `evalExpr` 在单元级触发。');
   lines.push('- `E_WB_NETWORK` / `E_WB_BAD_RESPONSE` 为 Workbench 前端壳错误码（`workbench/public/app.js` 的 `invoke/failed`）；用例把这两个函数原文提取到 `vm` 上下文中，以桩 `fetch` 触发，保证测的是真实前端代码而非复制品。');
-  lines.push('- Workbench 只读白名单在 R4 由 11 → 17 个方法（只读重放 `save.replay` 归入只读）；请求体过大统一报 `E_WB_LIMIT`（R3 时期的旧码已更名并入本码）；偏差说明见 `docs/phase-reports/R4.md`。');
+  lines.push('- Workbench 只读白名单在 R4 由 11 → 17 个方法（只读重放 `save.replay` 归入只读）；请求体过大统一报 `E_WB_LIMIT`（R3 时期的旧码已更名并入本码）；偏差说明见 `docs/archive/phase-reports/R4.md`。');
   lines.push('- 运行方式：`node tests/conformance/error-codes.js`（独立运行）；`node tests/conformance/run.js` 会串行执行全部一致性套件并汇总。');
   lines.push('');
   return lines.join('\n');

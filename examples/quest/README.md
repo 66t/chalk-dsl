@@ -1,6 +1,6 @@
 # 案例三：任务系统（quest）
 
-> 对应：`docs/GRL-PROJECT-PLAN.md` §6.1 案例三、§6.3 A9；R5-1 三案例完整版。
+> 对应：`docs/archive/plans/GRL-PROJECT-PLAN.md` §6.1 案例三、§6.3 A9；R5-1 三案例完整版。
 > 文件：`system.chalk`（模型）、`content.chalkc`（主内容包）、`content-have5.chalkc` / `content-prereq.chalkc` / `content-bad-reward.chalkc`（分支夹具）、本文件。
 > 可复跑演示：`node scripts/demo-three-cases.js`（固定种子 `20261227`，覆盖接取/重复拒绝/道具不足/完成成功/前置任务/回滚/重放/双跑一致）。
 
@@ -135,7 +135,7 @@ PlayerProgress: ;
 
 ## 6. 边界、偏差与已知限制
 
-- **奖励物品已在背包时无法交付**：`add Inventory(player, reward_item, reward_qty)` 受主键 `(player_id, item_id)` 限制且引擎不 upsert（ADR-0015），因此 `CompleteQuest` 的 `REQUIRES` 显式加了 `NOT EXISTS Inventory(player, reward_item, _)`，把“已拥有奖励物品”提前变成 `UNAVAILABLE`（`tests/run.js` `reward item already owned -> unavailable` 用例）。若需要“奖励叠加”，属语义变更（见 `docs/phase-reports/R6.md` BL-03）。
+- **奖励物品已在背包时无法交付**：`add Inventory(player, reward_item, reward_qty)` 受主键 `(player_id, item_id)` 限制且引擎不 upsert（ADR-0015），因此 `CompleteQuest` 的 `REQUIRES` 显式加了 `NOT EXISTS Inventory(player, reward_item, _)`，把“已拥有奖励物品”提前变成 `UNAVAILABLE`（`tests/run.js` `reward item already owned -> unavailable` 用例）。若需要“奖励叠加”，属语义变更（见 `docs/archive/phase-reports/R6.md` BL-03）。
 - **每个任务至多一条需求行**：`SingleRequirementPerQuest` 约束把“多物品需求”限制为“每任务一件需求物品”；`CompleteQuest` 也按单需求编写（`QuestRequirement` 单行绑定）。多需求需要集合效果/多条 `add`（R6 BL-03 相关）。
 - **`PlayerProgress` 是保留的键值位**：该存档表按企划书 §6.1 声明并随存档保存/校验/分页读取，但当前规则与操作不读写它；“进度”由 `PlayerQuest.progress` 与 `Inventory.quantity` 表达。它**没有任何隐藏语义**，也不参与任何伪内置概念。
 - **`QuestPrereq` 是 R5-1 新增的静态表**：R1 冻结模型只有 `Quest`/`QuestRequirement`/`Item`/`Player`/`Inventory`/`PlayerQuest`/`PlayerProgress`；为满足企划书 §6.1 “前置任务未完成时不可接取”，R5-1 增加通用静态表 `QuestPrereq(quest_id, prereq_id)` 与两条规则（`PrereqMissing`、`CanAccept` 追加一个 `NOT EXISTS`），未改任何语言语义或既有规则/操作。主内容包 `QuestPrereq: ;` 无行时，原有行为与 R1 测试一致。

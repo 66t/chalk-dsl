@@ -51,7 +51,7 @@
 | R1-M2 存储与规则 | W10–W11 | 表/键/类型；静态/存档存储；规则分层最小不动点；证明基础 | 规则测试；静态表只读拒绝测试 |
 | R1-M3 操作事务 | W12–W13 | `REQUIRES/WHERE/EFFECTS`、约束、草稿/提交/回滚；`query` 基础 | 购买案例端到端正/反例；回滚零副作用测试 |
 | R1-M4 存档/重放/CLI/Host | W14–W15 | 存档序列化/校验/加载；动作日志/重放；Host API JSON；CLI `--json` | 存读回环；重放一致；Host 契约测试 |
-| R1-M5 回归与门禁 | W16 | 旧 61 项迁移/回归；性能基线；R1 验收报告；Go/No-Go | `docs/phase-reports/R1.md`、Go/No-Go 签字 |
+| R1-M5 回归与门禁 | W16 | 旧 61 项迁移/回归；性能基线；R1 验收报告；Go/No-Go | `docs/archive/phase-reports/R1.md`、Go/No-Go 签字 |
 
 【待决】现有 61 项测试依赖旧语法与旧模型：R1 迁移策略三选：
 

@@ -1,7 +1,7 @@
 # R0 文档 1：CHALK 游戏规则语言的问题定义
 
 > 状态：R0 工作稿 v0.2（2026-12-27 整改：同步 ADR 已决状态）
-> 对应计划：`docs/GRL-PROJECT-PLAN.md` §5.2 R0-1、§3、§2
+> 对应计划：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.2 R0-1、§3、§2
 > 输入来源：`docs/requirements/需求文本A-项目目标与研究方向.txt`、`docs/requirements/需求文本B-三门一体方向稿.txt`、仓库基线（`src/`、`tests/run.js`、`docs/spec/`）
 > 证据标记：`【事实】`=来自需求原文或仓库可核对现状；`【建议】`=本阶段设计判断；`【待决】`=需项目方/ADR 拍板；`【估算】`=未经实测的工作量或风险估计。
 
@@ -130,7 +130,7 @@
 | S3 | D2–D14 全部有书面结论/ADR | `docs/adr/` | §5.2 验收 3 |
 | S4 | 解释器直解形态、无编译产物 | 文档 5《技术架构》 | A5 |
 | S5 | 三端边界清晰，不绕过 Host API | 文档 13 与 Workbench/MCP 草案 | A16–A18 |
-| S6 | 规范 v0.1-draft 无自相矛盾，关键语义手工可检查 | `docs/spec/CHALK-SPEC-v0.1-draft.md` | §5.2 验收 6 |
+| S6 | 规范 v0.1-draft 无自相矛盾，关键语义手工可检查 | `docs/archive/spec/CHALK-SPEC-v0.1-draft.md` | §5.2 验收 6 |
 | S7 | 未偷跑生产代码 | `git`/文件清单审查 | §5.2 验收 8 |
 
 ---

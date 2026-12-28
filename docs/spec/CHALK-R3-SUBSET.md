@@ -2,12 +2,12 @@
 
 > 版本：**v0.1-draft1（R3 实现基线）**
 > 状态：R3 范围基线，实现与测试以此为准；R3 审查如提出口径变更，按返工记录回写本文件并升 draft 号。
-> 上位文档：`docs/spec/CHALK-SPEC-v0.1-draft.md`（draft9）、`docs/spec/CHALK-R2-SUBSET.md`（v0.1-draft9）。
+> 上位文档：`docs/archive/spec/CHALK-SPEC-v0.1-draft.md`（draft9）、`docs/spec/CHALK-R2-SUBSET.md`（v0.1-draft9）。
 > R3 不改变 R1/R2 已冻结的语义；本文件只**增量**定义 R3 新增内容。冲突时以本文件 R3 增量为准，其余回落 R2/R1 文件。
 
 ## 1. 范围与围栏
 
-R3 交付（对应 `docs/GRL-PROJECT-PLAN.md` §5.5 W22–W30）：
+R3 交付（对应 `docs/archive/plans/GRL-PROJECT-PLAN.md` §5.5 W22–W30）：
 
 | 编号 | 交付 | 本文件章节 |
 |---|---|---|
@@ -520,7 +520,7 @@ APPLY Tmp(BadRule, @Red);
 MODULE lib
 ```
 
-## 12. 验收对照（R3-9 项，详见 `docs/phase-reports/R3.md` §4）
+## 12. 验收对照（R3-9 项，详见 `docs/archive/phase-reports/R3.md` §4）
 
 1. 模板生成表+规则+操作并在另一模块可查询（§11.1、§11.3）。
 2. 卫生：调用方与模板内部同名不互相捕获（§11.2）。

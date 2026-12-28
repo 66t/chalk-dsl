@@ -39,7 +39,7 @@ const SUITES = [
 
 if (WITH_VERIFY) {
   for (const n of [1, 2, 3, 4, 5]) {
-    SUITES.push({ name: `R${n} 阶段自验脚本`, script: `docs/phase-reports/verify-r${n}.mjs` });
+    SUITES.push({ name: `R${n} 阶段自验脚本`, script: `scripts/verify/verify-r${n}.mjs` });
   }
 }
 

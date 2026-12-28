@@ -1,6 +1,6 @@
 # 案例一：购买物品（buy-item）
 
-> 对应：`docs/GRL-PROJECT-PLAN.md` §6.1 案例一、§6.3 A9；R5-1 三案例完整版。
+> 对应：`docs/archive/plans/GRL-PROJECT-PLAN.md` §6.1 案例一、§6.3 A9；R5-1 三案例完整版。
 > 文件：`system.chalk`（模型）、`content.chalkc`（内容包）、本文件。
 > 可复跑演示：`node scripts/demo-three-cases.js`（固定种子 `20261227`，覆盖本案例全部成功/失败/回滚/重放分支，输出见 R5.md §5）。
 
@@ -67,7 +67,7 @@ Inventory: ;
 
 ## 6. 边界、偏差与已知限制
 
-- **不做 upsert/累加**：重复购买同一物品是“键冲突回滚”而不是“数量相加”。这是 ADR-0015 的固定语义；如需累加/upsert 属语义变更，见 `docs/phase-reports/R6.md` BL-03。
+- **不做 upsert/累加**：重复购买同一物品是“键冲突回滚”而不是“数量相加”。这是 ADR-0015 的固定语义；如需累加/upsert 属语义变更，见 `docs/archive/phase-reports/R6.md` BL-03。
 - **`Item` 无 `type` 列**：企划书 §6.1 的示例列写 `(id、name、price、type)`；R1 冻结的示例模型为 `(id、name、price)`，`type` 未建模（当前规则/操作均不依赖分类字段）。属示例级偏差，不影响语言表达力；如需分类可在 `Item` 增加 `type String` 列并由内容包提供。
 - **余额不足由 `REQUIRES` 拦截**：`gold` 与 `price` 为购买前读值；多步扣款/计入需用多个 `set` 表达（当前只有一个扣款点）。
 - **约束是兜底**：`NonNegativeGold`/`NonNegativeQuantity` 只在异常数据（例如内容包给出负金币）时触发；打开工作区时内容包违反约束会报 `E_CONTENT_INVARIANT`。

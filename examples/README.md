@@ -1,6 +1,6 @@
 # CHALK 示例索引（7 套规则系统，同一语言 · 同一引擎）
 
-> 对应：`docs/GRL-PROJECT-PLAN.md` §6.1（三必验案例）、§6.2（跨类型验证）、§6.3 A10。
+> 对应：`docs/archive/plans/GRL-PROJECT-PLAN.md` §6.1（三必验案例）、§6.2（跨类型验证）、§6.3 A10。
 > R5-2 起，`examples/` 下 7 套规则系统全部使用冻结子集语法（R1–R4），由同一解释器装载、同一 Host API 驱动；`src/` 中无任何游戏专用关键字或原语（静态扫描 `SCAN PASS files=25 hits=0`）。
 
 ## 1. 一览

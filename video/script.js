@@ -5,7 +5,7 @@
  * 用途：
  *   - tts.py        读取 beats[].id / narr / voice 合成旁白
  *   - build.js      结合音频时长计算时间轴并渲染
- *   - export-docs.js 导出 docs/VIDEO-SCRIPT.md（完整解说词）与 docs/VIDEO-STORYBOARD.md（分镜表）
+ *   - export-docs.js 导出 docs/archive/video/VIDEO-SCRIPT.md（完整解说词）与 docs/archive/video/VIDEO-STORYBOARD.md（分镜表）
  *
  * 约定：
  *   - 每个 beat 是「一段旁白 + 一个场景状态」；场景由 scenes/ 下的同名函数绘制 draw(g, t, dur, p, x)

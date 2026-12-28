@@ -1,6 +1,6 @@
 # 案例二：回合制战斗（battle）
 
-> 对应：`docs/GRL-PROJECT-PLAN.md` §6.1 案例二、§6.3 A9；R5-1 三案例完整版。
+> 对应：`docs/archive/plans/GRL-PROJECT-PLAN.md` §6.1 案例二、§6.3 A9；R5-1 三案例完整版。
 > 文件：`system.chalk`（模型）、`content.chalkc`（主内容包）、`content-mp.chalkc`（MP 消耗夹具）、`content-finish.chalkc`（收尾夹具）、本文件。
 > 可复跑演示：`node scripts/demo-three-cases.js`（固定种子 `20261227`，覆盖命中/失败/回滚/击杀收尾/重放/双跑一致）。
 
@@ -118,7 +118,7 @@ BattleState: (1, 1, "ACTION", 0, 1);
 
 ## 6. 边界、偏差与已知限制
 
-- **溢出伤害不钳制到 0**：`new_hp = target_hp - damage` 允许算出负数，由 `HpNonNegative` 约束触发整事务回滚（文档化设计，用于演示约束兜底）。因此“击杀一击”必须恰好 `damage == target_hp`（收尾夹具把 Slime 设为 33 HP 配 33 伤害）；若需要“伤害钳到目标剩余 HP”或“过量伤害允许并记 0”，需在 `WHERE`/规则层表达（R6 无标量 `min/clamp`，属语言层扩展，见 `docs/phase-reports/R6.md` §1 语言与查询待评估条目）。
+- **溢出伤害不钳制到 0**：`new_hp = target_hp - damage` 允许算出负数，由 `HpNonNegative` 约束触发整事务回滚（文档化设计，用于演示约束兜底）。因此“击杀一击”必须恰好 `damage == target_hp`（收尾夹具把 Slime 设为 33 HP 配 33 伤害）；若需要“伤害钳到目标剩余 HP”或“过量伤害允许并记 0”，需在 `WHERE`/规则层表达（R6 无标量 `min/clamp`，属语言层扩展，见 `docs/archive/phase-reports/R6.md` §1 语言与查询待评估条目）。
 - **`use_skill` 后行动权自动推进**：引擎没有“结束回合”的内置概念；`UseSkill` 在一个操作里同时完成“结算 + 交给下一人”（`NextTurn` 作为 `REQUIRES` 绑定）。若需要“行动后不自动换手”，可去掉 `Where/NextTurn` 部分另建操作，属库/模板层组合，不改引擎。
 - **`NextTurn` 依赖 `TurnNext` 静态表完整性**：`TurnNext(battle, actor, next)` 决定顺序；跳过一个阵亡者需要 `TurnNext(battle, skipped, next)` 存在（本示例只有 2 个角色，环为 1↔2，所以击杀后跳过一次即可回到存活者）。多于 2 人连续阵亡时，`NextTurn` 的规则②可递归顺延，要求 `TurnNext` 环覆盖所有相邻关系。
 - **`mode` 是开放字符串**：当前只用 `"ACTION"` 与 `"FINISHED"`；`BattleState.mode` 不做枚举约束（`String` 列），由规则 `CanUseSkill`/`BattleOver` 的常量原子约束语义。

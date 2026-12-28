@@ -2,13 +2,13 @@
 
 > 版本：**v0.1-draft1（R4 实现基线）**
 > 状态：R4 范围基线，实现与测试以此为准；R4 审查如提出口径变更，按返工记录回写本文件并升 draft 号。
-> 上位文档：`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/spec/CHALK-R1-SUBSET.md`、`docs/spec/CHALK-R2-SUBSET.md`、`docs/spec/CHALK-R3-SUBSET.md`、`docs/HOST-API-V1.md`。
+> 上位文档：`docs/archive/spec/CHALK-SPEC-v0.1-draft.md`、`docs/spec/CHALK-R1-SUBSET.md`、`docs/spec/CHALK-R2-SUBSET.md`、`docs/spec/CHALK-R3-SUBSET.md`、`docs/HOST-API-V1.md`。
 > R4 不改变 R1/R2/R3 已冻结的语言语义；本文件只**增量**定义 R4 新增内容。冲突时以本文件 R4 增量为准，其余回落既有文件。
 > 相关 ADR：`docs/adr/0017-R4-host-api-additive.md`、`docs/adr/0018-R4-mcp-controlled-write.md`。
 
 ## 1. 范围与围栏
 
-R4 交付（对应 `docs/GRL-PROJECT-PLAN.md` §5.6 W29–W38）：
+R4 交付（对应 `docs/archive/plans/GRL-PROJECT-PLAN.md` §5.6 W29–W38）：
 
 | 编号 | 交付 | 本文件章节 |
 |---|---|---|
@@ -329,7 +329,7 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 ### 9.2 基准与报告
 
 - `node tests/perf-bench.js [--json]`：固定种子、固定数据的微基准，至少覆盖：等值 WHERE 查询、两表等值 JOIN、规则不动点闭包、命令执行、存档 build/validate、重放；并含规模档 **1 万 / 10 万行**（每档等值 WHERE 全表扫描 + 两表等值 JOIN，显式 `evalLimit=2000000`；10 万行单表扫描/`COUNT(*)` 在默认 200000 预算下即 `E_EVAL_LIMIT`，见总规范 LIM-02）；输出每项次数、P50/P95（ms）、结果正确性校验；并验证索引结果 == 线性回退结果（同一工作负载对照）。
-- 基准须记录在 `docs/phase-reports/R4-PERF.md`（环境：Node 版本、日期；数值为 P50/P95；解释波动）；性能下限断言使用宽松上限避免环境抖动误报，同时要求正确性校验全过。
+- 基准须记录在 `docs/archive/phase-reports/R4-PERF.md`（环境：Node 版本、日期；数值为 P50/P95；解释波动）；性能下限断言使用宽松上限避免环境抖动误报，同时要求正确性校验全过。
 
 ## 10. 静态扫描（R4-8）
 
@@ -350,10 +350,10 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 - 写对比：三端各自独立工作区（相同种子/初始状态）执行同一命令（相同 args、`expectedRevision`、`requestId`）→ 结果 `diff`/`rngDraws`/新 `revision`/`actionLog` 深度相等；过期 revision 三端同报 `E_STALE_REVISION` 且无状态变化；
 - 只读不改 revision：任意只读调用前后 revision、instanceId、数据表不变；
 - 统一错误结构：三端 `--json`/`structuredContent`/HTTP 响应均为 13 字段信封（Workbench 透传 Host 信封；MCP 加 `tool` 等附加字段但 13 字段齐备），错误码一致（如无 `ORDER BY` 的 `LIMIT` 查询、未知命令、未定义表/列、约束违反）。
-- 实现登记（R4-11 回写）：`tests/consistency/run.js` 为独立入口（`CONSISTENCY total=18 passed=18 failed=0`，CONS-01…CONS-18），由 `docs/phase-reports/verify-r4.mjs` 调用。写模式 MCP 写工具经 elicitation accept 后纳入四端写对比（`execute_command`/`save_snapshot` 与 CLI `run --execute`/`--save-out`、Workbench `command.execute`/`save.save`（`confirm:true`）、Host 直调的结果与存档字节深度相等）；`save.migrate` 以 CLI `save migrate --schema-version 2` 与 Workbench/Host `schemaVersion:2` 三面对照（dryRun / 执行 / 迁后 verify·inspect，dryRun 不改原档字节）。MCP 工具面维持 R3 冻结的 9 个只读工具 + R4-9 追加的 4 个写工具，不新增只读工具：`analyze.explainUnavailable`/`analyze.prove`/`save.list`/`save.inspect`/`save.verify`/`save.replay` 比较 CLI/Workbench/Host 三面，测试断言 MCP 工具清单（写模式 13 个）不含上述方法（`workspace.source` 由 MCP `source` 资源提供，不作为工具）。CLI 每次调用为一次性进程：分页游标绑定 Host/workspace/instance，跨进程复用旧游标一律 `E_HOST_STALE_CURSOR`（测试显式断言）；`save inspect`/`save verify` 不加载工作区状态，CLI 信封 `revision=0`，与长驻实例对比时仅忽略信封 `revision`，`data` 逐字段一致。
+- 实现登记（R4-11 回写）：`tests/consistency/run.js` 为独立入口（`CONSISTENCY total=18 passed=18 failed=0`，CONS-01…CONS-18），由 `scripts/verify/verify-r4.mjs` 调用。写模式 MCP 写工具经 elicitation accept 后纳入四端写对比（`execute_command`/`save_snapshot` 与 CLI `run --execute`/`--save-out`、Workbench `command.execute`/`save.save`（`confirm:true`）、Host 直调的结果与存档字节深度相等）；`save.migrate` 以 CLI `save migrate --schema-version 2` 与 Workbench/Host `schemaVersion:2` 三面对照（dryRun / 执行 / 迁后 verify·inspect，dryRun 不改原档字节）。MCP 工具面维持 R3 冻结的 9 个只读工具 + R4-9 追加的 4 个写工具，不新增只读工具：`analyze.explainUnavailable`/`analyze.prove`/`save.list`/`save.inspect`/`save.verify`/`save.replay` 比较 CLI/Workbench/Host 三面，测试断言 MCP 工具清单（写模式 13 个）不含上述方法（`workspace.source` 由 MCP `source` 资源提供，不作为工具）。CLI 每次调用为一次性进程：分页游标绑定 Host/workspace/instance，跨进程复用旧游标一律 `E_HOST_STALE_CURSOR`（测试显式断言）；`save inspect`/`save verify` 不加载工作区状态，CLI 信封 `revision=0`，与长驻实例对比时仅忽略信封 `revision`，`data` 逐字段一致。
 
 ## 12. 错误码覆盖（R4-5）
 
-- 建立 `docs/phase-reports/R4-ERROR-CODES.md`：列出 R1–R4 规范/Host/MCP/Workbench 定义的全部错误码（含 `E_LEX_*`、`E_PARSE_*`、`E_MODULE_*`、`E_EXPAND_*`、`E_SEM_*`、`E_TYPE_*`、`E_CONTENT_*`、`E_SAVE_*`、`E_MIGRATION_*`、`E_COMMAND_*`、`E_ARG_*`、`E_EVAL_*`、`E_EFFECT_*`、`E_AMBIGUOUS_BINDING`、`E_INVARIANT`、`E_STALE_REVISION`、`E_HOST_*`、`E_PERMISSION_*`、`E_APPROVAL_REQUIRED`、`E_MCP_*`、`E_WB_*`、`E_INTERNAL`），每码登记：定义来源、正例（触发并断言该码的用例 id）、反例（相邻合法输入不触发该码的用例 id）、覆盖层级（内核/Host/MCP/Workbench）。
+- 建立 `docs/ERROR-CODES.md`：列出 R1–R4 规范/Host/MCP/Workbench 定义的全部错误码（含 `E_LEX_*`、`E_PARSE_*`、`E_MODULE_*`、`E_EXPAND_*`、`E_SEM_*`、`E_TYPE_*`、`E_CONTENT_*`、`E_SAVE_*`、`E_MIGRATION_*`、`E_COMMAND_*`、`E_ARG_*`、`E_EVAL_*`、`E_EFFECT_*`、`E_AMBIGUOUS_BINDING`、`E_INVARIANT`、`E_STALE_REVISION`、`E_HOST_*`、`E_PERMISSION_*`、`E_APPROVAL_REQUIRED`、`E_MCP_*`、`E_WB_*`、`E_INTERNAL`），每码登记：定义来源、正例（触发并断言该码的用例 id）、反例（相邻合法输入不触发该码的用例 id）、覆盖层级（内核/Host/MCP/Workbench）。
 - 测试 `tests/conformance/error-codes.js`：以注册表声明 `{ code, positive(), negative() }`，断言每个登记码正例确得该码、反例确不产生该码（`ok:true` 或不同错误码且非目标码），并断言「规范/代码中出现的全部错误码」均被登记（静态扫描 `src/`、`docs/spec/CHALK-R[S]`、`docs/HOST-API-V1.md`、本文档提取 `E_[A-Z0-9_]+` 标识符与注册表集合比对，缺失即失败）。
 - Host/MCP/Workbench 统一结构：Host 13 字段信封 + 8 字段诊断；MCP `structuredContent` 同信封（+`tool` 等附属）；Workbench `/api/invoke` 透传 Host 信封，本地壳错误为 6 字段 `{ok:false,code,message,phase,data,truncated,nextCursor?}`（以 R3 实现为准并在文档登记）。

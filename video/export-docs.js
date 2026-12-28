@@ -1,8 +1,8 @@
 'use strict';
 /**
  * 导出交付文档：
- *   docs/VIDEO-SCRIPT.md     20 分钟完整中文解说词（含时间码、章节目标、语言点）
- *   docs/VIDEO-STORYBOARD.md 完整分镜表（时间码 / 旁白 / 画面内容 / 动态图形说明 / 状态起点→终点 / 转场 / 依据）
+ *   docs/archive/video/VIDEO-SCRIPT.md     20 分钟完整中文解说词（含时间码、章节目标、语言点）
+ *   docs/archive/video/VIDEO-STORYBOARD.md 完整分镜表（时间码 / 旁白 / 画面内容 / 动态图形说明 / 状态起点→终点 / 转场 / 依据）
  *   docs/VIDEO-ASSETS.md     动态图形素材清单与复现方式
  */
 const fs = require('fs');
@@ -309,5 +309,5 @@ function genStoryboard() {
 
 const a = genScript();
 const b = genStoryboard();
-console.log('wrote docs/VIDEO-SCRIPT.md lines=' + a + ', docs/VIDEO-STORYBOARD.md lines=' + b);
+console.log('wrote docs/archive/video/VIDEO-SCRIPT.md lines=' + a + ', docs/archive/video/VIDEO-STORYBOARD.md lines=' + b);
 console.log('total', total.toFixed(2), 's; beats', tl.beats.length);

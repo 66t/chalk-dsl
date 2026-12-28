@@ -2,7 +2,7 @@
 
 > 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
 > 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
-> 当前：ADR-0001…0018 与 ADR-0020 共 **19 项 Accepted**（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策；ADR-0020 为 2026-12-28 依领导复盘整改指示的项目定位/目标/研究议程决策）；ADR-0019（R5 严查：MCP 2026-07-28 协议一致性，勘误 E-11）为 **Proposed**，待项目方确认。R0 门禁仍未通过：R0-8 参考研究、独立评审与签字未完成。
+> 当前：ADR-0001…0018 与 ADR-0020 共 **19 项 Accepted**（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策；ADR-0020 为 2026-12-28 依领导复盘整改指示的项目定位/目标/研究议程决策）；ADR-0019（R5 严查：MCP 2026-07-28 协议一致性，勘误 E-11）、ADR-0021（2026-12-28 立项理念：规则制品 vs 执行中间表示、`Rule` 一等结构）与 ADR-0022（2026-12-28 规则数据结构三层：`Rule` 记录 / `Page` 规则页 / `Rulebase` 规则库）为 **Proposed**，待项目方确认。R0 门禁仍未通过：R0-8 参考研究、独立评审与签字未完成。
 
 | ADR | 决策 | 状态 | 备注 |
 |---|---|---|---|
@@ -26,10 +26,13 @@
 | 0018 | R4：MCP 受控写与 Workbench 写门禁 | Accepted | MCP 写工具默认不注册，`--enable-write`/`CHALK_MCP_ENABLE_WRITE=1` 开启；逐次 `elicitation` + HMAC `requestState` + 一次性 nonce；审计/限额/注入标注；Workbench 默认只读、`--enable-write` + `confirm:true` 可写 |
 | 0019 | R5 严查：MCP 2026-07-28 协议一致性（勘误 E-11） | Proposed | `server/discover` 改 `DiscoverResult`；每请求必填 `_meta`（缺 → `-32602`）；版本不符 `-32022`；缺 elicitation 能力 `-32021`；`initialize` `-32601` 并列支持版本；见 `0019-R5-mcp-protocol-conformance-erratum.md` |
 | 0020 | v0.1 复盘整改：项目定位、目标层级与规则组合研究议程 | Accepted | 依 2026-12-28 领导复盘指示；以规则及其组合关系为研究核心，治理降为工程价值；新增 R6 BL-50…BL-55；**不改 v0.1 冻结语义**；见 `docs/CHALK-0.1-REVIEW-RECTIFICATION.md` |
+| 0021 | 立项理念：规则制品 vs 执行中间表示；`Rule` 统一一等结构（五元组 + kind + 关系边 + 组合算子 + 三层） | Proposed | 依 2026-12-28 项目方立项理念陈述；ADR-0001 边界只禁执行 IR，承认规则制品可落盘/可组合；四构件作 kind 取值，0.1 语义不变；见 `0021-rule-artifact-vs-execution-ir.md`、`docs/CHARTER.md` |
+
+| 0022 | 规则数据结构三层：`Rule` 记录（行）→ `Page` 规则页（表）→ `Rulebase` 规则库（库）；0.2 只做 L2 结构投影，L3 语法后置 | Proposed | 依 2026-12-28 项目方「CHALK=SQL / PAGE=表 / RULE=数据库」类比；形状探针 `prototypes/page-model/probe.js` 19/19；见 `0022-page-rulebase-structure.md` |
 
 ## 变更流程
 
 1. 新决策/改决策先写 ADR 草案（问题、选项、代价、验证）；
 2. 项目方确认后状态改为 Accepted 并记录日期/确认人；
-3. 影响规范/阶段的，同步更新 `docs/spec/` 与 `docs/GRL-PROJECT-PLAN.md`；
+3. 影响规范/阶段的，同步更新 `docs/spec/` 与 `docs/archive/plans/GRL-PROJECT-PLAN.md`；
 4. 被替代的 ADR 不删除，标记 `Superseded by ADR-xxxx`。

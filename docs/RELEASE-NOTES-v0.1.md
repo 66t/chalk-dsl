@@ -35,7 +35,7 @@
 **验收与文档**
 
 - 验收记录（A1–A18 逐条命令 + 实测输出）：[docs/ACCEPTANCE.md](ACCEPTANCE.md)。
-- 阶段报告：[docs/phase-reports/R0.md](phase-reports/R0.md) … [R5.md](phase-reports/R5.md)；0.2 backlog：[docs/phase-reports/R6.md](phase-reports/R6.md)。
+- 阶段报告：[docs/archive/phase-reports/R0.md](archive/phase-reports/R0.md) … [R5.md](archive/phase-reports/R5.md)；0.2 backlog：[docs/archive/phase-reports/R6.md](archive/phase-reports/R6.md)。
 - 0.1 阶段总结：[docs/CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md)；下一版本计划：[docs/CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
 - 文档索引：[docs/README.md](README.md)、[README.md](../README.md)。
 
@@ -92,7 +92,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 **结论口径**：0.1 是开发基线，完成度以“可复跑回归 + 已披露限制”衡量，不需要发布签字。唯一未满足的 Must 子项为 A18「至少 1 个真实 AI 客户端联调记录」：
 
 - 原因：0.1 冻结的 MCP 协议面为 2026-07-28 无状态协议、不实现 `initialize`（实测返回 `-32601 E_MCP_UNKNOWN_METHOD`），主流 2024/2025 客户端无法握手；本机亦无可用/已登录的第三方 MCP 客户端（核查记录见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §5）。
-- 处置：已按 `LIM-09` 登记为已知限制，并在 `docs/phase-reports/R6.md` 登记 `BL-35`（第三方客户端互操作，涉及协议面须先有 ADR）。未伪造联调日志。
+- 处置：已按 `LIM-09` 登记为已知限制，并在 `docs/archive/phase-reports/R6.md` 登记 `BL-35`（第三方客户端互操作，涉及协议面须先有 ADR）。未伪造联调日志。
 - 后续（不在 0.1 执行）：若需要互操作或正式发布，由 0.2 决定是否提供兼容层（先 ADR）；`BL-40`（外部独立评审 / 发布级签字）在发布候选阶段处理。Owner：运行时 + QA；PM 负责与项目方确认口径（`R6.md` BL-40）。
 
 ## 4. 已知限制（摘要）
@@ -123,7 +123,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 
 ## 6. 0.2 backlog
 
-全部应做/待定项登记于 [docs/phase-reports/R6.md](phase-reports/R6.md)（0.1 定稿时 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42；2026-12-28 复盘整改新增 §6 BL-50…BL-55，现共 24 条，其中 BL-50…BL-55 为 0.2 规则组合研究议程，不改变本说明所述 0.1 能力），每条含来源/影响与约束。0.2 的工作包与出口判据见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
+全部应做/待定项登记于 [docs/archive/phase-reports/R6.md](archive/phase-reports/R6.md)（0.1 定稿时 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42；2026-12-28 复盘整改新增 §6 BL-50…BL-55，现共 24 条，其中 BL-50…BL-55 为 0.2 规则组合研究议程，不改变本说明所述 0.1 能力），每条含来源/影响与约束。0.2 的工作包与出口判据见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
 
 ## 7. 证据索引
 
@@ -133,10 +133,10 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 | 版本口径 | [docs/VERSIONING.md](VERSIONING.md) |
 | 验收 A1–A18 逐条实测 | [docs/ACCEPTANCE.md](ACCEPTANCE.md) |
 | 冻结规范 | [docs/spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) |
-| 阶段报告 R0–R5 | `docs/phase-reports/R0.md`、`R1.md`、`R2.md`、`R3.md`、`R4.md`、`R5.md` |
-| 审查与返工记录 | `R1-REWORK.md`、`R2-REWORK.md`、`R3-REWORK.md`、`R4-REWORK.md`、`R5-REVIEW.md`、`R5-REWORK.md`、`R5-CLOSURE-REVIEW.md`（均在 `docs/phase-reports/`；各阶段另有 `*-AUDIT-REPORT.md` / `*-REVIEW.md` / `*-CLOSURE-REVIEW.md`） |
-| 规则组合探针 | [docs/phase-reports/composition-probe/README.md](phase-reports/composition-probe/README.md) |
-| 自验脚本 | `docs/phase-reports/verify-r0.mjs` … `verify-r5.mjs` |
+| 阶段报告 R0–R5 | `docs/archive/phase-reports/R0.md`、`R1.md`、`R2.md`、`R3.md`、`R4.md`、`R5.md` |
+| 审查与返工记录 | `R1-REWORK.md`、`R2-REWORK.md`、`R3-REWORK.md`、`R4-REWORK.md`、`R5-REVIEW.md`、`R5-REWORK.md`、`R5-CLOSURE-REVIEW.md`（均在 `docs/archive/phase-reports/`；各阶段另有 `*-AUDIT-REPORT.md` / `*-REVIEW.md` / `*-CLOSURE-REVIEW.md`） |
+| 规则组合探针 | [docs/archive/phase-reports/composition-probe/README.md](archive/phase-reports/composition-probe/README.md) |
+| 自验脚本 | `scripts/verify/verify-r0.mjs` … `verify-r5.mjs` |
 | Workbench 手册 / 手测 / 截图 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)、[WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md)、`docs/screenshots/workbench-v0.1/`（8 张） |
 | MCP 接入 / 联调日志 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md)、[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) |
 | 一键回归 | `node scripts/run-all.js`（14 套件）/ `--with-verify`（追加 verify-r1..r5（19 项）） |

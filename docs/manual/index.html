@@ -1719,7 +1719,7 @@ console.log(METHODS.join(', '));</code></pre>
           </tbody>
         </table>
       </div>
-      <p>完整错误码矩阵（212 项）见 <a href="../phase-reports/R4-ERROR-CODES.md">R4-ERROR-CODES.md</a> 与 <a href="../HOST-API-V1.md">HOST-API-V1.md</a>。</p>
+      <p>完整错误码矩阵（212 项）见 <a href="../ERROR-CODES.md">ERROR-CODES.md</a> 与 <a href="../HOST-API-V1.md">HOST-API-V1.md</a>。</p>
 
       <h3 id="s12-4"><span class="subnum">12.4</span>规模上限与归因</h3>
       <p>求值采用朴素不动点与逐行扫描计数，默认预算下（LIM-02）：</p>
@@ -1945,7 +1945,7 @@ node src/cli.js replay      --system system.chalk --content content.chalkc --sav
             <tr><td><code>LIM-06</code></td><td>运行时</td><td>无内置 PHASE、事件或时间调度；阶段推进须显式命令；随机仅整数闭区间 <code>RANDOM(lo, hi)</code></td></tr>
             <tr><td><code>LIM-07</code></td><td>并发</td><td>本地单写者模型：同工作区并发写互斥；无多进程写锁/事务隔离级别</td></tr>
             <tr><td><code>LIM-08</code></td><td>迁移</td><td>仅六种声明式 op；不支持自定义代码迁移</td></tr>
-            <tr><td><code>LIM-09</code></td><td>MCP</td><td>协议面以进程内 / 本地 stdio 联调驱动；真实第三方客户端环境未做（见 <a href="../phase-reports/R5.md">R5.md</a>）；只读工具不含 <code>explain</code>、<code>workspace.source</code> 与存档只读族</td></tr>
+            <tr><td><code>LIM-09</code></td><td>MCP</td><td>协议面以进程内 / 本地 stdio 联调驱动；真实第三方客户端环境未做（见 <a href="../archive/phase-reports/R5.md">R5.md</a>）；只读工具不含 <code>explain</code>、<code>workspace.source</code> 与存档只读族</td></tr>
             <tr><td><code>LIM-10</code></td><td>Workbench</td><td>MVP：仅本地 <code>127.0.0.1</code>、单用户、无认证；页面功能以七步旅程为限</td></tr>
             <tr><td><code>LIM-11</code></td><td>性能</td><td>性能基线为参考性基准（非 SLA），数值随机器变化；无索引/查询优化器</td></tr>
             <tr><td><code>LIM-12</code></td><td>CLI/宿主</td><td>仅支持本地文件系统工作区与本地存档目录；无远程存储/网络同步</td></tr>
@@ -2017,8 +2017,8 @@ row         := "(" literal { "," literal } ")" ;</code></pre>
             <tr><td><a href="../WORKBENCH-MANUAL.md">WORKBENCH-MANUAL.md</a></td><td>Workbench 用户手册：界面、模式、七步旅程与打包</td></tr>
             <tr><td><a href="../MCP-INTEGRATION.md">MCP-INTEGRATION.md</a></td><td>MCP 工具清单、协议版本对齐与客户端配置</td></tr>
             <tr><td><a href="../../examples/README.md">examples/README.md</a></td><td>7 套规则系统索引：三必验案例 + 四套跨类型示例</td></tr>
-            <tr><td><a href="../phase-reports/AUDIT-P0.md">AUDIT-P0.md</a></td><td>导师视角审计 P0 整改：诊断定位、<code>evalLimit</code> 校验、规模上限与版本契约</td></tr>
-            <tr><td><a href="../phase-reports/R6.md">R6.md</a></td><td>v0.2 backlog（真实 MCP 客户端联调、<code>modelDigest</code>、求值优化等）</td></tr>
+            <tr><td><a href="../archive/phase-reports/AUDIT-P0.md">AUDIT-P0.md</a></td><td>导师视角审计 P0 整改：诊断定位、<code>evalLimit</code> 校验、规模上限与版本契约</td></tr>
+            <tr><td><a href="../archive/phase-reports/R6.md">R6.md</a></td><td>v0.2 backlog（真实 MCP 客户端联调、<code>modelDigest</code>、求值优化等）</td></tr>
           </tbody>
         </table>
       </div>

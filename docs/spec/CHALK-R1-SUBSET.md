@@ -1,7 +1,7 @@
 # CHALK R1 冻结子集（R1-M0 产物）
 
-> 状态：**R1-M0 冻结稿（2026-12-27）；R1 实现与自验见 `docs/phase-reports/R1.md`；审查返工见 `docs/phase-reports/R1-REWORK.md`（2026-12-27 修订 A01–A12 及复审整改 A13–A16）**
-> 依据：`docs/spec/CHALK-SPEC-v0.1-draft.md`（语义）、ADR-0001…0015、`docs/research/07-PROTOTYPE-AND-PHASE-PLAN.md`、`docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md`、`docs/research/13-HOST-API-AND-CLIENT-MAPPING.md`
+> 状态：**R1-M0 冻结稿（2026-12-27）；R1 实现与自验见 `docs/archive/phase-reports/R1.md`；审查返工见 `docs/archive/phase-reports/R1-REWORK.md`（2026-12-27 修订 A01–A12 及复审整改 A13–A16）**
+> 依据：`docs/archive/spec/CHALK-SPEC-v0.1-draft.md`（语义）、ADR-0001…0015、`docs/research/07-PROTOTYPE-AND-PHASE-PLAN.md`、`docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md`、`docs/research/13-HOST-API-AND-CLIENT-MAPPING.md`
 > 约束：解释器直解（C1）；不设 Compiler/IR/字节码/目标代码/编译产物文件。R1 只冻结最小纵切所需子集；未列入本文的能力不得在 R1 实现（进 R2 backlog）。
 > 证据标记：`【已冻结】` 为 R1-M0 决定；`【事实】` 为仓库既有条款；`【R2+】` 为明确后置。
 

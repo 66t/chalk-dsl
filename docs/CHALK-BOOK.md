@@ -44,7 +44,7 @@
 - Node.js（本书实测用 v24.18.0）；**零第三方依赖**，仓库里没有 `package.json`，也没有 `node_modules`，下载即用。
 - 所有命令都在仓库根目录执行。
 - 代码块的语言标签：`chalk` 是系统文件（`system.chalk`），`chalkc` 是内容包（`*.chalkc`），`powershell` 是命令，`text` 是输出。
-- 本书提到的错误码形如 `E_SEM_UNBOUND`，都可以在 `docs/phase-reports/R4-ERROR-CODES.md` 查到完整定义与正反例。
+- 本书提到的错误码形如 `E_SEM_UNBOUND`，都可以在 `docs/ERROR-CODES.md` 查到完整定义与正反例。
 
 一条命令确认你的环境：
 
@@ -2342,7 +2342,7 @@ data: { available: false, status: "unavailable",
 | MCP | `E_MCP_*` | 参数非法、未知工具/方法、限额、不可信内容、审计失败 | 第 13 章 |
 | 内部 | `E_INTERNAL` | 不应出现的实现异常（有它请当缺陷报告） | — |
 
-完整清单（含每个码的正反例测试编号）见 `docs/phase-reports/R4-ERROR-CODES.md`。
+完整清单（含每个码的正反例测试编号）见 `docs/ERROR-CODES.md`。
 
 ## 14.5 读 `related`：顺着来源链找根因
 
@@ -2871,7 +2871,7 @@ true  false              布尔字面量
 
 # 附录 C 常用错误码速查
 
-> 完整 104 码矩阵（含每条的正反例测试编号）见 `docs/phase-reports/R4-ERROR-CODES.md`；这里只列前 15 章出现过的码。
+> 完整 104 码矩阵（含每条的正反例测试编号）见 `docs/ERROR-CODES.md`；这里只列前 15 章出现过的码。
 
 ## C.1 词法与语法
 
@@ -2985,7 +2985,7 @@ true  false              布尔字面量
 | `docs/spec/CHALK-R2-SUBSET.md` | 查询层增量（分组、聚合、UNION、子查询、视图）冻结 |
 | `docs/spec/CHALK-R3-SUBSET.md` | 元语言增量（模块、模板、Host API、只读外壳）冻结 |
 | `docs/spec/CHALK-R4-SUBSET.md` | 迁移、重放硬化、受控写、Workbench MVP |
-| `docs/phase-reports/R4-ERROR-CODES.md` | 错误码矩阵（104 码，正反例测试编号） |
+| `docs/ERROR-CODES.md` | 错误码矩阵（104 码，正反例测试编号） |
 | `docs/WORKBENCH-MANUAL.md` | Workbench 启动、页面、七步旅程、排查 |
 | `docs/MCP-INTEGRATION.md` / `docs/MCP-SESSION-LOG.md` | MCP 接入与逐帧实测会话 |
 | `examples/README.md` | 七套示例模型（buy-item、battle、quest、card、mud、pokemon、dnd）索引与复跑命令 |

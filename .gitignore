@@ -40,3 +40,7 @@ video/*.mp4
 
 # CLI 手动冒烟输出目录
 /saves/
+
+# IDE 插件（rider-chalk）构建产物
+plugins/rider-chalk/build/
+plugins/rider-chalk/.gradle/

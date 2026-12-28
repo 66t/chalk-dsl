@@ -1,7 +1,7 @@
 # CHALK R2 冻结子集（关系查询层与查询 API）
 
 > 状态：**R2 冻结稿 v0.1-draft9（2026-12-27，R2-M1 冻结；R2-M4 回填示例期望值；R2 审查返工与复审整改 A01–A14 口径澄清）**。在 `CHALK-R1-SUBSET.md` 之上的增量：只新增查询层能力与查询 API 字段；R1 全部冻结语义保持有效。
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.4（R2 WBS/验收/围栏）、`docs/spec/CHALK-SPEC-v0.1-draft.md`（§6 查询、`SPEC-QUERY-001…021`、`SPEC-RULE-001/005/006/014`）。
+> 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.4（R2 WBS/验收/围栏）、`docs/archive/spec/CHALK-SPEC-v0.1-draft.md`（§6 查询、`SPEC-QUERY-001…021`、`SPEC-RULE-001/005/006/014`）。
 > 约束：解释器直解（C1）；不设 Compiler/IR/字节码/产物。**先改规范 + 再改实现**；未列入本文的能力不得在 R2 实现（记入 R3/R4 或 v0.2 backlog）。
 > 证据标记：`【冻结】`=R2 决定；`【事实】`=沿用 R1/规范；`【不做】`=明确排除。
 

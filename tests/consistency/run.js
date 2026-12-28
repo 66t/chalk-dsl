@@ -15,7 +15,7 @@
 //   - 统一错误结构：CLI/Workbench/Host 恰为 Host 13 字段信封，MCP structuredContent 为 13 字段 + tool + contentTrust；
 //   - CLI `save migrate` 与 Workbench/Host 一致（`--schema-version` 透传 Host 契约版本）。
 //
-// 说明（偏差，见 docs/phase-reports/R4.md §6）：MCP 在 R3 冻结 9 个只读工具、R4-9 只追加 4 个写工具，
+// 说明（偏差，见 docs/archive/phase-reports/R4.md §6）：MCP 在 R3 冻结 9 个只读工具、R4-9 只追加 4 个写工具，
 // 未注册 explain / prove / save.inspect / save.verify / save.replay / save.list；
 // 这些方法比较 CLI / Workbench / Host 三面，并断言 MCP 工具面确实未暴露（不伪造 MCP 工具）。
 //

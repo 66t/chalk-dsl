@@ -3,7 +3,7 @@
 > 状态：R0 工作稿 v1.2（2026-12-27 整改复核：同步 ADR-0015/D6/O-5/08 v0.5/09 v0.2，补 R0-10 覆盖清单，降级 D11 历史证据）
 > 对应计划：R0-10
 > 性质：**模拟对抗评审（文档自审）**，不是外部独立评审；结论基于本仓库现有文档，不虚构外部评审意见或实测结果。
-> 评审范围：`docs/research/01`–`09`、`11`–`13`、`docs/spec/CHALK-SPEC-v0.1-draft.md`、`docs/adr/0001`–`0015`。
+> 评审范围：`docs/research/01`–`09`、`11`–`13`、`docs/archive/spec/CHALK-SPEC-v0.1-draft.md`、`docs/adr/0001`–`0015`。
 > 约束：本轮只修订文档；不改 `src/`、`tests/`，不新增 `workbench/` 生产代码。
 
 ---
@@ -138,7 +138,7 @@
 
 | 文件 | 修改 |
 |---|---|
-| `docs/spec/CHALK-SPEC-v0.1-draft.md` | 重写 `SPEC-QUERY-016`；新增 `SPEC-QUERY-020`、`SPEC-RULE-013`、`SPEC-TX-010/011`、`SPEC-OP-004`；`SPEC-DIAG-002` 增补 `E_AMBIGUOUS_BINDING`；待决表新增 `O-16/O-17`；变更记录加 `v0.1-draft2`。整改（draft5）：`SPEC-TYPE-008`、`SPEC-TX-012` 多列 `set` 澄清、`E_HOST_*`、`SPEC-PERSIST-001` Accepted、空集聚合边界 |
+| `docs/archive/spec/CHALK-SPEC-v0.1-draft.md` | 重写 `SPEC-QUERY-016`；新增 `SPEC-QUERY-020`、`SPEC-RULE-013`、`SPEC-TX-010/011`、`SPEC-OP-004`；`SPEC-DIAG-002` 增补 `E_AMBIGUOUS_BINDING`；待决表新增 `O-16/O-17`；变更记录加 `v0.1-draft2`。整改（draft5）：`SPEC-TYPE-008`、`SPEC-TX-012` 多列 `set` 澄清、`E_HOST_*`、`SPEC-PERSIST-001` Accepted、空集聚合边界 |
 | `docs/research/01`–`04`、`06` | 整改：清除已决事项的旧“待决/提议/累加/待定”表述，统一 ADR-0002/0006/0010/0015、O-5=A、D11=B 与规范锚点 |
 | `docs/research/08-REFERENCE-RESEARCH.md` | 整改为 v0.5：纠正五组来源、五组×清单覆盖矩阵、借鉴等级/决策映射、未检索 backlog，不再声称五组全覆盖 |
 | `docs/research/06-CANDIDATE-LANGUAGE-DESIGNS.md` | `RULE Affordable` 改为安全闭关系 `RULE Owned` |

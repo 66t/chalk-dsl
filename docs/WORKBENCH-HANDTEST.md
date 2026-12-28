@@ -1,6 +1,6 @@
 # CHALK Workbench 手测记录与模板（R5-5 / A17）
 
-> 依据：`docs/GRL-PROJECT-PLAN.md` §5.7 R5-5、§6.6 Workbench 验收场景、A17 条款。
+> 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-5、§6.6 Workbench 验收场景、A17 条款。
 > 本文件包含两部分：**§1–§3 本轮实测记录（2026-12-27）**与 **§4 可复用空白手测模板**。
 > 配套手册：[WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)。
 
@@ -91,7 +91,7 @@ HANDTEST PASS checks=26 passed=26 failed=0
 | `node scripts/package-workbench.js` | `PACK PASS files=53 bytes=643269 out=dist/chalk-workbench-v0.1 filesDigest=3481513d5e6056b0… manifestSha256=d7e55fa7929cbd32…` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200` |
 | `node scripts/run-all.js` | `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（14 套件含 Workbench E2E、三端一致性、黄金集、静态扫描、三案例演示） |
 
-> 打包目录为生成物（`dist/` 已入 `.gitignore`，不提交）；同一提交重复打包 `filesDigest` 稳定一致（53 文件）。打包包含 `README.md` 与 `docs/WORKBENCH-MANUAL.md`，字节数随文档更新变化（随 `README.md`/手册内容而变的 `bytes`/`filesDigest`/`manifestSha256`）：上表为 R5-5 当次运行输出（当时 `README.md` 尚为 R5-4 版，故为 643,269 字节）；按提交态对应：R5-5（`7aa443a`）644,671、R5-6（`1917303`）645,648、R5-7（`94a1362`）646,610 字节（`filesDigest=e708424d7f506b5c…`、`manifestSha256=b5284b60e5d002ed…`；见 `docs/phase-reports/R5.md` §5 R5-5、§6 R5-7），R5-8 及之后以当次实跑为准。验收以退出码 0 + `PACK PASS` + `PACK SMOKE mode=readonly …` 为准，完整性以产物内 `MANIFEST.json` 为准。
+> 打包目录为生成物（`dist/` 已入 `.gitignore`，不提交）；同一提交重复打包 `filesDigest` 稳定一致（53 文件）。打包包含 `README.md` 与 `docs/WORKBENCH-MANUAL.md`，字节数随文档更新变化（随 `README.md`/手册内容而变的 `bytes`/`filesDigest`/`manifestSha256`）：上表为 R5-5 当次运行输出（当时 `README.md` 尚为 R5-4 版，故为 643,269 字节）；按提交态对应：R5-5（`7aa443a`）644,671、R5-6（`1917303`）645,648、R5-7（`94a1362`）646,610 字节（`filesDigest=e708424d7f506b5c…`、`manifestSha256=b5284b60e5d002ed…`；见 `docs/archive/phase-reports/R5.md` §5 R5-5、§6 R5-7），R5-8 及之后以当次实跑为准。验收以退出码 0 + `PACK PASS` + `PACK SMOKE mode=readonly …` 为准，完整性以产物内 `MANIFEST.json` 为准。
 
 ## 4. 手测模板（可复用）
 

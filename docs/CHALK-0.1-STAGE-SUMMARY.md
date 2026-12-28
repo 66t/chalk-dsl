@@ -34,7 +34,7 @@
 
 - 7 套规则模型：`buy-item`、`battle`、`quest`（必验三案例）+ `card`、`dnd`、`mud`、`pokemon`（跨类型，统一引擎、统一 Host API）。
 - `scripts/`：`run-all.js`（一条命令全量回归）、`demo-three-cases.js`（三案例 48 步/291 断言，固定 seed）、`package-workbench.js`（打包 + 启动冒烟）、`scan-no-game-terms.js`（静态扫描与自测）。
-- 教学与对外材料：[CHALK-BOOK.md](CHALK-BOOK.md)（5 部 16 章，`tests/book/verify-book.js` 22/22）、[manual/index.html](manual/index.html)（单页教程）、20 分钟纪录片 `video/chalk-documentary-1080p.mp4`、论文 [CHALK-PROJECT-MANAGEMENT-PAPER.md](CHALK-PROJECT-MANAGEMENT-PAPER.md)（2026-12-28 重写）。
+- 教学与对外材料：[CHALK-BOOK.md](CHALK-BOOK.md)（5 部 16 章，`tests/book/verify-book.js` 22/22）、[manual/index.html](manual/index.html)（单页教程）、20 分钟纪录片 `video/chalk-documentary-1080p.mp4`、论文 [CHALK-PROJECT-MANAGEMENT-PAPER.md](archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md)（2026-12-28 重写）。
 
 ### 3.3 回归基线（0.1 收口实测）
 
@@ -52,7 +52,7 @@
 | verify-r1 / r2 / r3 | 52/52、27/27、49/49 | verify-r4 / r5 | 73/73、64/64 |
 | verify-r0（历史收口自验，2026-12-28 校准） | 7/7 | 文档本地链接 | 251 条链接中仅 1 处模板占位符 `{...}`（HOST-API-V1），无真实断链 |
 
-附加证据：`docs/phase-reports/composition-probe/run.js` 输出
+附加证据：`docs/archive/phase-reports/composition-probe/run.js` 输出
 `effective attack: [[1,138],[2,80],[3,500],[4,250]]`、`can attack before: [[1],[2],[3],[4]]`、`stun committed: true revision: 1`、`can attack after: [[2],[3],[4]]`。
 
 ## 4. 能力边界（0.1 明确不做什么）
@@ -70,9 +70,9 @@
 |---|---|---|
 | 研究重心纠偏 | 撤回“核心资产不是代码而是规则”等五类越界表述；补四层模型、规则组合探针与 v0.2 研究议程 | 整改报告、ADR-0020、composition-probe、R6 §6 BL-50…BL-55、重写论文与 Word 版 |
 | 版本口径校正 | v1.0→0.1、v1.1→v0.2、v0.9-draftN→v0.1-draftN；规范/说明/ADR/截图/测试文件同步改名；`SPEC-VERSION`、`PACKAGE_VERSION`、MCP server 版本同步 | [VERSIONING.md](VERSIONING.md)；83 个文本文件 + 6 处路径改名 + Word 论文 49 处替换 |
-| 文档梳理 | 重写根 `README.md` 为 0.1 定位/范围/入口/边界；更新 `docs/README.md` 索引、`RELEASE-NOTES-v0.1.md` 改为 0.1 开发基线说明、GRL 与 R6/论文/手册口径；历史快照统一加注不改写 | README、[docs/README.md](README.md)、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[GRL-PROJECT-PLAN.md](GRL-PROJECT-PLAN.md) |
+| 文档梳理 | 重写根 `README.md` 为 0.1 定位/范围/入口/边界；更新 `docs/README.md` 索引、`RELEASE-NOTES-v0.1.md` 改为 0.1 开发基线说明、GRL 与 R6/论文/手册口径；历史快照统一加注不改写 | README、[docs/README.md](README.md)、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[GRL-PROJECT-PLAN.md](archive/plans/GRL-PROJECT-PLAN.md) |
 | 代码与工作区清理 | 删除外部工具 `.miora` 文件 2 个、可重建视频产物（`video/build` 683 MB、`video/node_modules` 38 MB、`video/audio`）、空 `saves/`、冗余 `.gitkeep`；`.gitignore` 增补 `*.miora` 与 `/saves/`；工作区 1.0 GB → 约 180 MB（保留 142 MB 成片） | `.gitignore`、工作区 |
-| 自验脚本校准 | `verify-r0.mjs` 的 R0 历史断言（ADR 恰 15 个、无 workbench）校准为当前事实（20 个 ADR、workbench 属 R4），7/7 通过 | `docs/phase-reports/verify-r0.mjs` |
+| 自验脚本校准 | `verify-r0.mjs` 的 R0 历史断言（ADR 恰 15 个、无 workbench）校准为当前事实（20 个 ADR、workbench 属 R4），7/7 通过 | `scripts/verify/verify-r0.mjs` |
 | 结论 | 回归 19/19 全绿；`scan-no-game-terms` 0 命中；0.1 冻结语义、Host API、错误码与测试基线未改 | — |
 
 ## 6. 遗留与移交 0.2
@@ -81,9 +81,9 @@
 |---|---|---|
 | 规则组合研究 | BL-50 基准集、BL-51 修饰表示与求值语义、BL-52 优先级/冲突、BL-53 有效值可解释、BL-54 外部方案对照、BL-55 口径复核 | [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) WP1–WP5 |
 | MCP 互操作 | BL-35：第三方客户端握手/旧协议兼容与真实联调证据 | 0.2 决策项（涉及协议面须 ADR） |
-| 工程 backlog | BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-34、BL-40…BL-42（共 24 条，含 BL-50…55） | [phase-reports/R6.md](phase-reports/R6.md) |
+| 工程 backlog | BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-34、BL-40…BL-42（共 24 条，含 BL-50…55） | [phase-reports/R6.md](archive/phase-reports/R6.md) |
 | 发布/评审 | BL-40：外部独立评审与发布级签字推迟到 0.2 之后的发布候选 | 不在 0.1 处理 |
-| 历史快照 | 成片、R5 报告等保留当时称谓；如重制纪录片或重写阶段报告在 0.2 统一 | `video/`、`docs/phase-reports/R5*.md` |
+| 历史快照 | 成片、R5 报告等保留当时称谓；如重制纪录片或重写阶段报告在 0.2 统一 | `video/`、`docs/archive/phase-reports/R5*.md` |
 
 ## 7. 0.1 是否达成
 

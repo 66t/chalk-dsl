@@ -2,7 +2,7 @@
 
 > 状态：**Proposed**（R5 交付后严查发现，待项目方确认；确认后改 Accepted 并回写日期）
 > 日期：2026-12-27
-> 关联：`docs/spec/CHALK-SPEC-v0.1.md` MCP-01/MCP-07/MCP-12 与勘误 E-11、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/phase-reports/R6.md` BL-35
+> 关联：`docs/spec/CHALK-SPEC-v0.1.md` MCP-01/MCP-07/MCP-12 与勘误 E-11、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/archive/phase-reports/R6.md` BL-35
 
 ## 问题
 

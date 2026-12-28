@@ -54,7 +54,7 @@ R1 门禁要求先拍板三件事，否则实现者会在编码期各自发明�
 
 ## 批准后需同步（2026-12-27 已同步）
 
-- `docs/spec/CHALK-SPEC-v0.1-draft.md`：O-2/O-3/O-4/O-7/O-17 标注已决，删除 PHASE 条款，新增 `save.load` revision 条款（v0.1-draft4）；
+- `docs/archive/spec/CHALK-SPEC-v0.1-draft.md`：O-2/O-3/O-4/O-7/O-17 标注已决，删除 PHASE 条款，新增 `save.load` revision 条款（v0.1-draft4）；
 - `docs/research/04-EXECUTION-SEMANTICS.md`、`13-HOST-API-AND-CLIENT-MAPPING.md`、`05-TECHNICAL-ARCHITECTURE.md` 去掉 phase 字段；
 - `docs/research/07-PROTOTYPE-AND-PHASE-PLAN.md` 固定 R1 不含集合效果/PHASE；
 - `docs/research/10-ADVERSARIAL-REVIEW.md` 更新 AR-04/AR-06/AR-08 状态。
