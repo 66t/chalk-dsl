@@ -12,7 +12,7 @@
   3. `node scripts/scan-no-game-terms.js`（0 命中）
   4. `node scripts/verify/verify-r0.mjs`（7/7）
 - 触发：`push`（`master`/`main`）、`pull_request`、`workflow_dispatch`。权限 `contents: read`。
-- 说明：本地未能连 GitHub 执行 Actions 运行器；本轮以「本地等价四步 + 干净克隆」验证同一命令集（见 §2）。CI 实际首次运行需在推送后于 GitHub 查看（不在本轮冒称已通过）。
+- 说明：推送后已在 GitHub 托管运行器上**真实跑通**（见 §4，run `52342247573`，5 个 step 全部 `success`）。
 
 ## 2. 干净克隆独立复跑记录（2026-12-29）
 
@@ -35,7 +35,7 @@
 | 静态扫描 | `node scripts/scan-no-game-terms.js` | `SCAN PASS files=25 hits=0` |
 | R0 自验 | `node scripts/verify/verify-r0.mjs` | `R0 SELF-CHECK: 7 passed, 0 failed` |
 
-**结论**：在全新工作区（且修复行尾问题后）可复跑出与主工作区一致的 20/20 全绿；复跑不依赖 `.chalk-tmp`、不依赖未跟踪文件。残余：GitHub Actions 真实运行器首次执行、第二人类复核。
+**结论**：在全新工作区（且修复行尾问题后）可复跑出与主工作区一致的 20/20 全绿；复跑不依赖 `.chalk-tmp`、不依赖未跟踪文件。残余：第二人类复核（GitHub Actions 真实运行器首次执行已于 2026-12-29 完成，见 §4）。
 
 ## 3. 主工作区同口径复核（2026-12-29）
 
@@ -46,3 +46,30 @@
 - `node tests/r4/run.js` → `R4: 225/225 passed`
 - `node docs/research/composition-bench/run.js` → `COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228`
 - `node migrations/samples/three-hop/run.js` → `SAMPLE-THREE-HOP PASS steps=3 from=1 to=4 rows=2 replay=E_SAVE_REPLAY_MISMATCH`
+
+## 4. GitHub Actions 首次真实运行（2026-12-29）
+
+**运行**：`chalk-ci`，run `52342247573`（event `push`，head `6d11080`，commit「docs: 补 CI 与干净克隆独立复跑记录（F-4），并记 M0 收口日志」），URL `https://github.com/66t/chalk-dsl/actions/runs/52342247573`。GitHub 记录：`2026-12-28T16:58:06Z` 入队，`17:00:16Z` 完成（约 2 分 10 秒，UTC；本地时间为 2026-12-29 00:58–01:00）。
+
+| 项 | 结论 |
+|---|---|
+| Run 状态 | `completed` / `success` |
+| Job `regression (22.x)`（`windows-latest`） | `completed` / `success`（16:58:09Z → 17:00:15Z） |
+| Step `Set up job` / `actions/checkout@v4` / `actions/setup-node@v4` | 均 `success` |
+| Step `Full regression (run-all --with-verify, 20 items)` | `success`（16:58:20Z → 17:00:11Z，约 111 秒） |
+| Step `Doc links (0 broken)` | `success` |
+| Step `Static scan (no game terms)` | `success` |
+| Step `R0 self-check` | `success` |
+
+**核验方式**：经 GitHub REST API 读取 run 与 jobs 的 `status`/`conclusion`（未安装 `gh`、无 token，故未下载 step 原始日志，结论以 GitHub 返回的 `conclusion` 字段为准）。工作流在仓库 `actions/workflows` 中为 `active`（id `471840432`）。
+
+**同 HEAD 的远端克隆独立复跑（2026-12-29，本机）**：`git clone https://github.com/66t/chalk-dsl.git` → `6d11080`，Node `v22.23.4`，工作树干净（`git status --porcelain` 0 行；`.gitattributes` 生效下无 CRLF 文本文件）：
+
+| 步骤 | 输出 |
+|---|---|
+| `node scripts/run-all.js --with-verify` | `FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=140686`（exit 0） |
+| `node scripts/check-doc-links.js` | `DOC-LINKS PASS`（exit 0） |
+| `node scripts/scan-no-game-terms.js` | `SCAN PASS files=25 hits=0`（exit 0） |
+| `node scripts/verify/verify-r0.mjs` | `R0 SELF-CHECK: 7 passed, 0 failed`（exit 0） |
+
+**结论**：GitHub Actions 托管运行器真实可跑且首跑全绿；本地从远端干净克隆独立复跑与 CI 同口径全绿（20/20）。CI 与本地结果互相印证，剩余残余仅为**第二人类复核**。
