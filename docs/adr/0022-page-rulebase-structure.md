@@ -1,6 +1,7 @@
 # ADR-0022：规则数据结构的三层落地——`Rule`（记录）→ `Page`（规则页）→ `Rulebase`（规则库）
 
-- 状态：Proposed（待项目方确认）
+- 状态：**Accepted（2026-12-29，项目负责人经 0.2 决策门 D-02「先修订后接受」批准）**
+- 修订：2026-12-29 按 [16-RULE-DATA-MODEL.md](../research/16-RULE-DATA-MODEL.md) v1 做术语修订（投影记录的结构种类改名 `recordKind`，`kind` 专指 16 号六类语义种类；`composition`/`relations` 与 16 号 §1.2/§3 对齐）；修订记录见文末。
 - 相关：[CHARTER.md](../CHARTER.md) §4、[ADR-0021](0021-rule-artifact-vs-execution-ir.md)、[ADR-0001](0001-C1-interpreter-not-compiler.md)、[CHALK-0.2-PLAN.md](../CHALK-0.2-PLAN.md) §2、规范 MOD-01/MOD-09、规范勘误 E-14
 - 性质：**确立数据结构与类比口径**；不改 v0.1 冻结语法/语义、不改 Host API、不改错误码、不落盘执行 IR
 - 证据：`prototypes/page-model/probe.js`（形状探针，`RESULT: PASS (checks=19, failed=0)`）
@@ -31,14 +32,14 @@
 | 字段 | 含义 | 0.1 来源（确定性投影） |
 |---|---|---|
 | `id` / `name` / `page` | 身份：`<page>.<name>` | 声明名 + `module` 归属 |
-| `kind` | 结构种类：`rule` / `view` / `constraint` / `operation` / `command` / `table` / `save-table` / `type` / `enum` | 语法构件 |
-| `role` | 语义种类（0.2 标注，可空）：属性定义 / 派生 / 修饰 / 状态约束 / 操作许可 / 状态转移 / 事件响应 | 0.1 无，不推断 |
+| `recordKind` | **结构**种类（投影记录形态）：`rule` / `view` / `constraint` / `operation` / `command` / `table` / `save-table` / `type` / `enum` | 语法构件 |
+| `kind` | **语义**种类（16 号单一权威六类，可空）：`FACT` / `DERIVE` / `MODIFY` / `GATE` / `INVARIANT` / `EFFECT` | 0.1 无，不推断；按 16 号 §1.1 映射 |
 | `signature` | 对外签名（列/形参/键/枚举值） | `columns` / `params` / `keyColumns` |
 | `subject` | 作用于什么：`[{ref, role:'defines'|'reads'|'guards'|'writes'}]` | 头关系、引用表、约束体、`EFFECTS` |
 | `applicability` | 何时适用：前提目标、分层、`REQUIRES` 数 | 规则体 / 约束体 / `requires` |
 | `meaning` | 语义体：种类相关摘要 + **`bodyHash`**（去 span 规范语义哈希） | 分析产物（只读引用，**不复制求值逻辑**） |
-| `composition` | 与其他规则如何共同作用：0.1 缺省 `union`（同名规则并集）/ `and`（约束合取）/ `single` / `sequence`（操作效果按序）；0.2 扩 Add/Mul/Override/… | 求值语义的显式化 |
-| `relations` | 关系边：`depends-on` / `reads` / `guards` / `requires` / `writes` / `invokes`（0.2 加 `modifies`/`overrides`/…） | `deps` / `depGraph` / `requiresRefs` / `effects` |
+| `composition` | 与其他规则如何共同作用：0.1 缺省 `union`（同名规则并集）/ `and`（约束合取）/ `single` / `sequence`（操作效果按序）；0.2 按 16 号 §1.2 的 `policy` 9 值 + `stacking`/`lifecycle`/`when` 承载 | 求值语义的显式化 |
+| `relations` | 0.1 结构投影边：`depends-on` / `reads` / `guards` / `requires` / `writes` / `invokes`；0.2 另按 16 号 §3 追加 8 种 L1 `RelationEdge`（`depends_on`/`derives`/`modifies`/`overrides`/`excludes`/`blocks`/`constrains`/`combines_with`） | `deps` / `depGraph` / `requiresRefs` / `effects` |
 | `provenance` | 来源：`file` + `span`（不入指纹） | 声明 span |
 
 **`Page`（规则页）**：
@@ -56,7 +57,7 @@
 - `catalog`: 现有扁平 `model`（对象合并后的权威语义视图，**解释器继续只读它** → 0 行为变化）
 - `contract`: `{ languageVersion, systemVersion, contentPack, pages:[{name, fingerprint}] }`——供存档/迁移/重放（写入存档属后续步骤）
 
-**0.1 构件 → `kind` 映射**：`RULE`→`rule`（`composition: union`）；`VIEW`→`view`（`single`）；`CONSTRAINT`→`constraint`（`and`）；`OPERATION`→`operation`（`sequence`）；`COMMAND`→`command`；`TABLE`/`SAVE TABLE`→`table`/`save-table`；`TYPE`/`ENUM`→`type`/`enum`。**四构件语义不变**（承 ADR-0021）。
+**0.1 构件 → `recordKind` 映射**：`RULE`→`rule`（`composition: union`）；`VIEW`→`view`（`single`）；`CONSTRAINT`→`constraint`（`and`）；`OPERATION`→`operation`（`sequence`）；`COMMAND`→`command`；`TABLE`/`SAVE TABLE`→`table`/`save-table`；`TYPE`/`ENUM`→`type`/`enum`。**四构件语义不变**（承 ADR-0021）；`recordKind` 是投影形态，**不是**语义种类——语义种类只认 16 号 §1 的六类 `kind`（映射见 16 号 §1.1）。
 
 **不变量**：
 
@@ -107,7 +108,7 @@
   - 7 个示例：7 页、目录对象 147 ↔ `Rule` 记录 147（1:1，0 遗漏）；两次装载指纹一致（确定性）；
   - 多模块夹具（`main`+`lib`）：2 页、对象各归其页；
   - 页指纹：加注释/空行同、规则声明换序同、改一条比较运算异。
-- 本 ADR 为结构决策，不改 `src/`/`tests/`：全量回归仍须 `node scripts/run-all.js --with-verify` → `suites=19 passed=19 failed=0`（同一基线）。
+- 本 ADR 为结构决策，不改 `src/`/`tests/`：全量回归仍须 `node scripts/run-all.js --with-verify` → `suites=20 passed=20 failed=0`（2026-12-29 起 WP1 并入 run-all，原 19 项基线；同一回归）。
 - L2 实现时另加：页归属 1:1 断言、指纹不变量断言、计数同步（若新增测试套件）。
 
 ## 变更影响
@@ -115,3 +116,14 @@
 - 文档：`CHARTER.md` §4 增三层结构指向；`CHALK-0.2-PLAN.md` §2.6 增 L2 落点说明；新增 `prototypes/page-model/`（探针 + README）。
 - 规范：**不改** 0.1 条款（`MODULE` 语义不动）；L3 语法另立版本。
 - 实现：本轮无 `src/` 改动。
+
+## 修订记录（2026-12-29，D-02 先修订后接受）
+
+| 项 | 原文本 | 修订后 | 依据 |
+|---|---|---|---|
+| 术语 `kind` / `role` | `kind` = 结构种类；`role` = 七类语义种类（CHARTER §6 旧表） | 结构种类改名 `recordKind`；`kind` 专指 16 号六类语义种类（`FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`） | D-01 单一权威 kind 目录；[16 号](../research/16-RULE-DATA-MODEL.md) §1/§1.1；CHARTER §6 术语统一 |
+| `composition` | 「0.2 扩 Add/Mul/Override/…」 | `policy` 9 值闭合 + `stacking`/`lifecycle`/`when`（16 号 §1.2/§5） | 16 号 v1 |
+| `relations` | 仅 6 种 0.1 投影边 | 明确这是 0.1 结构投影边；L1 另按 16 号 §3 的 8 种 `RelationEdge` | 16 号 v1 §3 |
+| 回归基线 | `suites=19` | `suites=20`（WP1 并入后） | D-07；[CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §5 |
+
+修订未改变 ADR-0022 的原决定（三层 `Rule`/`Page`/`Rulebase`、L2 结构投影先做、L3 语法后置）；仅对齐术语与结构枚举。

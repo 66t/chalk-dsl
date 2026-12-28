@@ -65,7 +65,8 @@ check('R0 必需文档齐全', () => {
   const missing = REQUIRED_DOCS.filter((f) => !exists(f) || fs.statSync(path.join(ROOT, f)).size === 0);
   assert(missing.length === 0, `缺失或为空：${missing.join(', ')}`);
   const researchCount = fs.readdirSync(path.join(ROOT, 'docs/research')).filter((f) => f.endsWith('.md')).length;
-  assert(researchCount === 14, `research md 数量应为 14，实际 ${researchCount}`);
+  // 2026-12-29 校准：原 R0 时为 14（01–13 + README）；0.2 增 16/17 后为 16
+  assert(researchCount === 16, `research md 数量应为 16（R0 14 + 16/17），实际 ${researchCount}`);
   return `${REQUIRED_DOCS.length} 个文档存在；research_md=${researchCount}`;
 });
 

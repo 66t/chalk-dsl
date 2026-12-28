@@ -1,6 +1,7 @@
 # ADR-0021：规则制品 vs 执行中间表示；`Rule` 作为统一的一等结构
 
-- 状态：Proposed（待项目方确认）
+- 状态：**Accepted（2026-12-29，项目负责人经 0.2 决策门 D-02「先修订后接受」批准）**
+- 修订：2026-12-29 按 [16-RULE-DATA-MODEL.md](../research/16-RULE-DATA-MODEL.md) v1（D-01 六类 kind、D-03/D-08）修订 kind 与关系边枚举，原「四构件作 kind 取值」改为「四构件是 0.1 语法载体，语义 kind 统一为六类」；修订记录见文末。
 - 相关：[CHARTER.md](../CHARTER.md) §4、[ADR-0001](0001-C1-interpreter-not-compiler.md)、[ADR-0020](0020-v0.1-review-goal-realignment.md)、[CHALK-0.2-PLAN.md](../CHALK-0.2-PLAN.md)、规范 SCO-01、规范勘误 E-14
 - 性质：**厘清边界与确立结构概念**；不改 v0.1 冻结语义、不改 Host API、不改错误码、不新增语法
 
@@ -16,7 +17,7 @@
 - **B. 按用途二分：允许规则制品，禁止执行 IR；并把 `Rule` 定为统一的一等结构**（起点：把「结构化表示」按用途拆开，仅禁止执行用途）：
   - **规则制品（declarative artifact）**：`.chalk`、`.chalkc`、规范化后的规则元模型（Rule Metamodel）——可落盘、可组合、是权威源。
   - **执行中间表示（execution IR）**：字节码、指令流、可缓存到文件的执行产物——**禁止**。
-  - `Rule` 用统一五元组承载：Identity / Subject / Applicability / Meaning(kind) / Composition；`RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 作为 **kind 取值**，0.1 四构件语义不变。
+  - `Rule` 用统一五元组承载：Identity / Subject / Applicability / Meaning(kind) / Composition；`RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 是 0.1 的语法构件（其语义映射到六类 `Meaning.kind`：`FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT`，见 16 号 §1.1），0.1 四构件语义不变。
 - **C. 允许执行 IR/字节码缓存**：与 ADR-0001 的立项决定（项目方明确「不要编译型」）冲突，不采纳。
 
 ## 决定
@@ -25,14 +26,14 @@
 
 1. **边界澄清（修订 ADR-0001「边界」一节的适用范围，不撤销其决心）**：
    > 禁止把任何中间表示序列化为**执行用途**的产物（字节码、指令流、可缓存执行体）；`LoadModel` 仍仅内存、不得作为执行产物落盘。源码、内容包与规范化后的**规则制品/规则元模型**作为声明与权威源，本就允许落盘、检查与组合——它们不是执行产物。
-2. **`Rule` 作为统一的一等结构**：五元组 + kind + 规则间有类型关系边（depends-on / modifies / references / constrains / excludes / overrides / combines-with）+ 组合算子 + Definition / Instance / Result 三层分离。语义确定性以七项检查清单约束（语法、引用、类型、种类、组合方式、求值顺序、不猜意图）。
+2. **`Rule` 作为统一的一等结构**：五元组 + `Meaning.kind` 单一权威六类（`FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT`，16 号 §1）+ 规则间有类型关系边（`depends_on / derives / modifies / overrides / excludes / blocks / constrains / combines_with`，16 号 §3）+ 组合策略（`policy` 9 值 + `stacking`/`lifecycle`/`when`，16 号 §1.2/§5）+ Definition / Instance / Result 三层分离。语义确定性以七项检查清单约束（语法、引用、类型、种类、组合方式、求值顺序、不猜意图）。
 3. **落地节奏**：本 ADR 确认后，0.2 交付 L1（规则元模型规范草案 + 基准案例逐例标注）；L2（内存态类型化结构）与 L3（语言语法）仍须另立 Accepted ADR，不写入 0.2 交付承诺。
 
 ## 理由
 
 - 保留 ADR-0001 的真实意图（解释器直解、语义可回指源码、无编译产物与产物版本问题），同时解开对「规则制品」的误伤。
 - 规则数据结构不需要执行 IR 也能成立：它描述**语义结构**（规则有什么要素、彼此什么关系、如何组合），不描述**执行指令**。
-- 四构件作为 kind 取值即可统一结构，0.1 冻结语义与测试无需改动，属纯增量概念。
+- 0.1 四构件仍原样保留，只是其语义经单一 kind 目录归一（16 号 §1.1），0.1 冻结语义与测试无需改动，属纯增量概念。
 
 ## 代价与风险
 
@@ -54,3 +55,14 @@
 - 文档：`CHARTER.md` §4/§7（C1 处置）、`CHALK-0.2-PLAN.md`（0.2 主线与交付物）、ADR-0001 末尾补一条指向本 ADR 的适用范围说明。
 - 规范：不改条款；仅追加勘误 **E-14**（RULE-01 顺序措辞澄清，与本 ADR 并列本轮文档决策）。
 - 实现：无改动。
+
+## 修订记录（2026-12-29，D-02 先修订后接受）
+
+| 项 | 原文本 | 修订后 | 依据 |
+|---|---|---|---|
+| kind 口径 | 「`RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 作为 kind 取值」 | 四构件是 0.1 语法载体；`Meaning.kind` 统一为六类 `FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`，映射见 16 号 §1.1 | 0.2 决策门 D-01（六类单一权威目录）、[16 号](../research/16-RULE-DATA-MODEL.md) v1 |
+| 关系边 | 7 项（depends-on / modifies / references / constrains / excludes / overrides / combines-with） | 8 种 `RelationEdge`（`depends_on/derives/modifies/overrides/excludes/blocks/constrains/combines_with`），见 16 号 §3 | 16 号 v1 §3（补 `derives`/`blocks`，`references` 并入 `depends_on`） |
+| 组合算子 | 泛称「组合算子」 | `policy` 9 值闭合 + `stacking`/`lifecycle`/`tie_break`/`when` 字段；静态消歧与错误码提案见 17 号 | 16 号 §1.2/§5、[17 号](../research/17-RULE-STATIC-DISAMBIGUATION.md)（D-03/D-08） |
+| 状态 | Proposed | Accepted（2026-12-29） | 0.2 决策门 D-02；`DECISION_LOG.md` |
+
+修订未改变 ADR-0021 的原决定（边界划分：规则制品可落盘、执行 IR 禁止）；仅把结构枚举与 0.2 P-1 定稿对齐。

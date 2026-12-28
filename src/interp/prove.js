@@ -92,12 +92,26 @@ function matchRow(goal, row, bindings) {
   return out;
 }
 
-function unifyHead(rule, tuple) {
+/** 规则体中由赋值（`x = expr`）定义的变量名集合。 */
+function assignedVarsOf(rule) {
+  const out = new Set();
+  for (const g of rule.body || []) {
+    if (g && g.kind === 'Compare' && g.binding === 'assign' && g.lhs && g.lhs.kind === 'Var' && g.lhs.name !== '_') {
+      out.add(g.lhs.name);
+    }
+  }
+  return out;
+}
+
+function unifyHead(rule, tuple, deferred) {
   const b = Object.create(null);
   for (let i = 0; i < rule.headArgs.length; i++) {
     const name = rule.headArgs[i];
     const val = tuple[i];
     if (name === '_') continue;
+    // 体赋值定义的头部变量（如 `atk = base + amt`）不预先绑定：
+    // 其值由体求解得出，再与目标元组比对；否则会误触“赋值不得覆盖已绑定变量”。
+    if (deferred && deferred.has(name)) continue;
     if (hasOwn(b, name)) {
       if (!valuesEqual(b[name], val)) return null;
     } else {
@@ -105,6 +119,17 @@ function unifyHead(rule, tuple) {
     }
   }
   return b;
+}
+
+/** 头统一时延后的赋值变量：体求解后必须与目标元组对应位置相等。 */
+function deferredHeadMatch(rule, deferred, binding, tuple) {
+  for (let i = 0; i < rule.headArgs.length; i++) {
+    const name = rule.headArgs[i];
+    if (!deferred.has(name)) continue;
+    if (!hasOwn(binding, name)) return false;
+    if (!valuesEqual(binding[name], tuple[i])) return false;
+  }
+  return true;
 }
 
 function consume(state) {
@@ -252,7 +277,8 @@ function proveNode(relation, tuple, state, path) {
   path.add(key);
   let lastSnapshot = state.nodes;
   for (const rule of rules) {
-    const binding = unifyHead(rule, tuple);
+    const deferred = assignedVarsOf(rule);
+    const binding = unifyHead(rule, tuple, deferred);
     if (!binding) continue;
     if (!consume(state)) {
       state.nodes = lastSnapshot;
@@ -261,7 +287,7 @@ function proveNode(relation, tuple, state, path) {
     }
     const seq = planSequence(rule, binding);
     const solved = runSequence(seq, 0, binding, [], state, path);
-    if (!solved) {
+    if (!solved || !deferredHeadMatch(rule, deferred, solved.binding, tuple)) {
       state.nodes = lastSnapshot;
       continue;
     }

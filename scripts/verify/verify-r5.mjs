@@ -7,7 +7,7 @@
 // 运行：node scripts/verify/verify-r5.mjs
 // 维护提示：
 // - 下列常量随冻结面变化需同步维护：§22 互查表 164 行（≥160 行带文本锚）、LIM 12 行、E 13 行、
-//   golden 10 用例、R6 24 条 BL（18 + 2026-12-28 复盘整改 BL-50…BL-55）、MCP 33 项（只读 23 + 受控写 10）、截图 8 张、verify-r5 追加后共 19 项。
+//   golden 10 用例、R6 24 条 BL（18 + 2026-12-28 复盘整改 BL-50…BL-55）、MCP 33 项（只读 23 + 受控写 10）、截图 8 张、verify-r5 追加后共 20 项（2026-12-29 起 run-all 并入 0.2 WP1 基准：14→15 套件；R1 56→58、R4 215→225）。
 // - 最后两项（tests/.tmp* 残留）在审查/返工期间的临时目录下会报失败，以清理后的结果为准。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,18 +45,18 @@ console.log('R5 self-check');
 const all = runNode(['scripts/run-all.js', '--verbose']);
 const A = all.stdout.replace(/\r\n/g, '\n');
 const tailLine = A.trim().split('\n').filter(Boolean).slice(-1)[0] || '';
-check('一条命令全量回归 scripts/run-all.js --verbose 全绿（14 套件，0 失败）',
-  all.status === 0 && /FULL-REGRESSION PASS suites=14 passed=14 failed=0/.test(tailLine), tailLine);
+check('一条命令全量回归 scripts/run-all.js --verbose 全绿（15 套件，0 失败）',
+  all.status === 0 && /FULL-REGRESSION PASS suites=15 passed=15 failed=0/.test(tailLine), tailLine);
 const suiteLines = A.split('\n').filter(l => /^\s*\[\s*\d+\/\d+\]\s+(PASS|FAIL)\s/.test(l));
-check('run-all 逐套件 14 行均 PASS（无 FAIL 行）',
-  suiteLines.length === 14 && suiteLines.every(l => /\] PASS /.test(l)), `suiteLines=${suiteLines.length}`);
+check('run-all 逐套件 15 行均 PASS（无 FAIL 行）',
+  suiteLines.length === 15 && suiteLines.every(l => /\] PASS /.test(l)), `suiteLines=${suiteLines.length}`);
 
 function has(re, label) {
   const m = A.match(re);
   check(label, !!m, m ? m[0] : 'no match');
   return m;
 }
-has(/SUMMARY total=56 passed=56 failed=0 skipped=0/, 'R1 核心套件 56/56（0 failed / 0 skipped）');
+has(/SUMMARY total=58 passed=58 failed=0 skipped=0/, 'R1 核心套件 58/58（0 failed / 0 skipped）');
 has(/EXAMPLES-TESTS total=12 passed=12 failed=0/, 'R5-2 跨类型示例 12/12');
 has(/GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical/, 'R5-4 黄金集 10 用例/106 步、双跑字节一致');
 has(/CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0/, '一致性总入口 514/514（0 coverageFailures）');
@@ -67,7 +67,7 @@ has(/\[host-v1\] total=119 passed=119 failed=0/, 'Host API v1 契约 119/119');
 has(/\[error-codes\] total=212 passed=212 failed=0/, '错误码矩阵 212/212');
 has(/\[spec-v0.1\] total=22 passed=22 failed=0/, 'R5-3 规范 v0.1 校验 22/22（冻结标记/条款/互查表/逐字示例）');
 has(/R3-TESTS total=49 passed=49 failed=0/, 'R3 语言层 49/49');
-has(/R4: 215\/215 passed/, 'R4 内核 215/215');
+has(/R4: 225\/225 passed/, 'R4 内核 225/225');
 has(/MCP-TESTS total=33 passed=33 failed=0/, 'MCP 33/33（只读 23 + 受控写 10）');
 has(/WORKBENCH-E2E total=37 passed=37 failed=0/, 'Workbench E2E 37/37');
 has(/CONSISTENCY total=18 passed=18 failed=0/, '三端一致性 18/18');
@@ -111,7 +111,7 @@ check('黄金集：cases.json 10 个用例 + expected/ 10 份期望文件 + run.
   fs.existsSync(path.join(ROOT, 'tests/golden/expected')) ? fs.readdirSync(path.join(ROOT, 'tests/golden/expected')).filter(f => f.endsWith('.json')).length : 'no expected dir');
 
 const runAllText = read('scripts/run-all.js');
-check('run-all.js：14 套件 + --verbose / --with-verify + verify-r1..r5 接入',
+check('run-all.js：15 套件 + --verbose / --with-verify + verify-r1..r5 接入',
   /--verbose/.test(runAllText) && /--with-verify/.test(runAllText)
   && /verify-r\$\{n\}\.mjs/.test(runAllText) && /\[1, 2, 3, 4, 5\]/.test(runAllText)
   && (runAllText.match(/script: 'tests\//g) || []).length >= 10);
@@ -165,8 +165,8 @@ check('ACCEPTANCE.md 存在且包含 A1–A18 逐条小节',
   && Array.from({ length: 18 }, (_, i) => `### A${i + 1} `).every(h => read('docs/ACCEPTANCE.md').includes(h)),
   Array.from({ length: 18 }, (_, i) => `### A${i + 1} `).filter(h => !read('docs/ACCEPTANCE.md').includes(h)));
 const acc = read('docs/ACCEPTANCE.md');
-check('ACCEPTANCE.md 关键实测口径在文中（run-all 14/14、GOLDEN 10/106、MCP 33/33、CONSISTENCY 18/18、DEMO 48/291）',
-  /FULL-REGRESSION PASS suites=14 passed=14 failed=0/.test(acc)
+check('ACCEPTANCE.md 关键实测口径在文中（run-all 15/15、GOLDEN 10/106、MCP 33/33、CONSISTENCY 18/18、DEMO 48/291）',
+  /FULL-REGRESSION PASS suites=15 passed=15 failed=0/.test(acc)
   && /GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical/.test(acc)
   && /MCP-TESTS total=33 passed=33 failed=0/.test(acc)
   && /CONSISTENCY total=18 passed=18 failed=0/.test(acc)
@@ -247,12 +247,12 @@ check('A04：ACCEPTANCE §3 表头改为压缩转述（非冻结原文）；RELE
 check('A05：ACCEPTANCE A13 总表带「仅 Windows 10 实测」限定，§4 登记换环境复跑未做',
   /\| A13 确定性与跨平台 \|[^\n]*通过（仅 Windows 10 实测）/.test(acc) && /换环境复跑/.test(acc));
 const verifyN = ((runAllText.match(/for \(const n of \[([^\]]+)\]\)/) || [null, ''])[1].split(',').filter(s => s.trim()).length);
-const withVerifyTotal = 14 + verifyN;
-check('A06：--with-verify 计数同步（run-all 14 + verify-r1..r5 = 19 项；README / docs/README / ACCEPTANCE / RELEASE-NOTES 一致，无 18 项旧表述）',
-  verifyN === 5 && withVerifyTotal === 19
-  && /verify-r1\.\.r5（19 项）/.test(rootReadme) && /verify-r1\.\.r5（19 项）/.test(docsReadme)
-  && /verify-r1\.\.r5/.test(acc) && /19 项/.test(acc)
-  && /verify-r1\.\.r5（19 项）/.test(rel) && /19 项/.test(r5md)
+const withVerifyTotal = 15 + verifyN;
+check('A06：--with-verify 计数同步（run-all 15 + verify-r1..r5 = 20 项；README / docs/README / ACCEPTANCE / RELEASE-NOTES 一致，无 18 项旧表述；R5 报告为历史快照保留当时 19 项口径）',
+  verifyN === 5 && withVerifyTotal === 20
+  && /verify-r1\.\.r5（20 项）/.test(rootReadme) && /verify-r1\.\.r5（20 项）/.test(docsReadme)
+  && /verify-r1\.\.r5/.test(acc) && /20 项/.test(acc)
+  && /verify-r1\.\.r5（20 项）/.test(rel) && /19 项/.test(r5md)
   && !/verify-r1\.\.r4（18 项）/.test(rootReadme) && !/verify-r1\.\.r4（18 项）/.test(docsReadme)
   && !/追加 verify-r1\.\.r4，共 18 项/.test(acc)
   && !/--with-verify`?\s*→\s*18\/18/.test(r5md)

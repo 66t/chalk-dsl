@@ -1,0 +1,39 @@
+{
+  "format": "chalk-migrations",
+  "version": 1,
+  "schemas": {
+    "1": { "Score": ["id", "pts"] },
+    "2": { "Score": ["id", "points", "rank"] },
+    "3": { "Score": ["id", "points", "rank", "tier"] },
+    "4": { "ScoreFinal": ["id", "points", "rank", "tier", "status"] }
+  },
+  "migrations": [
+    {
+      "from": 1,
+      "to": 2,
+      "description": "rename pts -> points; add rank default 0",
+      "ops": [
+        { "op": "renameColumn", "table": "Score", "from": "pts", "to": "points" },
+        { "op": "addColumn", "table": "Score", "column": "rank", "type": "Int", "default": 0 }
+      ]
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "description": "map rank 0 -> 7; add tier default 1",
+      "ops": [
+        { "op": "mapValues", "table": "Score", "column": "rank", "map": { "0": 7 }, "default": 7 },
+        { "op": "addColumn", "table": "Score", "column": "tier", "type": "Int", "default": 1 }
+      ]
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "description": "rename table Score -> ScoreFinal; add status default ok",
+      "ops": [
+        { "op": "renameTable", "from": "Score", "to": "ScoreFinal" },
+        { "op": "addColumn", "table": "ScoreFinal", "column": "status", "type": "String", "default": "ok" }
+      ]
+    }
+  ]
+}

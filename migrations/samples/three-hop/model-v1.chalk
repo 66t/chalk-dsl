@@ -1,0 +1,2 @@
+MODULE sample_v1
+SAVE TABLE Score { KEY(id) id Int, pts Int };

@@ -115,6 +115,37 @@ const PROVE_CYCLE_CONTENT = `CONTENT PACK "pc" VERSION 1;
 Base: (1);
 `;
 
+// 赋值型规则夹具（F-2）：头部变量由体赋值算出（`atk = base + amt`），以及在其上再赋值的链式规则
+const PROVE_ASSIGN_SRC = `MODULE pa
+TABLE Hero { KEY(id) id Int, base_atk Int };
+SAVE TABLE BuffState { KEY(hero_id) hero_id Int, active Bool, amount Int };
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, base),
+  BuffState(hero, active, amt),
+  active = true,
+  atk = base + amt
+}
+RULE EffectiveAtk(hero, atk) {
+  Hero(hero, base),
+  BuffState(hero, active, amt),
+  active = false,
+  atk = base
+}
+RULE Higher(hero, atk) {
+  EffectiveAtk(hero, base),
+  atk = base + 1
+}
+OPERATION AttachBuff(hero: Int) {
+  REQUIRES { BuffState(hero, _, _) }
+  EFFECTS { set BuffState(hero) { active = true } }
+}
+COMMAND attachBuff(hero: Int) -> AttachBuff(hero);
+`;
+const PROVE_ASSIGN_CONTENT = `CONTENT PACK "pa" VERSION 1;
+Hero: (1, 100), (2, 200);
+BuffState: (1, false, 50), (2, false, 80);
+`;
+
 // ---------- 存档夹具（v1：表 Score(id, pts)） ----------
 function v1Body(extra) {
   return Object.assign({
@@ -172,6 +203,8 @@ function main() {
     write('mig/system.chalk', MIG_SYSTEM);
     const pcRel = write('prove/cycle.chalk', PROVE_CYCLE_SRC);
     const pcContentRel = write('prove/cycle.chalkc', PROVE_CYCLE_CONTENT);
+    const paRel = write('prove/assign.chalk', PROVE_ASSIGN_SRC);
+    const paContentRel = write('prove/assign.chalkc', PROVE_ASSIGN_CONTENT);
 
     // =====================================================================
     // A. 基础：方法表 / workspace.open / workspace.source
@@ -544,6 +577,87 @@ function main() {
         same([readText('prove/cycle.chalk'), readText('prove/cycle.chalkc')], pcBefore),
         J({ rounds: rtRounds, first: rt1 && rt1.data && { n: rt1.data.nodes, t: rt1.data.truncated },
           last: rtLast && rtLast.data && { n: rtLast.data.nodes, t: rtLast.data.truncated } }));
+    });
+
+    // =====================================================================
+    // F2. analyze.prove 赋值型规则真值（F-2 修复：头统一延后体赋值变量）
+    // =====================================================================
+    section('PROVE-ASSIGN', () => {
+      const hpa = createHost({ rootDir: ROOT });
+      const opa = hpa.invoke('workspace.open', { systemPaths: [paRel], contentPaths: [paContentRel] });
+      const wsPa = opa && opa.data && opa.data.workspaceId;
+      check('R4-PRV-27', isOk(opa) && typeof wsPa === 'string', J(opa && (opa.code || opa.ok)));
+
+      // 赋值型真值：Body 赋值得到的头部变量参与证明，绑定回填
+      const t100 = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 100] });
+      const p100 = t100 && t100.data && t100.data.proof;
+      check('R4-PRV-28', isOk(t100) && t100.data.proven === true && p100 && p100.kind === 'rule' &&
+        p100.relation === 'EffectiveAtk' && same(p100.tuple, [1, 100]) &&
+        p100.binding && p100.binding.hero === 1 && p100.binding.atk === 100 &&
+        Array.isArray(p100.children) && p100.children.length === 2 &&
+        p100.children[0].kind === 'fact' && p100.children[0].relation === 'Hero' &&
+        p100.children[1].kind === 'fact' && p100.children[1].relation === 'BuffState' &&
+        t100.data.nodes === 3 && t100.data.truncated === false && t100.data.nextCursor === null,
+        J(t100 && t100.data));
+
+      // 反证：请求值不等于体算出的值 → proven:false（不报错）
+      const t150 = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 150] });
+      check('R4-PRV-29', isOk(t150) && t150.data.proven === false && t150.data.proof === null &&
+        t150.data.nodes === 0 && t150.data.truncated === false, J(t150 && t150.data));
+
+      // 链式赋值：Higher 依赖赋值型规则 EffectiveAtk 再赋值
+      const hi = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'Higher', tuple: [1, 101] });
+      const phi = hi && hi.data && hi.data.proof;
+      check('R4-PRV-30', isOk(hi) && hi.data.proven === true && phi && phi.kind === 'rule' &&
+        phi.relation === 'Higher' && same(phi.tuple, [1, 101]) && phi.binding && phi.binding.atk === 101 &&
+        Array.isArray(phi.children) && phi.children.length === 1 && phi.children[0].kind === 'rule' &&
+        phi.children[0].relation === 'EffectiveAtk' && hi.data.nodes === 4 && hi.data.truncated === false,
+        J(hi && hi.data));
+      const hiMiss = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'Higher', tuple: [1, 151] });
+      check('R4-PRV-31', isOk(hiMiss) && hiMiss.data.proven === false && hiMiss.data.proof === null &&
+        hiMiss.data.nodes === 0, J(hiMiss && hiMiss.data));
+
+      // 截断游标：limit=1 截断 → 续页带 cursor 直到完成，最终证明完整
+      const tr1 = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 100], limit: 1 });
+      let trCur = tr1 && tr1.data && tr1.data.nextCursor;
+      let trLast = tr1;
+      let trRounds = 0;
+      while (trLast && isOk(trLast) && trLast.data.truncated && trCur && trRounds < 6) {
+        trLast = hpa.invoke('analyze.prove', {
+          workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 100], limit: 1, cursor: trCur,
+        });
+        const nextCur = trLast && trLast.data && trLast.data.nextCursor;
+        trCur = nextCur === trCur ? null : nextCur;
+        trRounds++;
+      }
+      const trProof = trLast && trLast.data && trLast.data.proof;
+      check('R4-PRV-32', isOk(tr1) && tr1.data.proven === true && tr1.data.truncated === true &&
+        typeof tr1.data.nextCursor === 'string' && trRounds >= 1 && trRounds <= 5 &&
+        isOk(trLast) && trLast.data.truncated === false && trLast.data.nextCursor === null &&
+        trProof && trProof.kind === 'rule' && trProof.binding && trProof.binding.atk === 100 &&
+        trLast.data.nodes === 3,
+        J({ rounds: trRounds, first: tr1 && tr1.data && { n: tr1.data.nodes, t: tr1.data.truncated },
+          last: trLast && trLast.data && { n: trLast.data.nodes, t: trLast.data.truncated } }));
+
+      // 提交后重证：attachBuff 后 EffectiveAtk(1,150) 成立、旧值 100 反证
+      const att = hpa.invoke('command.execute', {
+        workspaceId: wsPa, command: 'attachBuff', args: { hero: 1 }, expectedRevision: 0, requestId: 'pa-1',
+      });
+      const t150b = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 150] });
+      const t100b = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'EffectiveAtk', tuple: [1, 100] });
+      const hiB = hpa.invoke('analyze.prove', { workspaceId: wsPa, relation: 'Higher', tuple: [1, 151] });
+      check('R4-PRV-33', isOk(att) && att.revision === 1 &&
+        isOk(t150b) && t150b.data.proven === true && t150b.data.proof &&
+        t150b.data.proof.rule.id === 'R0' && t150b.data.proof.binding.atk === 150 &&
+        isOk(t100b) && t100b.data.proven === false && t100b.data.proof === null &&
+        isOk(hiB) && hiB.data.proven === true && hiB.data.proof && hiB.data.proof.binding.atk === 151,
+        J({ att: att && att.code, a: t150b && t150b.data && t150b.data.proven,
+          b: t100b && t100b.data && t100b.data.proven, c: hiB && hiB.data && hiB.data.proven }));
+
+      // prove 只读：不改 revision 与表数据
+      const afterRev = hpa.invoke('query.run', { workspaceId: wsPa, query: 'SELECT hero_id, active FROM BuffState ORDER BY hero_id ASC' });
+      check('R4-PRV-34', isOk(afterRev) && same(afterRev.data.rows, [[1, true], [2, false]]) &&
+        afterRev.revision === 1, J(afterRev && afterRev.data));
     });
 
     // =====================================================================
@@ -1230,6 +1344,22 @@ function main() {
           ver: migVer && (migVer.code || migVer.data),
           rep: migRep && (migRep.code || migRep.data),
         }));
+    });
+
+    // =====================================================================
+    // H. F-3 迁移样例：三跳（1→2→3→4）样例脚本实跑
+    // =====================================================================
+    section('MIG-SAMPLE', () => {
+      const { spawnSync } = require('child_process');
+      const run = spawnSync(process.execPath, ['migrations/samples/three-hop/run.js'], {
+        cwd: ROOT, encoding: 'utf8', timeout: 60000,
+      });
+      const out = String(run.stdout || '') + String(run.stderr || '');
+      check('R4-MIG-33', run.status === 0 && out.indexOf('SAMPLE-THREE-HOP PASS steps=3') >= 0 &&
+        out.indexOf('from=1 to=4') >= 0 && out.indexOf('replay=') >= 0,
+        out.slice(-400));
+      check('R4-MIG-34', out.indexOf('replay=E_SAVE_REPLAY_MISMATCH') >= 0,
+        '结构变化迁移后 replay 应如实报 mismatch: ' + out.slice(-200));
     });
 
     // =====================================================================

@@ -1,0 +1,2 @@
+MODULE sample_final
+SAVE TABLE ScoreFinal { KEY(id) id Int, points Int, rank Int, tier Int, status String };

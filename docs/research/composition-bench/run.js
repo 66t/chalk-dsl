@@ -5,6 +5,7 @@
 // 边界：只读取/演示 0.1 冻结语义；不改 src、不构成新功能提案；不并入 0.1 冻结回归计数。
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const { createHost } = require('../../../src/host/api.js');
@@ -84,6 +85,33 @@ function revisionAfter(result) {
     : 0;
 }
 
+/** 从 hero→[atk...] 推导「存在多值」的英雄（不再硬编码具体编号）。 */
+function deriveAmbiguous(byHero) {
+  return Object.keys(byHero)
+    .filter((h) => new Set(byHero[h]).size > 1)
+    .sort((a, b) => Number(a) - Number(b));
+}
+
+/** 逐例源码度量：行数 + 声明构造计数（只读、确定、无第三方依赖）。 */
+function caseMetrics(name) {
+  const dir = path.join(__dirname, 'cases', name);
+  const sys = fs.readFileSync(path.join(dir, 'system.chalk'), 'utf8');
+  const cnt = fs.readFileSync(path.join(dir, 'content.chalkc'), 'utf8');
+  const count = (text, re) => (text.match(re) || []).length;
+  const nonEmpty = (text) => text.split(/\r?\n/).filter((l) => l.trim() !== '' && !/^\s*(#|\/\/|--)/.test(l)).length;
+  return {
+    systemLines: nonEmpty(sys),
+    contentLines: nonEmpty(cnt),
+    tables: count(sys, /^\s*TABLE\s/gm),
+    saveTables: count(sys, /^\s*SAVE\s+TABLE\s/gm),
+    rules: count(sys, /^\s*RULE\s/gm),
+    views: count(sys, /^\s*VIEW\s/gm),
+    constraints: count(sys, /^\s*CONSTRAINT\s/gm),
+    operations: count(sys, /^\s*OPERATION\s/gm),
+    commands: count(sys, /^\s*COMMAND\s/gm),
+  };
+}
+
 function runOverrideTie() {
   const { host, ws } = openCase('override-tie');
   const rows = queryRows(host, ws, 'SELECT hero, atk FROM EffectiveAtk ORDER BY hero ASC, atk ASC');
@@ -92,7 +120,7 @@ function runOverrideTie() {
     const h = row[0];
     (byHero[h] = byHero[h] || []).push(row[1]);
   }
-  return { rows, byHero, ambiguousHeroes: ['1'] };
+  return { rows, byHero, ambiguousHeroes: deriveAmbiguous(byHero) };
 }
 
 function runMutex() {
@@ -139,13 +167,20 @@ function runRemoval() {
   };
 }
 
+const OVERRIDE_TIE_EXPECTED_ROWS = [[1, 300], [1, 500], [2, 900], [3, 100]];
+
+function groupByHero(rows) {
+  const byHero = {};
+  for (const [h, v] of rows) (byHero[h] = byHero[h] || []).push(v);
+  return byHero;
+}
+
 const CUSTOM = {
   overrideTie: {
-    expected: {
-      rows: [[1, 300], [1, 500], [2, 900], [3, 100]],
-      byHero: { 1: [300, 500], 2: [900], 3: [100] },
-      ambiguousHeroes: ['1'],
-    },
+    expected: (() => {
+      const byHero = groupByHero(OVERRIDE_TIE_EXPECTED_ROWS);
+      return { rows: OVERRIDE_TIE_EXPECTED_ROWS, byHero, ambiguousHeroes: deriveAmbiguous(byHero) };
+    })(),
     run: runOverrideTie,
   },
   mutex: {
@@ -194,7 +229,9 @@ function runCase(c, index) {
     expected = c.expected;
   }
   assert.deepStrictEqual(actual, expected);
+  const m = caseMetrics(c.name);
   console.log(`==== [${index + 1}/${CASES.length}] ${c.title} (${c.name}) · ${c.category} · ${c.verdict} ====`);
+  console.log(`METRICS name=${c.name} systemLines=${m.systemLines} contentLines=${m.contentLines} tables=${m.tables} saveTables=${m.saveTables} rules=${m.rules} views=${m.views} constraints=${m.constraints} operations=${m.operations} commands=${m.commands}`);
   console.log(JSON.stringify(actual, null, 2));
   console.log('PASS: actual matches expected\n');
 }

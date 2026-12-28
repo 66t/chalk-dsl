@@ -24,6 +24,7 @@ const SUITES = [
   { name: 'R1 核心套件', script: 'tests/run.js' },
   { name: 'R5-2 跨类型示例', script: 'tests/examples/run.js' },
   { name: 'R5-4 黄金集', script: 'tests/golden/run.js' },
+  { name: '0.2 WP1 规则组合基准（10 类 12 例）', script: 'docs/research/composition-bench/run.js' },
   { name: 'R2–R5 一致性总入口（含 spec-v0.1 22 / 错误码 212）', script: 'tests/conformance/run.js' },
   { name: 'R3 语言层（模板/模块/诊断/上限）', script: 'tests/r3/run.js' },
   { name: 'R4 内核（存档/迁移/重放/并发/证明/影响）', script: 'tests/r4/run.js' },

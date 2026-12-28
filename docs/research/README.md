@@ -6,6 +6,7 @@
 > 证据：`node scripts/verify/verify-r0.mjs` → `7 passed, 0 failed`；`node tests/run.js` → `61 passed, 0 failed`；`node src/cli.js validate examples/pokemon/system.chalk examples/pokemon/kanto.chalkc` → `0 错误 · 9 规则 / 5 动作 / 2 阶段 / 5 命令`。
 > 保留限制：R0-8 未检索 backlog、D11 历史原型/44 项不可复跑、MCP fixtures 非官方 schema、模板/宏卫生未充分覆盖；均已在 `R0.md` §4 披露，不冒称已解决。
 > **R1 进展（2026-12-27）**：R1-M0 旧 61 项测试迁移映射已完成（`../archive/phase-reports/R1-LEGACY-TEST-MAPPING.md`）；R1 语义内核纵切与最小 Host API 已实现并自验通过（`../archive/phase-reports/R1.md`；`node tests/run.js` → 43/0/0，`node scripts/verify/verify-r1.mjs` → 52/0），R2 尚未启动；本项目台账保留 R0 历史结论与限制。
+> **0.2 补记（2026-12-29，M0）**：新增 [16-RULE-DATA-MODEL.md](16-RULE-DATA-MODEL.md)（Rule 数据结构 L1 v1 定稿）、[17-RULE-STATIC-DISAMBIGUATION.md](17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧清单与错误码提案）、[composition-bench/](composition-bench/README.md)（WP1 12 例基准，已并入 run-all）；`docs/research` 下 .md 现为 **16 个**（本台账 R0 段落中的「14」为当时快照，不改写）。
 
 ---
 

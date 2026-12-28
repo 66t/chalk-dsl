@@ -1,0 +1,44 @@
+name: chalk-ci
+
+# 最小 CI（0.2 M0 · F-4）：
+# - 全量回归（run-all --with-verify，含 0.1 冻结套件 + 0.2 WP1 组合基准 + verify-r1..r5）
+# - 文档本地链接 0 断链
+# - 静态扫描（无游戏术语/引擎边界）
+# - R0 自验
+# 零第三方依赖：只用 Node 内置模块，无需 npm install。
+# 基线口径（2026-12-29）：run-all 15 套件；--with-verify 20 项。
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Full regression (run-all --with-verify, 20 items)
+        run: node scripts/run-all.js --with-verify
+
+      - name: Doc links (0 broken)
+        run: node scripts/check-doc-links.js
+
+      - name: Static scan (no game terms)
+        run: node scripts/scan-no-game-terms.js
+
+      - name: R0 self-check
+        run: node scripts/verify/verify-r0.mjs

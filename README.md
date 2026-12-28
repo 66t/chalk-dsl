@@ -28,18 +28,19 @@
 环境：Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0；零第三方依赖、无根 `package.json`/`node_modules`、CommonJS；测试为自建 runner）。
 
 ```bash
-# 一条命令全量回归：14 套件/门禁（末行 FULL-REGRESSION PASS suites=14 passed=14 failed=0）
+# 一条命令全量回归：15 套件/门禁（末行 FULL-REGRESSION PASS suites=15 passed=15 failed=0；含 0.2 WP1 规则组合基准）
 node scripts/run-all.js
-# 追加阶段自验 verify-r1..r5（19 项）→ FULL-REGRESSION PASS suites=19 passed=19 failed=0
+# 追加阶段自验 verify-r1..r5（20 项）→ FULL-REGRESSION PASS suites=20 passed=20 failed=0
 node scripts/run-all.js --with-verify
 
 # 分项入口
-node tests/run.js                       # R1 核心：56/56
+node tests/run.js                       # R1 核心：58/58
 node tests/golden/run.js                # 黄金集：10 用例/106 步，双跑字节一致
 node tests/conformance/run.js           # 一致性总入口：514/514
 node tests/conformance/spec-v0.1.js     # 0.1 规范校验：22/22（冻结标记/条款/互查表/逐字示例）
 node tests/r3/run.js                    # R3 语言层：49/49
-node tests/r4/run.js                    # R4 内核：215/215
+node tests/r4/run.js                    # R4 内核：225/225
+node docs/research/composition-bench/run.js # 0.2 WP1 组合基准：12/12（已并入 run-all）
 node tests/mcp/run.js                   # MCP：33/33（只读 23 + 受控写 10）
 node tests/workbench/e2e.js             # Workbench E2E：37/37
 node tests/consistency/run.js           # 三端一致性：18/18
@@ -119,11 +120,11 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 | 阶段 | 内容                                                                                                                                                                            | 结果                                               |
 | -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | R0 | 问题界定、领域/规则模型、参考研究、ADR-0001…0015、语言草案                                                                                                                                          | 自验 7/7                                           |
-| R1 | 最小纵切：表/规则/约束/操作事务/查询/存档/重放/Host API/CLI                                                                                                                                       | 56/56，verify-r1 52/52                            |
+| R1 | 最小纵切：表/规则/约束/操作事务/查询/存档/重放/Host API/CLI                                                                                                                                       | 58/58，verify-r1 52/52                            |
 | R2 | 查询层：GROUP BY/HAVING/UNION/子查询/聚合/视图/递归视图；查询组件原型                                                                                                                               | verify-r2 27/27                                  |
 | R3 | 模板/卫生宏/模块、Host API v1 冻结（15 方法）、MCP 只读、Workbench 只读外壳                                                                                                                         | 49/49，verify-r3 49/49                            |
-| R4 | 存档硬化/迁移链/重放硬化/revision 并发/Host 追加至 21 方法/证明与影响/性能/扫描/MCP 受控写/Workbench 写模式/三端一致性。**R4 完成**并内部关闭（`R4-REVIEW.md` → `R4-REWORK.md` → `R4-CLOSURE-REVIEW.md`，verify-r4.mjs 73/73） | 215/215、33/33、37/37、18/18                        |
-| R5 | 三案例完整版、跨类型示例、规范 0.1 冻结、黄金集、`run-all.js`、Workbench 打包/手册/手测、MCP 联调、验收 A1–A18、版本说明。**R5 完成**并内部关闭（verify-r5.mjs 64/64）                                                          | A1–A17 通过、A18 部分通过；`run-all --with-verify` 19/19 |
+| R4 | 存档硬化/迁移链/重放硬化/revision 并发/Host 追加至 21 方法/证明与影响/性能/扫描/MCP 受控写/Workbench 写模式/三端一致性。**R4 完成**并内部关闭（`R4-REVIEW.md` → `R4-REWORK.md` → `R4-CLOSURE-REVIEW.md`，verify-r4.mjs 73/73） | 225/225、33/33、37/37、18/18                        |
+| R5 | 三案例完整版、跨类型示例、规范 0.1 冻结、黄金集、`run-all.js`、Workbench 打包/手册/手测、MCP 联调、验收 A1–A18、版本说明。**R5 完成**并内部关闭（verify-r5.mjs 64/64）                                                          | A1–A17 通过、A18 部分通过；`run-all --with-verify` 20/20（2026-12-29 并入 WP1 后） |
 
 阶段报告已归档：[docs/archive/phase-reports/R5.md](docs/archive/phase-reports/R5.md)（含 R0–R5 全部报告、审查与返工记录）。旧表述「候选发布 / 发布签字」为 2026-12-27 当时口径，现行口径以 [docs/VERSIONING.md](docs/VERSIONING.md) 为准。
 

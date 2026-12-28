@@ -1,11 +1,9 @@
-# CHALK Rule 数据结构（L1 概念规格 · 0.2 草案）
+# CHALK Rule 数据结构（L1 概念规格 · v1）
 
-> **状态：DRAFT / 0.2 主线草案（WP7 · BL-51）**。本文件只做**概念与规范层（L1）**的字段定义，**不改运行时、不碰 0.1 冻结面**；L2 结构投影（内存可检查的 Rule/Page/Rulebase 视图）与 L3 语言语法（显式修饰声明、组合算子关键字）须在 ADR 确认后另行立项，不在本稿内定稿。
->
-> **口径提示（2026-12-29）**：本稿 §8 中 D2/D6/D7/D8 写的「已定」为上一轮草案表述，尚未获项目负责人批准（见 ROUND_0002 B1 与 [CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §5 决策门 D-01/D-02）；其中 kind 目录存在「四构件 / CHARTER §6 七类 / 本稿五类」口径分歧，收敛提案（六类 `FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`）见 0.2-PLAN §2.1–§2.2，落地由 P-1 负责写回本文件 v1。
->
-> **来源**：[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)（规则制品 vs 执行 IR）、[ADR-0022](../adr/0022-page-rulebase-structure.md)（Page / Rulebase 三层结构）、[CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §2、[CHARTER](../CHARTER.md) 五公理。
-> **证据**：[composition-bench](composition-bench/README.md) 三反例（覆盖并列 / 叠加层数 / 移除重算）在 0.1 现有语义下的实跑标注。本稿字段的"稀缺三簇"（`override.tie_break` / `stacking` / `Lifecycle+Result`）即由这三例反向证成。
+> **状态：v1 定稿（2026-12-29）**。依据项目负责人 2026-12-29 批准：决策门 D-01…D-09 按 [CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §5 建议默认执行（D-02 为「先修订后接受」）。本文件是 **kind / policy / Rule 五元组 / 关系边 / 三层 / 组合代数**的唯一权威表。
+> **边界**：只做**概念与规范层（L1）**；不改运行时、不改 0.1 冻结面、不新增 `.chalk` 语法。L2 结构投影原型（M1 · P-3）与 L3 语言语法（M2 · P-6 决策门之后）另行立项；落盘执行 IR 仍被 [ADR-0001](../adr/0001-C1-interpreter-not-compiler.md) 禁止（[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md) 已 Accepted）。
+> **来源**：[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)（Accepted）、[ADR-0022](../adr/0022-page-rulebase-structure.md)（Accepted）、[CHARTER](../CHARTER.md) 五公理、[CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §2、[静态消歧与错误码提案](17-RULE-STATIC-DISAMBIGUATION.md)。
+> **证据**：[composition-bench](composition-bench/README.md) 10 类 12 例在 0.1 现有语义下的实跑（10 pattern / 1 unsupported / 1 partial），逐例打标见 §9。
 
 ---
 
@@ -13,165 +11,235 @@
 
 CHALK 0.1 的四构件（`RULE` / `VIEW` / `CONSTRAINT` / `OPERATION`）已实现「基础规则由统一语言描述、由同一运行时解释执行」，但**规则本身还不是有类型的语义对象**：没有种类维度、没有规则间关系、没有组合策略、没有 Definition/Instance/Result 分离。这是规则组合难以成为一等语义的根因。
 
-0.2 要把 `Rule` 建为可组合、可裁决、可溯源的一等数据结构。核心判据仍是 CHARTER：**声明层与书写顺序无关，任何歧义必须在装载期/静态期消灭（唯一归约或直接报错），绝不把"碰巧按书写顺序覆盖"当成默认语义。**
+0.2 把 `Rule` 建为可组合、可裁决、可溯源的一等数据结构：
 
-本稿的字段是"能承载三反例所需信息的最小集"，不是完整产品模型；每个字段标注「稳健 / 待定」，待定项见 §8 决策点。
+- **一条 DSL 规则声明 → 一份确定的规则数据结构**（类比 `CREATE TABLE` 建出一张表）；
+- **解释器在 Rule 数据结构上求值**：`Definition → Instance → Result`；
+- **歧义在装载期/静态期消灭**：要么唯一归约，要么直接报语义错误（[17 号](17-RULE-STATIC-DISAMBIGUATION.md)）；**绝不把书写顺序当默认语义**。
+
+本稿字段是「三反例 + 12 例基准」所需的最小集；每个字段都有案例支撑。
 
 ---
 
-## 1. Rule 五元组（L1 规格）
+## 1. 单一权威 kind 目录（D-01）
+
+`Meaning.kind` 只有以下 **6 类**（全仓唯一权威表；旧口径映射见 §1.1）：
+
+| kind | layer | 人的语义 | 0.1 载体 | 允许的 `policy` | 参与声明层组合 |
+|---|---|---|---|---|---|
+| `FACT` | declarative | 基础事实（EDB：表行 / 内容） | `TABLE` 行 / `.chalkc` | `none` / `union` | 否（仅集合成员关系，不做代数合成） |
+| `DERIVE` | declarative | 派生事实（Horn/Datalog 谓词） | `RULE` / `VIEW` | `union` | 是（同名/同 Subject 并集，顺序无关） |
+| `MODIFY` | declarative | 数值/状态修饰：加值、乘倍率、夹紧/封顶、覆盖 | **0.1 无原生**（表+视图+规则手工模拟） | `add` / `mul` / `max` / `min` / `override` | 是（§5 组合代数） |
+| `GATE` | declarative | 准入/禁入判定：可用、不可用、互斥、禁止 | `RULE`（如 `CanUseSkill`）/ `CONSTRAINT` | `union` / `forbid` / `mutex` | 是（判定集合；禁入/互斥优先于准入） |
+| `INVARIANT` | declarative | 不变量约束：必须成立的底线 | `CONSTRAINT` | `union`（求值时逐条校验） | 否（校验，不产生值） |
+| `EFFECT` | operational | 状态转移/副作用 | `OPERATION` 的 `EFFECTS` | 不适用 | 否（由操作层显式顺序承载） |
+
+**layer 派生规则**（强约束，不可单独覆盖）：`EFFECT → operational`；其余五类 → `declarative`。声明层解集与书写顺序无关；操作层顺序由 `OPERATION` 显式序列承担，**不得回流为声明层的隐式覆盖顺序**（勘误 E-14）。
+
+### 1.1 与旧口径的映射
+
+| 旧口径 | 映射到唯一 kind 目录 |
+|---|---|
+| **四构件**（`RULE` / `VIEW` / `CONSTRAINT` / `OPERATION`） | `RULE` → `DERIVE`（派生）/ `GATE`（准入判定）/ `MODIFY`（修饰计算，0.1 需手工模拟）；`VIEW` → `DERIVE`；`CONSTRAINT` → `INVARIANT`（不变量）/ `GATE`（准入禁入判定）；`OPERATION` → `EFFECT` 的载体（`COMMAND` 是调用接口，不是规则） |
+| **CHARTER §6 七类**（属性定义 / 派生 / 修饰 / 状态约束 / 操作许可 / 状态转移 / 事件响应） | 属性定义 → `FACT` + `DERIVE`；派生 → `DERIVE`；修饰 → `MODIFY`；状态约束 → `INVARIANT`；操作许可 → `GATE`；状态转移 → `EFFECT`；事件响应 → **未建模**（0.1 无事件/PHASE，0.2 不引入） |
+| **原 16 号五类**（`FACT / DERIVE / MODIFY / GUARD / EFFECT`） | `FACT / DERIVE / MODIFY / EFFECT` 保留；`GUARD` 拆为 `GATE`（准入/禁入）与 `INVARIANT`（不变量）——与负责人原话的四类规则种类（派生事实 / 修饰 / 准入 / 不变量）一致 |
+
+### 1.2 `policy` 权威枚举（闭合）
+
+`Composition.policy` 只有 **9 个取值**：
+
+`none` | `union` | `add` | `mul` | `max` | `min` | `override` | `forbid` | `mutex`
+
+- **`Conditional` / `Stacking` / `Lifecycle` 不是 `policy`**：分别由 `Applicability.when`、`Composition.stacking`、`Composition.lifecycle` 字段承载（CHARTER §6 旧 CombinePolicy 行以此表为准，见 [CHARTER](../CHARTER.md) §6）。
+- 每种 `kind` 只允许上表声明的 policy 子集（§1）；越界组合在装载期报 `E_POLICY_CONFLICT`（提案，见 17 号）。
+- `FACT` 的 `policy` 只为 `none`/`union`（EDB 标记，D-07）。
+- 禁止把 `add`/`mul` 等写成通用函数调用；它们的语义由 §5 的组合代数固定。
+
+---
+
+## 2. Rule 五元组（字段表 · 定稿）
 
 `Rule` = `Identity` + `Subject` + `Applicability` + `Meaning` + `Composition`（五元组），外加 `Provenance`（溯源，独立但非五元组之一）。
 
 | 元组 | 字段 | 取值 / 类型 | 说明 | 状态 |
 |---|---|---|---|---|
-| **Identity** | `id` | `RuleId` | 稳定标识（如 `combat.crit_damage`） | 稳健 |
-| | `version` | Int | 规则版本（`systemVersion` 变更须升级，见 ADR-0018 §14.1） | 稳健 |
-| | `page` | `PageId` | 所属规则页（见 §3） | 稳健 |
-| **Subject** | `target.kind` | `Table \| Row \| Attribute \| Relation \| Action \| State` | 作用对象槽位（表/行/主键/属性/关系/动作/状态），**不硬编码"英雄/技能"等领域词** | 稳健 |
-| | `target.key` | String | 具体槽位键（如 `Hero.atk`、`CanUseSkill`） | 稳健 |
-| **Applicability** | `when` | `PredicateExpr` | 适用条件（声明式、顺序无关；可含量化/存在性），承载 0.1 的 Horn 子句体 | 稳健 |
-| | `window` | `ScopeSpec` | 生效窗口/生命周期（默认 `ALWAYS`），与 `compose.ttl` 呼应 | 待定 |
-| **Meaning** | `kind` | `FACT \| DERIVE \| MODIFY \| GUARD \| EFFECT` | 语义种类，见 §1.1 | 稳健 |
-| | `layer` | `declarative \| operational` | 所属层：声明层（fact/derive/modify/guard）参与解集；操作层（effect）不参与解集合并 | 稳健 |
-| | `spec` | `MeaningSpec` | 含义本体：常量 / 公式 / 关系头 / 校验表达式 | 稳健 |
-| **Composition** | `policy` | `union \| add \| mul \| max \| min \| override \| forbid \| mutex` | 多来源命中同一 Subject 的合成代数，见 §5 | 稳健 |
-| | `tier` | Int（静态偏序） | 组合层级（**非手写执行顺序**）；跨 tier 由偏序决定、同 tier 走 `policy`+`tie_break`，须**静态可判定无环**，见 §5.5 | 待定 |
-| | `tie_break` | `error \| explicit_rank \| deterministic_id` | `policy=override` 并列消解策略，见 §5.1 | 待定 |
-| | `stacking` | `none \| cap(n) \| stack` | 叠加：`cap(n)`=最多 n 层、`stack`=无上限逐层叠，见 §5.2 | 待定 |
-| | `ttl` | `ScopeSpec?` | 生命周期/作用域（回合/状态若涉及，显式声明而非暗藏） | 待定 |
-| | `orderIndependence` | `true`（强制） | **仅声明层**：解集与书写顺序无关，恒为真；操作层 effect 的顺序由 `OPERATION` 显式序列承担 | 稳健 |
-| **Provenance** | `source` | `{file, span:[start,end]}` | 回指源码/模块/模板展开链，用于溯源 | 稳健 |
-| | `expandChain` | `[TemplateId]` | 模板/宏展开链（若经展开而来） | 待定 |
-
-### 1.1 Meaning.kind × layer 与 0.1 构件的对应
-
-| kind | layer | 语义 | 0.1 载体 | 备注 |
-|---|---|---|---|---|
-| `FACT` | declarative | 基础事实（EDB） | `TABLE` 行 / `content` | **不参与组合**：`policy` 仅 `union/none`，不作代数合成；与"数据"区分但可被统一寻址 |
-| `DERIVE` | declarative | 派生事实（IDB，Horn/Datalog 谓词） | `RULE` / `VIEW` | 求值得事实元组 |
-| `MODIFY` | declarative | 数值/状态修饰（加值、乘倍率、夹紧/封顶、覆盖） | 0.1 无（用户以表+视图手工建模） | 0.2 关键缺口 |
-| `GUARD` | declarative | 准入/禁入 + 不变量约束（合并原 GATE + INVARIANT） | `RULE`（如 `CanAttack`）/ `CONSTRAINT` | 约束性判定，不产生新值 |
-| `EFFECT` | operational | 操作效果（状态转移 / 副作用） | `OPERATION` 的 `EFFECTS` | **操作层**：不参与声明层 `policy` 解集合并；由 `OPERATION` 显式序列承载顺序 |
-
-> `layer` 随 `kind` 派生并强约束：`EFFECT` → `operational`，其余 → `declarative`。声明层解集与书写顺序无关（CHARTER §3 / 勘误 E-14）；`OPERATION` 是 `EFFECT` 规则的操作载体，其顺序由操作层显式表达，**不得回流为声明层的隐式覆盖顺序**。
+| **Identity** | `id` | `RuleId`（稳定字符串，如 `combat.crit_damage` / `R12`） | 唯一标识；同 page 内不得重复（`E_RULE_ID_DUPLICATE`） | 定稿 |
+| | `version` | Int | 规则版本；语义变更须与 `systemVersion` 协同（ADR-0023 / D-05） | 定稿 |
+| | `page` | `PageId` | 所属规则页（§4） | 定稿 |
+| **Subject** | `target.kind` | `Table \| Row \| Attribute \| Relation \| Action \| State` | 作用对象槽位；**不硬编码领域词** | 定稿 |
+| | `target.key` | String | 具体槽位键（如 `Hero.atk`、`CanUseSkill`） | 定稿 |
+| **Applicability** | `when` | `PredicateExpr`（缺省 `true`） | 声明式适用条件；可含量化/存在性；求值点固定（装载或求值时一次），不猜上下文 | 定稿 |
+| | `window` | `ScopeSpec`（缺省 `ALWAYS`） | 生效窗口；**0.2 仅作元数据**，不引入事件/时间调度（LIM-06） | 定稿 |
+| **Meaning** | `kind` | 6 类（§1） | 语义种类 | 定稿 |
+| | `layer` | `declarative \| operational` | 由 `kind` 派生（§1） | 定稿 |
+| | `spec` | `MeaningSpec` | 含义本体：常量 / 公式 / 关系头 / 校验表达式 | 定稿 |
+| **Composition** | `policy` | 9 值（§1.2）；缺省见 [17 号](17-RULE-STATIC-DISAMBIGUATION.md) SD-01（`MODIFY` 必须显式） | 多来源命中同一 Subject 的合成代数（§5） | 定稿 |
+| | `tier` | Int（缺省 `0`） | 组合层级（**非执行顺序**）：跨 tier 按升序偏序合成；同 tier 由 `policy`+`tie_break` 决定；须静态无环（§5.5） | 定稿 |
+| | `tie_break` | `error \| explicit_rank \| deterministic_id`（缺省 `error`） | `policy=override` 并列消解策略（§5.2） | 定稿 |
+| | `rank` | Int?（`tie_break=explicit_rank` 时必填） | 同 Subject 同 tier 内唯一；重复/缺失按 `E_OVERRIDE_TIE` | 定稿 |
+| | `stacking` | `none \| stack \| cap(n)`（缺省 `none`） | 叠加：`cap(n)` 最多 n 层；`stack` 无上限 | 定稿 |
+| | `refresh` | `ADD_STACK \| REFRESH \| IGNORE`（缺省 `REFRESH`） | `cap(n)` 达上限时重复施加的行为 | 定稿 |
+| | `lifecycle` | `PERSISTENT \| ATTACH \| DETACH \| EXPIRE`（缺省 `PERSISTENT`） | 附着/移除/过期（§5.4） | 定稿 |
+| | `ttl` | `ScopeSpec?`（缺省 null） | 生命周期作用域（与 `window` 呼应；0.2 仅作元数据/原型字段） | 定稿 |
+| | `orderIndependence` | `true`（强制） | **仅声明层**；解集与书写顺序无关，恒为真 | 定稿 |
+| **Provenance** | `source` | `{file, span:[start,end]}` | 回指源码/模块/模板展开链 | 定稿 |
+| | `expandChain` | `[TemplateId]` | 模板/宏展开链（若经展开而来） | 定稿 |
 
 ---
 
-## 2. 规则归因与关系边（RelationEdge）
+## 3. 规则归因与关系边（RelationEdge · 8 种）
 
-没有边的规则集合只能靠人脑记冲突。每条 `RelationEdge` = `{from, to, edge}`：
+每条 `RelationEdge` = `{from, to, edge}`：
 
-| edge | 含义 |
-|---|---|
-| `depends_on` | 派生依赖（有效攻击力依赖基础攻击力） |
-| `derives` | 派生产出（反向） |
-| `modifies` | 修饰（装备/状态修饰属性） |
-| `overrides` | 覆盖（高优先取代低优先） |
-| `excludes` | 互斥（两状态不可共存） |
-| `constrains` | 受哪条不变量约束 |
-| `combines_with` | 同源聚合（加法/乘法/取最值） |
-
-`RelationEdge` 是静态冲突检查（装载期）与失效传播（`detach` 触发重算）的依据，被 §4 的 `Result` 层与 §5 的并列/层级语义引用。
-
----
-
-## 3. 规则页与规则库（Page / Rulebase）
-
-- **Page（规则页）**：按机制或系统聚合的一组 `Rule`（如「战斗伤害页」「状态词条页」）。支持局部启用/禁用、版本冻结、影响分析。
-- **Rulebase（规则库）**：跨页装配的权威规则制品，可落盘、可 diff、可做静态冲突检查；**严格区分于内存中的求值计划/执行态**（守 ADR-0001：禁执行 IR/字节码）。
-
-两层都是「规则制品」（可组合、可检查），不是执行产物。
-
----
-
-## 4. 三层求值分离（Definition / Instance / Result）
-
-| 层 | 含义 | 关键字段 |
+| edge | 含义 | 与相邻边的边界 |
 |---|---|---|
-| **Definition** | 规则声明与组合策略 | 即 §1 的 `Rule` 集合 |
-| **Instance** | 当前存档/上下文下激活的规则实例 | `{ruleId, subject, sourceRef, stacks, params, lifecycleState}` |
-| **Result** | 有效值/有效结论 + 来源解释树 | `{value, contributions[], winners[], blocked[], provenance}` |
+| `depends_on` | 派生依赖（有效攻击力依赖基础攻击力） | 引用式依赖；被依赖者失效触发重算 |
+| `derives` | 派生产出（`depends_on` 的反向边） | — |
+| `modifies` | 修饰（装备/状态修饰属性） | 指向被修饰的 Subject |
+| `overrides` | 覆盖（高 tier 取代低 tier 的取值） | 必须与 `tier` 配合；同 tier 走 `tie_break` |
+| `excludes` | **互斥**：两个状态/规则不可共存 | 冲突由约束/校验拒绝（`E_INVARIANT` 层级或装载期静态报错） |
+| `blocks` | **禁止/拦截**：单向禁止某效果或准入 | 禁止优先于准入；被挡者进 `Result.blocked`（原因 `forbid`） |
+| `constrains` | 受哪条不变量约束 | 指向 `INVARIANT` 规则 |
+| `combines_with` | 同 Subject 聚合（加法/乘法/取最值/覆盖） | 同 Subject 同 tier 的聚合关系 |
 
-- `Instance.stacks/params/lifecycleState` 是「叠加层数（`stacking`）」「附着-移除」的落点；是否持久化到 `SAVE TABLE`（影响存档/replay）见决策点 D4。
-- `Result.contributions[]` 逐条给出「哪条规则的哪种修饰贡献了多少」，`winners[]` 给覆盖胜出者，`blocked[]` 给被互斥/禁止挡下者及原因。这是「138 不是凭空得来」的可解释性基座。
-- `EFFECT`（operational）不产生 `Instance`，其副作用由操作层事务直接执行，不进入声明层解集。
-
-三层不得坍缩为单一字段。
+`RelationEdge` 是静态冲突检查（装载期）与失效传播（`DETACH` 触发重算）的依据，被 §5 的组合代数与 §6 的 `Result` 引用。
 
 ---
 
-## 5. 组合算子与确定性
+## 4. 规则页与规则库（Page / Rulebase）
 
-`policy` 承载代数合成（`add / mul / max / min / override / forbid / mutex / union`）；层数由 `stacking`、生命周期由 `ttl`、优先级由 `tier` 分别承载。与 WP1 的 10 类组合基准对应：加 / 乘 / 最值 / 覆盖（含并列）/ 互斥 / 禁止 / 条件生效 / 层数 / 移除重算 / 优先级。本稿以三反例证成其中最稀缺的三处：
+- **`Rule`（规则记录）**：最小语义单元（§2）。
+- **`Page`（规则页）**：按机制或系统聚合的一组 `Rule`（如「战斗伤害页」「状态词条页」）；支持局部启用/禁用、版本冻结、影响分析。
+- **`Rulebase`（规则库）**：跨页装配的权威规则制品，可落盘、可 diff、可做静态冲突检查；**严格区分于内存中的求值计划/执行态**（守 ADR-0001/0021：禁落盘执行 IR）。
 
-### 5.1 覆盖并列（Override Tie）
+三层都是「规则制品」；L2 只做内存结构投影（ADR-0022），L3 语法后置。
 
-`policy=override` 时，若多条规则对同一 Subject 给出**同优先级**的不同值：
+---
 
-- `tie_break=error`（**建议默认**）：装载期若可静态判定并列 → 直接报 `E_OVERRIDE_TIE`；运行期并列 → 求值报错并在 `Result.blocked` 列出并列 `ruleId`。符合「绝不按书写顺序覆盖」。
-- `tie_break=explicit_rank`：以显式 `rank` 字段消解，`rank` 必须唯一，否则仍报错。
-- `tie_break=deterministic_id`：按 `id`/`source` 等稳定键的字典序确定性取一，仍非书写顺序。
+## 5. 组合代数与确定性
 
-### 5.2 叠加层数（Stacking）
+### 5.1 同 Subject 组合算法（tier 升序管线）
 
-`stacking=stack`：`Instance.stacks` 逐层计数，「每层贡献 = 每层值 × 层数」，无上限。
-`stacking=cap(n)`：最多 n 层，达上限后的重复施加按 `refresh` 处理（`ADD_STACK` 继续叠 / `REFRESH` 刷新时长并封顶 / `IGNORE` 忽略）。
-`stacking=none`：不叠层，重复施加视为刷新。
-0.1 无法表达层数与上限（详见 composition-bench）。
+对同一 `Subject` 的全部声明层规则：
 
-### 5.3 移除重算（Removal Recalc）
+1. 按 `tier` 升序分组；**同 Subject 同 tier 的规则必须使用同一 `policy`**，否则装载期报 `E_POLICY_CONFLICT`（不猜先后）。
+2. 每组内按 `policy` 归约：
+   - `union` / `none`：并集/集合成员（`DERIVE`/`GATE`/`INVARIANT`）；
+   - `add`：Σ 贡献值；
+   - `mul`：Π 因子（因子与单位显式，不再靠 `/10000` 约定；比例字段 `ratio/scale` 属 L3 语法，L1 规定其为显式字段而非隐含约定）；
+   - `max` / `min`：取最值（并列值相同则不冲突，`winners` 按稳定 id 列出全部并列者）；
+   - `override`：取高优先者的值；同 tier 并列按 `tie_break`（§5.2）；
+   - `forbid`：禁止优先——若任一 forbid 命中，则该 Subject 的结果为「禁止」并记入 `Result.blocked`；
+   - `mutex`：互斥对不可共存；冲突由不变量/校验拒绝（`E_INVARIANT` 层级）或装载期静态报错。
+3. 跨 tier 合成：低 tier 先，高 tier 后；每 tier 的归约结果作为输入作用于累加器 `acc`：
+   - `add`：`acc := acc + Σ`；`mul`：`acc := acc × Π`；`max`：`acc := max(acc, ...)`；`min`：`acc := min(acc, ...)`；`override`：`acc := 胜出值`；
+   - `forbid`：命中则整个 Subject 结果被禁止（`blocked` 说明原因）；
+   - `union`：集合并入。
+4. **空集语义不做隐藏兜底**：`add` 无来源 = 无贡献（`acc` 保持基础值，`contributions=[]`）；`mul` 无因子 = 不施加；`max/min` 无候选 = 无结果；是否给默认值由规则显式声明，不由解释器猜。
+5. `Definition` 的每条规则贡献都进入 `Result.contributions`（§6）；任何一步都不依赖书写顺序、文件名顺序、声明先后或对象遍历顺序。
 
-`ttl` / `Lifecycle{attach, detach, expire}` 驱动 `Instance` 增删；`detach` 触发沿 `RelationEdge(depends_on/modifies)` 的失效传播，重算相关 `Result` 并更新 `provenance`。
+### 5.2 覆盖并列（`tie_break`，D-03 默认 `error`）
 
-### 5.4 语义确定性清单（七项）
+`policy=override` 且同 Subject、同 tier 出现**不同值的多条规则**时：
+
+- `tie_break=error`（**默认**）：装载期可静态判定并列 → 报 `E_OVERRIDE_TIE`；仅运行期可判（值依赖）→ 求值报错，`Result.blocked` 列出并列 `ruleId`。绝不按书写顺序覆盖。
+- `tie_break=explicit_rank`：按显式 `rank` 取唯一；`rank` 重复或缺失 → `E_OVERRIDE_TIE`。
+- `tie_break=deterministic_id`：按稳定 `id` 字典序确定性取一（非书写顺序）。
+
+### 5.3 叠加层数（`stacking`）
+
+- `stack`：`Instance.stacks` 逐层计数，每层贡献显式（值 × 层数或每层独立贡献）；无上限。
+- `cap(n)`：最多 n 层；达上限后的重复施加按 `refresh`：`ADD_STACK` 继续叠 / `REFRESH` 刷新时长并封顶 / `IGNORE` 忽略（缺省 `REFRESH`）。
+- `none`：不叠层，重复施加视为刷新（不增加层数）。
+
+0.1 无法原生表达层数上限与刷新（详见 [composition-bench](composition-bench/README.md) 的 `stacking` 与 `override-tie` 标注）。
+
+### 5.4 移除重算（`lifecycle`）
+
+`lifecycle`（`ATTACH`/`DETACH`/`EXPIRE`）+ `ttl` 驱动 `Instance` 增删；`DETACH` 触发沿 `RelationEdge(depends_on / modifies / derives)` 的失效传播，重算相关 `Result` 并更新 `provenance`。被移除的贡献不得残留（`Result.contributions` 为空）。
+
+### 5.5 层级 `tier`（静态偏序）
+
+`tier` 表达「谁在组合上高于谁」，**不是执行顺序**。跨 tier：低 tier 先合成、高 tier 覆盖/再合成；同 tier：走 `policy` 代数，并列由 `tie_break` 决。`tier` 必须构成**静态可判定的无环偏序**（装载期拓扑检查）；出现环或不可判定（如显式 `higher_than` 相对偏序成环）→ 报 `E_TIER_CYCLE`。数字 tier 天然无环；相对偏序的成环检测规则与错误码见 [17 号](17-RULE-STATIC-DISAMBIGUATION.md)。
+
+### 5.6 语义确定性检查（七项，与 17 号对应）
 
 语法结构唯一；标识符引用唯一；类型推导唯一；规则种类明确；组合方式明确；求值顺序明确；不按上下文猜设计意图。
 
-### 5.5 组合层级 tier（静态偏序）
+---
 
-`tier` 表达「谁在组合上高于谁」，**不是执行顺序**。跨 tier：由偏序决定合成先后（低 tier 先合成、高 tier 覆盖/再合成）；同 tier：走 `policy` 代数，并列由 `tie_break` 决。`tier` 必须构成**静态可判定的无环偏序**（装载期拓扑检查），出现环或不可判定 → 报错 `E_TIER_CYCLE`。这样「层级」可读、可查，且不引入隐式执行顺序。
+## 6. 三层求值分离（Definition / Instance / Result）
+
+| 层 | 含义 | 关键字段 |
+|---|---|---|
+| **Definition** | 规则声明与组合策略 | §2 的 `Rule` 集合 + §3 的 `RelationEdge` + §4 的 `Page/Rulebase` |
+| **Instance** | 当前存档/上下文下激活的规则实例 | `{ruleId, subject, sourceRef, stacks, params, lifecycleState}` |
+| **Result** | 有效值/有效结论 + 来源解释树 | `{value, contributions[], winners[], blocked[], provenance}` |
+
+- **D-04：`Instance` 暂不落 `SAVE TABLE`** —— M1 原型内存态为主；是否落盘留待后续 ADR，且必须与 D-05 / ADR-0023 的版本契约联动。
+- `Result.contributions[]` 逐条给出「哪条规则的哪种修饰贡献了多少」；`winners[]` 给覆盖胜出者；`blocked[]` 给被互斥/禁止/条件未满足挡下者及原因（`forbid` / `mutex` / `tie` / `condition` / `cap`）；`provenance` 给来源分解树（回指 ruleId 与 source span）。`EFFECT`（operational）不产生 `Instance`，其副作用由操作层事务直接执行。
+- **D-05：`Result` 与 `provenance` 在 0.2 只做只读原型（P-5）**，不改变 0.1 Host API 既有方法语义、不加冻结面方法。
+- 三层不得坍缩为单一字段。
 
 ---
 
-## 6. 三反例标注（映射 composition-bench 实测）
+## 7. 决策点 D1–D12（v1 结论）
 
-| 反例 | 0.1 现状（探针怎么绕） | 不可表达/歧义点 | 本稿锁定的字段 |
+| ID | 决策 | v1 结论（2026-12-29 批准，D-02 先修订后接受） | 影响 |
 |---|---|---|---|
-| 覆盖并列 | `MAX(priority)` + `JOIN` 回连取 value | 同 `priority` → 多解歧义；默认按解集无序 | `tie_break` + 装载期 `E_OVERRIDE_TIE` |
-| 叠加层数 | `Modifier` 无 `stacks`，靠重复行 + `SUM` | 无层数×每层值；无上限/刷新 | `Instance.stacks` + `stacking(cap(n)/stack)` + `refresh` |
-| 移除重算 | `OPERATION set` 布尔 + 视图实时重算 | 无 `Instance` 移除概念；无 `provenance`/失效传播 | `Lifecycle` + `Result{contributions,winners,blocked,provenance}` |
+| D1 | `override.tie_break` 默认值 | `error`（D-03 批准） | 并列默认报错，不按书写顺序 |
+| D2 | `Meaning.kind` 枚举 | **六类**（D-01 批准）：`FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT` + `layer` 派生 | 影响基准打标与 L2 投影 |
+| D3 | `Composition` 形态 | L1 内嵌于统一 `Rule` 记录；L3 是否另设 `MODIFIER` 等关键字留 M2/P-6 决策（本稿不写语法） | 不影响 0.1 冻结面 |
+| D4 | `Instance` 落盘 | **否**（D-04 批准）：M1 原型内存态为主，后续另立 ADR 且联动 D-05 | 存档格式/重放/迁移 |
+| D5 | `Result.provenance` 落地 | 仅只读原型（P-5），不改 0.1 Host API 语义 | 可解释性交付节奏 |
+| D6 | `effect` 归属 | 纳入 `Rule` 但 `layer=operational`，不参与声明层 `policy` 解集合并（E-14） | 声明/操作两层分离 |
+| D7 | `fact` 边界 | 算 `kind` 但标 EDB、`policy` 仅 `none/union`、不作代数合成 | 规则 / 数据边界 |
+| D8 | `tier` 语义 | 静态偏序、无环可判定；环/不可判定 → `E_TIER_CYCLE`（D-03 批准） | 优先级可判定，不退化为执行顺序 |
+| D9 | **同 Subject 同 tier 混合 policy** | 报 `E_POLICY_CONFLICT`（装载期）；不同 tier 才允许跨 policy 管线（§5.1） | 闭合「跨 policy 合成」缺口 |
+| D10 | **`refresh` 缺省值** | `REFRESH`（封顶并刷新时长） | 叠加达上限行为确定 |
+| D11 | **空集/无修饰默认值** | 不做隐式兜底；由规则显式声明；`Result` 如实给出空贡献 | 消除「空集约定」 |
+| D12 | **`tie_break=deterministic_id`** | 合法但非默认；排序键为稳定 `id`（非源码位置/书写顺序） | 确定性回退可审计 |
 
-逐例「直接表达 / 模式绕过 / 不可表达」与代价（行数/规则数/视图数/隐含约定）见 `composition-bench/README.md` 结果表。
-
----
-
-## 7. 边界与不做
-
-- **本稿是 L1 概念层**：不改 `src/`、不改 0.1 冻结面、不引入执行 IR/字节码（守 ADR-0001）。
-- **L2/L3 后置**：结构投影、显式修饰/组合关键字语法须另立 Accepted ADR；本文不新增任何 `.chalk` 语法。
-- **排除**：动作/实时调度/动画/物理；内置 PHASE/事件/定时器/游戏概念关键字；Dota 2 机制一比一复刻（Dota 2 Modifier 仅作参照）。
-
----
-
-## 8. 决策点
-
-| ID | 决策 | 结论 / 建议 | 影响 |
-|---|---|---|---|
-| D1 | `override.tie_break` 默认值 | `error`（建议） | 决定"并列"是默认报错还是显式消解 |
-| D2 | `Meaning.kind` 枚举 | **已定（2026-12-28）**：五类 `fact/derive/modify/guard/effect` + `layer` 维 | 影响基准案例打标粒度 |
-| D3 | `Composition` 是 `Rule` 内嵌字段还是独立 `MODIFIER` 声明类型 | 待评写法的自然度 | 影响 DSL 表面与解释器解析 |
-| D4 | `Instance` 是否落 `SAVE TABLE` | 待评存档/replay 确定性 | 影响存档格式与重放 |
-| D5 | `Result.provenance` 0.2 是否落地 | 仅只读原型（WP4） | 影响可解释性交付节奏 |
-| D6 | `effect`（操作效果）归属 | **已定（2026-12-28）**：纳入 `Rule` 但 `layer=operational`，不参与声明层 `policy` 解集合并 | 守住声明/操作两层分离（E-14） |
-| D7 | `fact`（基础事实）边界 | **已定（2026-12-28）**：算 `kind` 但标 EDB、`policy` 仅 `union/none`、不作代数合成 | 规则 / 数据边界 |
-| D8 | `compose.tier` 语义 | **已定（2026-12-28）**：静态偏序、无环可判定（见 §5.5），否则 `E_TIER_CYCLE` | 优先级可判定、不退化为执行顺序 |
+> D9–D12 是 P-1 为闭合 5.1 组合代数新增的定稿结论（均落在 [17 号](17-RULE-STATIC-DISAMBIGUATION.md) 的消歧清单中）；未改动 0.1 冻结面，L2/L3 实现仍待 M1/M2 证据与 ADR。
 
 ---
 
-## 9. 验收判据（本稿成立标志）
+## 8. 12 例 WP1 基准逐例打标（验收：12/12 可按字段唯一标注）
 
-1. §1–§5 规格表自洽，术语与 CHARTER §6 统一表一致、无同义混用；
-2. WP1 全部基准案例能用 §1 五元组要素（含 `kind`/`layer`/`policy`/`stacking`/`tier`）逐例标注；
-3. 三反例在 composition-bench 实跑通过并给出「直接/绕过/不可表达」判定；
-4. L2/L3 明确标注为 ADR 后置，0.1 冻结面零改动。
+> 案例文件：`docs/research/composition-bench/cases/<name>/`（`system.chalk` + `content.chalkc`）；0.1 判定沿用 [composition-bench README](composition-bench/README.md)（10 pattern / 1 unsupported / 1 partial）。下表的 `Subject` / `Meaning.kind` / `Composition` 是**目标语义标注（L1）**，不是「0.1 已原生支持」。
+
+| # | 案例 | Subject | Meaning.kind | layer | Composition（policy / tier / tie_break / stacking / lifecycle） | RelationEdge | Result 关键字段 | 0.1 载体与判定 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `add` | `Attribute Hero.atk` | `MODIFY` | declarative | `add` / 0 / — / none / PERSISTENT | `modifies`、`combines_with` | `value=150`；`contributions=[+20,+30]`；无来源兜底不隐式 | Modifier 表 + Sum 视图 + 3 规则；pattern |
+| 2 | `mul` | `Attribute Hero.atk` | `MODIFY` | declarative | `mul` / 0 / — / none / PERSISTENT | `modifies`、`combines_with` | `value=300`；因子与单位显式（`ratio/scale`） | PRODUCT 视图（`/10000` 约定）+ 3 规则；pattern |
+| 3 | `max` | `Attribute Hero.atk` | `MODIFY` | declarative | `max` / 0 / — / none / PERSISTENT | `modifies`、`combines_with` | `value=150`；`winners=[候选30,50中的最大者]` | MAX 视图 + 3 规则；pattern |
+| 4 | `min` | `Attribute Hero.atk` | `MODIFY` | declarative | `min` / 0 / — / none / PERSISTENT | `modifies`、`combines_with` | `value=130`；`winners=[最小候选]` | MIN 视图 + 3 规则；pattern |
+| 5 | `override-tie` | `Attribute Hero.atk` | `MODIFY` | declarative | `override` / 0 / **`error`** / none / PERSISTENT | `overrides`、`excludes` → `combines_with` | `blocked=[并列 ruleId]`；装载期可判 `E_OVERRIDE_TIE` | Top/Pick 视图产多行、**静默多解**；**unsupported** |
+| 6 | `mutex` | `State AppliedState(hero,state)` | `GATE` + `INVARIANT` | declarative | `mutex` / 0 / — / none / PERSISTENT（不变量 `union`） | `excludes`、`constrains` | 冲突 `E_INVARIANT`；`blocked=[state2, 原因 mutex]` | 2 静态表 + 存档表 + 约束 + 2 操作/命令；pattern |
+| 7 | `forbid` | `Action ApplyModifier` / `Attribute Hero.atk` | `GATE`（`forbid`） | declarative | `forbid` / 0 / — / none / PERSISTENT | `blocks` | seal 后 `value=100`；`blocked=[来源 seal, 原因 forbid]` | 规则内 `sealed` 分支 + 2 操作/命令；pattern |
+| 8 | `conditional` | `Attribute Hero.atk` | `MODIFY`（`GATE` 条件） | declarative | `add` / 0 / — / none / PERSISTENT；`when: hp < 50` | `modifies` | `value=120`（hero1）；hero2 条件不满足 → `blocked` 记 `condition` | Modifier + HeroState 视图 JOIN + 3 规则；pattern |
+| 9 | `stacking` | `Attribute Hero.atk` | `MODIFY` | declarative | `add` / 0 / — / **`stack`（无上限；cap(n) 演示 `REFRESH`）** / PERSISTENT | `modifies`、`combines_with` | `value=140`（4 层）；`Instance.stacks=4`；每层一条 contribution | 每层一行 + SUM 视图 + 3 规则；cap/刷新无原生；pattern |
+| 10 | `removal-recalc` | `Attribute Hero.atk` | `MODIFY` | declarative | `add` / 0 / — / none / **`ATTACH`→`DETACH`**、`ttl` | `modifies` → `depends_on` | attach→150、detach→100；`provenance` 随重算更新；移除后无残留贡献 | 存档表布尔列 + 2 规则 + 2 操作/命令；**partial**（无贡献分解；prove 赋值型已由 M0 F-2 修复） |
+| 11 | `priority` | `Attribute Hero.atk` | `MODIFY` | declarative | `override` / **tier=1 与 5** / `error` / none / PERSISTENT | `overrides` | `value=250`（tier 5 胜出）；`winners=[tier5]`；`blocked=[tier1 被覆盖]` | priority 数据列 + 2 视图 + 3 规则；pattern（优先级是数据约定） |
+| 12 | `add-mul` | `Attribute Hero.atk` | `MODIFY` | declarative | **tier 0 `add` + tier 1 `mul`**（跨 policy 管线）/ — / none / PERSISTENT | `modifies`、`combines_with` | hero1 `value=360`；`contributions` 按 tier 列出加值与两因子 | 1 表 + 2 视图 + 6 规则（先加后乘写死）；pattern |
+
+**打标唯一性说明**：每例的 `Meaning.kind` 由规则体语义唯一决定（数值修饰→`MODIFY`；准入/互斥/禁止→`GATE`；底线约束→`INVARIANT`；派生谓词→`DERIVE`）；`policy` 由「多来源如何合成」唯一决定；`tier` 仅在需表达「先加后乘」「优先级高低」时非零。若有第二人给出不同标注，按 [17 号](17-RULE-STATIC-DISAMBIGUATION.md) §5 的冲突记录流程处理，不降低标注精度。
+
+---
+
+## 9. L2 / L3 边界与不做
+
+- **本稿是 L1**：不改 `src/`、不改 0.1 冻结面、不引入执行 IR/字节码（ADR-0001/0021）。
+- **L2（M1 · P-3）**：内存 `Rule/RelationEdge/Page/Rulebase` 结构投影，可检查、可静态冲突检查、可影响分析；不落盘、非执行 IR。
+- **L3（M2 · P-6 决策）**：显式修饰/组合关键字语法须另立 Accepted ADR；结论允许是「不新增语法，留在模式库 + 检查器」；本稿不新增任何 `.chalk` 语法。
+- **排除**：动作/实时调度/动画/物理；内置 PHASE/事件/定时器/游戏概念关键字；Dota 2 机制一比一复刻（仅作参照）。
+
+---
+
+## 10. 验收判据（本稿成立标志）
+
+1. §1–§6 规格表自洽；kind / policy / 术语与 [CHARTER](../CHARTER.md) §6 统一表一致、无同义混用；
+2. WP1 12 例全部按 §8 唯一标注（12/12）；
+3. 三反例在 [composition-bench](composition-bench/README.md) 实跑通过并给出「直接/绕过/不可表达」判定；
+4. L2/L3 明确标注为后置，0.1 冻结面零改动；
+5. 静态消歧规则与错误码提案见 [17-RULE-STATIC-DISAMBIGUATION.md](17-RULE-STATIC-DISAMBIGUATION.md)；ADR-0021/0022 Accepted，决策记录见 `DECISION_LOG.md`。

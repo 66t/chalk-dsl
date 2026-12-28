@@ -235,5 +235,5 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 | 手测记录（§6.6 七步，真实 Chrome） | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | 26 项检查 + 8 张截图 `screenshots/workbench-v0.1/` |
 | Workbench E2E（HTTP 级 + DOM 契约 + 写模式七步 G01–G10） | `node tests/workbench/e2e.js` | `WORKBENCH-E2E total=37 passed=37 failed=0` |
 | 三端一致性 | `node tests/consistency/run.js` | `CONSISTENCY total=18 passed=18 failed=0` |
-| 全量回归 | `node scripts/run-all.js` | 14 套件 `FULL-REGRESSION PASS` |
+| 全量回归 | `node scripts/run-all.js` | 15 套件 `FULL-REGRESSION PASS` |
 | 打包冒烟 | `node scripts/package-workbench.js` | `PACK PASS` + `PACK SMOKE mode=readonly` |

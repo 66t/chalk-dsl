@@ -51,10 +51,12 @@
 | Identity | 这是什么规则 | 规则名 + 头原子 |
 | Subject | 作用于什么对象 | 属主引用 / 属性引用 |
 | Applicability | 在什么情况下适用 | 规则体前提 + 分层否定 |
-| Meaning（kind） | 表达哪一种游戏语义 | `RULE` / `VIEW` / `CONSTRAINT` / `OPERATION` 作为 **kind 取值**（四构件语义不变） |
-| Composition | 如何与其他规则共同作用 | 组合算子（Add/Mul/Max/Min/Override/Mutex/Conditional/Stacking/Lifecycle）——**0.1 缺失** |
+| Meaning（kind） | 表达哪一种游戏语义 | 单一权威 **六类** `FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT`（D-01，[16 号](research/16-RULE-DATA-MODEL.md) §1）；四构件 `RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 是 0.1 语法载体，经 §1.1 映射到 kind，语义不变 |
+| Composition | 如何与其他规则共同作用 | `policy` 9 值（`none/union/add/mul/max/min/override/forbid/mutex`）+ `tie_break`/`tier`/`stacking`/`refresh`/`lifecycle`/`when` 字段（[16 号](research/16-RULE-DATA-MODEL.md) §1.2/§5）——**0.1 无原生** |
 
-配套三件事：规则间**有类型关系边**（depends-on / modifies / references / constrains / excludes / overrides / combines-with）；**Definition / Instance / Result 三层分离**（规则定义 / 运行时附着实例 / 有效值与贡献分解）；**语义确定性七项检查**（语法、引用、类型、种类、组合方式、求值顺序、不猜意图）。
+配套三件事：规则间**有类型关系边**（8 种：`depends_on / derives / modifies / overrides / excludes / blocks / constrains / combines_with`，16 号 §3）；**Definition / Instance / Result 三层分离**（规则定义 / 运行时附着实例 / 有效值与贡献分解）；**语义确定性七项检查**（语法、引用、类型、种类、组合方式、求值顺序、不猜意图）。
+
+**静态消歧**：歧义在装载期/静态期消灭——要么唯一归约，要么报语义错误；不按书写顺序猜语义（[17 号](research/17-RULE-STATIC-DISAMBIGUATION.md) 的 12 条 SD 规则与 6 个提案错误码；提案码尚未进 0.1 的 104 码）。
 
 **三层容器（ADR-0022）**：`Rule`（规则记录，行）→ `Page`（规则页，表）→ `Rulebase`（规则库，库）——CHALK 声明建出页，页组装成规则库（类比：SQL 建表、表组成数据库）。页有页模式、页接口与页指纹；规则库是装载、执行、存档、迁移、重放的唯一单位。命名：`RULE` 关键字仍只指单条规则，「游戏规则 = 数据库」这一级称 **`Rulebase`**。
 
@@ -86,8 +88,8 @@
 | 执行中间表示（Execution IR） | 供执行用的编译产物（**禁止**） | 「元模型 = IR」 |
 | 修饰（Modifier） | 对属性/状态产生叠加作用的来源项 | 加成、增益（改用「修饰」） |
 | 贡献（Contribution） | 某修饰对有效值的具体分量 | 效果、加成（改用「贡献」） |
-| 组合算子（CombinePolicy） | Add / Mul / Max / Min / Override / Mutex / Conditional / Stacking / Lifecycle | 用「优先级」泛指（优先级是 Override 的消解属性） |
-| 规则种类（Rule Kind） | 属性定义 / 派生 / 修饰 / 状态约束 / 操作许可 / 状态转移 / 事件响应 | 「规则类型」（统一用「种类」） |
+| 组合算子（CombinePolicy） | `policy` 9 值：`none / union / add / mul / max / min / override / forbid / mutex`；`Conditional`/`Stacking`/`Lifecycle` 不是 policy，分别由 `when` / `stacking`(+`refresh`) / `lifecycle`(+`ttl`) 字段承载（[16 号](research/16-RULE-DATA-MODEL.md) §1.2） | 用「优先级」泛指（优先级是 `override` 的 `tier`/`tie_break`）；把 Conditional/Stacking/Lifecycle 当 policy |
+| 规则种类（Rule Kind） | 单一权威六类：`FACT`（基础事实）/ `DERIVE`（派生事实）/ `MODIFY`（修饰）/ `GATE`（准入/禁入判定）/ `INVARIANT`（不变量）/ `EFFECT`（状态转移）（[16 号](research/16-RULE-DATA-MODEL.md) §1；旧七类口径映射见 §1.1） | 「规则类型」（统一用「种类」）；沿用旧七类或五类口径 |
 
 ---
 
@@ -95,11 +97,11 @@
 
 | 编号 | 冲突 | 处置 | 状态 |
 |---|---|---|---|
-| **C1** | ADR-0001 边界把「可落盘/可序列化的结构化表示」整体封死，使「规则作为数据结构」不可落地 | ADR-0021：区分规则制品 vs 执行 IR；ADR-0001 边界改为只约束后者 | 决策草案已出，待项目方确认 |
-| **C2** | RULE-01 字面「比较/否定按书写顺序求值」与「声明式、与顺序无关」相抵 | 规范勘误 **E-14** 澄清 + 本文 §3 分层（声明层无关 / 操作层有意依赖） | 已落勘误，不改行为 |
+| **C1** | ADR-0001 边界把「可落盘/可序列化的结构化表示」整体封死，使「规则作为数据结构」不可落地 | ADR-0021：区分规则制品 vs 执行 IR；ADR-0001 边界改为只约束后者 | **已关闭（2026-12-29）**：ADR-0021 经 D-02 修订后 Accepted |
+| **C2** | RULE-01 字面「比较/否定按书写顺序求值」与「声明式、与顺序无关」相抵 | 规范勘误 **E-14** 澄清 + 本文 §3 分层（声明层无关 / 操作层有意依赖） | **已关闭（2026-12-29）**：勘误 E-14 + [17 号](research/17-RULE-STATIC-DISAMBIGUATION.md) 消歧清单落定 |
 | **C3** | 「无歧义 = SQL 绝对确定」过度类比 | 本文 §5 统一口径 | 口径已定，全文修订归 0.2 WP5 |
 | **C4** | 修饰 / 加成 / 效果 / 贡献 混用 | 本文 §6 强制口径 | 口径已定，全文修订归 0.2 WP5 |
-| **C5** | 规则修饰与组合未成为一等语义 | 0.2 主线（基准集 → 语义决策 → 有效值解释 + 规则数据模型） | 0.1 已知缺口，0.2 解决 |
+| **C5** | 规则修饰与组合未成为一等语义 | 0.2 主线（基准集 → 语义决策 → 有效值解释 + 规则数据模型） | 0.1 已知缺口；M0 已出 L1（16 号 v1）与静态消歧（17 号），L2/L3 待 M1/M2 |
 
 ---
 

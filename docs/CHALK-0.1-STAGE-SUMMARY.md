@@ -38,11 +38,11 @@
 
 ### 3.3 回归基线（0.1 收口实测）
 
-`node scripts/run-all.js --with-verify` → **`FULL-REGRESSION PASS suites=19 passed=19 failed=0`**（14 套件 + verify-r1..r5）：
+`node scripts/run-all.js --with-verify` → **`FULL-REGRESSION PASS suites=20 passed=20 failed=0`**（15 套件 + verify-r1..r5；2026-12-29 起并入 0.2 WP1 基准，原 19 项基线）：
 
 | 套件 | 结果 | 套件 | 结果 |
 |---|---|---|---|
-| R1 核心（`tests/run.js`） | 56/56 | R4 内核（`tests/r4/run.js`） | 215/215 |
+| R1 核心（`tests/run.js`） | 58/58 | R4 内核（`tests/r4/run.js`） | 225/225 |
 | 跨类型示例（`tests/examples/run.js`） | 12/12 | R4 MCP（`tests/mcp/run.js`） | 33/33 |
 | 黄金集（`tests/golden/run.js`） | 10 用例/106 步，双跑字节一致 | Workbench E2E（`tests/workbench/e2e.js`） | 37/37 |
 | 一致性（`tests/conformance/run.js`） | 514/514 | 三端一致性（`tests/consistency/run.js`） | 18/18 |
@@ -73,7 +73,7 @@
 | 文档梳理 | 重写根 `README.md` 为 0.1 定位/范围/入口/边界；更新 `docs/README.md` 索引、`RELEASE-NOTES-v0.1.md` 改为 0.1 开发基线说明、GRL 与 R6/论文/手册口径；历史快照统一加注不改写 | README、[docs/README.md](README.md)、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[GRL-PROJECT-PLAN.md](archive/plans/GRL-PROJECT-PLAN.md) |
 | 代码与工作区清理 | 删除外部工具 `.miora` 文件 2 个、可重建视频产物（`video/build` 683 MB、`video/node_modules` 38 MB、`video/audio`）、空 `saves/`、冗余 `.gitkeep`；`.gitignore` 增补 `*.miora` 与 `/saves/`；工作区 1.0 GB → 约 180 MB（保留 142 MB 成片） | `.gitignore`、工作区 |
 | 自验脚本校准 | `verify-r0.mjs` 的 R0 历史断言（ADR 恰 15 个、无 workbench）校准为当前事实（20 个 ADR、workbench 属 R4），7/7 通过 | `scripts/verify/verify-r0.mjs` |
-| 结论 | 回归 19/19 全绿；`scan-no-game-terms` 0 命中；0.1 冻结语义、Host API、错误码与测试基线未改 | — |
+| 结论 | 回归 20/20 全绿（2026-12-29 并入 WP1 后；此前为 19/19）；`scan-no-game-terms` 0 命中；0.1 冻结语义、Host API、错误码与测试基线未改 | — |
 
 ## 6. 遗留与移交 0.2
 

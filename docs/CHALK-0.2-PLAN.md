@@ -1,7 +1,8 @@
 # CHALK 0.2 开发计划（理念贯彻 × 0.1 问题清账 · 双线并行）
 
-> 基线：CHALK **0.1**（开发基线；冻结面 = 规范 164 条款 + Host API v1 21 方法 + 存档格式 + 19 项回归）。下一版本 **0.2**。
-> 依据：项目负责人 2026-12-29 指示（0.2 完全按核心开发理念贯彻，并与解决 0.1 问题并行）；[CHARTER.md](CHARTER.md) 五公理与 `Rule` 五元组；[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)、[ADR-0021](adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](adr/0022-page-rulebase-structure.md)；[ROUND_0002 问题清单](../PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)；[WP1 基准](research/composition-bench/README.md)；[16-RULE-DATA-MODEL](research/16-RULE-DATA-MODEL.md)（DRAFT）。
+> 基线：CHALK **0.1**（开发基线；冻结面 = 规范 164 条款 + Host API v1 21 方法 + 存档格式 + 20 项回归（run-all 15 套件 + verify-r1..r5 5 项；2026-12-29 并入 WP1 后））。下一版本 **0.2**。
+> 依据：项目负责人 2026-12-29 指示（0.2 完全按核心开发理念贯彻，并与解决 0.1 问题并行）；[CHARTER.md](CHARTER.md) 五公理与 `Rule` 五元组；[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)、[ADR-0021](adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](adr/0022-page-rulebase-structure.md)、[ADR-0023](adr/0023-save-version-contract.md)；[ROUND_0002 问题清单](../PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)；[WP1 基准](research/composition-bench/README.md)；[16-RULE-DATA-MODEL](research/16-RULE-DATA-MODEL.md)（v1 定稿）、[17-RULE-STATIC-DISAMBIGUATION](research/17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧提案）。
+> 决策门：2026-12-29 项目负责人批准 D-01…D-09 **全部按建议默认**（D-02 为「先修订后接受」，修订记录见 ADR-0021/0022 文末）；见 §5。
 > 总原则：**先证据后语法、0.1 冻结面不动、不引入执行 IR/字节码**；任何新语义须有证据与 Accepted ADR，落语言须另立规范版本。
 > 主线（两条并行）：**P 线——把「规则」做成可组合、可裁决、可解释的一等数据结构**；**F 线——0.1 问题清账与外部验证**。
 
@@ -24,6 +25,8 @@
 | **M1** 原型 | 让 Rule 数据结构**真的在运行时被使用**（独立原型，不改 0.1） | P-3、P-4、P-5、P-7 | F-5 准备、F-6 | 3–5 例唯一值 + 可读解释；并列/叠层/移除有确定语义；0.1 回归不变绿 |
 | **M2** 决策与解释 | 决定进语言还是留模式库；有效值解释可读 | P-6、P-5 收口 | F-5 执行、F-7 | WP3 ADR Accepted；实现与决策一致；≥3 例来源分解；回归全绿 |
 | **M3** 验证与收口 | 外部证据 + 0.2 发布物 | 保持回归 | F-5 收口、F-7、F-8 | 0.2 出口判据逐条通过；对照/用户结果如实记录；文档版本一致 |
+
+> **M0 执行结果（2026-12-29）**：P-1 [16 号 v1](research/16-RULE-DATA-MODEL.md) 定稿（单一六类 kind + policy 9 值 + 12 例打标）；P-2 [17 号](research/17-RULE-STATIC-DISAMBIGUATION.md) 消歧清单与 6 个提案错误码（与 0.1 104 码 0 冲突）；F-1 口径归一 + ADR-0021/0022 Accepted（D-02 先修订后接受）+ ADR-0023 Accepted；F-2 prove 赋值型修复（R1 58/58、R4 225/225）；F-3 D9 决策 + 3 跳迁移样例；F-4 WP1 去硬编码/并入 run-all/等价性属性测试/最小 CI/独立复跑记录。`run-all --with-verify` → **20/20**（15 套件 + verify 5 项）；`check-doc-links` 0 断链；`scan-no-game-terms` 0 命中。残余（非 M0 出口阻塞）：第二人盲标、真实第二人复核、L2/L3 原型（M1/M2）。
 
 ---
 
@@ -246,15 +249,15 @@ flowchart TB
 
 | 编号 | 决策 | 建议默认 | 影响 | 状态 |
 |---|---|---|---|---|
-| **D-01** | 单一权威 kind 目录：六类 `FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`（把 GUARD 拆开），还是 16 号的五类（GUARD 合并） | 六类（与负责人原话四类规则 + FACT/EFFECT 一致） | P-1 全表、WP1 打标、L2/L3 | 待批 |
-| **D-02** | ADR-0021/0022 是否 Accepted；16 号 D1–D8 逐项批准 | 先修订后接受（按 P-1 结论） | M0 出口；L2/L3 是否可立项 | 待批（PENDING-01） |
-| **D-03** | `tie_break` 默认 `error`；`tier` 静态偏序 | 默认 error | 覆盖并列语义 | 待批 |
-| **D-04** | `Instance` 是否落 `SAVE TABLE`（联动 D9 / `languageVersion`） | M1 原型内存态为主，暂不落盘 | 存档格式/重放/迁移 | 待批（D4） |
-| **D-05** | D9 版本契约：fail-closed / 版本迁移 / 旧版本隔离 | fail-closed + 明确升级路径 | 存档/迁移/replay | 待批（PENDING-05） |
-| **D-06** | 首个目标用户与首个任务（技术策划/独立开发者 vs 其他；属性/装备/状态修饰切片） | 技术策划/独立开发者 + 属性修饰切片 | F-5 对照与用户任务 | 待批（PENDING-06） |
-| **D-07** | WP1 是否并入 `run-all` | 并入，套件数 19→20 并同步全部文档计数 | 回归口径与文档 | 待批 |
-| **D-08** | L3 是否允许在 0.2 内落地（若 WP3 ADR 判「进语言」） | 允许（新规范版本，不改 0.1 冻结面）；若判「留模式库」则交付模式库 + 检查器 | 0.2 是否含语言增量 | 待批 |
-| **D-09** | 真实用户验证投入（时间/激励/招募） | M2 前至少 2 名目标用户 | F-5 能否闭环 | 待批（PENDING-04） |
+| **D-01** | 单一权威 kind 目录：六类 `FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`（把 GUARD 拆开），还是 16 号的五类（GUARD 合并） | 六类（与负责人原话四类规则 + FACT/EFFECT 一致） | P-1 全表、WP1 打标、L2/L3 | **已批（2026-12-29，按建议默认）** |
+| **D-02** | ADR-0021/0022 是否 Accepted；16 号 D1–D8 逐项批准 | 先修订后接受（按 P-1 结论） | M0 出口；L2/L3 是否可立项 | **已批（2026-12-29，先修订后接受：ADR-0021/0022 → Accepted，修订记录见文末；D1–D8 全批）** |
+| **D-03** | `tie_break` 默认 `error`；`tier` 静态偏序 | 默认 error | 覆盖并列语义 | **已批（2026-12-29）** |
+| **D-04** | `Instance` 是否落 `SAVE TABLE`（联动 D9 / `languageVersion`） | M1 原型内存态为主，暂不落盘 | 存档格式/重放/迁移 | **已批（2026-12-29，暂不落盘）** |
+| **D-05** | D9 版本契约：fail-closed / 版本迁移 / 旧版本隔离 | fail-closed + 明确升级路径 | 存档/迁移/replay | **已批（2026-12-29）；结论见 [ADR-0023](adr/0023-save-version-contract.md)，PENDING-05 关闭** |
+| **D-06** | 首个目标用户与首个任务（技术策划/独立开发者 vs 其他；属性/装备/状态修饰切片） | 技术策划/独立开发者 + 属性修饰切片 | F-5 对照与用户任务 | **已批（2026-12-29，技术策划/独立开发者 + 属性修饰切片）** |
+| **D-07** | WP1 是否并入 `run-all` | 并入，套件数 19→20 并同步全部文档计数 | 回归口径与文档 | **已批（2026-12-29，并入：run-all 14→15 套件，含 verify 共 19→20 项）** |
+| **D-08** | L3 是否允许在 0.2 内落地（若 WP3 ADR 判「进语言」） | 允许（新规范版本，不改 0.1 冻结面）；若判「留模式库」则交付模式库 + 检查器 | 0.2 是否含语言增量 | **已批（2026-12-29，允许在 0.2 内落地，仍须 M2 决策门 + 新规范版本）** |
+| **D-09** | 真实用户验证投入（时间/激励/招募） | M2 前至少 2 名目标用户 | F-5 能否闭环 | **已批（2026-12-29，M2 前至少 2 名真实用户）** |
 
 ---
 
@@ -316,7 +319,7 @@ flowchart TB
 
 ## 10. 启动前检查
 
-1. 0.1 基线：`node scripts/run-all.js --with-verify` → `suites=19 passed=19 failed=0`；`node scripts/scan-no-game-terms.js` → `hits=0`。
+1. 0.1 基线：`node scripts/run-all.js --with-verify` → `suites=20 passed=20 failed=0`（2026-12-29 起并入 WP1；原 19 项基线）；`node scripts/scan-no-game-terms.js` → `hits=0`。
 2. 文档：`node scripts/check-doc-links.js` → `broken=0`。
 3. 探针/基准可复跑：`node docs/archive/phase-reports/composition-probe/run.js`、`node docs/research/composition-bench/run.js`（12/12）、`node prototypes/page-model/probe.js`（19/19）。
 4. 本计划与 §5 决策门经负责人阅；未批准项保持「提案」标注，不得写成已定。

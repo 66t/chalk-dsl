@@ -22,8 +22,8 @@
 
 ## 3. 决策记录
 
-[adr/README.md](adr/README.md) 为总表（`docs/archive/` 下文件为历史快照，不随后续口径校准改写）（当前 19 Accepted + 3 Proposed：ADR-0019 MCP 协议一致性、ADR-0021 规则制品 vs 执行 IR、ADR-0022 规则数据结构三层）。
-本轮方向相关：[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)（目标层级）、[ADR-0021](adr/0021-rule-artifact-vs-execution-ir.md)（规则制品 vs 执行中间表示；`Rule` 一等结构）、[ADR-0001](adr/0001-C1-interpreter-not-compiler.md)（解释器直解，边界经 ADR-0021 澄清）。
+[adr/README.md](adr/README.md) 为总表（`docs/archive/` 下文件为历史快照，不随后续口径校准改写）（当前 22 Accepted + 1 Proposed：ADR-0019 MCP 协议一致性）。
+本轮方向相关：[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)（目标层级）、[ADR-0021](adr/0021-rule-artifact-vs-execution-ir.md)（规则制品 vs 执行中间表示；`Rule` 一等结构）、[ADR-0022](adr/0022-page-rulebase-structure.md)（`Rule`/`Page`/`Rulebase` 三层）、[ADR-0023](adr/0023-save-version-contract.md)（存档版本契约 D9）、[ADR-0001](adr/0001-C1-interpreter-not-compiler.md)（解释器直解，边界经 ADR-0021 澄清）。
 
 ## 4. 使用与交付材料
 
@@ -35,6 +35,7 @@
 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md) · [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) | MCP 接入说明；真实 stdio 联调日志（第三方客户端联调未完成：BL-35 / LIM-09） |
 | [requirements/](requirements/) | 需求输入原文（需求文本 A / B） |
 | [research/README.md](research/README.md) | R0 研究稿台账（01–13 + MCP fixtures）；`research/03-RULE-MODEL.md` 为规则模型研究稿 |
+| [research/16-RULE-DATA-MODEL.md](research/16-RULE-DATA-MODEL.md) · [research/17-RULE-STATIC-DISAMBIGUATION.md](research/17-RULE-STATIC-DISAMBIGUATION.md) · [research/composition-bench/](research/composition-bench/README.md) | 0.2 Rule 数据结构 L1 v1（单一 kind 目录 / 五元组 / 组合代数 / 12 例打标）；静态消歧清单与错误码提案（6 个提案码，不进 0.1 104 码）；WP1 规则组合基准（10 类 12 例，已并入 run-all） |
 
 ## 5. 0.1 验收与快照（对外口径以本组为准）
 
@@ -48,7 +49,7 @@
 
 ## 6. 阶段历史（R0–R5 均内部关闭，报告在归档）
 
-阶段自验脚本已迁至 [`scripts/verify/`](../scripts/verify/)：`node scripts/verify/verify-r1.mjs` … `verify-r5.mjs`，随 `node scripts/run-all.js --with-verify` 一起跑（**verify-r1..r5（19 项）**，末行 `FULL-REGRESSION PASS suites=19 passed=19 failed=0`）。
+阶段自验脚本已迁至 [`scripts/verify/`](../scripts/verify/)：`node scripts/verify/verify-r1.mjs` … `verify-r5.mjs`，随 `node scripts/run-all.js --with-verify` 一起跑（**verify-r1..r5（20 项）**：run-all 15 套件 + verify 5 项，末行 `FULL-REGRESSION PASS suites=20 passed=20 failed=0`）。
 
 - R0：`research/` 台账 + `archive/phase-reports/R0.md`、`R0-AUDIT-REPORT.md`（自验 7/7）。
 - R1–R3：实现与自验 + 独立审查/返工/复审闭环（`R1-AUDIT-REPORT.md`、`R1-REWORK.md`、`R2-AUDIT-REPORT.md`、`R2-REWORK.md`、`R2-CLOSURE-REVIEW.md`、`R3-REVIEW.md`、`R3-REWORK.md`、`R3-CLOSURE-REVIEW.md`）。

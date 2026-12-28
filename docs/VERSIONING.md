@@ -16,6 +16,8 @@
 
 **判读**：看到 `apiVersion: "1.0"` 或 `systemVersion: "1.0"` 指的是契约字段，不代表 CHALK 产品是 1.0；产品版本以本表第一行为准。
 
+**存档版本契约（D9，2026-12-29，见 [ADR-0023](adr/0023-save-version-contract.md)）**：`schemaVersion` 升档走 `save.migrate`（先 dryRun；迁移后可 `replay` 报 `E_SAVE_REPLAY_MISMATCH`，如实）；`systemVersion` / `languageVersion` 不迁移（不匹配即 `E_SAVE_CONTRACT` / `E_SAVE_FORMAT`，fail-closed）；同 `systemVersion` 改规则有语义漂移风险，**语义变更必须提升 `systemVersion`**（页指纹入档为后续 ADR）。
+
 ## 2. 2026-12-28 校正记录
 
 - 校正前：R0–R5 阶段材料把当时的目标基线预告性地写作 **v1.0（冻结）**，并把 0.1 视为「候选发布（待项目方签字）」；后续条目记作 **v1.1 backlog**。

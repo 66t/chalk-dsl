@@ -1,8 +1,8 @@
 # CHALK 0.2 · WP1 规则组合基准集（10 类 / 12 例）
 
-> **用途**：用 0.1 现有（冻结）语义复跑规则组合基准，区分「直接表达 / 模式绕过 / 不可表达 / 部分可表达」，量化模式绕过的模型代价、隐含约定与语义缺口，为 [WP7 Rule 数据结构](../16-RULE-DATA-MODEL.md) 的字段提供可跑证据。
-> **对应**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) WP1（BL-50）/ WP7（BL-51）。
-> **边界**：只演示 0.1 冻结语义，**不改 `src/`、不构成新功能提案**；作为 0.2 研究基准独立运行，**不并入 0.1 冻结回归的 19 项计数**（是否并入 `run-all` 仍待项目负责人决定）。
+> **用途**：用 0.1 现有（冻结）语义复跑规则组合基准，区分「直接表达 / 模式绕过 / 不可表达 / 部分可表达」，量化模式绕过的模型代价、隐含约定与语义缺口，为 [16-RULE-DATA-MODEL](../16-RULE-DATA-MODEL.md)（L1 v1 定稿）的字段与 12 例打标提供可跑证据。
+> **对应**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) P-1（打标）/ F-4（加固与并入）；[17-RULE-STATIC-DISAMBIGUATION](../17-RULE-STATIC-DISAMBIGUATION.md)（消歧清单）。
+> **边界**：只演示 0.1 冻结语义，**不改 `src/`、不构成新功能提案**；已按 **D-07（2026-12-29）并入 `run-all`**：run-all 14→**15 套件**，`--with-verify` 19→**20 项**（0.1 四件套的语义/错误码/测试基线本身未改）。runner 已去硬编码（`deriveAmbiguous` 推导多值英雄、逐例源码行数/计数实测打印 `METRICS` 行）。
 
 ## 运行
 
@@ -39,6 +39,27 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 | 附加（跨类别） | `add-mul` | pattern：显式“先加后乘” |
 
 **结果：计划 10/10 类覆盖，12 例可复跑；至少 3 个高代价/缺口案例（覆盖并列、叠加层数、移除重算），另有 1 个 6 规则组合例 `add-mul`。**
+
+## 逐例源码度量（F-4 实测，`METRICS` 行）
+
+> `systemLines` = `system.chalk` 非空非注释行数；`contentLines` = `content.chalkc` 非空非注释行数；其余为 runner 解析出的声明计数（`saveTables` 已含在 `tables` 中）。数值为当前案例源码实测，改案例须同步重跑。
+
+| 案例 | system 行 | content 行 | 表 | 存档表 | 规则 | 视图 | 约束 | 操作 | 命令 |
+|---|---|---|---|---|---|---|---|---|---|
+| `add` | 26 | 3 | 2 | 0 | 3 | 1 | 0 | 0 | 0 |
+| `mul` | 26 | 3 | 2 | 0 | 3 | 1 | 0 | 0 | 0 |
+| `max` | 26 | 3 | 2 | 0 | 3 | 1 | 0 | 0 | 0 |
+| `min` | 26 | 3 | 2 | 0 | 3 | 1 | 0 | 0 | 0 |
+| `override-tie` | 33 | 3 | 2 | 0 | 3 | 2 | 0 | 0 | 0 |
+| `mutex` | 45 | 5 | 3 | 1 | 0 | 0 | 1 | 2 | 2 |
+| `forbid` | 47 | 4 | 2 | 1 | 4 | 1 | 0 | 2 | 2 |
+| `conditional` | 32 | 4 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
+| `stacking` | 26 | 3 | 2 | 0 | 3 | 1 | 0 | 0 | 0 |
+| `removal-recalc` | 32 | 3 | 1 | 1 | 2 | 0 | 0 | 2 | 2 |
+| `priority` | 33 | 3 | 2 | 0 | 3 | 2 | 0 | 0 | 0 |
+| `add-mul` | 48 | 3 | 2 | 0 | 6 | 2 | 0 | 0 | 0 |
+
+**隐含约定（逐例）**：`add`/`max`/`min` 的「空集无来源」靠 `NOT HasX` 兜底；`mul` 依赖 `/10000` 分母约定且因子数变化须改写；`override-tie` 依赖「priority 必须唯一」而模型无检查（静默多解）；`mutex` 的互斥对是静态数据表、冲突由约束在提交时拦；`forbid` 把禁止逻辑写死在 `sealed` 分支；`conditional` 的条件只是查询 `WHERE`、无求值点/未生效原因结构；`stacking` 每层一行、无 cap/刷新/超层阻断；`removal-recalc` 用布尔列控制生效、无贡献分解；`priority` 的优先级只是数据列约定；`add-mul` 的「先加后乘」写死在视图里。
 
 ## 12 例实跑结果（2026-12-28，Node v22.14.0）
 
@@ -114,7 +135,7 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 ### 10. 移除重算（removal-recalc）
 - **0.1 表达**：1 个存档表 + 2 条规则 + 2 个操作 + 2 个命令；用布尔列控制生效。
 - **判定**：**partial**。attach/detach 后查询能重算；没有规则实例、没有贡献分解、没有 provenance。
-- **复核补充**：本机对 `EffectiveAtk(1,150)` 调 `analyze.prove` 返回 `E_EVAL_TYPE`（赋值不得覆盖已绑定变量），见 `PROJECT_REVIEW/ADVERSARIAL_EVALUATION/issues/OPEN/ADV-0013_prove-assignment-failure.md`。即使修复，证明树也不等于“基础 100 + Buff 50”的贡献分解。
+- **复核补充**：本机对 `EffectiveAtk(1,150)` 调 `analyze.prove` 曾返回 `E_EVAL_TYPE`（赋值不得覆盖已绑定变量，见 `PROJECT_REVIEW/ADVERSARIAL_EVALUATION/issues/OPEN/ADV-0013_prove-assignment-failure.md`）。**M0 F-2 已修复**：`src/interp/prove.js` 对体赋值定义的头部变量延后校验，现 `EffectiveAtk(1,150)` proven true（绑定 `{hero:1,base:100,active:false,amt:50,atk:150}`，回归见 `tests/r4/run.js` R4-PRV-27…34）；但证明树仍不等于「基础 100 + Buff 50」的贡献分解。
 - **0.2 字段**：`Lifecycle`、`Result.contributions/winners/blocked/provenance`。
 
 ### 11. 优先级（priority）
@@ -137,14 +158,20 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 5. **来源解释**：0.1 能重算，但无结构化贡献；本机 `analyze.prove` 对赋值型规则还不可用。
 6. **runner 的“PASS”** 只表示“实际观测符合本基准的固定预期”，包括把已知缺陷写成预期（如 `override-tie` 的两解）。它不能替代 WP3 的语义决策，也不能证明产品价值。
 
-## 与 WP7 的关系
+## 与 16 号（原 WP7）的关系
 
-- 16 号 L1 仍是 DRAFT；本基准现在提供 12 个可跑案例，供 WP7 逐例标注 `kind/layer/policy/tier/stacking/ttl/Instance/Result`。
-- 本 README 不宣布 WP7 已完成；16 号中关于 kind/CombinePolicy/tier/Instance 的分歧（ADV-0004/0005/0014/0015/0016）仍需项目负责人确认或修订。
-- 下一轮应把 12 例全部填入 WP7 对照表，并对“不可表达/部分可表达”的案例给出最小反例与对照。
+- [16 号](../16-RULE-DATA-MODEL.md) L1 已 **v1 定稿（2026-12-29）**：12 例逐例打标见其 §8（Subject / `Meaning.kind` / layer / `Composition` / `RelationEdge` / `Result` 字段 / 0.1 载体与判定）。
+- 12 例打标由第一作者完成并自检唯一性（单作者）；**第二人盲标尚未执行**，冲突处理流程见 [17 号 §5](../17-RULE-STATIC-DISAMBIGUATION.md)。
+- 打标复核记录（第二人盲标）：**尚无记录**（按流程执行后在此表追加：日期 / 案例 / 字段 / 双方标注 / 定性 / 裁定）。
+
+## 打标复核记录
+
+| 日期 | 案例 | 字段 | 第一作者标注 | 第二人标注 | 定性 | 裁定 |
+|---|---|---|---|---|---|---|
+| （尚未执行第二人盲标） | — | — | — | — | — | — |
 
 ## 后续
 
-- 补 12 例的 WP7 元模型标注（尚未完成）。
+- 第二人盲标 12 例并按 [17 号 §5](../17-RULE-STATIC-DISAMBIGUATION.md) 记录冲突（M0 末 / M1 初）。
 - 准备 WP2 六方案外部对照。
-- 本基准暂不并入 `run-all`（保持 0.1 冻结 19 项口径）；是否并入、何时并入，由项目负责人决定。
+- 已并入 `run-all`（D-07，2026-12-29）：run-all 15 套件 / `--with-verify` 20 项；不再单独维持 19 项口径。

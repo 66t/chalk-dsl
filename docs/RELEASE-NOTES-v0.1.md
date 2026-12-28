@@ -23,7 +23,7 @@
 - 三个必验案例完整版（A9）：`examples/buy-item`（购买物品）、`examples/battle`（回合制战斗）、`examples/quest`（任务系统）；`node scripts/demo-three-cases.js` → 48 步 / 291 断言，固定 `seed=20261227`，含失败分支、回滚、重放。
 - 跨类型示例（A10）：`card` / `dnd` / `mud` / `pokemon`（另 `buy-item`/`battle`/`quest` 共 7 套）；`tests/examples/run.js` 12/12；静态扫描 `SCAN PASS files=25 hits=0`。
 - 黄金集（A13）：10 用例 / 106 步，独立双跑字节一致；`tests/golden/run.js` → `GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical`。
-- 一条命令全量回归（A14）：`node scripts/run-all.js` → 14 套件 `FULL-REGRESSION PASS suites=14 passed=14 failed=0`；`--with-verify` 追加 verify-r1..r5（19 项）→ `suites=19 passed=19 failed=0`。
+- 一条命令全量回归（A14）：`node scripts/run-all.js` → 15 套件 `FULL-REGRESSION PASS suites=15 passed=15 failed=0`（2026-12-29 起含 0.2 WP1 规则组合基准）；`--with-verify` 追加 verify-r1..r5（20 项）→ `suites=20 passed=20 failed=0`。
 
 **三端与宿主**
 
@@ -139,4 +139,4 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 | 自验脚本 | `scripts/verify/verify-r0.mjs` … `verify-r5.mjs` |
 | Workbench 手册 / 手测 / 截图 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)、[WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md)、`docs/screenshots/workbench-v0.1/`（8 张） |
 | MCP 接入 / 联调日志 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md)、[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) |
-| 一键回归 | `node scripts/run-all.js`（14 套件）/ `--with-verify`（追加 verify-r1..r5（19 项）） |
+| 一键回归 | `node scripts/run-all.js`（15 套件）/ `--with-verify`（追加 verify-r1..r5（20 项）） |

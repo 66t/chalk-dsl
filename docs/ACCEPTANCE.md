@@ -1,6 +1,6 @@
 # CHALK v0.1 验收记录（A1–A18）
 
-> **口径说明（2026-12-28 校准）**：本文件 §0 的命令输出与 A1–A18 表中的套件计数为 **R5-7（2026-12-27）时点快照**（当时 conformance 507、错误码 212、R4 214/215）。当前 0.1 开发基线实测为 conformance **514/514**（错误码 104 码 / 208 行为用例）、R4 **215/215**、verify-r0 **7/7**、文档本地链接 **216 条 / 0 断链**（2026-12-28 G0 收口复跑），权威口径见 [README.md](../README.md) 与 [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md)。`docs/archive/` 下文件为历史快照，不随后续校准改写。
+> **口径说明（2026-12-28 校准）**：本文件 §0 的命令输出与 A1–A18 表中的套件计数为 **R5-7（2026-12-27）时点快照**（当时 conformance 507、错误码 212、R4 214/215）。当前 0.1 开发基线实测为 conformance **514/514**（错误码 104 码 / 208 行为用例）、R4 **225/225**（2026-12-29 M0 F-2 修复后 +10）、R1 **58/58**、run-all **15 套件**、`--with-verify` **20 项**（`FULL-REGRESSION PASS suites=15 passed=15 failed=0`；`suites=20 passed=20 failed=0`）、verify-r0 **7/7**、文档本地链接 **0 断链**（2026-12-29 M0 复跑），权威口径见 [README.md](../README.md) 与 [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md)。`docs/archive/` 下文件为历史快照，不随后续校准改写；本文件 §0 亦按 2026-12-27 快照保留不改写。
 
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-7、§5.13（验收项—阶段映射）、§6（v0.1 验收清单 A1–A18）。
 > 环境：Windows 10.0.19045；PowerShell 7.5；Node.js v24.18.0；零第三方依赖（无 `package.json`/`node_modules`）。

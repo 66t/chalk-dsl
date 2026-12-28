@@ -89,7 +89,7 @@ HANDTEST PASS checks=26 passed=26 failed=0
 | `node tests/workbench/e2e.js` | `WORKBENCH-E2E total=37 passed=37 failed=0`（含 G01–G10 写模式七步旅程：`ok 34 - G07 save.save → save.list / inspect / verify / replay 全程一致`、`ok 36 - G09 save.migrate：旧档列表/校验 → dryRun 预览 → 失败原档不变 → 执行 → 迁后校验/重放`） |
 | `node tests/consistency/run.js` | `CONSISTENCY total=18 passed=18 failed=0` |
 | `node scripts/package-workbench.js` | `PACK PASS files=53 bytes=643269 out=dist/chalk-workbench-v0.1 filesDigest=3481513d5e6056b0… manifestSha256=d7e55fa7929cbd32…` + `PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200` |
-| `node scripts/run-all.js` | `FULL-REGRESSION PASS suites=14 passed=14 failed=0`（14 套件含 Workbench E2E、三端一致性、黄金集、静态扫描、三案例演示） |
+| `node scripts/run-all.js` | `FULL-REGRESSION PASS suites=15 passed=15 failed=0`（15 套件含 Workbench E2E、三端一致性、黄金集、静态扫描、三案例演示；2026-12-29 起含 0.2 WP1 基准） |
 
 > 打包目录为生成物（`dist/` 已入 `.gitignore`，不提交）；同一提交重复打包 `filesDigest` 稳定一致（53 文件）。打包包含 `README.md` 与 `docs/WORKBENCH-MANUAL.md`，字节数随文档更新变化（随 `README.md`/手册内容而变的 `bytes`/`filesDigest`/`manifestSha256`）：上表为 R5-5 当次运行输出（当时 `README.md` 尚为 R5-4 版，故为 643,269 字节）；按提交态对应：R5-5（`7aa443a`）644,671、R5-6（`1917303`）645,648、R5-7（`94a1362`）646,610 字节（`filesDigest=e708424d7f506b5c…`、`manifestSha256=b5284b60e5d002ed…`；见 `docs/archive/phase-reports/R5.md` §5 R5-5、§6 R5-7），R5-8 及之后以当次实跑为准。验收以退出码 0 + `PACK PASS` + `PACK SMOKE mode=readonly …` 为准，完整性以产物内 `MANIFEST.json` 为准。
 

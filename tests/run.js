@@ -1682,6 +1682,131 @@ test('cli: spawn validate / run --json / query / replay', () => {
 });
 
 // ============================================================================
+// 4. dry-run / execute 等价性属性测试（0.2 M0 · F-4）
+// ============================================================================
+
+test('equivalence: dryRun 判定与 execute 的 requires 结果一致（典型命令与状态）', () => {
+  const scenarios = [
+    { example: 'buy-item', setup: [], command: 'buy', args: { player: 1, item: 1, quantity: 3 } },
+    { example: 'buy-item', setup: [], command: 'buy', args: { player: 1, item: 2, quantity: 1 } },
+    { example: 'buy-item', setup: [], command: 'buy', args: { player: 1, item: 1, quantity: 0 } },
+    { example: 'buy-item', setup: [{ command: 'buy', args: { player: 1, item: 1, quantity: 3 } }], command: 'buy', args: { player: 1, item: 1, quantity: 1 } },
+    { example: 'battle', setup: [], command: 'use_skill', args: { battle: 1, actor: 1, target: 2, skill: 2 } },
+    { example: 'battle', setup: [], command: 'use_skill', args: { battle: 1, actor: 2, target: 1, skill: 2 } },
+    { example: 'battle', setup: [], command: 'advance_turn', args: { battle: 1 } },
+    { example: 'battle', setup: [{ command: 'use_skill', args: { battle: 1, actor: 1, target: 2, skill: 2 } }], command: 'advance_turn', args: { battle: 1 } },
+    { example: 'quest', setup: [], command: 'complete_quest', args: { player: 1, quest: 1 } },
+    { example: 'quest', setup: [], command: 'accept_quest', args: { player: 1, quest: 1 } },
+    { example: 'quest', setup: [{ command: 'accept_quest', args: { player: 1, quest: 1 } }], command: 'complete_quest', args: { player: 1, quest: 1 } },
+    { example: 'quest', setup: [{ command: 'accept_quest', args: { player: 1, quest: 1 } }], command: 'complete_quest', args: { player: 1, quest: 1 } },
+  ];
+  let sawAvailable = 0;
+  let sawUnavailable = 0;
+  scenarios.forEach((s, i) => {
+    const host = newHost();
+    const ws = openExample(host, s.example, { seed: 42 }).data.workspaceId;
+    let rev = 0;
+    for (let k = 0; k < s.setup.length; k++) {
+      const se = execute(host, ws, s.setup[k].command, s.setup[k].args, rev, `eq-${i}-setup-${k}`);
+      if (!hostOk(se, `scenario ${i} setup`)) return;
+      rev = se.revision;
+    }
+    const dryReq = { workspaceId: ws, command: s.command, args: s.args };
+    const d1 = host.invoke('command.dryRun', dryReq);
+    const d2 = host.invoke('command.dryRun', dryReq);
+    assertEq(d2, d1, `scenario ${i}: dryRun 必须确定且只读`);
+    assertEq(d1.revision, rev, `scenario ${i}: dryRun 不得推进 revision`);
+
+    const exr = execute(host, ws, s.command, s.args, rev, `eq-${i}-exec`);
+    if (d1.ok === false && d1.kind === 'unavailable') {
+      sawUnavailable++;
+      assertEq(d1.data.available, false, `scenario ${i}: dryRun unavailable 结构`);
+      assertEq(d1.data.failedStage, 'requires', `scenario ${i}: dryRun failedStage`);
+      assertEq(exr.ok, false, `scenario ${i}: dryRun 不可用，execute 不应成功`);
+      assertEq(exr.kind, 'unavailable', `scenario ${i}: execute 应为 unavailable`);
+      assertEq(exr.code, 'UNAVAILABLE', `scenario ${i}: unavailable 码`);
+      assertEq(exr.data.failedStage, 'requires', `scenario ${i}: failedStage`);
+      assertEq(exr.data.failedGoal, d1.data.failedGoal, `scenario ${i}: dryRun/execute failedGoal 必须一致`);
+      assertEq(exr.revision, rev, `scenario ${i}: 不可用 execute 不得推进 revision`);
+      assertEq(host.invoke('command.dryRun', dryReq), d1, `scenario ${i}: 不可用 execute 后 dryRun 结果不变`);
+    } else {
+      assert(d1.ok === true && d1.data.available === true, `scenario ${i}: dryRun 应返回 available: ${JSON.stringify(d1 && { ok: d1.ok, code: d1.code, kind: d1.kind })}`);
+      sawAvailable++;
+      assert(exr.kind !== 'unavailable', `scenario ${i}: dryRun 可用但 execute 报 unavailable`);
+      if (exr.ok) {
+        assertEq(exr.data.result.revisionAfter, rev + 1, `scenario ${i}: 提交后 revision+1`);
+        assertEq(exr.revision, rev + 1, `scenario ${i}: 信封 revision`);
+      } else {
+        assertEq(exr.revision, rev, `scenario ${i}: 执行错误不得推进 revision`);
+      }
+    }
+    closeWs(host, ws);
+  });
+  assert(sawAvailable >= 4 && sawUnavailable >= 4,
+    `等价性场景需同时覆盖可用/不可用：available=${sawAvailable} unavailable=${sawUnavailable}`);
+});
+
+test('equivalence: dryRun 不消耗 RNG、不可用 execute 不消耗 RNG（RANDOM 命令）', () => {
+  const SYS = `MODULE rng_eq
+SAVE TABLE Counter { KEY(id) id Int, n Int };
+RULE Missing(id) { Counter(id, n), n < 0 }
+OPERATION Roll(id: Int) {
+  REQUIRES { Counter(id, _) }
+  WHERE { r = RANDOM(1, 6) }
+  EFFECTS { set Counter(id) { n = r } }
+}
+OPERATION RollGated(id: Int) {
+  REQUIRES { Missing(id) }
+  WHERE { r = RANDOM(1, 6) }
+  EFFECTS { set Counter(id) { n = r } }
+}
+COMMAND roll(id: Int) -> Roll(id);
+COMMAND rollGated(id: Int) -> RollGated(id);
+`;
+  const CONTENT = `CONTENT PACK "rng-eq" VERSION 1;
+Counter: (1, 0);
+`;
+  function fresh() {
+    const host = newHost();
+    const ws = hostOk(openInline(host, SYS, CONTENT, { seed: 424242 }), 'open rng_eq').data.workspaceId;
+    return { host, ws };
+  }
+  const a = fresh();
+  const dry1 = hostOk(a.host.invoke('command.dryRun', { workspaceId: a.ws, command: 'roll', args: { id: 1 } }));
+  assertEq(dry1.data.available, true);
+  assertEq(dry1.data.wouldDrawRng, true);
+  assertEq(dry1.revision, 0);
+  assertEq(a.host.invoke('command.dryRun', { workspaceId: a.ws, command: 'roll', args: { id: 1 } }), dry1, 'dryRun 确定且不消耗 RNG');
+  const dryG = a.host.invoke('command.dryRun', { workspaceId: a.ws, command: 'rollGated', args: { id: 1 } });
+  assertEq(dryG.ok, false);
+  assertEq(dryG.kind, 'unavailable');
+  assertEq(dryG.data.available, false);
+  assertEq(dryG.data.wouldDrawRng, true);
+  assertEq(dryG.revision, 0);
+
+  const okA = hostOk(execute(a.host, a.ws, 'roll', { id: 1 }, 0, 'rng-eq-a'));
+  assertEq(okA.data.result.rngDraws.length, 1);
+  assert(okA.data.result.rngDraws[0].value >= 1 && okA.data.result.rngDraws[0].value <= 6, 'rng draw in range');
+  closeWs(a.host, a.ws);
+
+  // 同为 seed 424242 的新工作区：先 dryRun 两次 + 一次不可用 execute，再执行同一条 roll；
+  // 若 dryRun 或不可用 execute 消耗了 RNG，则抽取值会与上面不同。
+  const b = fresh();
+  for (let i = 0; i < 2; i++) a.host; // no-op
+  hostOk(b.host.invoke('command.dryRun', { workspaceId: b.ws, command: 'roll', args: { id: 1 } }));
+  hostOk(b.host.invoke('command.dryRun', { workspaceId: b.ws, command: 'roll', args: { id: 1 } }));
+  const gatedB = execute(b.host, b.ws, 'rollGated', { id: 1 }, 0, 'rng-eq-g');
+  assertEq(gatedB.ok, false);
+  assertEq(gatedB.kind, 'unavailable');
+  assertEq(gatedB.revision, 0);
+  const dryAfterG = b.host.invoke('command.dryRun', { workspaceId: b.ws, command: 'roll', args: { id: 1 } });
+  assertEq(dryAfterG, dry1, '不可用 execute 后 dryRun 结果不变');
+  const okB = hostOk(execute(b.host, b.ws, 'roll', { id: 1 }, 0, 'rng-eq-b'));
+  assertEq(okB.data.result.rngDraws, okA.data.result.rngDraws, 'dryRun/不可用 execute 不得消耗 RNG');
+  closeWs(b.host, b.ws);
+});
+
+// ============================================================================
 // cleanup
 // ============================================================================
 
