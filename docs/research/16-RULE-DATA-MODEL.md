@@ -2,6 +2,8 @@
 
 > **状态：DRAFT / 0.2 主线草案（WP7 · BL-51）**。本文件只做**概念与规范层（L1）**的字段定义，**不改运行时、不碰 0.1 冻结面**；L2 结构投影（内存可检查的 Rule/Page/Rulebase 视图）与 L3 语言语法（显式修饰声明、组合算子关键字）须在 ADR 确认后另行立项，不在本稿内定稿。
 >
+> **口径提示（2026-12-29）**：本稿 §8 中 D2/D6/D7/D8 写的「已定」为上一轮草案表述，尚未获项目负责人批准（见 ROUND_0002 B1 与 [CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §5 决策门 D-01/D-02）；其中 kind 目录存在「四构件 / CHARTER §6 七类 / 本稿五类」口径分歧，收敛提案（六类 `FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`）见 0.2-PLAN §2.1–§2.2，落地由 P-1 负责写回本文件 v1。
+>
 > **来源**：[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)（规则制品 vs 执行 IR）、[ADR-0022](../adr/0022-page-rulebase-structure.md)（Page / Rulebase 三层结构）、[CHALK-0.2-PLAN](../CHALK-0.2-PLAN.md) §2、[CHARTER](../CHARTER.md) 五公理。
 > **证据**：[composition-bench](composition-bench/README.md) 三反例（覆盖并列 / 叠加层数 / 移除重算）在 0.1 现有语义下的实跑标注。本稿字段的"稀缺三簇"（`override.tie_break` / `stacking` / `Lifecycle+Result`）即由这三例反向证成。
 
