@@ -1,7 +1,7 @@
 # CHALK 持续对抗评估系统
 
 > 建立日期：2026-12-28
-> 当前轮次：ROUND_0001（进行中）
+> 当前轮次：ROUND_0001（进行中；G0 已收口）
 > 适用基线：CHALK 0.1 开发基线；0.2 规则数据模型与规则组合研究
 > 依据：用户输入的三份文件（`docs/提示词.txt`、`docs/对抗.txt`、`docs/CHALK规则.txt`）与仓库现有材料建立
 
@@ -21,6 +21,7 @@
 
 ## 首轮记录
 
+- [G0 收口报告](G0_REPORT.md)
 - [ROUND_0001 报告（进行中）](rounds/ROUND_0001/ROUND_REPORT.md)
 - [ROUND_0001 计划](rounds/ROUND_0001/PLAN.md)
 - [A1 反对意见](rounds/ROUND_0001/OPPONENT_A1.md)

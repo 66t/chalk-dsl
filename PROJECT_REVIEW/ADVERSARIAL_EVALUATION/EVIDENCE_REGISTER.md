@@ -16,6 +16,7 @@
 | EVD-0009 | E2 | 规范/验收记录 | MCP 真实第三方客户端联调未完成 | LIM-09；A18 部分通过；无真实客户端日志 | 这是项目自己如实登记的限制；不是本轮新发现 | ADV-0011 |
 | EVD-0010 | E2 | 配置文件检查 | 当前仓库未发现 `.github/workflows` 等 CI 配置；默认迁移规格为空 | 未找到 CI 配置；`migrations/chalk-migrations.json` 的 `migrations` 为空数组 | 可证明未发现配置；不代表未来不会补；本项未建独立问题卡 | 未建卡（工程风险） |
 | EVD-0011 | E3 | `analyze.prove` 探针（本机） | 对含“头变量在体部赋值”的规则，`analyze.prove` 返回 E_EVAL_TYPE，而查询求值可得到该元组 | removal-recalc attach 后 `EffectiveAtk(1,150)`：`ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk`；组合探针 `EffectiveAtk(1,138)` 同 | 只确认这两个模型；未修代码；未检查现有测试是否覆盖；对整体可解释性影响待评估 | T-01/T-03；ADV-0003、ADV-0013 |
+| EVD-0012 | E3+E2 | G0 收口复跑与本机版本状态 | G0 收口后，文档链接 0 断链、全量回归 19/19，0.2 草稿/评估目录/输入提示词已入库 | `DOC-LINKS files=100 checked=216 broken=0`；`FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=113338`；commit `07d27d9` | 只本机；未推送；0.2 语义/用户/市场价值不受此影响 | G0；ADV-0008/0009 |
 
 ## 追加规则
 

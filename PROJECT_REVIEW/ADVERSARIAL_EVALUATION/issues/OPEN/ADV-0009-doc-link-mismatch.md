@@ -1,6 +1,6 @@
 # ADV-0009 文档链接检查失败，而 README 仍声称 0 断链
 
-> 状态：OPEN
+> 状态：IMPLEMENTED（G0 收口，07d27d9；修复后 `DOC-LINKS 216/0`；待 V3/V4 复测后改 RESOLVED）
 > 初始提出：基线审查（lead）；建议独立复核：A3、V3
 > 证据：EVD-0004（E3）
 > 关联任务：G0 收口

@@ -1,21 +1,21 @@
 # 项目事实基线（2026-12-28）
 
 > 审计方式：只读检查仓库；实际运行回归、探针、组合基准与检查脚本；未修改 `src/`、`workbench/`、`src/mcp/`、`examples/`、`tests/` 或冻结规范。
-> 本文件只记录本轮能看到的事实；历史结论若已过期，以本文件与原始命令输出为准。
+> 本文件为 G0 收口前的初始基线快照；G0 收口后的版本与门禁状态见 [G0_REPORT.md](G0_REPORT.md)。
 
 ## 1. 仓库口径
 
 | 项 | 事实 |
 |---|---|
 | 分支 | `master`，跟踪 `origin/master` |
-| HEAD | `c8b636f chore: 可复现基线闭环（测试独立临时根与容错清理、6 处文档口径校准、审计报告补记）` |
+| HEAD（审计时） | `c8b636f chore: 可复现基线闭环（测试独立临时根与容错清理、6 处文档口径校准、审计报告补记）`；G0 收口提交为 `07d27d9` |
 | 产品版本 | CHALK **0.1 开发基线**（不是正式发布）；0.2 为下一版本，尚在研究 |
-| 工作区状态 | 已跟踪文件无改动；`PROJECT_REVIEW/`、三份输入提示词、`docs/research/16-RULE-DATA-MODEL.md`、`docs/research/composition-bench/` 未跟踪 |
+| 工作区状态 | 审计时：已跟踪文件无改动；`PROJECT_REVIEW/`、三份输入提示词、`docs/research/16-RULE-DATA-MODEL.md`、`docs/research/composition-bench/` 未跟踪。G0 收口后：以上均随 `07d27d9` 入库，工作区干净 |
 | 环境 | Windows；Node.js **v22.14.0** |
 | 正式规范 | `docs/spec/CHALK-SPEC-v0.1.md`（164 条款、E-01…E-14、LIM-01…LIM-12） |
 | 0.2 计划 | `docs/CHALK-0.2-PLAN.md`（WP1–WP7；先证据后语法） |
 | 方向文件 | `docs/CHARTER.md`（五公理、三层划分、Rule 五元组、术语表） |
-| 当前门禁状态 | G0 有条件通过；G1 未通过；G2/G3/G4 未开始；G5 冻结 |
+| 当前门禁状态 | G0 通过（见 [G0_REPORT.md](G0_REPORT.md)）；G1 未通过；G2/G3/G4 未开始；G5 冻结 |
 
 ## 2. 本轮实际复跑结果
 
@@ -72,7 +72,7 @@ DOC-LINKS FAIL
 
 - 实际断链：`docs/research/composition-bench/README.md` 应指向 `docs/CHALK-0.2-PLAN.md`，而不是 `../CHALK-0.2-PLAN.md`。
 - 与此相反，`README.md` 与 `docs/CHALK-0.1-STAGE-SUMMARY.md` 写“0 断链 / 209 条”，`ACCEPTANCE.md` 也写“209 条 / 0 断链”。这是**文档与当前检查结果不一致**，不是测试环境噪声。
-- 本项不是 0.1 冻结语义失败；它是文档事实基线不一致，归入 G0 收口问题。
+- 本项不是 0.1 冻结语义失败；它是文档事实基线不一致，归入 G0 收口问题。**G0 收口后已修复并复跑为 216/0**（见 [G0_REPORT.md](G0_REPORT.md) / EVD-0012）；此段保留修复前事实。
 
 ### 2.4 三个组合反例（0.2 WP1 草稿）
 
@@ -167,3 +167,4 @@ ok=false code=E_EVAL_TYPE message=赋值不得覆盖已绑定变量: atk
 - EVD-0009：MCP 真实客户端未完成
 - EVD-0010：未发现 CI 配置、迁移规格为空
 - EVD-0011：`analyze.prove` 赋值型规则失败
+- EVD-0012：G0 收口后的 19/19、216/0 与入库状态
