@@ -7,11 +7,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
-const TMP_REL = 'tests/conformance/.tmp-matrix';
+const TMP_REL = tmpRel(`conformance-matrix-${process.pid}`);
 
 const SHOP_SYSTEM = `TYPE Gold
 TABLE Item { id Int PRIMARY KEY name String kind String price Int }

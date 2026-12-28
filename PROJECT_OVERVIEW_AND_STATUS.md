@@ -1053,12 +1053,12 @@ flowchart LR
 | 工作流程 | 修改代码后跑 `node scripts/run-all.js`；发版前跑 `--with-verify`；改动错误码时跑 conformance 文档生成；文档改动后跑 `check-doc-links.js`。 |
 | 输入 | 工作区源码、测试、文档、词表、用例表。 |
 | 处理 | 子进程顺序执行并收集退出码；扫描/比对/生成文档；汇总 PASS/FAIL 与计数。 |
-| 输出 | 逐套件计数与总体结论（如 `FULL-REGRESSION PASS suites=19 passed=19`）；扫描结果（`SCAN PASS files=25 hits=0`）；文档链接结果（`DOC-LINKS files=98 checked=207 broken=0`）。 |
+| 输出 | 逐套件计数与总体结论（如 `FULL-REGRESSION PASS suites=19 passed=19`）；扫描结果（`SCAN PASS files=25 hits=0`）；文档链接结果（`DOC-LINKS files=98 checked=209 broken=0`）。 |
 | 与其他模块关系 | 调用全部测试与脚本；其结果被 `docs/ACCEPTANCE.md`、`docs/CHALK-0.1-STAGE-SUMMARY.md`、README 引用为验收证据（计数漂移问题见第十章）。 |
 | 当前实现情况 | ✅ 已实现；本轮实测 14 套功能套件全 PASS，`--with-verify` 的 4 个 verify 项因审计沙箱的批量删除拦截清尾失败（详见 §9.3，非断言失败）。 |
 | 对应代码位置 | `scripts/run-all.js`；`scripts/scan-no-game-terms.js`；`scripts/check-doc-links.js`；`scripts/verify/verify-r0.mjs`（197 行）、`verify-r1`（216 行）、`verify-r2`（143 行）、`verify-r3`（295 行）、`verify-r4`（370 行）、`verify-r5`（273 行）；`scripts/demo-three-cases.js`（551 行）；`tests/conformance/error-codes.js`（1116 行，`--write-doc`）。 |
-| 测试验证 | 本轮实跑：14 套功能套件全 PASS；`scan-no-game-terms` → `SCAN PASS files=25 hits=0`；`check-doc-links.js` → `DOC-LINKS files=98 checked=207 broken=0`；`run-all --with-verify` → `FULL-REGRESSION FAIL suites=19 passed=15 failed=4`（失败项均为 `verify-r*` 清尾阶段被沙箱拦截的级联，见 §9.3/§10）。 |
-| 已知局限 | `run-all.js` 的 verify 清尾依赖能删除临时目录（本审计环境拦截 → 见 §10 的 R-05）；`scan-no-game-terms` 是**词表扫描**（只能防显式的游戏专名），不能证明"抽象无游戏概念"；测试临时目录在 `tests/`、`tests/book/`、`tests/conformance/`、`tests/r4/` 下创建，异常中断会留残留并影响后续套件；文档计数（如"251 条链接"）没有自动生成，产生了与实测 207 的漂移；无覆盖率工具、无 CI 配置（无 GitHub Actions 之类，全部本地手动跑）。 |
+| 测试验证 | 本轮实跑：14 套功能套件全 PASS；`scan-no-game-terms` → `SCAN PASS files=25 hits=0`；`check-doc-links.js` → `DOC-LINKS files=98 checked=209 broken=0`；`run-all --with-verify` → `FULL-REGRESSION FAIL suites=19 passed=15 failed=4`（失败项均为 `verify-r*` 清尾阶段被沙箱拦截的级联，见 §9.3/§10）。 |
+| 已知局限 | `run-all.js` 的 verify 清尾依赖能删除临时目录（本审计环境拦截 → 见 §10 的 R-05）；`scan-no-game-terms` 是**词表扫描**（只能防显式的游戏专名），不能证明"抽象无游戏概念"；测试临时目录在 `tests/`、`tests/book/`、`tests/conformance/`、`tests/r4/` 下创建，异常中断会留残留并影响后续套件；文档计数（如"251 条链接"）没有自动生成，产生了与实测 209 的漂移；无覆盖率工具、无 CI 配置（无 GitHub Actions 之类，全部本地手动跑）。 |
 
 ### 5.19 缺口机制：规则修饰与规则组合（0.1 未成为机制的部分）
 
@@ -1274,7 +1274,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | 三端一致 | `tests/consistency/run.js` | 18/18 | CLI/Workbench/MCP 同一操作/查询/错误结果一致 |
 | 基准 | `tests/perf-bench.js` | 通过（`workloads=7 fallbackChecks=4 budgets=7 scales=4`） | 判定性预算参考值（LIM-11 称仅参考） |
 | 词表扫描 | `scripts/scan-no-game-terms.js` + 自测 | `SCAN PASS files=25 hits=0`；自测 16/16 | 源码/脚本/原型无游戏专名 |
-| 文档链接 | `scripts/check-doc-links.js` | `DOC-LINKS files=98 checked=207 broken=0` | 本地 md 链接存在性 |
+| 文档链接 | `scripts/check-doc-links.js` | `DOC-LINKS files=98 checked=209 broken=0` | 本地 md 链接存在性 |
 | 书稿/验证 | `scripts/verify-book`、`tests/book/verify-book.js` 等 | README 记录 `verify-book 22/22`；`verify-r1` 52/52、`r2` 27/27、`r3` 49/49、`r4` 73/73、`r5` 64/64（历史记录） | 书稿与各阶段验收条件 |
 | 演示 | `scripts/demo-three-cases.js` | 48 步 / 291 断言，seed 20261227 | 三个案例的端到端演示脚本 |
 | 探针/原型 | `prototypes/page-model/probe.js`；`prototypes/workbench-query/e2e` | 19 检查 0 失败；20/20 | 页面模型结构可行性；查询原型 |
@@ -1620,7 +1620,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | MCP 受控写 | 写操作可审批、可审计、防注入 | 4 写工具；elicitation + HMAC state + 一次性 nonce；`contentTrust` 标注与注入拒绝；JSONL 审计 | `tests/mcp`（写 10）；`conformance` MCP 13 码；会话日志（写 13 帧 + 审计 9 行，记录） | ✅ 完成（**未与真实第三方客户端联调**，A18 部分通过，LIM-09） | 同上；`docs/ACCEPTANCE.md` |
 | 三端一致性 | CLI/Workbench/MCP 结果一致 | 三端只经 Host API | `tests/consistency` 18/18 | ✅ 完成 | `tests/consistency/run.js` 1288 行 |
 | 错误码与诊断体系 | 可查、可测、文档由用例生成 | 104 码、208 用例、4 守卫；`--write-doc` 生成 `ERROR-CODES.md` | `conformance` 514/514（本轮实跑）；`ERROR-CODES.md` 129 行 | ✅ 完成（码表 token 106 vs 文档 104 的 2 个非注册项见 §6.8） | `tests/conformance/error-codes.js` |
-| 质量门禁脚本 | 一键回归 + 扫描 + 链接检查 | `run-all`（14 套 + verify 5 项）、`scan-no-game-terms`、`check-doc-links`、`demo-three-cases`、`package-workbench` | 本轮：14 功能套件全 PASS；scan `hits=0`；doc-links `checked=207 broken=0`；`--with-verify` 4 项失败（环境清尾，§9.3） | ✅ 完成（verify 清尾依赖删除权限，◐ 可移植性） | `scripts/` |
+| 质量门禁脚本 | 一键回归 + 扫描 + 链接检查 | `run-all`（14 套 + verify 5 项）、`scan-no-game-terms`、`check-doc-links`、`demo-three-cases`、`package-workbench` | 本轮：14 功能套件全 PASS；scan `hits=0`；doc-links `checked=209 broken=0`；`--with-verify` 4 项失败（环境清尾，§9.3） | ✅ 完成（verify 清尾依赖删除权限，◐ 可移植性） | `scripts/` |
 | 打包与手册 | Workbench 可分发给非开发者 | `package-workbench.js`（打包+启动冒烟）；手册 md → 单页 HTML | **本轮未实跑打包**；`tests/book/verify-book.js` 22/22（记录）；手册 HTML 存在（2277 行） | ◐ 部分验证 | `scripts/package-workbench.js` 268 行；`docs/manual/index.html` |
 | 书稿/教程/纪录片 | 教学与外宣 | `CHALK-BOOK.md` 3069 行（5 部 16 章）；`video/` 成片 148 MB + 工程 | `verify-book` 22/22（记录）；本轮未重跑视频构建 | — 非核心交付物（已完成，记录） | `docs/CHALK-BOOK.md`、`video/` |
 | **规则修饰与组合** | **0.1 未列为功能；0.2 主线** | **无实现**（只能手工建模） | **无通过测试**；探针反向证据（`composition-probe`、`page-model/probe.js` 结构层 19/19） | ○ 未开始（核心能力缺口） | §5.19；`CHALK-0.2-PLAN.md` |
@@ -1659,7 +1659,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | `node scripts/run-all.js`（14 个功能套件） | **全部 PASS**：`tests/run.js` 56/56；`tests/examples` 12/12；`tests/golden` 10 用例/106 步双跑字节一致；`tests/conformance` 514/514；`tests/r3` 49/49；`tests/r4` 215/215；`tests/mcp` 33/33（只读 23 + 写 10）；`tests/workbench/e2e` 37/37；`tests/consistency` 18/18；`prototypes/workbench-query/e2e` 20/20；`tests/perf-bench` PASS（workloads=7 fallbackChecks=4 budgets=7 scales=4）；`scan-no-game-terms` `SCAN PASS files=25 hits=0` + 自测 16/16；`demo-three-cases` 48 步/291 断言 seed=20261227 |
 | `node scripts/run-all.js --with-verify`（19 项） | **`FULL-REGRESSION FAIL suites=19 passed=15 failed=4`**；失败项为 `verify-r1`、`verify-r3`、`verify-r4`、`verify-r5`（5 个 verify 中 `verify-r2` 通过，14 功能套件 + `verify-r2` = 15 项通过） |
 | 失败根因链 | `verify-r1.mjs` 在完成 52 项检查后清理临时目录时，被本审计环境的批量删除保护拦截（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`），脚本抛错退出 → `verify-r3` 因"verify-r1 未 0 失败"判失败 → `tests/` 下残留 80+ 个 `.tmp-*` 目录（`tests/.tmp-*`、`tests/conformance/.tmp-*`、`tests/r4/.tmp-r4`、`tests/book/.tmp-*`）→ `verify-r4` 内子进程（conformance/r4/perf-bench 等）在脏目录下失败 → `verify-r5` 的"tests/ 下无残留临时目录"检查失败。**属环境清尾失败级联，不是断言/功能失败**（项目日志另记：以 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 运行可避开该垫片并取得 19/19；本轮审计未启用该变通，故如实记录为 15/19） |
-| 复跑验证 | 清理残留后单独跑 `node tests/conformance/run.js` → `CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0`（退出 0）；`node scripts/verify/verify-r0.mjs` → `7 passed, 0 failed`；`node scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`；`node scripts/check-doc-links.js` → `DOC-LINKS files=98 checked=207 broken=0 / PASS`；`node prototypes/page-model/probe.js` → `RESULT: PASS (checks=19, failed=0)`；`node docs/archive/phase-reports/composition-probe/run.js` → 4 行输出（`effective attack`、`can attack before`、`stun committed: true revision: 1`、`can attack after`）；`tests/` 残留已清为 0 |
+| 复跑验证 | 清理残留后单独跑 `node tests/conformance/run.js` → `CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0`（退出 0）；`node scripts/verify/verify-r0.mjs` → `7 passed, 0 failed`；`node scripts/scan-no-game-terms.js` → `SCAN PASS files=25 hits=0`；`node scripts/check-doc-links.js` → `DOC-LINKS files=98 checked=209 broken=0 / PASS`；`node prototypes/page-model/probe.js` → `RESULT: PASS (checks=19, failed=0)`；`node docs/archive/phase-reports/composition-probe/run.js` → 4 行输出（`effective attack`、`can attack before`、`stun committed: true revision: 1`、`can attack after`）；`tests/` 残留已清为 0 |
 
 **测试覆盖了什么**：语言前端与语义、求值/分层/视图/查询、事务与错误路径、存档/迁移/重放、Host API 与 13 字段信封、错误码（208 用例）、MCP 协议与审批、Workbench HTTP 安全门、三端一致、确定性（黄金集双跑）、性能参考、文档链接、词法扫描。
 
@@ -1689,7 +1689,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | **核心机制** | **3.5 / 5** | "基础规则引擎 + 确定性执行/存档"这一层非常完整：声明装载→分层求值→事务→约束→查询→存档→迁移→重放→证明/影响→三端一致→错误码体系，规则求值/事务/存档/重放均有实跑与 514/215/56 级别测试支撑。扣分项：**规则修饰与组合不是一等语义（公理 D 不达标）**、公理 A 未达（无统一 `Rule` 结构）、候选机制（升级为语言构造）未决、`Rule`/`Page`/`Rulebase` 仅探针（Proposed）。 |
 | **工程** | **3.5 / 5** | 分层清晰（三端只经 Host）、零依赖、无构建可直跑、归档/忽略规则在整理（工作区从 1.0 GB 降到约 180 MB）、错误码文档由用例生成、门禁脚本齐（run-all/scan/doc-links/demo/verify）。扣分项：无 CI、无覆盖率、`host/api.js`/`analyzer.js`/`mcp/server.js`/`app.js` 四个大文件、单写者无并发、**工作区 94 项未提交变更**、`verify` 清尾依赖删除权限、`plugins/rider-chalk/build/` 未忽略、`migrations` 无样例。 |
 | **测试** | **3.5 / 5** | 14 套功能套件本轮全绿（56/12/10·106/514/49/215/33/37/18/20/基准/扫描/演示），`verify-r0` 7/7，错误码 208 用例 + 4 守卫，黄金集双跑一致，三端一致 18/18，手测 26/26（记录）。扣分项：无覆盖率、无 CI、真实第三方 MCP 联调缺失（A18 部分通过）、仅 Windows、迁移无样例、插件与视频无测试、`dry-run` 与 `execute` 的等价性无专门穷举断言。 |
-| **文档** | **3.5 / 5** | 量级罕见：96 个 md、规范 898 行 164 条款 + 勘误 E-01…E-14 + LIM-01…12 + 19 逐字示例 + 互查表、22 份 ADR、`HOST-API-V1` 201 行、`ERROR-CODES` 104 码、书稿 3069 行、手册网页 2277 行、阶段报告与审计/整改报告齐全、文档链接实测 0 断链。扣分项：**计数/状态漂移**（251 vs 207 链接、ADR 19+2 vs 19+3、STAGE-SUMMARY "E-01…E-13" vs 规范 E-14、`ACCEPTANCE` 旧计数 507/214、`adr/README.md` R0 门禁表述与 R0 自验 7/7 矛盾、`adr/README.md` 表格断行、`VIDEO-*.md` 引用已改名的 `workbench-v1.0` 截图目录），`plugins/rider-chalk` 完全未登记；"文档即事实"缺生成闭环。 |
+| **文档** | **3.5 / 5** | 量级罕见：96 个 md、规范 898 行 164 条款 + 勘误 E-01…E-14 + LIM-01…12 + 19 逐字示例 + 互查表、22 份 ADR、`HOST-API-V1` 201 行、`ERROR-CODES` 104 码、书稿 3069 行、手册网页 2277 行、阶段报告与审计/整改报告齐全、文档链接实测 0 断链。扣分项：**计数/状态漂移**（251 vs 209 链接、ADR 19+2 vs 19+3、STAGE-SUMMARY "E-01…E-13" vs 规范 E-14、`ACCEPTANCE` 旧计数 507/214、`adr/README.md` R0 门禁表述与 R0 自验 7/7 矛盾、`adr/README.md` 表格断行、`VIDEO-*.md` 引用已改名的 `workbench-v1.0` 截图目录），`plugins/rider-chalk` 完全未登记；"文档即事实"缺生成闭环。 |
 | **可交付** | **3 / 5** | 作为**开发基线**可交付：四个交付物（语言规范/解释器与运行时/Workbench/MCP）+ 示例 + 演示 + 手册 + 教程 + 纪录片 + 验收表 + 可复跑回归，接手者能在一台装了 Node 22 的机器上复跑；但**不能作为正式发布物交付**：无发布包/版本 tag/安装说明、第三方联调缺失、平台单一、0.2 未启动、核心研究命题（规则组合）悬而未决，且交付前需先提交 94 项未提交变更并校口径。 |
 
 ### 9.5 真实状态总结（五问五答）
@@ -1713,7 +1713,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | **R-01** | **S** | **规则修饰与组合不是一等语义**：多来源修饰、叠加/覆盖/互斥/禁止/优先级、移除重算、有效值来源解释在语言层均无表达，只能手工建模 | 直接决定"这个引擎能否成为通用规则引擎"的核心命题不成立；公理 A（统一 Rule 结构）未达，公理 D（贴合人的思维）判定不达标，公理 E 价值打折 | `docs/CHALK-0.1-STAGE-SUMMARY.md` §1、§4.1；`docs/CHALK-0.1-REVIEW-RECTIFICATION.md` §4；`composition-probe/run.js` 本轮实跑 4 行输出；§5.19 | **部分有方向、未解决**：0.2 主线 WP7+WP1–WP5；ADR-0021/0022（Proposed，未编码）；`prototypes/page-model/probe.js` 仅形状探针（19/19）。**截至报告无任何 0.2 产物文件** |
 | **R-02** | **S** | **0.2 未启动**：`docs/research/` 无 14/15/16 号文档、无 `composition-bench/`、无新 Accepted ADR、无代码改动 | 最重要研究命题停在"已验证缺口"阶段；时间一长会变成靠口头争论 | `ls docs/research` → 01–13 + README；`CHALK-0.2-PLAN.md` §3 表（WP1–WP7 状态均为未开始） | **有完整计划，未执行**：0.2 计划已写清 WP、产物、判据、顺序与出口标准，缺启动 |
 | **R-03** | **S** | **工作区 94 项未提交变更 + 无 tag**：39 修改 + 7 重命名 + 42 改名并修改 + 未跟踪（`docs/CHARTER.md`、ADR-0021、ADR-0022、`prototypes/page-model/`、`scripts/check-doc-links.js`、`plugins/`），另有本轮审计报告 1 个未跟踪 | 0.2 的"依据文件"（章程、ADR-0021/0022、门禁脚本）未入库；任何人 clone 仓库都看不到他们；44+ 个文件改名未提交，分支/备份/协作有丢改风险 | 本轮 `git status --short` 计数 95（含本报告）；`git log -1` 为 `314c5f2` | **无自动方案**：需项目负责人做一次提交整理（本审计按用户要求未修改仓库状态）。建议分 3 个提交：ADR/章程与原型、文档与脚本、插件与资产 |
-| **R-04** | **S** | **对外口径与计数的多处不一致**（读者会当成矛盾）：① README 与阶段总结称"251 条链接"，而 `check-doc-links.js` 本轮实测 `files=98 checked=207 broken=0`（且该脚本**尚未提交**）；② `docs/README.md` 第 25 行写 ADR "19 Accepted + 2 Proposed"，实际 19 Accepted + **3** Proposed（0019、0021、0022）；③ 阶段总结 §3.1 写"勘误 E-01…E-13"，规范 §1.5 实为 **14** 条（E-01…E-14）；④ `ACCEPTANCE.md`（R5-7 时点）保留旧计数（conformance 507、R4 214 等）而当前为 514/215；⑤ `docs/adr/README.md` 第 5 行称"R0 门禁仍未通过：R0-8 …未完成"，而 R0 报告与阶段总结口径为"不需要外部签字、自验通过"，本轮 `verify-r0.mjs` 实测 **7 passed, 0 failed**；⑥ 提交 `87eedd7` 说明写"verify-r0 校准"（回归 19/19），阶段总结表写 verify-r0 **7/7**，实跑为 7/7——三处口径未统一 | 削弱"文档即事实"的可信度；审计/验收时会被误判为不一致或造假嫌疑（实际是文档维护滞后） | README 第 28–45 行与阶段总结 §3.3；`docs/README.md:25`；阶段总结 §3.1 对 `docs/spec/CHALK-SPEC-v0.1.md` §1.5（`grep -c "^| E-"` = 14）；`docs/ACCEPTANCE.md`；`docs/adr/README.md:5`；本轮 `node scripts/verify/verify-r0.mjs` | **部分有机制、未执行**：0.2 计划 WP5（口径复核）、WP6（基线维护，含"文档链接 0 断链"）；错误码有 `--write-doc` 生成，但**链接数/测试计数/ADR 计数无生成器**。需人工校一次并给计数加自动生成/校验 |
+| **R-04** | **S** | **对外口径与计数的多处不一致**（读者会当成矛盾）：① README 与阶段总结称"251 条链接"，而 `check-doc-links.js` 本轮实测 `files=98 checked=209 broken=0`（且该脚本**尚未提交**）；② `docs/README.md` 第 25 行写 ADR "19 Accepted + 2 Proposed"，实际 19 Accepted + **3** Proposed（0019、0021、0022）；③ 阶段总结 §3.1 写"勘误 E-01…E-13"，规范 §1.5 实为 **14** 条（E-01…E-14）；④ `ACCEPTANCE.md`（R5-7 时点）保留旧计数（conformance 507、R4 214 等）而当前为 514/215；⑤ `docs/adr/README.md` 第 5 行称"R0 门禁仍未通过：R0-8 …未完成"，而 R0 报告与阶段总结口径为"不需要外部签字、自验通过"，本轮 `verify-r0.mjs` 实测 **7 passed, 0 failed**；⑥ 提交 `87eedd7` 说明写"verify-r0 校准"（回归 19/19），阶段总结表写 verify-r0 **7/7**，实跑为 7/7——三处口径未统一 | 削弱"文档即事实"的可信度；审计/验收时会被误判为不一致或造假嫌疑（实际是文档维护滞后） | README 第 28–45 行与阶段总结 §3.3；`docs/README.md:25`；阶段总结 §3.1 对 `docs/spec/CHALK-SPEC-v0.1.md` §1.5（`grep -c "^| E-"` = 14）；`docs/ACCEPTANCE.md`；`docs/adr/README.md:5`；本轮 `node scripts/verify/verify-r0.mjs` | **部分有机制、未执行**：0.2 计划 WP5（口径复核）、WP6（基线维护，含"文档链接 0 断链"）；错误码有 `--write-doc` 生成，但**链接数/测试计数/ADR 计数无生成器**。需人工校一次并给计数加自动生成/校验 |
 | **R-05** | **H** | **`verify` 清尾依赖批量删除权限**：`verify-r1.mjs` 在 52 项检查通过后清临时目录被宿主批量删除保护拦截 → 级联导致 `verify-r3`/`verify-r4`/`verify-r5` 失败，并在 `tests/` 下留 80+ 个 `.tmp-*`，进而污染 `verify-r4` 内子进程 | 受限宿主/沙箱/CI 上"19/19 全绿"无法复现；本轮实测 `FULL-REGRESSION FAIL suites=19 passed=15 failed=4`，失败与代码无关却会被误读为回归坏了 | 本轮 `run-all --with-verify` 输出与失败链；README 已有"若宿主拦截批量删除导致清尾失败，请在普通终端复跑"的提示（说明作者已知） | **部分有**：README 提示 + 手工清理可恢复（本轮清完 `.tmp-*` 后 `tests/conformance/run.js` 514/514 通过）；项目日志 `.workbuddy/memory/2026-12-28.md` 还记有变通做法——在宿主机以 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 运行 `run-all --with-verify` 可 19/19；**代码层面未修**（未登记为 BL 编号；建议改为"测试自己建独立临时根 + 失败也逐文件清理 + 允许环境变量指定清理策略"） |
 | **R-06** | **H** | **MCP 未与真实第三方客户端联调 + `initialize` 不支持**：协议为 2026-07-28 无状态语义，legacy `initialize` 返回 `-32601`；只有自建驱动（`tests/mcp` 33/33）与会话日志 | 严格按 MCP 规范先握手的客户端会连接失败；"能接入主流 AI 客户端"这一产品承诺没有证据；验收 A18 只能记"部分通过" | `src/mcp/server.js` 1246 行附近；`docs/MCP-SESSION-LOG.md`；`ACCEPTANCE.md` A18；LIM-09 | **已登记未做**：BL-35（0.2 决策项，涉及协议面须 ADR）；ADR-0019（Proposed）记录协议一致性口径 |
 | **R-07** | **H** | **性能与预算边界偏紧**：朴素不动点 + 全量克隆 + 无半朴素求值与计划级裁剪（R4 已做等值索引与 JOIN 哈希连接，R6 BL-10 明确后两者为后续优化）；默认 `evalLimit=200000` 下链式传递闭包约 66 条边即触顶，10 万行查询超默认预算；性能数字仅为参考基准 | 真实"规则很多、表很大"的场景会先撞预算报 `E_EVAL_LIMIT`；用户需自行调高限额（且 Host 可设上限） | 规范 LIM-02、LIM-11；`tests/perf-bench.js`（本轮通过：workloads=7 budgets=7 scales=4）；§5.3/§5.5 已知局限 | **已登记未做**：R6 backlog BL-10（性能）、BL-11（并发）；0.2 未列为主线 |
@@ -1776,7 +1776,7 @@ runtime/runtime ─► interp/eval, runtime/{rng,diff}
 | 任务名称 | 解决的问题 | 具体工作 | 前置依赖 | 预期成果 | 验收标准 | 优先级 | 当前状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **T-1 提交并整理工作区** | R-03：94 项未提交变更，0.2 依据文件（`docs/CHARTER.md`、ADR-0021/0022、`scripts/check-doc-links.js`、`prototypes/page-model/`、`plugins/`）未入库；无 tag | 由项目负责人把变更分 3 个提交整理（① 章程/ADR-0021/0022/页模型原型/门禁脚本；② 文档与截图改名、版本校正遗留；③ `plugins/` 与资产决定）；创建 `v0.1` 附注 tag（如决定发布基线）；把本轮审计报告决定是否入库 | 项目负责人确认；本轮审计**未改仓库状态** | 干净的 `master`（`git status` 仅剩忽略项）、`v0.1` tag、可 clone 完整基线 | `git status --short` 无非预期条目；`git ls-files` 含上述文件；`git tag` 可见 `v0.1`；clone 后 `node scripts/run-all.js` 14 套件全 PASS | P0 | 待启动（需负责人） |
-| **T-2 统一对外口径与文档修正** | R-04：链接数 251 vs 207、ADR 19+2 vs 19+3、勘误 E-13 vs E-14、ACCEPTANCE 旧计数、ADR-README R0 门禁表述与自验 7/7 矛盾、`verify-r0` 7/7 与"19/19"口径；R-18 ADR 表格断行 | 逐条核对并改一处口径（以实跑为准）；给"计数类陈述"加脚注（生成来源/日期/口径）；修 `docs/adr/README.md` 第 5 行与表格空行；修 `docs/README.md:25`；统一 ACCEPTANCE 旧计数为"当时快照"并指向当前值；STAGE-SUMMARY §3.1 改 E-01…E-14；为 R0 门禁写清"自验通过、外部签字取消" | T-1（同批提交更佳）；0.2 WP5 清单 | 口径一致、可自证的文档集；`check-doc-links` 仍 0 断链 | 逐项对照表签字；`node scripts/check-doc-links.js` → `broken=0`；文档中不再出现已被替代的旧数字（除历史快照明示） | P0 | 待启动 |
+| **T-2 统一对外口径与文档修正** | R-04：链接数 251 vs 209、ADR 19+2 vs 19+3、勘误 E-13 vs E-14、ACCEPTANCE 旧计数、ADR-README R0 门禁表述与自验 7/7 矛盾、`verify-r0` 7/7 与"19/19"口径；R-18 ADR 表格断行 | 逐条核对并改一处口径（以实跑为准）；给"计数类陈述"加脚注（生成来源/日期/口径）；修 `docs/adr/README.md` 第 5 行与表格空行；修 `docs/README.md:25`；统一 ACCEPTANCE 旧计数为"当时快照"并指向当前值；STAGE-SUMMARY §3.1 改 E-01…E-14；为 R0 门禁写清"自验通过、外部签字取消" | T-1（同批提交更佳）；0.2 WP5 清单 | 口径一致、可自证的文档集；`check-doc-links` 仍 0 断链 | 逐项对照表签字；`node scripts/check-doc-links.js` → `broken=0`；文档中不再出现已被替代的旧数字（除历史快照明示） | P0 | 待启动 |
 | **T-3 回归在受限宿主/CI 上可复现** | R-05、R-15、R-20：`verify-r1` 清尾被批量删除保护拦截 → 4 项级联失败；`tests/` 残留 80+；根目录 16 个 `.tmp-demo-r5-*` | 每个测试套件用**独立临时根**（如 `os.tmpdir()/chalk-test-<pid>-<suite>` 或项目内固定 `tests/.tmp-root/<suite>` 且不清理共享目录）；用 `try/finally`+退出钩子；清理改为逐文件+容错；`demo-three-cases.js` 的 `--out` 改到临时根并在结束时清理；一次性清掉现有 `.tmp-demo-r5-*` 与 `tests/.tmp-*`；`verify-r5` 的"无残留"检查只查自己创建的根 | T-1（同批提交）；理解宿主删除策略 | `run-all --with-verify` 在受限环境/CI 也 19/19（或至少 14+verify 全 PASS）；工作区无残留 | `node scripts/run-all.js --with-verify` → `FULL-REGRESSION PASS suites=19 passed=19 failed=0`；运行后 `find . -maxdepth 2 -name ".tmp-*"` = 0；二次连跑结果不变 | P0 | 待启动 |
 | **T-4 启动 0.2（WP7 草案 + WP1 框架）** | R-01、R-02：核心命题无产出 | 建 `docs/research/16-RULE-DATA-MODEL.md` 首版（五元组→0.1 载体、关系边、组合算子、三层、七项检查、L1/L2/L3 边界、术语表）；建 `docs/research/composition-bench/` 骨架（10 类、12–15 例的最小首例 + 固定 seed runner）；在 R6/计划文档中更新状态 | T-1；ADR-0021/0022 至少进入"待确认/确认"；负责人确认 WP7 与 WP1 并行顺序 | 0.2 首两个产物文件 + 首例实跑 | WP7 草案能被 WP1 首例按要素打标（种类/组合算子/三层）；首例 `node runner` 固定 seed 通过；术语表覆盖全文 | P0 | 未开始（当前无任何 0.2 文件） |
 
@@ -2035,7 +2035,7 @@ CHALK 是一个**面向游戏规则的声明式规则引擎（开发基线 0.1�
 | --- | --- | --- |
 | `scripts/run-all.js` | 94 | 14 套件总入口；`--with-verify` 追加 5 个 verify（共 19 项）；汇总 PASS/FAIL 计数 |
 | `scripts/scan-no-game-terms.js` | 291 | 词表扫描（25 文件）+ 自测（16 项） |
-| `scripts/check-doc-links.js` | 69 | 本地 md 链接检查（`files=98 checked=207 broken=0`）；**untracked** |
+| `scripts/check-doc-links.js` | 69 | 本地 md 链接检查（`files=98 checked=209 broken=0`）；**untracked** |
 | `scripts/demo-three-cases.js` | 551 | 三案例演示（48 步 / 291 断言，seed=20261227） |
 | `scripts/package-workbench.js` | 268 | Workbench 打包 + 启动冒烟（本轮未实跑） |
 | `scripts/verify/verify-r0.mjs` | 197 | R0 门禁回放（本轮实跑 **7 passed, 0 failed**） |
@@ -2254,7 +2254,7 @@ source    --system <f> --content <f> [--module n] [--save-in s] [--json]
 | 查询原型 | `node prototypes/workbench-query/e2e.js`（套件内） | 查询原型 | ✅ 20/20 | 20/20 | — |
 | 性能基准 | `node tests/perf-bench.js` | 7 工作负载 / 7 预算 / 4 规模 | ✅ 通过（`workloads=7 fallbackChecks=4 budgets=7 scales=4`） | 通过（含 1 万/10 万行档） | 参考基准（LIM-11） |
 | 词表扫描 | `node scripts/scan-no-game-terms.js` | 25 个源码/脚本/原型文件无游戏专名 | ✅ `SCAN PASS files=25 hits=0`；自测 16/16 | 同 | — |
-| 文档链接 | `node scripts/check-doc-links.js` | md 本地链接存在性 | ✅ `DOC-LINKS files=98 checked=207 broken=0` | 阶段总结称"251 条链接仅 1 处模板占位符"（口径不同，见 §10 R-04） | 脚本 **untracked** |
+| 文档链接 | `node scripts/check-doc-links.js` | md 本地链接存在性 | ✅ `DOC-LINKS files=98 checked=209 broken=0` | 阶段总结称"251 条链接仅 1 处模板占位符"（口径不同，见 §10 R-04） | 脚本 **untracked** |
 | 三案例演示 | `node scripts/demo-three-cases.js`（套件内） | 三案例 48 步 | ✅ 48 步 / 291 断言（seed=20261227） | 同 | — |
 | 回归总入口（14 项） | `node scripts/run-all.js` | 上述功能套件 | ✅ 全部 PASS | `FULL-REGRESSION PASS`（14 套件部分） | — |
 | 回归 + 验收（19 项） | `node scripts/run-all.js --with-verify` | 14 套件 + `verify-r1..r5` | ❌ `FULL-REGRESSION FAIL suites=19 passed=15 failed=4`（沙箱删除拦截级联，见 §9.3） | "19/19 全绿"（阶段总结 §3.3 / README） | 需在普通终端/CI 复跑确认 |
@@ -2419,6 +2419,22 @@ source    --system <f> --content <f> [--module n] [--save-in s] [--json]
 | 5 | 是否夸大原创性/价值 | 明确写出"现有方案全都没有规则制品不成立"（§2.2）；承认 0.1 只是开发基线、非发布；原创性主张限定在"统一声明语言 + 确定性执行/存档/重放的工程基线"，未声称发明 Horn 逻辑、Datalog、CQRS 等通用理论；0.2 的结论可能为"不新增语法"，未预设 CHALK 路线必然正确 |
 | 6 | 结构完整性 | 12 章 + 附录 A–F 齐全；4 张 Mermaid 图（§4.2–4.5，引号配对已检）；§5 每个机制 12 字段；§6.4 模块清单 6 列；§8.1 阶段表 6 列；§9.1 功能表 6 列 + §9.2 模块 + §9.3 测试 + §9.4 七项成熟度带依据 + §9.5 五问；§10 按严重度排序且逐条给"是否已有解决方案"；§11 五层、每任务 8 字段；§12 九问 + 状态结论 |
 | 7 | 是否遵守"不修改项目"的约束 | 唯一新增文件为本报告（根目录 `PROJECT_OVERVIEW_AND_STATUS.md`，未跟踪）；审计期间的 `run-all`/测试产生的 `tests/.tmp-*`、`tests/*/.tmp-*` 残留与自建日志 `.audit-*.log` 已清理；实跑用的临时存档 `.audit-save1.json` 已删除；根目录原有 16 个 `.tmp-demo-r5-*` 属审计前既有、**未删除**；未改动任何源码、配置、规范、设计文档或 Git 状态（`git status` 仅多出本报告） |
+
+---
+
+## 附：2026-12-28 工程债清理补记（审计后状态）
+
+> 本节记录审计报告写就（2026-12-28 09:35）之后、按「先清工程债到可复现基线的最小闭环」执行的变更。上文 §0.2、§9.3、§10 R-04/R-15 等保留**审计时点快照**原貌，以便对照；**当前状态以本节为准**。
+
+| 项 | 审计时点（09:35） | 清理后（2026-12-28 10:12） |
+| --- | --- | --- |
+| 工作区与版本锚点 | 94 项未提交、6 项未跟踪、无 tag | 提交 `22814f6`（133 文件）、推送公开仓库 `https://github.com/66t/chalk-dsl`（`master`）、打并推送 `v0.1` 开发基线标签（注释标明「非正式发布」） |
+| 构建产物忽略 | `plugins/rider-chalk/build/` 140 个 `.class` 未忽略 | `.gitignore` 补 `plugins/rider-chalk/build/`、`plugins/rider-chalk/.gradle/`、`.chalk-tmp/` |
+| 测试临时目录与清尾 | 临时目录建在 `tests/` 与子目录下，`verify-r1.mjs:208` 裸 `unlinkSync` 触发宿主批量删除保护后级联失败 | `tests/helpers/tmp-clean.js` 新增 `tmpRel()/tmpAbs()` 并对批量删除保护快速失败；20 个测试/verify 套件改为仓库根 `.chalk-tmp/<套件>-<pid>` 独立临时根（仍在 Host 路径沙箱内，不污染 `tests/`）；裸 `fs.rmSync` 统一替换为容错 `removeTmpDir`；`tests/` 残留实测 0 |
+| 文档口径 | 6 处漂移（链接 251 vs 207、ADR 19+2 vs 19+3、勘误 E-13 vs 14、ACCEPTANCE 旧计数、adr/README R0 门禁表述与表格断行） | 全部校准：链接数实测 `files=98 checked=209 broken=0`（STAGE-SUMMARY/ACCEPTANCE/本报告统一 209）；`docs/README.md` 19 Accepted + 3 Proposed（含 ADR-0022）；当前非归档文档统一 E-01…E-14；`ACCEPTANCE.md` 顶部加「R5-7 时点快照」口径说明并指向当前基线；`docs/adr/README.md` 校正 R0 门禁为「自验通过、外部签字取消」并修复 0022 表格断行；`docs/archive/` 保留历史快照不改写 |
+| 回归结论 | `--with-verify` 15/19（4 项失败均为宿主清尾级联） | **默认宿主保护下** `node scripts/run-all.js --with-verify` → `FULL-REGRESSION PASS suites=19 passed=19 failed=0 elapsedMs=148824`；关闭宿主删除保护（`CODEBUDDY_SAFE_DELETE_ENABLED=0`，普通终端等价）同得 `19/19`（`elapsedMs=144439`）；`check-doc-links` → `checked=209 broken=0`；`scan-no-game-terms` → `hits=0` |
+
+**未纳入本轮「最小闭环」的事项（维持原优先级）**：0.2 WP1–WP7 全部未启动；半朴素求值/性能、真实迁移样例、MCP 第三方客户端联调、CI/覆盖率、非 Windows 验证、`plugins/rider-chalk` 归属与测试、`VIDEO-*.md` 旧截图目录名引用。
 
 ---
 

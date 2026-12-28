@@ -10,6 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const ROOT = path.resolve(__dirname, '..', '..');
+
 function sleepMs(ms) {
   try {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -32,7 +34,9 @@ function removeTreePerEntry(dir) {
     } else {
       try {
         fs.unlinkSync(abs);
-      } catch (_) {
+      } catch (err) {
+        // 宿主批量删除保护是环境策略而非文件锁：重试无意义，快速退出
+        if (String(err && err.message || err).includes('SAFE_DELETE_BULK')) return false;
         // 只读文件：去只读位后再删
         try { fs.chmodSync(abs, 0o666); fs.unlinkSync(abs); } catch (__) { /* 仍被占用，外层重试 */ }
       }
@@ -63,7 +67,8 @@ function removeTmpDir(dir, opts) {
     removeTreePerEntry(dir);
     try { exists = fs.existsSync(dir); } catch (_) { exists = true; }
     if (!exists) return true;
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* 忽略 */ }
+    try { fs.rmSync(dir, { recursive: true, force: true }); }
+    catch (err) { if (String(err && err.message || err).includes('SAFE_DELETE_BULK')) return false; }
     try { exists = fs.existsSync(dir); } catch (_) { exists = true; }
     if (!exists) return true;
     sleepMs(delayMs * (i + 1));
@@ -74,4 +79,14 @@ function removeTmpDir(dir, opts) {
   return false;
 }
 
-module.exports = { removeTmpDir, sleepMs };
+/** 各套件独立临时根目录（仓库内 .chalk-tmp/：满足 Host 路径沙箱，且不污染 tests/）。 */
+function tmpRel(label) {
+  fs.mkdirSync(path.join(ROOT, '.chalk-tmp'), { recursive: true });
+  return `.chalk-tmp/${label}`;
+}
+
+function tmpAbs(label) {
+  return path.join(ROOT, tmpRel(label));
+}
+
+module.exports = { removeTmpDir, sleepMs, tmpRel, tmpAbs };

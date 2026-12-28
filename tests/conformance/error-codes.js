@@ -18,7 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 const vm = require('vm');
 const http = require('http');
 
@@ -37,7 +37,7 @@ const { createWorkbenchServer } = require(path.join(ROOT, 'workbench', 'server.j
 
 const DOC_REL = 'docs/ERROR-CODES.md';
 const DOC_ABS = path.join(ROOT, DOC_REL);
-const TMP_REL = `tests/.tmp-error-codes-${process.pid}`;
+const TMP_REL = tmpRel(`error-codes-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 const P = (rel) => `${TMP_REL}/${rel}`;
 
@@ -834,7 +834,7 @@ reg('E_WB_BAD_RESPONSE', UI, 'CHALK-R4-SUBSET + workbench/public/app.js（源提
 // ---------------------------------------------------------------------------
 
 async function prepare() {
-  fs.rmSync(TMP_ABS, { recursive: true, force: true });
+  removeTmpDir(TMP_ABS, { quiet: true });
   fs.mkdirSync(TMP_ABS, { recursive: true });
 
   // 基础模型/内容夹具

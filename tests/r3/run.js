@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
@@ -17,7 +17,7 @@ const { loadModel } = require(src('core', 'loader.js'));
 const { MAX_TEMPLATE_DEPTH, MAX_TEMPLATE_BODY, MAX_GENERATED_DECLS } = require(src('sema', 'template.js'));
 const { normalizeRel } = require(src('sema', 'modules.js'));
 
-const TMP_REL = `tests/.tmp-r3-unit-${process.pid}`;
+const TMP_REL = tmpRel(`r3-unit-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 fs.mkdirSync(TMP_ABS, { recursive: true });
 

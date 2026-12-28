@@ -8,7 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('./helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('./helpers/tmp-clean');
 const { performance } = require('perf_hooks');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -24,7 +24,7 @@ const {
 const { replaySave } = require(path.join(ROOT, 'src', 'persist', 'replay.js'));
 
 const JSON_OUT = process.argv.includes('--json');
-const TMP_REL = 'tests/.tmp-perf-bench';
+const TMP_REL = tmpRel(`perf-bench-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 
 // ---------- 固定种子数据 ----------
@@ -167,7 +167,7 @@ function main() {
   const failures = [];
   let tmpReady = false;
   try {
-    fs.rmSync(TMP_ABS, { recursive: true, force: true });
+    removeTmpDir(TMP_ABS, { quiet: true });
     fs.mkdirSync(TMP_ABS, { recursive: true });
     tmpReady = true;
 

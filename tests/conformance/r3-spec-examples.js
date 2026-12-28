@@ -10,14 +10,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 
 const SPEC_REL = 'docs/spec/CHALK-R3-SUBSET.md';
 const SPEC_ABS = path.join(ROOT, SPEC_REL);
-const TMP_REL = 'tests/conformance/.tmp-r3';
+const TMP_REL = tmpRel(`conformance-r3-${process.pid}`);
 
 function parseAttrs(text) {
   const attrs = {};

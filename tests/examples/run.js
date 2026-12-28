@@ -8,14 +8,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
 
 const { createHost } = require(src('host', 'api.js'));
 
-const TMP_REL = `tests/.tmp-examples-${process.pid}`;
+const TMP_REL = tmpRel(`examples-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 fs.mkdirSync(TMP_ABS, { recursive: true });
 
@@ -108,7 +108,7 @@ function execute(host, ws, command, args, expectedRevision, requestId) {
 }
 
 function saveAndReplay(host, ws, expectedRevision, requestId, saveName) {
-  const savePath = `tests/.tmp-examples-${process.pid}/${saveName}`;
+  const savePath = `${TMP_REL}/${saveName}`;
   hostOk(host.invoke('save.save', { workspaceId: ws, expectedRevision, requestId, savePath }));
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, savePath), 'utf8'));
   const rp = hostOk(host.invoke('save.replay', { workspaceId: ws, savePath }));

@@ -23,7 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpAbs } = require('../helpers/tmp-clean');
 const crypto = require('crypto');
 const http = require('http');
 const readline = require('readline');
@@ -36,7 +36,7 @@ const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 const { createWorkbenchServer } = require(path.join(ROOT, 'workbench', 'server.js'));
 const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
-const TMP_ABS = path.join(ROOT, 'tests', `.tmp-consistency-${process.pid}`);
+const TMP_ABS = tmpAbs(`consistency-${process.pid}`);
 
 // ---------------------------------------------------------------------------
 // 极简测试 runner（支持 async）
@@ -1214,7 +1214,7 @@ function cleanup() {
 }
 
 async function main() {
-  fs.rmSync(TMP_ABS, { recursive: true, force: true });
+  removeTmpDir(TMP_ABS, { quiet: true });
   for (const k of Object.keys(dirs)) writeFixture(dirs[k]);
 
   try {

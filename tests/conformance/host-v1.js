@@ -6,12 +6,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost, API_VERSION, METHODS } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 
-const TMP_REL = `tests/.tmp-hostv1-${process.pid}`;
+const TMP_REL = tmpRel(`hostv1-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 
 const ENVELOPE_KEYS = [

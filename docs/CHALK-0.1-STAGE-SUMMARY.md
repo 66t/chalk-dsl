@@ -25,7 +25,7 @@
 
 | 交付物 | 0.1 内容 | 入口 |
 |---|---|---|
-| 语言与规范 | 164 条编号条款、勘误 E-01…E-13、已知限制 LIM-01…LIM-12、19 个逐字示例块、256 条条款↔测试证据 | [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) |
+| 语言与规范 | 164 条编号条款、勘误 E-01…E-14、已知限制 LIM-01…LIM-12、19 个逐字示例块、256 条条款↔测试证据 | [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) |
 | 解释器与运行时 | 解释器直解（无编译/IR/字节码）；`src/` 20 个文件；前端静态检查、分层 Horn 规则与分层否定、约束、操作事务/回滚、类 SQL 查询（GROUP BY/HAVING/UNION/子查询/聚合/视图与递归视图）、模板与卫生宏、模块、存档/迁移/重放/并发互斥、explain/impact/prove | [HOST-API-V1.md](HOST-API-V1.md)、`src/cli.js` |
 | Workbench | 本地 Web，对象树、表数据、查询编辑器、命令 dry-run/执行确认/diff、证明/影响、存档与迁移；默认只读，写模式须 `--enable-write` + 逐次确认；仅监听 `127.0.0.1` | `workbench/server.js`、[WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md) |
 | MCP Server | stdio，MCP 2026-07-28 无状态协议；默认只读 9 工具；`--enable-write` 追加 4 写工具（elicitation 审批 + HMAC requestState + 一次性 nonce + JSONL 审计）；33 个测试项（只读 23 + 受控写 10） | `src/mcp/server.js`、[MCP-INTEGRATION.md](MCP-INTEGRATION.md) |
@@ -50,7 +50,7 @@
 | 规范校验（`tests/conformance/spec-v0.1.js`） | 22/22 | 性能基准（`tests/perf-bench.js`） | 通过（含 1 万/10 万行档） |
 | 静态扫描 | `SCAN PASS files=25 hits=0`，自测 16/16 | 三案例演示 | 48 步 / 291 断言（seed=20261227） |
 | verify-r1 / r2 / r3 | 52/52、27/27、49/49 | verify-r4 / r5 | 73/73、64/64 |
-| verify-r0（历史收口自验，2026-12-28 校准） | 7/7 | 文档本地链接 | 251 条链接中仅 1 处模板占位符 `{...}`（HOST-API-V1），无真实断链 |
+| verify-r0（历史收口自验，2026-12-28 校准） | 7/7 | 文档本地链接 | 209 条本地链接检查、0 处断链（`node scripts/check-doc-links.js`） |
 
 附加证据：`docs/archive/phase-reports/composition-probe/run.js` 输出
 `effective attack: [[1,138],[2,80],[3,500],[4,250]]`、`can attack before: [[1],[2],[3],[4]]`、`stun committed: true revision: 1`、`can attack after: [[2],[3],[4]]`。

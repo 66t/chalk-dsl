@@ -12,11 +12,11 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpAbs } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BOOK = path.join(ROOT, 'docs', 'CHALK-BOOK.md');
-const TMP_ABS = path.join(ROOT, 'tests', 'book', `.tmp-book-${process.pid}`);
+const TMP_ABS = tmpAbs(`book-${process.pid}`);
 
 let pass = 0;
 let fail = 0;

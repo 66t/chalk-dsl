@@ -22,7 +22,7 @@
 
 ## 3. 决策记录
 
-[adr/README.md](adr/README.md) 为总表（当前 19 Accepted + 2 Proposed：ADR-0019 MCP 协议一致性、ADR-0021 规则制品 vs 执行 IR）。
+[adr/README.md](adr/README.md) 为总表（`docs/archive/` 下文件为历史快照，不随后续口径校准改写）（当前 19 Accepted + 3 Proposed：ADR-0019 MCP 协议一致性、ADR-0021 规则制品 vs 执行 IR、ADR-0022 规则数据结构三层）。
 本轮方向相关：[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)（目标层级）、[ADR-0021](adr/0021-rule-artifact-vs-execution-ir.md)（规则制品 vs 执行中间表示；`Rule` 一等结构）、[ADR-0001](adr/0001-C1-interpreter-not-compiler.md)（解释器直解，边界经 ADR-0021 澄清）。
 
 ## 4. 使用与交付材料

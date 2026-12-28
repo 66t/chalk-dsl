@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('./helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('./helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
@@ -22,7 +22,7 @@ const {
 } = require(src('persist', 'save.js'));
 const { replaySave } = require(src('persist', 'replay.js'));
 
-const TMP_REL = `tests/.tmp-r1-${process.pid}`;
+const TMP_REL = tmpRel(`r1-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 fs.mkdirSync(TMP_ABS, { recursive: true });
 

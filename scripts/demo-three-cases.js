@@ -13,12 +13,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../tests/helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../tests/helpers/tmp-clean');
 const { createHost } = require(path.join(__dirname, '..', 'src', 'host', 'api.js'));
 
 const ROOT = path.resolve(__dirname, '..');
 const SEED = 20261227;
-const TMP = `.tmp-demo-r5-${process.pid}`;
+const TMP = tmpRel(`demo-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP);
 
 let asserts = 0;

@@ -11,14 +11,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 
 const SPEC_REL = 'docs/spec/CHALK-R2-SUBSET.md';
 const SPEC_ABS = path.join(ROOT, SPEC_REL);
-const TMP_REL = 'tests/conformance/.tmp-spec';
+const TMP_REL = tmpRel(`conformance-spec-${process.pid}`);
 
 /** 逐字解析规范文本中的 chalk-model / chalk-example 块。 */
 function extractBlocks(specText) {

@@ -7,14 +7,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 const cp = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost, API_VERSION } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 const { FIXTURES } = require('./matrix.js');
 
-const TMP_REL = 'tests/conformance/.tmp-api';
+const TMP_REL = tmpRel(`conformance-api-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 const ENVELOPE_KEYS = [
   'ok', 'kind', 'code', 'message', 'data', 'revision', 'workspaceId', 'phase',

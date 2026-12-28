@@ -8,7 +8,7 @@
 | 对象 | 当前值 | 说明 |
 |---|---|---|
 | **产品版本（CHALK 语言与实现）** | **0.1** | 首个可运行基线；**内部开发版本**，不是 1.0，不是正式发布。下一版本为 **0.2**（规划见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)） |
-| 语言规范 | `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-13 + LIM-01…LIM-12 |
+| 语言规范 | `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12 |
 | 历史语义草案 | `v0.1-draft`（[spec/CHALK-SPEC-v0.1-draft.md](archive/spec/CHALK-SPEC-v0.1-draft.md)，原 `CHALK-SPEC-v0.9.md`） | R0–R2 期间的设计草案（`v0.1-draft3`…`draft9`）；非规范、非发布版本 |
 | Host API 契约 | **v1**（`API_VERSION = '1.0'`，[HOST-API-V1.md](HOST-API-V1.md)） | 接口契约版本，**独立于产品版本**；0.1 内保持不变，21 个方法 |
 | MCP 协议 | `2026-07-28` 无状态协议 | 跟随 MCP 官方协议版本（勘误 E-11 / ADR-0019） |

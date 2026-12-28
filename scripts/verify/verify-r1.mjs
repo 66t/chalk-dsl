@@ -12,7 +12,7 @@ const removeTmpDir = tmpClean.removeTmpDir;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const TMP_REL = 'tests/.tmp-r1-verify';
+const TMP_REL = tmpClean.tmpRel(`r1-verify-${process.pid}`);
 const TMP = path.join(ROOT, TMP_REL);
 fs.mkdirSync(TMP, { recursive: true });
 
@@ -203,10 +203,12 @@ check('R1 报告存在', fs.existsSync(path.join(ROOT, 'docs', 'archive', 'phase
 check('R1 冻结子集存在', fs.existsSync(path.join(ROOT, 'docs', 'spec', 'CHALK-R1-SUBSET.md')));
 
 // 清理自验临时存档（只删本脚本创建的固定文件与目录）
-for (const rel of [buySaveRel, `${TMP_REL}/battle.save.json`, `${TMP_REL}/quest.save.json`]) {
-  const full = path.join(ROOT, rel);
-  if (fs.existsSync(full)) fs.unlinkSync(full);
-}
+// 清理失败（例如宿主拦截批量删除）不得使自验断言整体失败
+try {
+  for (const rel of [buySaveRel, `${TMP_REL}/battle.save.json`, `${TMP_REL}/quest.save.json`]) {
+    removeTmpDir(path.join(ROOT, rel), { quiet: true });
+  }
+} catch (_) { /* 忽略清理异常 */ }
 removeTmpDir(TMP);
 
 console.log(`R1 SELF-CHECK: ${passed} passed, ${failures.length} failed`);

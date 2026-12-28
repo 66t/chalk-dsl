@@ -17,7 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -25,7 +25,7 @@ const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 
 const CASES_REL = 'tests/golden/cases.json';
 const EXPECTED_DIR_REL = 'tests/golden/expected';
-const TMP_REL = `tests/.tmp-golden-${process.pid}`;
+const TMP_REL = tmpRel(`golden-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 const EXPECTED_DIR = path.join(ROOT, EXPECTED_DIR_REL);
 

@@ -12,13 +12,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpRel } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { createHost, METHODS, API_VERSION } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
-const TMP_REL = 'tests/r4/.tmp-r4';
+const TMP_REL = tmpRel(`r4-${process.pid}`);
 const TMP_ABS = path.join(ROOT, TMP_REL);
 const P = (rel) => `${TMP_REL}/${rel}`;
 
@@ -162,7 +162,7 @@ function migSpecWithOps(ops, opts) {
 }
 
 function main() {
-  fs.rmSync(TMP_ABS, { recursive: true, force: true });
+  removeTmpDir(TMP_ABS, { quiet: true });
   fs.mkdirSync(TMP_ABS, { recursive: true });
   try {
     const mainRel = write('main.chalk', MAIN_SRC);

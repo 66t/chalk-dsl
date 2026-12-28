@@ -19,7 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { removeTmpDir } = require('../helpers/tmp-clean');
+const { removeTmpDir, tmpAbs } = require('../helpers/tmp-clean');
 const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
@@ -29,8 +29,8 @@ const WORKBENCH_DIR = path.join(ROOT, 'workbench');
 const { createWorkbenchServer } = require(path.join(WORKBENCH_DIR, 'server.js'));
 const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
-const TMP_ABS = path.join(ROOT, 'tests', `.tmp-wb-${process.pid}`);
-const TMP_W = path.join(ROOT, 'tests', `.tmp-wbw-${process.pid}`);
+const TMP_ABS = tmpAbs(`wb-${process.pid}`);
+const TMP_W = tmpAbs(`wbw-${process.pid}`);
 
 /** R4-10 前端稳定交互元素契约（CHALK-R4-SUBSET §8.2，25 个）。 */
 const REQUIRED_TESTIDS = [
@@ -1225,7 +1225,7 @@ test('G10 CLI --enable-write --schema-version 2：写模式启动与自描述；
 
 function cleanupDirs() {
   removeTmpDir(TMP_ABS);
-  try { fs.rmSync(TMP_W, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  removeTmpDir(TMP_W, { quiet: true });
 }
 
 async function main() {
