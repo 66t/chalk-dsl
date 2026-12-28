@@ -1,15 +1,16 @@
 'use strict';
 
-// 从 ROUND_0002/roles/*.json 生成可读的 22 角色访谈对话。
+// 从 ROUND_0002/roles/*.json 生成带证据编号的技术版 22 角色访谈。
 // 运行：node PROJECT_REVIEW/ADVERSARIAL_EVALUATION/rounds/ROUND_0002/tools/build-dialogues.js
-// 输出：PROJECT_REVIEW/ADVERSARIAL_EVALUATION/rounds/ROUND_0002/22_ROLE_DIALOGUES.md
+// 输出：PROJECT_REVIEW/ADVERSARIAL_EVALUATION/rounds/ROUND_0002/22_ROLE_DIALOGUES_TECHNICAL.md
+// 注意：面向项目负责人的大白话版是 22_ROLE_DIALOGUES.md，由人工改写，不由本脚本覆盖。
 
 const fs = require('fs');
 const path = require('path');
 
 const ROUND_DIR = path.resolve(__dirname, '..');
 const ROLES_DIR = path.join(ROUND_DIR, 'roles');
-const OUT = path.join(ROUND_DIR, '22_ROLE_DIALOGUES.md');
+const OUT = path.join(ROUND_DIR, '22_ROLE_DIALOGUES_TECHNICAL.md');
 
 const ORDER = [
   'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7',

@@ -2,7 +2,7 @@
 
 > 日期：2026-12-28
 > 状态：**V4_FORMAL_COMPLETE（22/22 面板 + V2/V3 复核 + V4 正式裁决 C / medium）**
-> 结果：[PANEL_RESULTS.md](PANEL_RESULTS.md)、[PANEL_SYNTHESIS.md](PANEL_SYNTHESIS.md)、[22_ROLE_DIALOGUES.md](22_ROLE_DIALOGUES.md)、[V4_FORMAL.md](V4_FORMAL.md)、[verification/](verification/)。
+> 结果：[PANEL_RESULTS.md](PANEL_RESULTS.md)、[PANEL_SYNTHESIS.md](PANEL_SYNTHESIS.md)、[22 角色开会记录（大白话）](22_ROLE_DIALOGUES.md)、[V4_FORMAL.md](V4_FORMAL.md)、[verification/](verification/)。
 > 触发：项目负责人要求“让 22 个角色开始对项目进行评价”。
 > 基线：G0 已收口；WP1 10/10 类、12 例、runner 断言通过；0.1 冻结回归 19/19；HEAD 以本轮读取时为准。
 
