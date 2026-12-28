@@ -1,0 +1,18 @@
+{
+  "case": "override-tie",
+  "bench": "docs/research/composition-bench/cases/override-tie",
+  "source": "docs/research/16-RULE-DATA-MODEL.md §8 #5",
+  "rules": {
+    "EffectiveAtk": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "override",
+        "tier": 0,
+        "tie_break": "error",
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    }
+  }
+}

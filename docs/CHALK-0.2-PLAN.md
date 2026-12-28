@@ -26,6 +26,8 @@
 | **M2** 决策与解释 | 决定进语言还是留模式库；有效值解释可读 | P-6、P-5 收口 | F-5 执行、F-7 | WP3 ADR Accepted；实现与决策一致；≥3 例来源分解；回归全绿 |
 | **M3** 验证与收口 | 外部证据 + 0.2 发布物 | 保持回归 | F-5 收口、F-7、F-8 | 0.2 出口判据逐条通过；对照/用户结果如实记录；文档版本一致 |
 
+> **M1 进展（2026-12-29）**：**P-3 完成**——新增 [prototypes/rule-model/](../prototypes/rule-model/README.md)（L2 内存投影 `Rule/RelationEdge/Page/Rulebase` + 静态消歧检查 SD-01…SD-08/10/12 + 影响分析）；`node prototypes/rule-model/probe.js` → `RULE-MODEL PROBE PASS checks=92 failed=0`（4 个 WP1 案例结构检查：`add` / `stacking` / `override-tie` / `removal-recalc`）；`page-model` 探针保持 19/19；不落盘、非 IR、不改 0.1 冻结面、不进 `run-all` 的 20 项口径。下一步：**P-4 最小组合求值**、P-5 解释原型、P-7 映射表；F-5 准备、F-6。
+
 > **M0 执行结果（2026-12-29）**：P-1 [16 号 v1](research/16-RULE-DATA-MODEL.md) 定稿（单一六类 kind + policy 9 值 + 12 例打标）；P-2 [17 号](research/17-RULE-STATIC-DISAMBIGUATION.md) 消歧清单与 6 个提案错误码（与 0.1 104 码 0 冲突）；F-1 口径归一 + ADR-0021/0022 Accepted（D-02 先修订后接受）+ ADR-0023 Accepted；F-2 prove 赋值型修复（R1 58/58、R4 225/225）；F-3 D9 决策 + 3 跳迁移样例；F-4 WP1 去硬编码/并入 run-all/等价性属性测试/最小 CI/独立复跑记录。`run-all --with-verify` → **20/20**（15 套件 + verify 5 项）；`check-doc-links` 0 断链；`scan-no-game-terms` 0 命中。残余（非 M0 出口阻塞）：第二人盲标、真实第二人复核、L2/L3 原型（M1/M2）。
 
 ---

@@ -1,0 +1,17 @@
+{
+  "case": "removal-recalc",
+  "bench": "docs/research/composition-bench/cases/removal-recalc",
+  "source": "docs/research/16-RULE-DATA-MODEL.md §8 #10",
+  "rules": {
+    "EffectiveAtk": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "DETACH"
+      }
+    }
+  }
+}
