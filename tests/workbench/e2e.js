@@ -43,7 +43,7 @@ const REQUIRED_TESTIDS = [
 // ---------------------------------------------------------------- 夹具
 
 const FIXTURE_FILES = {
-  'main.chalk': `MODULE app
+  'system.chalk': `MODULE app
 IMPORT "lib.chalk"
 
 TABLE Item { KEY(id) id Int, kind String, price Int };
@@ -311,7 +311,8 @@ test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invoke
   const html = (await request('/')).body;
   const js = (await request('/app.js')).body;
   const css = (await request('/styles.css')).body;
-  for (const [label, text] of [['index.html', html], ['app.js', js], ['styles.css', css]]) {
+  const man = await request('/manual.html');
+  for (const [label, text] of [['index.html', html], ['app.js', js], ['styles.css', css], ['manual.html', man.body]]) {
     assert(!/https?:\/\//i.test(text), `${label} 不得含外部 http(s) URL`);
   }
   assert(!/innerHTML/i.test(js), 'app.js 不得使用 innerHTML');
@@ -336,6 +337,19 @@ test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invoke
   assertHas(js, "'/api/invoke'", 'app.js 经 /api/invoke 调 Host');
   assertHas(js, "'/api/mode'", 'app.js 经 /api/mode 发现模式');
   assert(!/XMLHttpRequest/.test(js), 'app.js 不应用 XMLHttpRequest 直连');
+  // F-6：默认 system.chalk、自动探测与内置手册入口
+  assertHas(html, 'value="system.chalk"', '默认系统文件 system.chalk（对齐 7 套示例）');
+  assertHas(html, 'data-testid="input-system"', '系统文件稳定测试标记');
+  assertHas(html, 'data-testid="input-content"', '内容包稳定测试标记');
+  assertHas(html, 'id="help-link"', '手册入口元素');
+  assertHas(html, 'href="/manual.html"', '内置手册链接');
+  assertHas(js, "DEFAULT_SYSTEM = 'system.chalk'", '前端自动探测默认系统文件');
+  assertHas(js, "DEFAULT_CONTENT = 'content.chalkc'", '前端自动探测默认内容包');
+  assertHas(js, 'probeWorkspaceDefaults()', '首次加载执行自动探测');
+  assertEq(man.status, 200, '手册页面状态');
+  assertHas(man.headers['content-type'], 'text/html', '手册 Content-Type');
+  assertHas(man.body, 'CHALK Workbench · 手册', '手册标题');
+  assertHas(man.body, '--args', '手册覆盖 PowerShell 传参用法');
 });
 
 // ================================================================
@@ -344,7 +358,7 @@ test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invoke
 
 test('B01 workspace.validate → 200 ok:true valid:true', async () => {
   const r = await invoke('workspace.validate', {
-    systemPaths: ['main.chalk'], contentPaths: ['content.chalkc'],
+    systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'],
   });
   assertEq(r.status, 200, 'HTTP 状态');
   assertEnvelope(r.json, 'workspace.validate');
@@ -356,7 +370,7 @@ test('B01 workspace.validate → 200 ok:true valid:true', async () => {
 
 test('B02 workspace.open → 200 ok:true 并返回 workspaceId（revision 0）', async () => {
   const r = await invoke('workspace.open', {
-    systemPaths: ['main.chalk'], contentPaths: ['content.chalkc'],
+    systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'],
   });
   assertEq(r.status, 200, 'HTTP 状态');
   assertEnvelope(r.json, 'workspace.open');
@@ -377,7 +391,7 @@ test('B03 workspace.list 含该工作区（模块 lib/app、revision 0）', asyn
   const w = list[0];
   assertEq(w.workspaceId, ctx.workspaceId, 'workspaceId');
   assertEq(w.revision, 0, '工作区 revision');
-  assertEq(w.systemFile, 'main.chalk', 'systemFile');
+  assertEq(w.systemFile, 'system.chalk', 'systemFile');
   assertEq(w.contentFile, 'content.chalkc', 'contentFile');
   const modNames = w.modules.map((m) => m.name);
   assertEq(modNames, ['lib', 'app'], '模块后序');
@@ -830,7 +844,7 @@ test('F01 workspace.close → ok:true；workspace.list 为空；源码哈希仍�
 
 test('F02 Workbench 不写盘：夹具目录仅含 3 个源文件（无日志/存档/缓存）', async () => {
   const entries = fs.readdirSync(TMP_ABS).sort();
-  assertEq(entries, ['content.chalkc', 'lib.chalk', 'main.chalk'], '夹具目录内容');
+  assertEq(entries, ['content.chalkc', 'lib.chalk', 'system.chalk'], '夹具目录内容');
 });
 
 // ================================================================
@@ -873,7 +887,7 @@ test('G02 写模式 confirm 门：写方法缺 confirm:true → 403 E_WB_CONFIRM
 });
 
 test('G03 写模式 workspace.open：revision 0、Host schemaVersion 2、跨源仍拒绝', async () => {
-  const r = await invokeOn(wctx.port, 'workspace.open', { systemPaths: ['main.chalk'], contentPaths: ['content.chalkc'] });
+  const r = await invokeOn(wctx.port, 'workspace.open', { systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'] });
   assertEq(r.status, 200, 'HTTP 状态');
   assertEnvelope(r.json, 'workspace.open');
   assertEq(r.json.ok, true, `open ok（${r.json.code}: ${r.json.message}）`);

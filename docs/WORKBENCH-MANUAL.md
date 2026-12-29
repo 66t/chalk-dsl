@@ -53,6 +53,8 @@ CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: http://
 
 随后用浏览器打开 `http://127.0.0.1:8787/`。
 
+首次加载时界面默认系统文件为 `system.chalk`，并自动探测工作区根内的 `system.chalk` 与 `content.chalkc` 回填输入框（仅回填，不自动打开工作区）；7 套示例均采用 `system.chalk`。顶栏「手册」链接指向同服务内置的 `/manual.html`（面板索引、七步旅程位置、PowerShell 传参、常见错误码），不依赖外部资源。
+
 **启动参数（`node workbench/server.js --help` 同口径）**
 
 | 参数 | 缺省 | 含义 |
@@ -107,6 +109,20 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 
 只读模式 `writeMethods:[]`；加 `--enable-write` 启动后 `mode:"write"`、`writeMethods` 为 4 个写方法。
 
+### 3.4 Windows PowerShell 5.1 下的 `--args` 传参
+
+PowerShell 5.1 向原生进程传参时会剥掉单引号字符串中的双引号：`--args '{"player":1}'` 到 Node 侧变成 `{player:1}`，触发 `--args 不是合法 JSON 对象`。两种可用写法（均已在 PowerShell 5.1 实测通过）：
+
+```powershell
+# 1) 单引号内用反斜杠转义双引号
+node src/cli.js run --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args '{\"player\":1,\"item\":1,\"quantity\":2}' --dry-run --json
+
+# 2) 停止解析符号 --%
+node src/cli.js run --% --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args "{\"player\":1,\"item\":1,\"quantity\":2}" --dry-run --json
+```
+
+两种写法传入 Node 的 `process.argv` 均为合法 JSON 对象；不改动 0.1 冻结的 `src/cli.js`（仅 require `./host/api`）。内置手册 `/manual.html` §4 同步收录此说明。
+
 ## 4. 模式与安全模型
 
 | 层 | 只读模式（缺省） | 写模式（`--enable-write`） |
@@ -144,7 +160,7 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 打开浏览器后：
 
 1. **打开工作区并浏览对象树/只读表格**（截图 `screenshots/workbench-v0.1/01-workspace-objects.png`）
-   - 「1. 工作区」：系统文件填 `system.chalk`（界面默认占位 `main.chalk` 需按实际文件名修改），内容包填 `content.chalkc`，点「打开工作区」。
+   - 「1. 工作区」：系统文件默认 `system.chalk`、内容包自动探测为 `content.chalkc`，点「打开工作区」。
    - 预期：顶栏徽标为「可写模式（逐次确认）」（只读启动时为「只读模式」）、`revision 0`；状态显示 `已打开工作区 ws_1（revision 0）`；对象树含 静态表 `Item`、存档表 `Player` / `Inventory`、规则 `Owned`、约束 `NonNegativeGold` / `NonNegativeQuantity`、操作 `BuyItem`、命令 `buy`。
    - 点击对象树中的 `Item`：对象详情显示 `存储 static`、列 `id/name/price`、键 `id`、定义位置 `system.chalk 行 4 列 1`。
    - 「只读表格浏览」选 `table · Item` → 读取：2 行 `1 Potion 10`、`2 Sword 100`；对象树与表格区域没有任何 `input/textarea/contenteditable` 编辑控件（只读）。
@@ -207,7 +223,7 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 | 执行返回 `E_STALE_REVISION` | `E_STALE_REVISION` | 本地 revision 落后（别处已推进）；界面会提示「刷新工作区后重新检查再执行」，不会自动重试 |
 | 执行命令失败并回滚 | `E_EFFECT_KEY_EXISTS` / `E_INVARIANT` 等 | 如背包已有同一物品键、不变量被违反；整事务回滚、revision 不变，diff 区域显示错误框 |
 | 查询报错 | `E_SEM_LIMIT_ORDER` 等 | 错误框显示错误码、阶段、诊断与行列；按提示修改查询（如 `LIMIT` 必须配 `ORDER BY`） |
-| 打开工作区报文件不存在 | `E_ARG_MISSING` | 界面默认占位是 `main.chalk`；请改成工作区根内的真实相对路径（`buy-item` 示例为 `system.chalk`） |
+| 打开工作区报文件不存在 | `E_ARG_MISSING` | 系统文件默认 `system.chalk`；若工作区根的文件名不同，请改成根内真实相对路径 |
 | 迁移预览报规格缺失 | `E_MIGRATION_FORMAT` | 工作区根缺少 `migrations/chalk-migrations.json` 或格式非法 |
 | 迁移失败 | `E_MIGRATION_VERSION` 等 | `toVersion` 不等于服务端 `--schema-version`，或迁移链缺口；原档字节保持不变 |
 | 启动失败 | 退出码 2/1 | 参数非法看 stderr；端口被占用换 `--port`；目录不存在检查 `--root` |
@@ -218,7 +234,7 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 1. **非桌面安装包**：按 D11=B 交付为本地 Web；无 `.exe/.msi/.dmg` 安装器、无托盘、无自动更新；「打包」为目录 + `MANIFEST.json` + 启动脚本。
 2. **浏览器兼容未全测**：仅 Chrome（headless=new，1500×1200）实测；Firefox / Safari 与移动端未测试。
 3. **操作系统未全测**：仅 Windows 10 实测；Linux / macOS 未实测（代码仅用 Node 内置模块与相对路径，但未实跑）。
-4. **无浏览器点击级自动化测试**：仓库内 E2E 为 HTTP 级（`tests/workbench/e2e.js`，37 项）+ 静态 DOM 契约；R5-5 手测用 Chrome headless + CDP 临时脚本驱动（26 项断言，脚本未入库），不随 CI 复跑。
+4. **浏览器点击级自动化仅覆盖首次打开冒烟**：E2E 为 HTTP 级（`tests/workbench/e2e.js`，37 项）+ 静态 DOM 契约（F-6 新增断言 folded into A04，保持 0.1 冻结 37/37 口径）；F-6 新增 `node tests/workbench/first-open-smoke.js`（Chrome headless + CDP，12 项断言，使用真实 `examples/buy-item`，默认 `system.chalk` → 打开工作区 → 对象树 → 表格读取 → 手册页），因依赖本机 Chrome/Edge 不并入 `run-all` 的 0.1 冻结 20 项口径；R5-5 七步手测脚本仍未入库。
 5. **界面无法自然构造单页过期 revision**：单标签页执行后本地 revision 即时更新；过期 revision 的界面级验证需多客户端，本版用 API 级模拟 + HTTP E2E 覆盖。
 6. **无编辑/撤销**：静态表、存档表均只读；写操作只能经命令/存档/迁移入口，且不可撤销（除重新载入快照）。
 7. **无语法高亮/自动补全/虚拟滚动**：查询编辑器是纯文本域（`spellcheck=false`）；大结果集靠分页（`table.read` / `query.run` 缺省每页 50/100）。
@@ -233,7 +249,8 @@ bin/chalk-workbench.sh --root examples/buy-item --port 8787
 | 证据 | 位置 | 覆盖 |
 |---|---|---|
 | 手测记录（§6.6 七步，真实 Chrome） | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) | 26 项检查 + 8 张截图 `screenshots/workbench-v0.1/` |
-| Workbench E2E（HTTP 级 + DOM 契约 + 写模式七步 G01–G10） | `node tests/workbench/e2e.js` | `WORKBENCH-E2E total=37 passed=37 failed=0` |
+| Workbench E2E（HTTP 级 + DOM 契约 + 写模式七步 G01–G10 + F-6 首次打开默认/手册 A04） | `node tests/workbench/e2e.js` | `WORKBENCH-E2E total=37 passed=37 failed=0` |
+| 浏览器级首次打开冒烟（Chrome headless + CDP） | `node tests/workbench/first-open-smoke.js` | `FIRST-OPEN-SMOKE PASS checks=12 failed=0` |
 | 三端一致性 | `node tests/consistency/run.js` | `CONSISTENCY total=18 passed=18 failed=0` |
 | 全量回归 | `node scripts/run-all.js` | 15 套件 `FULL-REGRESSION PASS` |
 | 打包冒烟 | `node scripts/package-workbench.js` | `PACK PASS` + `PACK SMOKE mode=readonly` |

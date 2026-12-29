@@ -28,6 +28,7 @@ const path = require('path');
 const { createHost, API_VERSION } = require('../src/host/api.js');
 
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const MANUAL_ABS = path.resolve(__dirname, '..', 'docs', 'manual', 'workbench.html');
 const HOST_BIND = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 const MAX_BODY = 1024 * 1024; // 1 MiB
@@ -343,6 +344,23 @@ function createWorkbenchServer(options = {}) {
         return res.end();
       }
       return sendJson(res, 200, info);
+    }
+
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/manual.html') {
+      if (rejectCrossOrigin(req, res)) return;
+      let buf;
+      try {
+        buf = fs.readFileSync(MANUAL_ABS);
+      } catch (e) {
+        return sendJson(res, 404, wbErr('E_WB_PATH', '手册文件不存在'));
+      }
+      res.writeHead(200, {
+        'Content-Type': MIME['.html'],
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      return res.end(req.method === 'HEAD' ? undefined : buf);
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {

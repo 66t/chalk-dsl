@@ -29,7 +29,7 @@ const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-v0.1`;
 
 /** 运行所需文件集合（目录递归 / 单文件），按相对仓库根的 POSIX 路径输出。 */
 const INCLUDE_DIRS = ['src', 'workbench', 'examples'];
-const INCLUDE_FILES = ['migrations/chalk-migrations.json', 'README.md', 'docs/WORKBENCH-MANUAL.md'];
+const INCLUDE_FILES = ['migrations/chalk-migrations.json', 'README.md', 'docs/WORKBENCH-MANUAL.md', 'docs/manual/workbench.html'];
 /** workbench 目录只打包运行所需文件（不含版本库元数据/临时文件）。 */
 const WORKBENCH_ALLOW = new Set(['workbench/server.js', 'workbench/public/index.html', 'workbench/public/app.js', 'workbench/public/styles.css']);
 

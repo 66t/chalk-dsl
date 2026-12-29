@@ -510,12 +510,34 @@
 
   // ------------------------------------------------------------ 工作区面板
 
+  const DEFAULT_SYSTEM = 'system.chalk';
+  const DEFAULT_CONTENT = 'content.chalkc';
+
   function readWorkspaceInput() {
     const sys = $('input-system').value.trim();
     const content = $('input-content').value.trim();
-    const input = { systemPaths: sys ? [sys] : [] };
+    const input = { systemPaths: [sys || DEFAULT_SYSTEM] };
     if (content) input.contentPaths = [content];
     return input;
+  }
+
+  /** 首次加载时按工作区根自动探测默认系统文件与内容包，只回填输入框，不产生状态变化。 */
+  async function probeWorkspaceDefaults() {
+    const sysInput = $('input-system');
+    const contentInput = $('input-content');
+    if (!sysInput) return;
+    const sys = sysInput.value.trim();
+    if (!sys || sys === 'main.chalk') {
+      const probe = await invoke('workspace.validate', { systemPaths: [DEFAULT_SYSTEM] });
+      if (probe.ok) sysInput.value = DEFAULT_SYSTEM;
+    }
+    if (contentInput && !contentInput.value.trim()) {
+      const current = sysInput.value.trim() || DEFAULT_SYSTEM;
+      const probe = await invoke('workspace.validate', {
+        systemPaths: [current], contentPaths: [DEFAULT_CONTENT],
+      });
+      if (probe.ok) contentInput.value = DEFAULT_CONTENT;
+    }
   }
 
   async function onValidate() {
@@ -1989,6 +2011,7 @@
     syncWriteControls();
     refreshWorkspaces();
     loadMode();
+    probeWorkspaceDefaults();
   }
 
   if (document.readyState === 'loading') {

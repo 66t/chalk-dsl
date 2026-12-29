@@ -12,6 +12,7 @@
     <h1>CHALK Workbench</h1>
     <span id="readonly-badge" data-testid="mode-badge" class="badge badge-readonly" title="只读模式：数据经只读 Host API 获取，不提供保存/执行/迁移入口">只读模式</span>
     <span id="rev-badge" data-testid="rev-badge" class="badge badge-rev" title="当前工作区实例 revision">revision —</span>
+    <a id="help-link" data-testid="help-link" class="help-link" href="/manual.html" target="_blank" rel="noopener">手册</a>
   </div>
   <div id="ws-status" class="status">未打开工作区</div>
 </header>
@@ -22,11 +23,11 @@
       <h2>1. 工作区</h2>
       <div class="row">
         <label for="input-system">系统文件（相对工作区根）</label>
-        <input id="input-system" type="text" value="main.chalk" spellcheck="false" autocomplete="off" />
+        <input id="input-system" data-testid="input-system" type="text" value="system.chalk" spellcheck="false" autocomplete="off" />
       </div>
       <div class="row">
         <label for="input-content">内容包（可选）</label>
-        <input id="input-content" type="text" placeholder="content.chalkc" spellcheck="false" autocomplete="off" />
+        <input id="input-content" data-testid="input-content" type="text" placeholder="content.chalkc" spellcheck="false" autocomplete="off" />
       </div>
       <div class="row buttons">
         <button id="btn-validate" type="button">校验</button>

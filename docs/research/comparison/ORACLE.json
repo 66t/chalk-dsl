@@ -1,0 +1,80 @@
+{
+  "note": "EXP-0002 固定测试向量：各可执行实现必须对全部 11 个向量给出与 expect 一致的结果；blocked 按 ref/reason 排序，contributions/winners 为来源 ref 排序数组。",
+  "subject": "Attribute:Hero.atk",
+  "vectors": [
+    {
+      "id": "V1-add-multi",
+      "title": "多来源加法",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [{ "ref": "gear", "value": 20 }, { "ref": "buff", "value": 30 }], "stacks": [], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 150, "contributions": ["buff", "gear"], "winners": ["buff", "gear"], "blocked": [] }
+    },
+    {
+      "id": "V2-add-empty",
+      "title": "空集不兜底",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [], "stacks": [], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 100, "contributions": [], "winners": [], "blocked": [] }
+    },
+    {
+      "id": "V3-add-mul",
+      "title": "先加后乘、百分比显式",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [{ "ref": "gear", "value": 20 }], "stacks": [], "pct": [{ "ref": "p1", "percent": 50 }, { "ref": "p2", "percent": 100 }], "override": [] },
+      "expect": { "ok": true, "value": 360, "contributions": ["gear", "p1", "p2"], "winners": ["gear", "p1", "p2"], "blocked": [] }
+    },
+    {
+      "id": "V4-override-tie",
+      "title": "同 tier 覆盖并列 fail-closed",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [], "stacks": [], "pct": [], "override": [{ "ref": "s1", "tier": 10, "value": 500 }, { "ref": "s2", "tier": 10, "value": 300 }] },
+      "expect": { "ok": false, "codes": ["E_OVERRIDE_TIE"], "contributions": [], "winners": [], "blocked": [{ "ref": "s1", "reason": "tie" }, { "ref": "s2", "reason": "tie" }] }
+    },
+    {
+      "id": "V5-override-tier",
+      "title": "tier 优先级覆盖与 blocked",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [], "stacks": [], "pct": [], "override": [{ "ref": "low", "tier": 10, "value": 500 }, { "ref": "high", "tier": 20, "value": 250 }] },
+      "expect": { "ok": true, "value": 250, "contributions": ["high"], "winners": ["high"], "blocked": [{ "ref": "low", "reason": "override" }] }
+    },
+    {
+      "id": "V6-stacking-cap",
+      "title": "cap(3) + REFRESH 拒绝第 4 层",
+      "input": {
+        "base": 100, "hp": 100, "sealed": false, "flat": [], "pct": [], "override": [],
+        "stacks": [
+          { "ref": "atkup#1", "value": 10, "op": "ATTACH" },
+          { "ref": "atkup#2", "value": 10, "op": "ATTACH" },
+          { "ref": "atkup#3", "value": 10, "op": "ATTACH" },
+          { "ref": "atkup#4", "value": 10, "op": "ATTACH" }
+        ]
+      },
+      "expect": { "ok": true, "value": 130, "contributions": ["atkup#1", "atkup#2", "atkup#3"], "winners": ["atkup#1", "atkup#2", "atkup#3"], "blocked": [{ "ref": "atkup#4", "reason": "cap" }] }
+    },
+    {
+      "id": "V7-forbid",
+      "title": "禁止优先于准入",
+      "input": { "base": 100, "hp": 100, "sealed": true, "flat": [{ "ref": "gear", "value": 20 }], "stacks": [], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 100, "contributions": [], "winners": [], "blocked": [{ "ref": "gear", "reason": "forbid" }] }
+    },
+    {
+      "id": "V8a-when-hit",
+      "title": "条件命中",
+      "input": { "base": 100, "hp": 30, "sealed": false, "flat": [{ "ref": "low_hp", "value": 20, "when": { "op": "<", "var": "hp", "value": 50 } }], "stacks": [], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 120, "contributions": ["low_hp"], "winners": ["low_hp"], "blocked": [] }
+    },
+    {
+      "id": "V8b-when-miss",
+      "title": "条件未命中",
+      "input": { "base": 100, "hp": 80, "sealed": false, "flat": [{ "ref": "low_hp", "value": 20, "when": { "op": "<", "var": "hp", "value": 50 } }], "stacks": [], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 100, "contributions": [], "winners": [], "blocked": [{ "ref": "low_hp", "reason": "condition" }] }
+    },
+    {
+      "id": "V9a-attach",
+      "title": "生命周期 ATTACH",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [], "stacks": [{ "ref": "buff", "value": 50, "op": "ATTACH" }], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 150, "contributions": ["buff"], "winners": ["buff"], "blocked": [] }
+    },
+    {
+      "id": "V9b-detach",
+      "title": "生命周期 DETACH 重算与 provenance 清空",
+      "input": { "base": 100, "hp": 100, "sealed": false, "flat": [], "stacks": [{ "ref": "buff", "value": 50, "op": "ATTACH" }, { "ref": "buff", "value": 50, "op": "DETACH" }], "pct": [], "override": [] },
+      "expect": { "ok": true, "value": 100, "contributions": [], "winners": [], "blocked": [] }
+    }
+  ]
+}
