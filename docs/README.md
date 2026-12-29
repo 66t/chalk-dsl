@@ -36,7 +36,7 @@
 | [requirements/](requirements/) | 需求输入原文（需求文本 A / B） |
 | [research/README.md](research/README.md) | R0 研究稿台账（01–13 + MCP fixtures）；`research/03-RULE-MODEL.md` 为规则模型研究稿 |
 | [research/16-RULE-DATA-MODEL.md](research/16-RULE-DATA-MODEL.md) · [research/17-RULE-STATIC-DISAMBIGUATION.md](research/17-RULE-STATIC-DISAMBIGUATION.md) · [research/composition-bench/](research/composition-bench/README.md) | 0.2 Rule 数据结构 L1 v1（单一 kind 目录 / 五元组 / 组合代数 / 12 例打标）；静态消歧清单与错误码提案（6 个提案码，不进 0.1 104 码）；WP1 规则组合基准（10 类 12 例，已并入 run-all） |
-| [prototypes/rule-model/](../prototypes/rule-model/README.md) | 0.2 M1 · P-3：L2 内存规则模型原型（`Rule/RelationEdge/Page/Rulebase` 投影 + 静态消歧检查 + 影响分析；`node prototypes/rule-model/probe.js` → 92/92；不落盘、非 IR、不改 0.1） |
+| [prototypes/rule-model/](../prototypes/rule-model/README.md) · [解释器映射表](../prototypes/rule-model/INTERPRETER-MAPPING.md) | 0.2 M1 · P-3/P-4/P-5/P-7：L2 内存规则模型原型（`Rule/RelationEdge/Page/Rulebase` 投影 + 静态消歧检查 + 影响分析 + `Definition→Instance→Result` 组合求值与来源解释；`probe.js` → 92/92、`eval-probe.js` → 104/104）与逐段代码落点映射；不落盘、非 IR、不改 0.1 |
 
 ## 5. 0.1 验收与快照（对外口径以本组为准）
 

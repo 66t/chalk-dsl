@@ -1,6 +1,6 @@
-# rule-model 原型（L2 结构投影 · P-3）
+# rule-model 原型（L2 结构投影 · P-3 / P-4 / P-5 / P-7）
 
-> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)。
+> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）、**P-4**（最小组合求值）、**P-5**（Result 来源解释）、**P-7**（解释器映射表）；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)。
 > 性质：**只读原型**——不改 `src/`、不改 0.1 冻结面、不写盘、不生成执行 IR/字节码；**不进入 `run-all` 的 20 项计数**（口径与 `prototypes/page-model` 相同）。
 
 ## 运行
@@ -8,6 +8,8 @@
 ```bash
 node prototypes/rule-model/probe.js
 # 期望末行：RULE-MODEL PROBE PASS checks=92 failed=0
+node prototypes/rule-model/eval-probe.js
+# 期望末行：RULE-EVAL PROBE PASS checks=104 failed=0（含 P-3 92/92 与 page-model 19/19）
 node prototypes/page-model/probe.js
 # 既有形状探针保持：RESULT: PASS (checks=19, failed=0)
 ```
@@ -23,6 +25,10 @@ node prototypes/page-model/probe.js
 | `impact.js` | `impactOf(rb, ref)`：沿 `RelationEdge` 求受影响闭包（规则 / Subject / 页），返回 `{direct, affected, chain, pages, subjects}` |
 | `cases/*.json` | 4 个 WP1 案例的 L1 sidecar 标注（来自 16 号 §8 逐例打标表），补足 0.1 声明里没有的 MODIFY / override / stacking / lifecycle 语义 |
 | `probe.js` | 可复跑探针（92 checks）：4 例结构投影与检查 + 静态歧义负数夹具 + 影响分析 + 确定性与换序不变 + 既有 page-model 19/19 |
+| `eval.js` | P-4/P-5：`normalizeState` / `applyEvents` / `evaluate` / `explainResult`，在 `Rulebase` 上做 `Definition → Instance → Result` 组合求值与来源解释 |
+| `fixtures/eval-cases.json` | 10 个求值夹具 + 1 个 lifecycle 夹具（引用 0.1 案例源码与 sidecar 标注；Instance/事件仅内存态） |
+| `eval-probe.js` | 可复跑探针（104 checks）：10 个求值夹具 + ATTACH/DETACH 失效传播与重算 + 顺序无关 + P-5 解释样例 + 既有探针保持 |
+| `INTERPRETER-MAPPING.md` | **P-7**：DSL 文本 → AST → Definition(Rulebase) → Instance → Result 逐段映射与 0.1 代码落点、三层对应、规格待裁定项（M-01…M-03） |
 
 ## 0.1 声明 → L2 kind 的投影规则（结构性、不猜语义）
 
@@ -74,9 +80,42 @@ node prototypes/page-model/probe.js
 - **影响分析**：`main.AttachBuff → BuffState → EffectiveAtk`（2 跳）；`chain.Base → Mid → Top`（传递闭包）；按 Subject 查询命中 `EffectiveAtk`；
 - **回归**：`prototypes/page-model/probe.js` 仍 `RESULT: PASS (checks=19, failed=0)`。
 
+## P-4 最小组合求值 & P-5 Result 来源解释
+
+`eval.js` 把 P-3 的 `Rulebase`（Definition）当作**真实求值输入**，在其上按 16 号 §5/§6 与 17 号 §2/§4 做三层求值：
+
+```js
+const { applyEvents, evaluate, explainResult } = require('./eval');
+const applied = applyEvents(rb, { base: { 'Attribute:Hero.atk': 100 }, instances: [] }, [
+  { type: 'ATTACH', ruleId: 'main.EffectiveAtk', sourceRef: 'buff#1', value: 50 },
+]);
+const res = evaluate(rb, applied.state);
+// res = { ok, results: { [subject]: { value, contributions[], winners[], blocked[], provenance } },
+//         diagnostics[], instanceFingerprint, resultFingerprint }
+console.log(explainResult(res, 'Attribute:Hero.atk'));
+```
+
+| 能力 | 口径 |
+|---|---|
+| `tier` 管线 | 升序分组；同 Subject 同 tier 单一 policy（静态已检，求值期再兜底）；低 tier 先、高 tier 后 |
+| `add` / `mul` | Σ 贡献 / Π 因子；`mul` 支持显式 `factor` 或 `ratio`/`scale`（不再靠 `/10000` 约定）；空集不隐式兜底（D11） |
+| `max` / `min` | 按 16 号 §8 案例口径取最大/最小**贡献**后叠加到 base（`opts.maxMinMode='value'` 可切 §5.1 值级口径；两处表述差异留 P-7 映射表登记） |
+| `override` | `tie_break=error`（默认）遇不同值并列 → 求值期 fail-closed `E_OVERRIDE_TIE`，`Result.blocked` 列并列 `ruleId`；`explicit_rank` 按 rank；`deterministic_id` 按稳定 `id`；跨 tier 高者覆盖低者并把低者记入 `blocked[override]` |
+| `stacking` | `none`：仅同一来源重复施加视为刷新，不同来源各自贡献；`stack`：同规则共享无上限层数；`cap(n)`：超上限按 `refresh`（`REFRESH`/`IGNORE` 封顶并记 `blocked[cap]`，`ADD_STACK` 继续叠） |
+| `lifecycle` | `ATTACH` / `DETACH` / `EXPIRE` 事件驱动内存 Instance；`DETACH` 沿 `depends_on`/`derives`/`modifies` 保守闭包传播失效，返回 `invalidated`/`chain`/`affected`/`subjects`；重算后 `contributions`/`provenance` 无残留 |
+| `when` | 常量折叠或基于固定 `context` 的一次性谓词求值；不满足记 `blocked[condition]`；未绑定变量沿用 `E_SEM_UNDEFINED` |
+| `forbid` / `mutex` | 禁止优先于准入（`blocked[forbid]`）；`mutex` 数据命中沿用 `E_INVARIANT` fail-closed |
+| 确定性与顺序无关 | Instance / Rule / edge 换序不改 `resultFingerprint`；诊断与 `Result` 全字段稳定排序，canonical JSON 指纹 |
+
+> 注意：`override-tie-eval` 的 `E_OVERRIDE_TIE` 是**求值期**歧义（单条规则的不同 Instance 值依赖并列）；静态并列（同 Subject 同 tier 两条 override 规则）由 P-3 `check.js` 的 SD-03 在装载期报同一提案码。两者均不写入 0.1 的 104 错误码。
+
+**评估覆盖（10 例 + 1 lifecycle）**：`add-multi`（多重修饰）、`add-empty`（空集无兜底）、`add-mul-pipeline`（tier 0 add + tier 1 mul → 360）、`override-tie-eval`（fail-closed）、`override-rank`、`priority-tier`（tier 5 胜出）、`stacking-cap-refresh`（4 层封顶 3 → 130）、`stacking-cap-addstack`（140）、`conditional-when`（命中/未命中）、`forbid-gate`；`removal-recalc`（ATTACH 150 → DETACH 100，失效链覆盖 `BuffState` / `AttachBuff` / `DetachBuff`，provenance 清空）。
+
+**探针结果（2026-12-29 实测）**：`eval-probe.js` → `RULE-EVAL PROBE PASS checks=104 failed=0`；`probe.js` 92/92 与 `page-model` 19/19 保持。
+
 ## 边界与不做
 
-- **不落盘**：没有规则制品文件格式（`Rulebase` 只在内存；落盘制品需另立 ADR，且不得成为执行 IR —— 守 ADR-0001/0021）；
-- **不是执行器**：不实现 `Definition → Instance → Result` 的组合求值（那是 **P-4**）；不碰 Host API、Workbench、MCP；
+- **不落盘**：没有规则制品文件格式（`Rulebase` 与 Instance 只在内存；落盘制品需另立 ADR，且不得成为执行 IR —— 守 ADR-0001/0021；D-04 已批 `Instance` 暂不落盘）；
+- **不是完整执行器**：不解释 0.1 的 Horn 子句/视图/SQL 文本，也不执行 `OPERATION` 事务；Instance 由夹具提供，求值只消费 `Rule` 的 five-tuple/组合字段（0.1 解释器到 Instance 的映射由 **P-7** 记录）；不碰 Host API、Workbench、MCP；
 - **不写语法**：不新增 `.chalk` 关键字/注解语法（L3 由 M2 · P-6 决策门）；
 - **不改冻结面**：0.1 规范 164 条款、Host API 21 方法、存档格式、104 错误码、既有回归全部不动。
