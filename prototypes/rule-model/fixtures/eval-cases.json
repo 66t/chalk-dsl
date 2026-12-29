@@ -120,13 +120,13 @@
       "explainContains": ["[cap]", "有效值: 130"]
     },
     {
-      "name": "stacking-cap-addstack",
+      "name": "stacking-stack-addstack",
       "bench": "stacking",
       "annotations": {
         "main.EffectiveAtk": {
           "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
           "meaning": { "kind": "MODIFY" },
-          "composition": { "policy": "add", "tier": 0, "stacking": "cap(3)", "refresh": "ADD_STACK", "lifecycle": "PERSISTENT" }
+          "composition": { "policy": "add", "tier": 0, "stacking": "stack", "refresh": "ADD_STACK", "lifecycle": "PERSISTENT" }
         }
       },
       "base": { "Attribute:Hero.atk": 100 },

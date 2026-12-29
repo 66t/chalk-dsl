@@ -47,7 +47,7 @@ node tests/consistency/run.js           # 三端一致性：18/18
 node tests/examples/run.js              # 跨类型示例：12/12
 node prototypes/workbench-query/e2e.js  # R2 查询组件原型 E2E：20/20
 node prototypes/rule-model/probe.js     # 0.2 P-3 L2 规则模型原型：92/92（不改 0.1、不进 run-all）
-node prototypes/rule-model/eval-probe.js # 0.2 P-4/P-5 组合求值与来源解释原型：104/104
+node prototypes/rule-model/eval-probe.js # 0.2 P-4/P-5/P-6 组合求值、来源解释与裁定回归原型：107/107
 node docs/research/comparison/run.js    # 0.2 F-5 EXP-0002 同题对照校验台：33/33（3 实现 × 11 向量）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准

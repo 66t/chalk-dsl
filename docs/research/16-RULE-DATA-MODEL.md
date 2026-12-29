@@ -243,3 +243,17 @@ CHALK 0.1 的四构件（`RULE` / `VIEW` / `CONSTRAINT` / `OPERATION`）已实�
 3. 三反例在 [composition-bench](composition-bench/README.md) 实跑通过并给出「直接/绕过/不可表达」判定；
 4. L2/L3 明确标注为后置，0.1 冻结面零改动；
 5. 静态消歧规则与错误码提案见 [17-RULE-STATIC-DISAMBIGUATION.md](17-RULE-STATIC-DISAMBIGUATION.md)；ADR-0021/0022 Accepted，决策记录见 `DECISION_LOG.md`。
+
+---
+
+## 11. P-6 裁定补注（2026-12-29，[ADR-0024](../adr/0024-p6-modifier-composition-delivery.md) Accepted）
+
+本补注只登记 M2 · P-6 决策门对表述歧义的裁定，不改写 v1 §1–§8 的字段表、12 例打标与 0.1 判定，也不新增 `.chalk` 语法：
+
+| 项 | 裁定 | 对本文的影响 |
+|---|---|---|
+| **M-01**（§5.1 步骤 3 vs §8 #3/#4） | **贡献级为唯一口径**：`max/min` 先在本 tier 候选贡献中取极值，再与 `acc` 合成（`acc + pick`；`acc === null` 保持 `null`） | §5.1 步骤 3 的 `acc := max(acc, ...)` / `min(acc, ...)` 判定为与 §8 冲突的表述瑕疵，以 §8 打标（150/130）与 ADR-0024 为准；`eval.js` 已删除 `opts.maxMinMode='value'` 双模式 |
+| **M-03**（§5.3 `cap(n)` + `ADD_STACK`） | **`cap(n)` 是硬上限**；`refresh=ADD_STACK` 仅允许 `stacking=stack`，`cap(n)+ADD_STACK` 报 `E_STACKING_CONFLICT` | §5.3「`cap(n)`：`ADD_STACK` 继续叠」判定为与「最多 n 层」冲突的表述，以硬上限 + `blocked[cap]` 为准；17 号 SD-06/SD-10 同步收紧 |
+| **M-02**（§5.4 / 17 号 SD-07） | 0.2 保持内存 Instance 事件配对，未配对 `DETACH` 报 `E_LIFECYCLE_INVALID`；配对检查前移留待未来 L3 另立 ADR | 与 §5.4 现行实现一致；§9 的 L3 条款保持后置 |
+
+交付形态一并确认：0.2 采用**模式库 + 静态检查器，不新增语言语法**（ADR-0024 决定 1）。

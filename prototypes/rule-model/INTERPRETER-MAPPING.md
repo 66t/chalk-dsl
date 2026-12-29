@@ -19,7 +19,7 @@ DSL 文本 (.chalk / .chalkc)
   └─ S8 Result      evaluate()/explainResult() [P-4/P-5] → {value, contributions, winners, blocked, provenance}
 ```
 
-- **0.1 已实现 S1–S4 + Horn 最小不动点/视图求值/约束/事务/存档**；**S5–S8 在 M1 独立原型中验证**，尚未回流 `src/`（M2 · P-6 决策门）。
+- **0.1 已实现 S1–S4 + Horn 最小不动点/视图求值/约束/事务/存档**；**S5–S8 在 M1 独立原型中验证**，尚未回流 `src/`（M2 · P-6 [ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md) 已裁定 0.2 不新增语言语法、留模式库 + 静态检查器，故 S5–S8 继续不进 `src/`）。
 - `LoadModel` / Host API 21 方法**只产生内存对象**；`save` 落盘的是存档态（`SAVE TABLE` 行 + contract），不是 `Rulebase` 或求值计划；不存在可执行 IR/字节码落盘点。
 
 ---
@@ -96,13 +96,15 @@ P-4 原型中 Instance 由夹具显式给出，以便独立验证组合代数；
 
 ---
 
-## 5. 映射时发现的规格待裁定项（如实登记，留 M2 · P-6）
+## 5. 映射时发现的规格待裁定项（已由 M2 · P-6 [ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md) 裁定）
 
-| 编号 | 位置 | 现象 | 当前原型口径 | 处置 |
+| 编号 | 位置 | 现象 | Accepted 裁定口径 | 原型对齐 |
 |---|---|---|---|---|
-| **M-01** | 16 号 §5.1 步骤 3 vs §8 #3/#4 | §5.1 写 `max`/`min`：`acc := max(acc, ...)`（值级）；§8 打标 `max` 为 `base 100 + 候选最大 50 = 150`、`min` 为 `130`（贡献级） | P-4 默认按 §8 贡献级（`opts.maxMinMode='contribution'`），并提供 `'value'` 模式 | 不改 16 号 v1；M2 决策门裁定后统一表述并同步 `eval.js` 默认值 |
-| **M-02** | 17 号 SD-07「DETACH 必须配对 ATTACH」 | 0.1 单个规则组同时承载 attach/detach 两态；P-3 只能存 `lifecycle` 字段 | P-4 以内存 Instance 生命周期事件（`ATTACH`/`DETACH`/`EXPIRE`）承载配对，配对缺失报 `E_LIFECYCLE_INVALID` | 若 L3 进语言，需把配对检查前移到装载期 |
-| **M-03** | 16 号 §5.3 `cap(n)` + `refresh=ADD_STACK` | §5.3 同时写「最多 n 层」与「ADD_STACK 继续叠」 | P-4 解释：`cap(n)` 决定刷新触发阈值，`ADD_STACK` 越过阈值继续叠，`REFRESH`/`IGNORE` 封顶 | M2 裁定时明确 `ADD_STACK` 是否应视为越过 cap（或改名为 `UNCAPPED`） |
+| **M-01** | 16 号 §5.1 步骤 3 vs §8 #3/#4 | §5.1 写 `max`/`min`：`acc := max(acc, ...)`（值级）；§8 打标 `max` 为 `base 100 + 候选最大 50 = 150`、`min` 为 `130`（贡献级） | **贡献级唯一口径**：先取候选极值再与 `acc` 合成（`acc + pick`）；§5.1 表述瑕疵以 §8 与 ADR-0024 为准 | `eval.js` 已删除 `opts.maxMinMode='value'` 双模式；`eval-probe.js` [5] 回归 `100 + max(30,50) = 150` |
+| **M-02** | 17 号 SD-07「DETACH 必须配对 ATTACH」 | 0.1 单个规则组同时承载 attach/detach 两态；P-3 只能存 `lifecycle` 字段 | **0.2 内存事件配对**：`DETACH` 必须命中已激活 Instance，未配对报 `E_LIFECYCLE_INVALID`；不做规则声明级配对；前移检查留待未来 L3 另立 ADR | 与 `applyEvents` 现行实现一致；16 号 §11 / 17 号 §9 补注 |
+| **M-03** | 16 号 §5.3 `cap(n)` + `refresh=ADD_STACK` | §5.3 同时写「最多 n 层」与「ADD_STACK 继续叠」 | **`cap(n)` 硬上限**；`ADD_STACK` 仅允许 `stacking=stack`，`cap(n)+ADD_STACK` 报 `E_STACKING_CONFLICT` | `check.js` SD-06/SD-10 收紧；夹具改 `stacking-stack-addstack`；`eval-probe.js` [5] 回归静态拒绝 |
+
+> 交付形态同步裁定：0.2 采用**模式库 + 静态检查器，不新增语言语法**（ADR-0024 决定 1）；6 个提案码只留在 L2 检查器，不进 0.1 规范 104 码。
 
 ---
 

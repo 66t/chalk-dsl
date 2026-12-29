@@ -175,3 +175,15 @@
 3. 6 个提案码经实测与 0.1 104 码无冲突（§6.4），且不在任何 0.1 代码/测试/规范中引用；
 4. 第二人标注冲突流程在 §5 写明；当前状态如实标「尚未执行」；
 5. 不改 0.1 冻结面（错误码/规范/Host API/运行时）；任何码的规范入账只在 M2 决策门后按 §6.5 进行。
+
+---
+
+## 9. P-6 裁定补注（2026-12-29，[ADR-0024](../adr/0024-p6-modifier-composition-delivery.md) Accepted）
+
+| 项 | 裁定 | 对本文的影响 |
+|---|---|---|
+| **M-03**（SD-06 / SD-10 `refresh`） | `cap(n)` 是硬上限；`ADD_STACK` 仅允许 `stacking=stack`；`REFRESH`/`IGNORE` 仅允许 `stacking=cap(n)`；`cap(n)+ADD_STACK` 报 `E_STACKING_CONFLICT` | `check.js` SD-06/SD-10 已按此收紧；`stacking=stack` 上配 `ADD_STACK` 合法（保留无上限语义） |
+| **M-02**（SD-07 `DETACH` 配对） | L2 解释为**内存事件流配对**：`DETACH` 必须命中已激活 Instance，未配对报 `E_LIFECYCLE_INVALID`；不做规则声明级配对 | 与 0.1 单规则组同时承载 attach/detach 两态一致；若未来 L3 进语言，须另立 Accepted ADR 前移检查 |
+| **§6.5 落位分支** | P-6 采用「留模式库 + 静态检查器」，故走 §6.5 的模式库分支：6 个提案码**仅留在 L2 检查器诊断**，永不进入 0.1 规范 104 码、错误码文档与 conformance | 不新增规范错误码；0.1 冻结面零改动 |
+
+M-01（`max/min` 贡献级口径）的裁定见 [16 号 §11](16-RULE-DATA-MODEL.md)。

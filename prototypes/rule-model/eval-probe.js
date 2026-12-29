@@ -7,11 +7,12 @@
  *
  * 覆盖：
  * [1] 10 个求值夹具（add 多重修饰 / 空集不兜底 / tier 跨 policy 管线 / override 并列 fail-closed /
- *     explicit_rank / tier 优先级 / cap(n)+REFRESH / cap(n)+ADD_STACK / when 条件 / forbid 禁止）；
+ *     explicit_rank / tier 优先级 / cap(n)+REFRESH / stack+ADD_STACK / when 条件 / forbid 禁止）；
  * [2] lifecycle（ATTACH → DETACH 失效传播、重算、provenance 更新、无残留贡献）；
  * [3] 书写顺序无关（Instance 换序、Rule 换序、edge 换序不改 resultFingerprint）；
  * [4] P-5 explainResult 可读解释（≥3 例含基础值/来源贡献/胜出/被挡）；
- * [5] P-3 探针 92/92 与 page-model 19/19 保持。
+ * [5] P-6 裁定回归（ADR-0024：M-01 max/min 贡献级唯一口径、M-03 cap(n)+ADD_STACK 静态拒绝）；
+ * [6] P-3 探针 92/92 与 page-model 19/19 保持。
  */
 const fs = require('fs');
 const path = require('path');
@@ -188,8 +189,43 @@ console.log('\n[3] P-5 可读来源解释样例');
   check(`≥3 例含 value + contributions + winners + blocked + provenance`, shown >= 3, `shown=${shown}`);
 }
 
-// ---------- [4] 既有探针保持 ----------
-console.log('\n[4] 既有探针保持');
+// ---------- [5] P-6 裁定回归（ADR-0024 M-01 / M-03） ----------
+console.log('\n[5] P-6 裁定回归（ADR-0024）');
+{
+  const subject = { target: { kind: 'Attribute', key: 'Hero.atk' } };
+  const maxAnn = { EffectiveAtk: {
+    subject,
+    meaning: { kind: 'MODIFY' },
+    composition: { policy: 'max', tier: 0, stacking: 'none', lifecycle: 'PERSISTENT' },
+  } };
+  const { rb: maxRb } = projectCase({ bench: 'max', annotations: maxAnn });
+  const stMax = checkRulebase(maxRb);
+  check('M-01 max 夹具静态检查 0 诊断', stMax.ok, JSON.stringify(stMax.diagnostics));
+  const resMax = evaluate(maxRb, {
+    base: { [SUBJ]: 100 },
+    instances: [
+      { ruleId: 'main.EffectiveAtk', sourceRef: 'cand30', value: 30 },
+      { ruleId: 'main.EffectiveAtk', sourceRef: 'cand50', value: 50 },
+    ],
+  });
+  check('M-01 max 贡献级唯一口径：100 + max(30,50) = 150',
+    resMax.ok && resMax.results[SUBJ] && resMax.results[SUBJ].value === 150,
+    `${resMax.ok} value=${resMax.results[SUBJ] && resMax.results[SUBJ].value} diagnostics=${JSON.stringify(resMax.diagnostics)}`);
+
+  const badAnn = { EffectiveAtk: {
+    subject,
+    meaning: { kind: 'MODIFY' },
+    composition: { policy: 'add', tier: 0, stacking: 'cap(3)', refresh: 'ADD_STACK', lifecycle: 'PERSISTENT' },
+  } };
+  const { rb: badRb } = projectCase({ bench: 'stacking', annotations: badAnn });
+  const stBad = checkRulebase(badRb);
+  check('M-03 cap(3)+ADD_STACK 静态拒绝 E_STACKING_CONFLICT',
+    !stBad.ok && stBad.diagnostics.some(d => d.code === 'E_STACKING_CONFLICT'),
+    JSON.stringify(stBad.diagnostics));
+}
+
+// ---------- [6] 既有探针保持 ----------
+console.log('\n[6] 既有探针保持');
 for (const [label, script, tail] of [
   ['P-3 rule-model 92/92', 'prototypes/rule-model/probe.js', 'RULE-MODEL PROBE PASS checks=92 failed=0'],
   ['page-model 19/19', 'prototypes/page-model/probe.js', 'RESULT: PASS (checks=19, failed=0)'],

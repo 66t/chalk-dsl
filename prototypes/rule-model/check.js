@@ -144,8 +144,11 @@ function checkRulebase(rb) {
     }
     const isCap = /^cap\([1-9][0-9]*\)$/.test(st);
     if (comp.refresh !== null && comp.refresh !== undefined) {
-      if (!isCap) diag('E_STACKING_CONFLICT', r, `refresh 只能用于 stacking=cap(n)（当前 stacking=${st}）`);
-      else if (!REFRESHES.includes(comp.refresh)) diag('E_STACKING_CONFLICT', r, `refresh 取值非法: ${comp.refresh}`);
+      // ADR-0024 M-03：cap(n) 是硬上限；ADD_STACK 仅允许 stacking=stack
+      if (!REFRESHES.includes(comp.refresh)) diag('E_STACKING_CONFLICT', r, `refresh 取值非法: ${comp.refresh}`);
+      else if (comp.refresh === 'ADD_STACK') {
+        if (st !== 'stack') diag('E_STACKING_CONFLICT', r, `ADD_STACK 仅用于 stacking=stack（cap(n) 为硬上限；当前 stacking=${st}）`);
+      } else if (!isCap) diag('E_STACKING_CONFLICT', r, `REFRESH/IGNORE 只能用于 stacking=cap(n)（当前 stacking=${st}）`);
     }
   }
   for (const key of groupKeys) {

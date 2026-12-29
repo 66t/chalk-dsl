@@ -369,7 +369,7 @@ function evaluate(rb, state, opts) {
       const refresh = comp.refresh || 'REFRESH';
       let layers = totalStacks;
       if (comp.stacking === 'none') layers = 1;
-      else if (capN !== null && refresh !== 'ADD_STACK') layers = Math.min(totalStacks, capN);
+      else if (capN !== null) layers = Math.min(totalStacks, capN); // ADR-0024 M-03：cap(n) 硬上限
       const overflow = totalStacks - layers;
       if (overflow > 0) {
         blocked.push({
@@ -446,10 +446,8 @@ function evaluate(rb, state, opts) {
       } else if (policy === 'max' || policy === 'min') {
         const nums = group.map(c => Number(c.value));
         const pick = policy === 'max' ? Math.max(...nums) : Math.min(...nums);
-        const mode = opts.maxMinMode || 'contribution'; // §8 案例口径：选贡献后叠加到 base
-        tierValue = mode === 'value'
-          ? (acc === null ? pick : (policy === 'max' ? Math.max(acc, pick) : Math.min(acc, pick)))
-          : (acc === null ? null : acc + pick);
+        // ADR-0024 M-01：贡献级唯一口径（先取候选极值，再与 acc 合成）
+        tierValue = acc === null ? null : acc + pick;
         for (const c of group) {
           if (Number(c.value) === pick) tierWinners.push({ ruleId: c.ruleId, sourceRef: c.sourceRef, reason: policy, value: c.value });
         }
