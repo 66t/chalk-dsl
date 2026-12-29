@@ -27,7 +27,7 @@
 
 ## 3. 会话流程（建议 90–110 分钟）
 
-会话前：确认参与者未读过评分文件；准备计时环境；把 [PARTICIPANT-PACKET.md](PARTICIPANT-PACKET.md) 交给参与者（可打印/另存，不要给整个仓库目录）；口头确认匿名记录与随时退出（`--consent`）。
+会话前：确认参与者未读过评分文件（招募阶段用 [RECRUIT 版本 C](RECRUIT.md#版本-c--盲测前确认发送任务书之前) 书面确认，回复原文去标识后记入 `annotate --notes`）；准备计时环境；把 [PARTICIPANT-PACKET.md](PARTICIPANT-PACKET.md) 交给参与者（可打印/另存，不要给整个仓库目录）；口头确认匿名记录与随时退出（`--consent`）。
 
 | 时间 | 环节 | 主试操作 |
 |---|---|---|
