@@ -1,0 +1,59 @@
+{
+  "probe": {
+    "id": "M09-args",
+    "m": "M-09",
+    "title": "实参种类（标识符/整数/枚举/负数）",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M09-args.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M09-args.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 1,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m09-args",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

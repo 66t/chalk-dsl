@@ -1,0 +1,19 @@
+# M-01 探针：用户自定义表结构（TABLE / SAVE TABLE / 主键与复合键）
+TABLE Kind {
+    id   Int PRIMARY KEY
+    name String
+}
+
+TABLE Item {
+    id    Int PRIMARY KEY
+    name  String
+    price Int
+    kind  Int
+}
+
+SAVE TABLE Bag {
+    player_id Int
+    item_id   Int
+    qty       Int
+    KEY (player_id, item_id)
+}

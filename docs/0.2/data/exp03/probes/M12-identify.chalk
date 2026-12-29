@@ -1,0 +1,31 @@
+# M-12 探针：模板生成的 表/视图/规则/约束/操作/命令 被同类语言构件直接识别
+MODULE main
+
+TEMPLATE Ledger($tbl, $view, $rule, $cons, $op, $cmd)
+BEGIN
+  SAVE TABLE $tbl {
+    owner  Int PRIMARY KEY
+    amount Int
+  };
+  RULE $rule(owner, amount) { $tbl(owner, amount) };
+  VIEW $view AS SELECT l.owner AS owner, l.amount AS amount FROM $tbl AS l;
+  CONSTRAINT $cons { $tbl(owner, amt), amt < 0 };
+  OPERATION $op(who: Int, v: Int) {
+    REQUIRES { $tbl(who, cur) }
+    EFFECTS { set $tbl(who).amount = cur + v }
+  };
+  COMMAND $cmd(who: Int, v: Int) -> $op(who, v);
+END
+
+APPLY Ledger(Stash, StashView, StashRow, StashNonNeg, PutStash, CmdPut);
+
+# 手写规则引用生成的规则与表（I1）
+RULE BigStash(o) {
+    StashRow(o, amt)
+    amt >= 100
+}
+
+RULE Linked(o, amt) {
+    BigStash(o)
+    Stash(o, amt)
+}

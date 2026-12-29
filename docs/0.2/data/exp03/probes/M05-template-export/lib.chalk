@@ -1,0 +1,12 @@
+# M-05 探针（a）：模块导出模板，入口模块 APPLY
+MODULE lib
+EXPORT ItemTemplate
+
+TEMPLATE ItemTemplate($t)
+BEGIN
+  TABLE $t {
+    id    Int PRIMARY KEY
+    name  String
+    price Int
+  }
+END

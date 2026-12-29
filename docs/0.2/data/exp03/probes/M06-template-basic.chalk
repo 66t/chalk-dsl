@@ -1,0 +1,29 @@
+# M-06 探针：模板生成表/规则/视图 + 嵌套 APPLY + 卫生改名
+MODULE main
+
+TABLE Helper {
+    id   Int PRIMARY KEY
+    note String
+}
+
+TEMPLATE Inner($t)
+BEGIN
+  TABLE $t {
+    id Int PRIMARY KEY
+    v  Int
+  };
+END
+
+TEMPLATE Aux($t, $r, $view)
+BEGIN
+  TABLE Helper {
+    id Int PRIMARY KEY
+    v  Int
+  };
+  RULE $r(id, v) { Helper(id, v) };
+  APPLY Inner($t);
+  VIEW $view AS SELECT h.v AS v FROM Helper AS h;
+END
+
+APPLY Aux(Mine, AuxView, AuxQ);
+APPLY Aux(Mine2, AuxView2, AuxQ2);

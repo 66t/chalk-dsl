@@ -1,0 +1,3 @@
+CONTENT PACK "m08-generated-enum-ref" VERSION 1;
+
+Device: (1, @On__Gen_1), (2, @Off__Gen_1);

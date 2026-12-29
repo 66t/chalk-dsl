@@ -1,0 +1,287 @@
+{
+  "probe": {
+    "id": "M06-depth17",
+    "m": "M-06",
+    "title": "嵌套展开 17 层",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M06-depth17.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M06-depth17.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_TEMPLATE_DEPTH",
+        "message": "模板展开深度超过上限 16（在 T17）",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_TEMPLATE_DEPTH",
+              "message": "模板展开深度超过上限 16（在 T17）",
+              "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+              "line": 19,
+              "col": 24,
+              "related": [
+                {
+                  "kind": "expansion",
+                  "template": "T1",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 21,
+                  "col": 1
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T2",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 4,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T3",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 5,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T4",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 6,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T5",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 7,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T6",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 8,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T7",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 9,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T8",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 10,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T9",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 11,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T10",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 12,
+                  "col": 23
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T11",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 13,
+                  "col": 24
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T12",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 14,
+                  "col": 24
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T13",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 15,
+                  "col": 24
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T14",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 16,
+                  "col": 24
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T15",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 17,
+                  "col": 24
+                },
+                {
+                  "kind": "expansion",
+                  "template": "T16",
+                  "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                  "line": 18,
+                  "col": 24
+                }
+              ],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_TEMPLATE_DEPTH",
+            "message": "模板展开深度超过上限 16（在 T17）",
+            "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+            "line": 19,
+            "col": 24,
+            "related": [
+              {
+                "kind": "expansion",
+                "template": "T1",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 21,
+                "col": 1
+              },
+              {
+                "kind": "expansion",
+                "template": "T2",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 4,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T3",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 5,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T4",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 6,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T5",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 7,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T6",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 8,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T7",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 9,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T8",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 10,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T9",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 11,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T10",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 12,
+                "col": 23
+              },
+              {
+                "kind": "expansion",
+                "template": "T11",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 13,
+                "col": 24
+              },
+              {
+                "kind": "expansion",
+                "template": "T12",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 14,
+                "col": 24
+              },
+              {
+                "kind": "expansion",
+                "template": "T13",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 15,
+                "col": 24
+              },
+              {
+                "kind": "expansion",
+                "template": "T14",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 16,
+                "col": 24
+              },
+              {
+                "kind": "expansion",
+                "template": "T15",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 17,
+                "col": 24
+              },
+              {
+                "kind": "expansion",
+                "template": "T16",
+                "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+                "line": 18,
+                "col": 24
+              }
+            ],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

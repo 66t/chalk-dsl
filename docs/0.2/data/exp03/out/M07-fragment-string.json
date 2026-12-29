@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "M07-fragment-string",
+    "m": "M-07",
+    "title": "条件片段（字符串）作实参",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M07-fragment-string.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M07-fragment-string.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+              "file": "docs/0.2/data/exp03/probes/M07-fragment-string.chalk",
+              "line": 14,
+              "col": 3,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_EXPECTED",
+            "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+            "file": "docs/0.2/data/exp03/probes/M07-fragment-string.chalk",
+            "line": 14,
+            "col": 3,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

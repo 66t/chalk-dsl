@@ -1,0 +1,59 @@
+{
+  "probe": {
+    "id": "M10-unrolled",
+    "m": "M-10",
+    "title": "多个 APPLY 手工展开同类规则",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M10-unrolled.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M10-unrolled.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m10-unrolled",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

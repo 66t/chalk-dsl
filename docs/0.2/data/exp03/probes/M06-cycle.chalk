@@ -1,0 +1,9 @@
+# M-06 探针：模板环展开
+MODULE main
+
+TEMPLATE Loop($t)
+BEGIN
+  APPLY Loop($t);
+END
+
+APPLY Loop(X);

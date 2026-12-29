@@ -1,0 +1,59 @@
+{
+  "probe": {
+    "id": "M07-rule-template",
+    "m": "M-07",
+    "title": "规则模板生成整条 RULE",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M07-rule-template.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M07-rule-template.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 2
+            },
+            "rules": 1,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m07-rule-template",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

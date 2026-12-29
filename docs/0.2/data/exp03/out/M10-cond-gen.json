@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "M10-cond-gen",
+    "m": "M-10",
+    "title": "模板体内 IF 条件生成",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M10-cond-gen.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M10-cond-gen.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "message": "模板体期望声明关键字，实际 ident \"IF\"",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "模板体期望声明关键字，实际 ident \"IF\"",
+              "file": "docs/0.2/data/exp03/probes/M10-cond-gen.chalk",
+              "line": 11,
+              "col": 3,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_UNEXPECTED",
+            "message": "模板体期望声明关键字，实际 ident \"IF\"",
+            "file": "docs/0.2/data/exp03/probes/M10-cond-gen.chalk",
+            "line": 11,
+            "col": 3,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+CONTENT PACK "m02-enum" VERSION 1;
+
+Item: (1, "Potion", 10, @Potion), (2, "Sword", 100, @Sword);
+Purse: (1, 50);

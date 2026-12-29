@@ -1,0 +1,115 @@
+{
+  "probe": {
+    "id": "M08-generated-enum-ref",
+    "m": "M-08",
+    "title": "卫生改名后的生成枚举值能否被内容包引用",
+    "expect": "observe"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M08-generated-enum-ref.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M08-generated-enum-ref.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m08-generated-enum-ref",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M08-generated-enum-ref.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M08-generated-enum-ref.chalkc",
+        "--query",
+        "SELECT d.id AS id, d.mode AS mode FROM Device AS d",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "Int"
+            },
+            {
+              "name": "mode",
+              "type": "Mode"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              "On__Gen_1"
+            ],
+            [
+              2,
+              "Off__Gen_1"
+            ]
+          ],
+          "rowCount": 2,
+          "total": 2,
+          "truncated": false,
+          "nextCursor": null,
+          "revision": 0,
+          "elapsedMs": 1
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

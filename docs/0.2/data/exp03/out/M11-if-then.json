@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "M11-if-then",
+    "m": "M-11",
+    "title": "规则体内 IF ... THEN 表层写法",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M11-if-then.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M11-if-then.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+              "file": "docs/0.2/data/exp03/probes/M11-if-then.chalk",
+              "line": 16,
+              "col": 8,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_EXPECTED",
+            "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+            "file": "docs/0.2/data/exp03/probes/M11-if-then.chalk",
+            "line": 16,
+            "col": 8,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# M-09 探针：把字段块（price Int）作为模板实参传入
+MODULE main
+
+TABLE Item {
+    id Int PRIMARY KEY
+}
+
+TEMPLATE WithFields($t, $fields)
+BEGIN
+  TABLE $t {
+    id Int PRIMARY KEY
+    $fields
+  };
+END
+
+APPLY WithFields(NewItem, price Int);

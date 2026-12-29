@@ -1,0 +1,7 @@
+# M-11 探针：用户自定义宏（MACRO 表层语法）
+MODULE main
+MACRO twice(x) BEGIN x x END
+
+TABLE T {
+    id Int PRIMARY KEY
+}

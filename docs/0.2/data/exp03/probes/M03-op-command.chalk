@@ -1,0 +1,29 @@
+# M-03 探针：OPERATION + COMMAND 最小声明（购买扣钱）
+TABLE Item {
+    id    Int PRIMARY KEY
+    price Int
+}
+
+SAVE TABLE Wallet {
+    id   Int PRIMARY KEY
+    gold Int
+}
+
+RULE CanBuy(w, it) {
+    Wallet(w, gold)
+    Item(it, price)
+    gold >= price
+}
+
+OPERATION BuyItem(w: Int, it: Int) {
+    REQUIRES {
+        CanBuy(w, it)
+        Wallet(w, gold)
+        Item(it, price)
+    }
+    EFFECTS {
+        set Wallet(w).gold = gold - price
+    }
+}
+
+COMMAND buy(w: Int, it: Int) -> BuyItem(w, it)

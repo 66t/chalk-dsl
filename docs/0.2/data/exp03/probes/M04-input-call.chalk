@@ -1,0 +1,18 @@
+# M-04 探针：体原子内以常量实参调用规则（CanPlaceAt(id, 3, 4)）
+TABLE Board {
+    w Int PRIMARY KEY
+}
+
+SAVE TABLE Piece {
+    id Int PRIMARY KEY
+    x  Int
+    y  Int
+}
+
+RULE CanPlaceAt(id, px, py) {
+    Piece(id, px, py)
+}
+
+RULE Probe(id) {
+    CanPlaceAt(id, 3, 4)
+}

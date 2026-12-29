@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "M11-macro",
+    "m": "M-11",
+    "title": "用户自定义 MACRO",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\M11-macro.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\M11-macro.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "message": "顶层期望声明关键字，实际 ident \"MACRO\"",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "顶层期望声明关键字，实际 ident \"MACRO\"",
+              "file": "docs/0.2/data/exp03/probes/M11-macro.chalk",
+              "line": 3,
+              "col": 1,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_UNEXPECTED",
+            "message": "顶层期望声明关键字，实际 ident \"MACRO\"",
+            "file": "docs/0.2/data/exp03/probes/M11-macro.chalk",
+            "line": 3,
+            "col": 1,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

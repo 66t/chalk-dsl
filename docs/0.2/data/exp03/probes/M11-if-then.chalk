@@ -1,0 +1,18 @@
+# M-11 探针：规则体内自定义表层写法（IF ... THEN）
+MODULE main
+
+TABLE Unit {
+    id     Int PRIMARY KEY
+    max_hp Int
+}
+
+SAVE TABLE State {
+    id Int PRIMARY KEY
+    hp Int
+}
+
+RULE Step(id, h) {
+    State(id, hp)
+    IF hp > 10 THEN h = hp - 10
+    ELSE h = 0
+}

@@ -1,0 +1,1463 @@
+{
+  "when": "2026-12-29T17:13:36.225Z",
+  "results": [
+    {
+      "id": "M01-basic",
+      "m": "M-01",
+      "title": "表结构（TABLE / SAVE / 复合键）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 1
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m01-basic",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M02-enum",
+      "m": "M-02",
+      "title": "ENUM 列类型 + 规则内枚举字面量",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m02-enum",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M02-type-decl",
+      "m": "M-02",
+      "title": "TYPE 声明单独通过",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 1,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m02-type-decl",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M02-type-column",
+      "m": "M-02",
+      "title": "TYPE 名字作列类型",
+      "expect": "observe",
+      "actual": {
+        "kind": "error",
+        "code": "E_CONTENT_TYPE",
+        "diagCode": "E_CONTENT_TYPE",
+        "message": "表 Price.amount 期望 Gold，实际 Int"
+      },
+      "match": null,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_CONTENT_TYPE",
+          "message": "表 Price.amount 期望 Gold，实际 Int",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_CONTENT_TYPE",
+              "message": "表 Price.amount 期望 Gold，实际 Int",
+              "file": "docs/0.2/data/exp03/probes/M02-type-column.chalkc",
+              "line": 3,
+              "col": 8,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        },
+        {
+          "cmd": "query",
+          "ok": false,
+          "code": "E_CONTENT_TYPE",
+          "message": "表 Price.amount 期望 Gold，实际 Int",
+          "columns": null,
+          "rows": null,
+          "rowCount": null,
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M03-op-command",
+      "m": "M-03",
+      "title": "OPERATION + COMMAND 声明与执行",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 1,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "m03-op-command",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "buy",
+          "args": {
+            "w": 1,
+            "it": 1
+          },
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "Wallet",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    100
+                  ],
+                  "after": [
+                    1,
+                    90
+                  ],
+                  "changes": [
+                    {
+                      "column": "gold",
+                      "before": 100,
+                      "after": 90
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M03-command-body",
+      "m": "M-03",
+      "title": "COMMAND 带执行体",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "顶层期望声明关键字，实际 '{'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "顶层期望声明关键字，实际 '{'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "顶层期望声明关键字，实际 '{'",
+              "file": "docs/0.2/data/exp03/probes/M03-command-body.chalk",
+              "line": 22,
+              "col": 48,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M04-rules",
+      "m": "M-04",
+      "title": "普通 RULE 形状",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m04-rules",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M04-input-pred",
+      "m": "M-04",
+      "title": "输入参数谓词 CanPlace(id,px,py)",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_SEM_UNBOUND",
+        "diagCode": "E_SEM_UNBOUND",
+        "message": "比较左侧变量未绑定: px"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_SEM_UNBOUND",
+          "message": "比较左侧变量未绑定: px",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_SEM_UNBOUND",
+              "message": "比较左侧变量未绑定: px",
+              "file": "docs/0.2/data/exp03/probes/M04-input-pred.chalk",
+              "line": 14,
+              "col": 5,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M04-input-call",
+      "m": "M-04",
+      "title": "体原子内以常量调用规则",
+      "expect": "observe",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": null,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m04-input-call",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M04-input-var",
+      "m": "M-04",
+      "title": "体原子内以变量作实参调用规则（连接）",
+      "expect": "observe",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": null,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m04-input-var",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M05-template-export",
+      "m": "M-05",
+      "title": "跨模块导出模板并 APPLY",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m05-export",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M05-cross-ref",
+      "m": "M-05",
+      "title": "跨模块直接引用非模板声明",
+      "expect": "observe",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": null,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 0
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m05-cross",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M05-dup-template",
+      "m": "M-05",
+      "title": "跨模块模板名重复",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_SEM_DUPLICATE",
+        "diagCode": "E_SEM_DUPLICATE",
+        "message": "模板名跨模块重复: T（已定义于 docs/0.2/data/exp03/probes/M05-dup-template/lib.chalk:4:1）"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_SEM_DUPLICATE",
+          "message": "模板名跨模块重复: T（已定义于 docs/0.2/data/exp03/probes/M05-dup-template/lib.chalk:4:1）",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_SEM_DUPLICATE",
+              "message": "模板名跨模块重复: T（已定义于 docs/0.2/data/exp03/probes/M05-dup-template/lib.chalk:4:1）",
+              "file": "docs/0.2/data/exp03/probes/M05-dup-template/main.chalk",
+              "line": 4,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M06-template-basic",
+      "m": "M-06",
+      "title": "模板生成表/规则/视图 + 嵌套 APPLY + 卫生",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 5,
+              "save": 0
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 2,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m06-template-basic",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M06-cycle",
+      "m": "M-06",
+      "title": "模板环展开",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_CYCLE",
+        "diagCode": "E_TEMPLATE_CYCLE",
+        "message": "模板展开循环: Loop -> Loop"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_CYCLE",
+          "message": "模板展开循环: Loop -> Loop",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_CYCLE",
+              "message": "模板展开循环: Loop -> Loop",
+              "file": "docs/0.2/data/exp03/probes/M06-cycle.chalk",
+              "line": 6,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M06-depth17",
+      "m": "M-06",
+      "title": "嵌套展开 17 层",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_DEPTH",
+        "diagCode": "E_TEMPLATE_DEPTH",
+        "message": "模板展开深度超过上限 16（在 T17）"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_DEPTH",
+          "message": "模板展开深度超过上限 16（在 T17）",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_DEPTH",
+              "message": "模板展开深度超过上限 16（在 T17）",
+              "file": "docs/0.2/data/exp03/probes/M06-depth17.chalk",
+              "line": 19,
+              "col": 24,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M06-body201",
+      "m": "M-06",
+      "title": "模板体 201 条语句",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_LIMIT",
+        "diagCode": "E_TEMPLATE_LIMIT",
+        "message": "模板 Big 体语句数 201 超过上限 200"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_LIMIT",
+          "message": "模板 Big 体语句数 201 超过上限 200",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_LIMIT",
+              "message": "模板 Big 体语句数 201 超过上限 200",
+              "file": "docs/0.2/data/exp03/probes/M06-body201.chalk",
+              "line": 3,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M07-rule-template",
+      "m": "M-07",
+      "title": "规则模板生成整条 RULE",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 2
+            },
+            "rules": 1,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m07-rule-template",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M07-fragment-string",
+      "m": "M-07",
+      "title": "条件片段（字符串）作实参",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+              "file": "docs/0.2/data/exp03/probes/M07-fragment-string.chalk",
+              "line": 14,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M07-fragment-expr",
+      "m": "M-07",
+      "title": "条件表达式（price > 0）作实参",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+              "file": "docs/0.2/data/exp03/probes/M07-fragment-expr.chalk",
+              "line": 14,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M08-type-table-template",
+      "m": "M-08",
+      "title": "模板生成 ENUM / TYPE / TABLE",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 1,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m08-type-table-template",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M08-generated-enum-ref",
+      "m": "M-08",
+      "title": "卫生改名后的生成枚举值能否被内容包引用",
+      "expect": "observe",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": null,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m08-generated-enum-ref",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "query",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "columns": [
+            {
+              "name": "id",
+              "type": "Int"
+            },
+            {
+              "name": "mode",
+              "type": "Mode"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              "On__Gen_1"
+            ],
+            [
+              2,
+              "Off__Gen_1"
+            ]
+          ],
+          "rowCount": 2,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M08-extend-table",
+      "m": "M-08",
+      "title": "重声明同名 TABLE 以追加字段",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_SEM_DUPLICATE",
+        "diagCode": "E_SEM_DUPLICATE",
+        "message": "表名重复: Item"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_SEM_DUPLICATE",
+          "message": "表名重复: Item",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_SEM_DUPLICATE",
+              "message": "表名重复: Item",
+              "file": "docs/0.2/data/exp03/probes/M08-extend-table.chalk",
+              "line": 9,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M09-args",
+      "m": "M-09",
+      "title": "实参种类（标识符/整数/枚举/负数）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 1,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 1,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m09-args",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M09-fragment-block",
+      "m": "M-09",
+      "title": "字段块（price Int）作实参",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望列类型，实际 '}'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望列类型，实际 '}'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望列类型，实际 '}'",
+              "file": "docs/0.2/data/exp03/probes/M09-fragment-block.chalk",
+              "line": 13,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M10-unrolled",
+      "m": "M-10",
+      "title": "多个 APPLY 手工展开同类规则",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "m10-unrolled",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "M10-cond-gen",
+      "m": "M-10",
+      "title": "模板体内 IF 条件生成",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "模板体期望声明关键字，实际 ident \"IF\""
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "模板体期望声明关键字，实际 ident \"IF\"",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "模板体期望声明关键字，实际 ident \"IF\"",
+              "file": "docs/0.2/data/exp03/probes/M10-cond-gen.chalk",
+              "line": 11,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M11-macro",
+      "m": "M-11",
+      "title": "用户自定义 MACRO",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "顶层期望声明关键字，实际 ident \"MACRO\""
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "顶层期望声明关键字，实际 ident \"MACRO\"",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "顶层期望声明关键字，实际 ident \"MACRO\"",
+              "file": "docs/0.2/data/exp03/probes/M11-macro.chalk",
+              "line": 3,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M11-if-then",
+      "m": "M-11",
+      "title": "规则体内 IF ... THEN 表层写法",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+              "file": "docs/0.2/data/exp03/probes/M11-if-then.chalk",
+              "line": 16,
+              "col": 8,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "M12-identify",
+      "m": "M-12",
+      "title": "模板产物被查询/规则/约束/操作/命令/宿主识别",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 1,
+            "constraints": 1,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "m12-identify",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "query",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "columns": [
+            {
+              "name": "owner",
+              "type": "Int"
+            },
+            {
+              "name": "amount",
+              "type": "Int"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              50
+            ]
+          ],
+          "rowCount": 1,
+          "exit": 0
+        },
+        {
+          "cmd": "query",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "columns": [
+            {
+              "name": "owner",
+              "type": "Int"
+            },
+            {
+              "name": "amount",
+              "type": "Int"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              50
+            ]
+          ],
+          "rowCount": 1,
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "CmdPut",
+          "args": {
+            "who": 1,
+            "v": 60
+          },
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "Stash",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    50
+                  ],
+                  "after": [
+                    1,
+                    110
+                  ],
+                  "changes": [
+                    {
+                      "column": "amount",
+                      "before": 50,
+                      "after": 110
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "CmdPut",
+          "args": {
+            "who": 1,
+            "v": -100
+          },
+          "ok": false,
+          "code": "E_INVARIANT",
+          "message": "约束违反: StashNonNeg",
+          "phase": "command",
+          "diff": null,
+          "revisionBefore": null,
+          "revisionAfter": null,
+          "diagnostics": [],
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}
