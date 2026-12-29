@@ -1,0 +1,112 @@
+# ============================================================================
+# CHALK 模式库示例 01 · 属性修饰（Attribute Modifier）——系统模型文件（.chalk）
+# ----------------------------------------------------------------------------
+# 【这是什么】用 0.1 冻结语法（R1–R4 子集）描述“英雄攻击力如何被各种来源修饰”。
+# 【为什么分两份】0.1 只写“表 / 视图 / 规则”这些结构；每条规则究竟属于哪种语义
+#   （MODIFY/GATE …）、层级 tier、叠加 stacking、生命周期 lifecycle、生效条件 when，
+#   这些 0.2 才有的“规则元信息”由同目录 annotations.json 的 sidecar 标注补足。
+# 【语义总览】Hero.atk 有效攻击的合成顺序：
+#   1) 基础值 base（来自 Hero.atk）
+#   2) tier0 add：把所有 flat 加值求和叠加（见视图 FlatSum / 规则 EffectiveAtk）
+#   3) tier1 mul：再乘以 pct 乘区（见视图 PctProduct / 规则 PctMod）
+#   4) tier5 override：若存在覆盖记录，直接设定最终值（最高优先级，见 OverrideMod）
+#   5) sealed=1 时：GATE forbid 先行生效，禁止上面一切修饰（见规则 Sealed）
+# 【可执行性】本文件是“0.1 模型”，0.1 解释器可直接装载并执行；0.2 插件只读其结构并叠加 sidecar。
+# 【注释约定】`#` 之后到行尾都是注释，可单独成行，也可写在任意语句的行尾。
+# ============================================================================
+
+# 英雄主表（静态表，只读常量）。sealed=1 表示“封印”状态（其攻击不可被任何修饰覆盖）。
+# 一张 TABLE = 一份可被查询的数据表；列类型与约束在此声明。
+TABLE Hero {
+    id     Int PRIMARY KEY   # 第1列 id：整数、主键，唯一标识一个英雄
+    name   String            # 第2列 name：字符串，英雄名称
+    atk    Int               # 第3列 atk：整数，基础攻击力（后续修饰都以它为起点）
+    sealed Int               # 第4列 sealed：整数，封印标记：1=封印（禁止一切攻击修饰），0=正常
+}
+
+# 属性修饰表（静态表）。每一行是一条“加值/百分比”来源记录。
+TABLE AttrMod {
+    id      Int PRIMARY KEY  # 第1列 id：整数、主键，唯一标识一条修饰记录
+    hero_id Int              # 第2列 hero_id：整数，作用于哪个英雄（对应 Hero.id）
+    source  String           # 第3列 source：字符串，来源（如 gear/buff/p1/p2，便于追溯）
+    kind    String           # 第4列 kind：字符串，修饰类型："flat"（加值）或 "pct"（百分比）
+    value   Int              # 第5列 value：整数，数值（flat 为加值；pct 为百分比，如 150 表示 150%）
+}
+
+# 属性覆盖表（静态表）。override 是最高优先级的“直接设定”来源。
+TABLE AttrOverride {
+    id      Int PRIMARY KEY  # 第1列 id：整数、主键，唯一标识一条覆盖记录
+    hero_id Int              # 第2列 hero_id：整数，作用于哪个英雄（对应 Hero.id）
+    source  String           # 第3列 source：字符串，来源（如 curse）
+    value   Int              # 第4列 value：整数，覆盖后的最终值
+}
+
+# 视图 FlatSum：按英雄汇总所有 flat 加值之和（结果是一张可被规则查询的派生表）。
+VIEW FlatSum AS
+SELECT hero_id AS hero, SUM(value) AS total   # 选出：英雄ID(别名为 hero) 与 flat 值之和(别名为 total)
+FROM AttrMod                                  # 数据来源：属性修饰表 AttrMod
+WHERE kind = "flat"                           # 过滤：只保留 kind 为 flat（加值）的行
+GROUP BY hero_id;                             # 分组：按英雄 hero_id 分组，SUM 在每组内求和
+
+# 视图 PctProduct：按英雄汇总所有 pct 的乘积（百分比连乘）。
+VIEW PctProduct AS
+SELECT hero_id AS hero, PRODUCT(value) AS pct # 选出：英雄ID(别名为 hero) 与 pct 连乘值(别名为 pct)
+FROM AttrMod                                  # 数据来源：属性修饰表 AttrMod
+WHERE kind = "pct"                            # 过滤：只保留 kind 为 pct（百分比）的行
+GROUP BY hero_id;                             # 分组：按英雄 hero_id 分组，PRODUCT 在每组内连乘
+
+# 视图 OverridePick：为每个英雄选出“最后一条”覆盖记录（用 MAX(id) 视为最新）。
+VIEW OverridePick AS
+SELECT hero_id AS hero, MAX(id) AS pick       # 选出：英雄ID(别名为 hero) 与 最新覆盖记录ID(别名为 pick)
+FROM AttrOverride                             # 数据来源：属性覆盖表 AttrOverride
+GROUP BY hero_id;                             # 分组：按英雄 hero_id 分组，MAX 取该组最大 id
+
+# 规则 HasFlat：判断某英雄是否存在 flat 加值（存在一条 FlatSum 记录即成立）。
+# RULE = 一条可被查询的“是否成立 / 推导出值”的判定；同名多条 RULE 表示按分支合并。
+RULE HasFlat(hero) { FlatSum(hero: hero) }     # 只要存在该英雄的 FlatSum 行就成立（未列出的 total 列自动忽略）
+
+# 规则 HasPct：判断某英雄是否存在 pct 乘区（存在一条 PctProduct 记录即成立）。
+RULE HasPct(hero) { PctProduct(hero: hero) }   # 只要存在该英雄的 PctProduct 行就成立（未列出的 pct 列自动忽略）
+
+# 规则 EffectiveAtk（分支一）：有 flat 加值时，有效攻击 = 基础攻击 + flat 加值。
+RULE EffectiveAtk(hero, atk) {
+    Hero(id: hero, atk: base),                # 按列名取：hero 的 id 与基础攻击 atk（其余列自动忽略）
+    FlatSum(hero: hero, total: flat),         # 取该英雄的 flat 加值合计 total
+    atk = base + flat                         # 结论：有效攻击 atk = 基础值 + flat 加值
+}
+
+# 规则 EffectiveAtk（分支二）：无 flat 加值时，有效攻击 = 基础攻击本身。
+RULE EffectiveAtk(hero, atk) {
+    Hero(id: hero, atk: base),                # 按列名取：hero 的 id 与基础攻击 atk（其余列自动忽略）
+    NOT HasFlat(hero),                        # 前提：该英雄没有 flat 加值（否定子目标）
+    atk = base                                # 结论：有效攻击 atk = 基础值
+}
+
+# 规则 RageAtk：当英雄 sealed=0（未封印）时，额外获得固定 20 点加值。
+RULE RageAtk(hero, bonus) {
+    Hero(id: hero, sealed: 0),                # 按列名取该英雄，并要求 sealed=0（未封印）
+    bonus = 20                                # 结论：加值 bonus 固定为 20
+}
+
+# 规则 PctMod（分支一）：有 pct 乘区时，取该英雄的 pct 值。
+RULE PctMod(hero, pct) {
+    PctProduct(hero: hero, pct: pct)          # 直接取该英雄的 pct 连乘值
+}
+
+# 规则 PctMod（分支二）：无 pct 乘区时，pct 默认 100（即不缩放）。
+RULE PctMod(hero, pct) {
+    Hero(id: hero),                           # 按列名取该英雄（任意状态，其余列自动忽略）
+    NOT HasPct(hero),                         # 前提：该英雄没有任何 pct 修饰
+    pct = 100                                 # 结论：默认百分比 100（不放大也不缩小）
+}
+
+# 规则 OverrideMod：若英雄存在覆盖记录，取“最新那条”的覆盖值。
+RULE OverrideMod(hero, value) {
+    AttrOverride(id: rid, hero_id: hero, value: value),  # 按列名取一条该英雄的覆盖记录：记录ID rid 与覆盖值 value
+    OverridePick(hero: hero, pick: rid)       # 且该记录正是最新的覆盖记录（rid 对应 pick）
+}
+
+# 规则 Sealed：判断英雄是否处于封印状态（sealed=1）。
+RULE Sealed(hero) {
+    Hero(id: hero, sealed: 1)                 # 按列名取该英雄并要求 sealed=1（已封印）
+}

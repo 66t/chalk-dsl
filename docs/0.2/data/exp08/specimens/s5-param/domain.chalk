@@ -1,0 +1,33 @@
+# S5 基线（D1 域表规避）：候选落点放在 Probe 表，规则不接受输入参数
+TABLE Board { w Int PRIMARY KEY, h Int }
+
+SAVE TABLE Piece { id Int PRIMARY KEY, kind String, px Int, py Int }
+SAVE TABLE Cell { x Int, y Int, KEY (x, y) }
+SAVE TABLE Probe { id Int PRIMARY KEY, px Int, py Int }
+
+RULE CanPlace(id) {
+    Probe(id, tx, ty)
+    Piece(id, _, _, _)
+    Board(w, h)
+    tx >= 0
+    tx < w
+    ty >= 0
+    ty < h
+    NOT Cell(tx, ty)
+}
+
+OPERATION Place(id: Int) {
+    REQUIRES {
+        Piece(id, _, _, _)
+        CanPlace(id)
+        Probe(id, tx, ty)
+    }
+    EFFECTS {
+        set Piece(id) {
+            px = tx
+            py = ty
+        }
+    }
+}
+
+COMMAND place(id: Int) -> Place(id)

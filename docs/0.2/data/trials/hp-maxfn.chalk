@@ -1,0 +1,34 @@
+# 01-C 试写 2：能否写标量 MAX(0, hp - dmg)？
+TABLE Unit {
+    id     Int PRIMARY KEY
+    max_hp Int
+}
+
+TABLE Hit {
+    id  Int PRIMARY KEY
+    dmg Int
+}
+
+SAVE TABLE State {
+    id Int PRIMARY KEY
+    hp Int
+}
+
+RULE NewHp(id, hit, h) {
+    State(id, hp)
+    Hit(hit, dmg)
+    h = MAX(0, hp - dmg)
+}
+
+OPERATION UseHit(id: Int, hit: Int) {
+    REQUIRES {
+        State(id, _)
+        Hit(hit, _)
+        NewHp(id, hit, new_hp)
+    }
+    EFFECTS {
+        set State(id).hp = new_hp
+    }
+}
+
+COMMAND hit(id: Int, hit: Int) -> UseHit(id, hit)

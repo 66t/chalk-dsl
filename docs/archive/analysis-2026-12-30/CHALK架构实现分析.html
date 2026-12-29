@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHALK 架构实现分析（含 0.2 进度盘点）</title>
+<style>
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --surface-subtle:#f7f8f7;
+  --ink:#17201c; --muted:#68736d; --line:#dfe4e1; --line-strong:#cbd3ce;
+  --green:#156b4a; --green-dark:#0e5238; --green-soft:#e7f2ec;
+  --red:#b83b35; --red-soft:#f8e9e7; --amber:#9a6418; --amber-soft:#f8eedc;
+  --blue:#356a91; --blue-soft:#e7eff5;
+  --code-bg:#0f1a16; --code-ink:#d9e6df;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;line-height:1.7;font-size:15px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+/* ---------- 侧边 TOC ---------- */
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;background:#17231e;color:#edf4f0;padding:22px 16px;border-right:1px solid #25362e}
+.toc .brand{display:flex;align-items:center;gap:11px;padding:0 6px 22px}
+.toc .brand-mark{display:grid;place-items:center;width:38px;height:38px;background:#e7f2ec;color:var(--green-dark);font-weight:800;border-radius:8px;font-size:12px;letter-spacing:.5px}
+.toc .brand strong{display:block;font-size:14px}
+.toc .brand span{display:block;margin-top:2px;color:#97a89f;font-size:11px}
+.toc nav{display:grid;gap:2px}
+.toc a{display:block;padding:7px 10px;border-radius:6px;color:#aebdb5;font-size:13px;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{color:#fff;background:rgba(255,255,255,.06);text-decoration:none}
+.toc a.active{color:#fff;background:#274337;border-left-color:#4fbf8d}
+.toc a.l2{padding-left:24px;font-size:12.5px;color:#8fa29a}
+.toc .toc-label{padding:14px 10px 6px;font-size:10.5px;letter-spacing:1.5px;color:#6f8379;text-transform:uppercase}
+main{min-width:0}
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(135deg,#0e5238 0%,#14573f 45%,#1d3b30 100%);color:#edf4f0;padding:56px 0 44px}
+.hero .wrap{max-width:940px;margin:0 auto;padding:0 32px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;color:#9dcdb6;text-transform:uppercase;font-weight:600}
+.hero .kicker::before{content:"";width:26px;height:2px;background:#4fbf8d}
+.hero h1{margin:14px 0 10px;font-size:32px;line-height:1.25}
+.hero p{margin:0;color:#b9c9c1;max-width:74ch;font-size:15px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:12px;color:#d8e5de}
+.hero .chip b{color:#fff;font-weight:600}
+.hero .conclusion{margin-top:24px;padding:16px 18px;border-radius:10px;background:rgba(255,255,255,.07);border-left:3px solid #4fbf8d;font-size:14px;color:#cfe0d7}
+/* ---------- 正文 ---------- */
+.content{max-width:940px;margin:0 auto;padding:48px 32px 90px}
+section{margin-top:52px}
+section:first-child{margin-top:0}
+h2{font-size:24px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .sec-no{font-size:13px;font-weight:700;color:#fff;background:var(--green);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+h3{font-size:17.5px;margin:34px 0 10px;color:#14352a}
+h4{font-size:15px;margin:22px 0 8px;color:#0e5238}
+p{margin:10px 0;color:#2c3731}
+.lead{border-left:3px solid var(--green);padding:10px 16px;background:var(--green-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:#173b2d;margin:14px 0}
+/* ---------- 代码框 ---------- */
+.codebox{margin:16px 0;border-radius:10px;overflow:hidden;border:1px solid #1c2d25;background:var(--code-bg);box-shadow:0 6px 18px rgba(20,40,32,.12)}
+.codebox .bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#14221c;border-bottom:1px solid #22352c;color:#7f9a8e;font-size:11.5px}
+.codebox .bar .dot{width:9px;height:9px;border-radius:50%}
+.codebox .bar .dot:nth-child(1){background:#f0635c}.codebox .bar .dot:nth-child(2){background:#e2b25c}.codebox .bar .dot:nth-child(3){background:#5fc98a}
+.codebox .bar .fname{margin-left:6px;font-family:var(--mono);color:#9fb6ab}
+.codebox pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;color:var(--code-ink)}
+.codebox pre code{font-family:inherit;background:none;color:inherit;padding:0}
+.tok-c{color:#6d8a7e;font-style:italic}
+.tok-s{color:#e6c97a}
+.tok-k{color:#7fd6a8;font-weight:600}
+.tok-n{color:#86c5e8}
+.tok-f{color:#d9a7f0}
+.tok-p{color:#c88fd8}
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(28,41,34,.06)}
+th{background:#eef3f0;color:#24402f;text-align:left;padding:10px 14px;font-size:12.5px;letter-spacing:.3px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code,li code,p code{font-family:var(--mono);font-size:12px;background:#e9efec;border:1px solid #dbe2de;border-radius:5px;padding:1.5px 6px;color:#0e5238}
+/* ---------- 卡片 / Callout ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(28,41,34,.05)}
+.card h4{margin:0 0 8px}
+.card p{margin:6px 0;font-size:13.5px}
+.card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.callout{border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;border:1px solid}
+.callout.info{background:var(--blue-soft);border-color:#c9dbe8;color:#234a66}
+.callout.warn{background:var(--amber-soft);border-color:#e8d9b8;color:#6d4712}
+.callout.ok{background:var(--green-soft);border-color:#c4e0d1;color:#14543a}
+.callout.red{background:var(--red-soft);border-color:#ecc9c6;color:#7c2b27}
+.callout .t{font-weight:700;display:block;margin-bottom:4px}
+/* ---------- 分层图 ---------- */
+.layers{display:grid;gap:0;margin:20px 0;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--surface)}
+.layer{padding:16px 20px;border-top:1px solid var(--line)}
+.layer:first-child{border-top:none}
+.layer .lname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
+.layer .lname .badge{font-size:10.5px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:6px}
+.layer .ldesc{font-size:13px;color:var(--muted);margin-top:4px}
+.layer .lfiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layer .lfiles span{font-family:var(--mono);font-size:11.5px;background:#f0f3f1;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:#33453c}
+.l-base{background:#e7f2ec}.l-domain{background:#fff}.l-agent{background:#e7eff5}
+.badge-base{background:#c4e0d1;color:#14543a}.badge-domain{background:#e8d9b8;color:#6d4712}.badge-agent{background:#c9dbe8;color:#234a66}
+/* ---------- 流程图 ---------- */
+.flow{display:grid;gap:10px;margin:18px 0}
+.flow .step{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.flow .idx{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff}
+.flow .step .st{font-weight:700;font-size:14px}
+.flow .step .sd{font-size:12.8px;color:var(--muted)}
+.flow .side{font-family:var(--mono);font-size:11px;color:#3f5249;background:#eef2ef;border-radius:7px;padding:4px 9px;white-space:nowrap}
+.flow .join{text-align:center;color:var(--green);font-weight:700;font-size:13px;letter-spacing:3px}
+/* ---------- 时间线 ---------- */
+.master-tl{position:relative;margin:24px 0;padding-left:34px}
+.master-tl::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:3px;background:linear-gradient(#156b4a,#356a91)}
+.master-tl .mt{position:relative;margin:0 0 14px}
+.master-tl .mt .dot{position:absolute;left:-32px;top:8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--green)}
+.master-tl .mt .ph{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.master-tl .mt .ph .badge{font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 10px;border-radius:6px}
+.master-tl .mt .ph .date{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.master-tl .mt .ph .commit{font-family:var(--mono);font-size:11.5px;color:#4a5c53;background:#eef2ef;border-radius:6px;padding:2px 8px}
+.master-tl .mt .ph .title{font-weight:700;font-size:15px}
+.master-tl .mt .desc{font-size:13px;color:#3a4a42;margin-top:3px}
+.b-a{background:#e7f2ec;color:#14543a}.b-b{background:#dcefe4;color:#14543a}.b-c{background:#f8eedc;color:#6d4712}
+.b-d{background:#f3e8c9;color:#6d4712}.b-e{background:#e7eff5;color:#234a66}.b-f{background:#e8d9b8;color:#6d4712}
+.b-g{background:#c9dbe8;color:#234a66}.b-h{background:#d9c9e8;color:#4a2a66}
+/* ---------- 巧思可折叠卡 ---------- */
+.clever{display:grid;gap:14px;margin:14px 0}
+.cv{background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 10px rgba(28,41,34,.05)}
+.cv .cv-h{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:13px 18px;background:#fafbfa;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.cv .cv-n{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
+.cv .cv-t{font-weight:800;font-size:14.5px;line-height:1.4}
+.cv .cv-f{font-family:var(--mono);font-size:11px;color:var(--muted);background:#eef2ef;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.cv .cv-b{display:none;padding:6px 18px 16px}
+.cv.open .cv-b{display:block}
+.cv .cv-b p{font-size:13.6px;color:#33423b}
+.cv .cv-b .why{margin-top:10px;padding:10px 14px;border-radius:9px;background:var(--green-soft);border-left:3px solid var(--green);font-size:13px;color:#173b2d}
+.cv .toggle{color:var(--muted);font-size:18px;transition:.2s}
+.cv.open .toggle{transform:rotate(45deg)}
+/* ---------- 双栏 / 列表 / 响应式 ---------- */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.check li{margin:6px 0;list-style:none;padding-left:28px;position:relative}
+.check li::before{content:"✓";position:absolute;left:2px;top:0;color:var(--green);font-weight:800}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .toc{display:none}
+  .hero h1{font-size:25px}
+  .dual{grid-template-columns:1fr}
+  .cv .cv-h{grid-template-columns:40px 1fr}
+  .cv .cv-f{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="brand">
+      <div class="brand-mark">ARCH</div>
+      <div><strong>CHALK 架构实现分析</strong><span>分层 · 数据流 · 校验 · 进度</span></div>
+    </div>
+    <nav id="tocNav"></nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="wrap">
+        <div class="kicker">Deep Project Analysis · 架构实现分析</div>
+        <h1>CHALK 架构实现分析（含 0.2 进度盘点）</h1>
+        <p>代码是怎么组织的、为什么这么组织、数据怎么流；截至 2026-12-30 的项目进度与未闭环项。</p>
+        <div class="meta">
+          <span class="chip">分析对象 <b>CHALK 仓库 @ 1935803 + 未提交工作区</b></span>
+          <span class="chip">范围 <b>src/ · workbench/ · plugins/ · prototypes/ · tests/</b></span>
+          <span class="chip">方法 <b>逐层读码 + 本次实跑回归</b></span>
+        </div>
+        <div class="conclusion"><b>结论先行：</b>CHALK 是「语言前端 → 内存模型 → 直解运行时 → 持久化 → 单一 Host API → 三端适配」的单向分层系统，本次复跑 20/20 全绿；0.2 的 M0/M1 完成、M2 卡在 F-5 真实用户（0/2）、F-8 未做；12-29 晚新提的「五种游戏 + IF/ELSE」方向校正尚无 01–08 响应文档。</div>
+      </div>
+    </header>
+
+    <div class="content">
+<section id="s1">
+<h2><span class="sec-no">1</span>项目进度总览</h2>
+<div class="callout ok"><span class="t">本次复跑结论（2026-12-30 00:0x）</span><code>node scripts/run-all.js --with-verify</code> → <code>FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=144399</code>（R1 58/58、一致性 514/514、R4 225/225、MCP 33/33、Workbench E2E 37/37、三端 18/18、verify-r1..r5 52/27/49/73/64 全过）。<br><code>node tests/named-binding/run.js</code> → <code>NAMED-BINDING-TESTS total=5 passed=5 failed=0</code>；<code>check-doc-links</code> → <code>118 文件 442 链接 0 断链</code>；<code>scan-no-game-terms</code> → <code>files=25 hits=0</code>；规则模型探针 <code>92/92</code>、组合求值 <code>107/107</code>、模式库 <code>17 场景 0 告警 / 72 checks</code>、同题对照 <code>33/33</code>、页面模型 <code>19/19</code>。</div>
+<h3>一、版本与阶段状态</h3>
+<table><thead><tr><th>阶段</th><th>状态</th><th>证据（仓库内可复核）</th><th>备注</th></tr></thead><tbody><tr><td>0.1 开发基线（R0–R5）</td><td><strong>已冻结、内部关闭</strong></td><td><code>docs/CHALK-0.1-STAGE-SUMMARY.md</code>；<code>docs/spec/CHALK-SPEC-v0.1.md</code>（164 条款）；tag <code>v0.1</code></td><td>冻结面 = 规范 164 条款 + Host API v1 21 方法 + 存档格式 + 20 项回归；A1–A17 通过、A18 部分通过（LIM-09）</td></tr><tr><td>0.2 · M0 收口与定形</td><td><strong>完成</strong></td><td>P-1 <code>docs/research/16-RULE-DATA-MODEL.md</code> v1；P-2 <code>17-RULE-STATIC-DISAMBIGUATION.md</code>；F-2 <code>prove.js</code> 修复；F-3 ADR-0023；F-4 WP1 并入 <code>run-all</code>（20/20）+ CI</td><td><code>docs/CHALK-0.2-PLAN.md</code> §M0 进展；裁决 D-01…D-09 全部按建议默认批准</td></tr><tr><td>0.2 · M1 原型</td><td><strong>完成</strong></td><td><code>prototypes/rule-model/</code>：<code>probe.js</code> 92/92、<code>eval-probe.js</code> 107/107；<code>INTERPRETER-MAPPING.md</code>；F-5 任务包 <code>docs/research/comparison/</code> 33/33；F-6 首次打开冒烟 12/12</td><td>原型<strong>不改 0.1、不进 <code>run-all</code>、内存态不落盘</strong></td></tr><tr><td>0.2 · M2 决策与解释</td><td><strong>基本完成，卡在 F-5 真实用户</strong></td><td>P-6 → <code>docs/adr/0024-p6-modifier-composition-delivery.md</code>（Accepted，判「留模式库+检查器，不新增语法」）；<code>prototypes/rule-model/patterns/</code> 三套示例；<code>EXPLAINABILITY.md</code>；F-7 <code>plugins/rider-chalk</code> 0.2.0（11/11 JUnit）；F-5 执行包 <code>docs/research/comparison/execution/</code></td><td><strong>真实参与者 0 / 2</strong>（<code>TASK-CARD.md</code> §4 留空）；仅 2 名 AI 智能体模拟演练（<code>execution/SIMULATION.md</code>，非用户证据）；B3 未关闭</td></tr><tr><td>0.2 · M3 验证与收口</td><td><strong>未开始（F-8）</strong></td><td>无 v0.2 tag；<code>VERSIONING.md</code> 仍以 0.1/0.2 描述</td><td>出口判据 §6 要求工作区干净、文档/计数一致——当前工作区<strong>不干净</strong></td></tr><tr><td>后续语言版本 · ADR-0025 命名绑定</td><td><strong>已实现，未提交、未入回归</strong></td><td><code>docs/adr/0025-named-binding-atoms.md</code>；<code>src/core/parser.js</code> / <code>src/sema/analyzer.js</code> / <code>src/sema/template.js</code> 改动；<code>tests/named-binding/run.js</code> 5/5</td><td>独立套件，不进 20 项口径；<code>examples/dnd/system.chalk</code> 与 <code>plugins/rider-chalk</code> 同步改动未提交</td></tr><tr><td>新方向输入（2026-12-29 21:23）</td><td><strong>仅输入，未响应</strong></td><td><code>docs/提示词2.txt</code>、<code>docs/提示词3.txt</code>（未跟踪）</td><td>要求：HP 强制归零而非回滚、语言能表达俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花、IF/ELSE 不再拆两条规则；要求产出 8 份文档（方向校正/能力审计/五游戏表达/新语言模型/统一抽象/架构影响/路线图/决策清单）——仓库内<strong>尚无对应 01–08 文档</strong></td></tr></tbody></table>
+<h3>二、未提交工作区（截至 2026-12-30 00:00）</h3>
+<table><thead><tr><th>类型</th><th>路径</th><th>内容</th></tr></thead><tbody><tr><td>修改</td><td><code>src/core/parser.js</code>、<code>src/sema/analyzer.js</code>、<code>src/sema/template.js</code></td><td>命名绑定语法 <code>P(col: term)</code> → 按列序 desugar 为位置原子（<code>expandNamedColumns</code> 在语义检查期就地展开）</td></tr><tr><td>修改</td><td><code>examples/dnd/system.chalk</code></td><td>改用命名绑定写法（示例同步）</td></tr><tr><td>修改</td><td><code>plugins/rider-chalk/src/main/.../ChalkParser.kt</code>、<code>ChalkAnnotator.kt</code>、<code>ChalkResolve.kt</code>、<code>ChalkFileTypes.kt</code>、<code>RuleAnnotationsTest.kt</code></td><td>插件侧解析/注解同步支持命名绑定</td></tr><tr><td>修改</td><td><code>docs/adr/README.md</code></td><td>登记 ADR-0025</td></tr><tr><td>新增未跟踪</td><td><code>docs/adr/0025-named-binding-atoms.md</code>、<code>docs/CHALK-TUTORIAL.md</code>、<code>tests/named-binding/run.js</code>、<code>plugins/rider-chalk/samples/chalk-demo/</code></td><td>ADR、教程、独立测试、插件示例</td></tr><tr><td>新增未跟踪</td><td><code>docs/提示词2.txt</code>、<code>docs/提示词3.txt</code></td><td>项目负责人新需求原文与外部评审意见</td></tr></tbody></table>
+<h3>三、进度口径上需要留意的不一致（轻量工程债）</h3>
+<ol>
+<li><strong>ADR 计数漂移</strong>：<code>docs/adr/README.md</code> 已写「ADR-0001…0018 与 0020…0024 共 23 项 Accepted + 0025 Accepted」，实际 = <strong>24 Accepted + 1 Proposed（0019）</strong>；而 <code>docs/README.md</code> §3 仍写「当前 22 Accepted + 1 Proposed」。</li>
+<li><strong>新教程未登记</strong>：<code>docs/CHALK-TUTORIAL.md</code>（16:58，37 KB）未出现在 <code>README.md</code> / <code>docs/README.md</code> 索引。</li>
+<li><strong>测试口径分叉</strong>：命名绑定 5/5 只在独立套件；<code>run-all</code> 的 20 项口径刻意未加它（因 R5 验收锁定计数），若走 0.2 发布需决定是否登记为后续语言版本套件。</li>
+<li><strong>工作区未提交</strong>：10 个已修改文件 + 6 组未跟踪路径，作者 <code>CHALK Dev</code>，处于「实现完成、待提交/待审」状态。</li>
+</ol>
+</section>
+<section id="s2">
+<h2><span class="sec-no">2</span>仓库总览与职责分配</h2>
+<p>仓库根目录的顶层结构（不含 <code>.git</code> / 构建产物）：</p>
+<div class="codebox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">text</span></div><pre><code data-lang="text">src/            解释器与运行时本体（20 个 .js，10,399 行；无 Compiler / IR / 编译产物）
+  core/         lexer · parser · ast · loader · canonical · diagnostics
+  sema/         analyzer · modules（IMPORT/EXPORT DAG） · template（模板展开与卫生改名）
+  interp/       eval（规则/查询/视图求值） · prove（证明树）
+  runtime/      runtime（事务） · rng（确定性随机） · diff（表差分）
+  persist/      save（存档/校验和） · replay（重放） · migrate（迁移链）
+  host/         api.js（Host API v1，21 方法）
+  mcp/          server.js（MCP 2026-07-28，只读 9 工具 + 4 写工具）
+  cli.js        唯一 require 为 ./host/api
+workbench/      Workbench（无构建前端 server.js + public/，只经 Host API）
+tests/          回归/一致性/黄金集/三端/示例/MCP/Workbench/命名绑定
+examples/       7 套规则模型：buy-item / battle / quest / card / dnd / mud / pokemon
+prototypes/     0.2 研究原型：rule-model（P-3/P-4/P-5/P-6）、page-model、workbench-query
+plugins/        rider-chalk（JetBrains Rider/IDEA 插件 0.2.0，独立 Gradle 构建）
+scripts/        run-all.js、check-doc-links.js、scan-no-game-terms.js、verify/…
+docs/           理念/计划/规范/契约/决策/研究稿/手测/归档
+archive/        M0–M4 legacy 源码（含旧 compiler.js）与旧 DRPG MAKER 快照，不参与构建
+migrations/     迁移示例（three-hop）
+video/          纪录片与可复现工程</code></pre></div>
+<h3>分层判断（按职责而非目录名）</h3>
+<div class="layers">
+  <div class="layer l-agent">
+    <div class="lname"><span class="badge badge-agent">适配层</span>cli.js / mcp/server.js / workbench/server.js + public/</div>
+    <div class="ldesc">只做传输、鉴权、确认门与展示，不解析 CHALK、不直接读写模型/存档；全部经 Host API。</div>
+    <div class="lfiles"><span>src/cli.js</span><span>src/mcp/server.js</span><span>workbench/server.js</span><span>workbench/public/app.js</span></div>
+  </div>
+  <div class="layer l-domain">
+    <div class="lname"><span class="badge badge-domain">协议门面层</span>host/api.js</div>
+    <div class="ldesc">Host API v1：21 个方法、13 字段信封、路径沙箱、游标、写权限与幂等；三端唯一入口。</div>
+    <div class="lfiles"><span>src/host/api.js（1714 行）</span></div>
+  </div>
+  <div class="layer">
+    <div class="lname"><span class="badge" style="background:#d9c9e8;color:#4a2a66">执行内核层</span>interp / runtime / persist</div>
+    <div class="ldesc">求值与证明、内存事务与确定性随机、存档/重放/迁移；定义「规则怎么算、状态怎么保存」。</div>
+    <div class="lfiles"><span>src/interp/eval.js</span><span>src/interp/prove.js</span><span>src/runtime/runtime.js</span><span>src/runtime/rng.js</span><span>src/runtime/diff.js</span><span>src/persist/save.js</span><span>src/persist/replay.js</span><span>src/persist/migrate.js</span></div>
+  </div>
+  <div class="layer l-base">
+    <div class="lname"><span class="badge badge-base">语言前端层</span>core / sema</div>
+    <div class="ldesc">词法、语法、模块、模板展开、类型/分层/绑定静态检查；产出唯一的内存模型对象（LoadModel）。</div>
+    <div class="lfiles"><span>src/core/lexer.js</span><span>src/core/parser.js</span><span>src/core/ast.js</span><span>src/core/loader.js</span><span>src/core/canonical.js</span><span>src/core/diagnostics.js</span><span>src/sema/analyzer.js</span><span>src/sema/modules.js</span><span>src/sema/template.js</span></div>
+  </div>
+</div>
+<div class="callout info"><span class="t">这不是「基础层/领域层」式的业务分层</span>CHALK 本身是通用规则引擎，<strong>不存在游戏业务层在 <code>src/</code> 内</strong>：<code>scripts/scan-no-game-terms.js</code> 把「游戏词表」与「引擎核心目录不得 require IO 模块」写成可执行规则（<code>src/core/</code>、<code>src/sema/</code>、<code>src/interp/</code>、<code>src/runtime/</code>、<code>src/persist/</code> 禁 <code>fs/child_process/net/http</code>），本次复跑 <code>files=25 hits=0</code>。业务语义全部留在 <code>examples/</code> 的 <code>.chalk</code>/<code>.chalkc</code> 声明里。</div>
+</section>
+<section id="s3">
+<h2><span class="sec-no">3</span>各层职责与核心抽象</h2>
+<h3>语言前端：只懂语法与一致性，不懂游戏</h3>
+<table><thead><tr><th>文件</th><th>行数</th><th>职责</th><th>关键点</th></tr></thead><tbody><tr><td><code>src/core/lexer.js</code></td><td>162</td><td>词法</td><td>单字符 punct、<code>:</code>/<code>,</code>/<code>@</code> 等；无上下文词法状态机膨胀</td></tr><tr><td><code>src/core/parser.js</code></td><td>1018</td><td>递归下降语法</td><td>原子/目标/查询/操作/模板；本次新增 <code>parseTermArgs()</code> 的 <code>IDENT ':'</code> 命名绑定前瞻</td></tr><tr><td><code>src/core/ast.js</code></td><td>60</td><td>AST 构造</td><td>统一 <code>spanOf</code>，诊断可回指行列</td></tr><tr><td><code>src/core/loader.js</code></td><td>49</td><td>装载入口</td><td><code>loadModel()</code> 只产出<strong>内存对象</strong>，不写任何产物文件；串起 modules → template → analyzeSystem</td></tr><tr><td><code>src/core/canonical.js</code></td><td>49</td><td>规范化 JSON + FNV-1a</td><td>对象键按码点排序；<code>checksumOf</code> 用于存档封套校验和</td></tr><tr><td><code>src/core/diagnostics.js</code></td><td>60</td><td>诊断与错误</td><td>统一 <code>ChalkError(code, message, {phase, data})</code></td></tr><tr><td><code>src/sema/analyzer.js</code></td><td>1556</td><td>静态语义与类型</td><td>类型推导、元数/绑定/否定安全、<strong>分层可stratify</strong>、重复声明、命名绑定 desugar</td></tr><tr><td><code>src/sema/modules.js</code></td><td>138</td><td>模块装载</td><td><code>IMPORT/EXPORT</code> DAG；循环检测</td></tr><tr><td><code>src/sema/template.js</code></td><td>485</td><td>模板展开</td><td>卫生改名；命名绑定的列名保留、<code>term</code> 跟随 <code>cloneTerm</code></td></tr></tbody></table>
+<p>核心抽象是<strong>「一个模型对象」</strong>：<code>analyzeSystem()</code> 返回 <code>{ types, tables, rules, ruleGroups, views, constraints, operations, commands, strata, … }</code>，之后所有层只读它。命名绑定即在进入求值前被消解为位置原子：</p>
+<div class="codebox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">src/sema/analyzer.js（本次未提交改动，expandNamedColumns）</span></div><pre><code data-lang="js">function expandNamedColumns(goal, rel) {
+  const indexByName = new Map();
+  for (let i = 0; i &lt; rel.columns.length; i++) indexByName.set(rel.columns[i].name, i);
+  const slots = new Array(rel.columns.length).fill(null);
+  const seen = new Set();
+  for (const p of goal.named) {
+    const idx = indexByName.get(p.column);
+    if (idx === undefined) err('E_SEM_UNDEFINED', `关系 ${goal.pred} 没有列: ${p.column}`, p.term || goal);
+    if (seen.has(p.column)) err('E_SEM_DUPLICATE', `关系 ${goal.pred} 命名绑定列重复: ${p.column}`, p.term || goal);
+    seen.add(p.column);
+    slots[idx] = p.term;
+  }
+  goal.args = slots.map(t =&gt; t || { kind: 'Var', name: '_', span: goal.span });
+  delete goal.named;
+}</code></pre></div>
+<div class="callout info"><span class="t"></span><strong>架构含义</strong>：语法糖只存在于前端（parser → sema），<code>interp</code>/<code>runtime</code>/<code>persist</code> 零改动；同一语义不会被两套写法分裂。</div>
+<h3>执行内核：把「规则」算成「结果」</h3>
+<table><thead><tr><th>文件</th><th>行数</th><th>职责</th><th>关键点</th></tr></thead><tbody><tr><td><code>src/interp/eval.js</code></td><td>1038</td><td>规则/查询/视图求值</td><td>Horn 最小不动点、分层否定、类 SQL 查询（GROUP BY/HAVING/UNION/子查询/递归视图）；<code>DEFAULT_LIMIT = 200000</code>，<code>E_EVAL_LIMIT</code> 带规则名/轮次归因</td></tr><tr><td><code>src/interp/prove.js</code></td><td>357</td><td>证明树</td><td>证明/反证；M0 修复赋值型规则头绑定顺序（<code>assignedVarsOf</code> + <code>deferredHeadMatch</code>）</td></tr><tr><td><code>src/runtime/runtime.js</code></td><td>649</td><td>内存事务</td><td>草稿表提交、<code>expectedRevision</code>、<code>requestId</code> 幂等、<code>actionLog</code></td></tr><tr><td><code>src/runtime/rng.js</code></td><td>47</td><td>确定性随机</td><td>mulberry32；<code>draws[]</code> 记录每次 <code>{lo,hi,value,stateAfter}</code>；<code>snapshot()</code> 进存档</td></tr><tr><td><code>src/runtime/diff.js</code></td><td>103</td><td>表差分</td><td>提交前/后表差异，写入 <code>actionLog</code> 供重放比对</td></tr></tbody></table>
+<p>事务提交顺序（<code>_executeResolved</code>，<code>src/runtime/runtime.js:397–466</code>）本身就是架构契约：</p>
+<ol>
+<li><code>evaluateRules(ctx)</code> 重算派生关系；</li>
+<li><code>_checkRequires</code> 判定命令是否可用（不可用返回结构化 <code>unavailable</code>，非异常）；</li>
+<li>复制 <code>beforeTables</code>、<code>draft</code> 草稿表 → 执行 WHERE 绑定（<code>RANDOM</code> 仅此处可用）；</li>
+<li>草稿上<strong>全表主键/功能键唯一性</strong>检查（失败 <code>E_EFFECT_CONFLICT</code>）；</li>
+<li>在草稿上<strong>重新派生</strong>并 <code>checkConstraints</code>（失败 <code>E_INVARIANT</code>，附约束名与绑定）；</li>
+<li>计算 diff、写入 <code>actionLog</code>（含 <code>rngDraws</code>、<code>revisionBefore/After</code>）、<code>revision + 1</code>、保存幂等响应。</li>
+</ol>
+<div class="codebox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">src/runtime/runtime.js:441–465（提交段，节选）</span></div><pre><code data-lang="js">const violation = checkConstraints(dctx);
+if (violation) {
+  throw new ChalkError('E_INVARIANT', `约束违反: ${violation.name}`, {
+    phase: 'command', data: { constraint: violation.name, binding: violation.binding },
+  });
+}
+const revisionBefore = this.revision;
+const revisionAfter = revisionBefore + 1;
+const diff = diffTables(this.model, beforeTables, draft);
+const logEntry = { requestId: request.requestId, command: resolved.name, args: deepClone(request.args),
+  rngDraws, diff: deepClone(diff), revisionBefore, revisionAfter, result: 'committed' };
+this.saveTables = draft;
+this.rng = new Rng(this.rng.seed, draftRng.state);
+this.revision = revisionAfter;
+this.actionLog.push(logEntry);</code></pre></div>
+<h3>持久化：状态可验证、可重放、可迁移</h3>
+<table><thead><tr><th>文件</th><th>行数</th><th>职责</th><th>关键点</th></tr></thead><tbody><tr><td><code>src/persist/save.js</code></td><td>323</td><td>存档封套</td><td><code>buildSave</code> 生成 <code>{format,formatVersion,languageVersion,systemVersion,contentPack,tables,rng,revision,actionLog,schemaVersion,checksum}</code>；<code>checksum = 'fnv1a:' + fnv1a32(canonicalStringify(body))</code>；加载时严格校验 <code>languageVersion</code>、<code>systemVersion</code>、checksum、rng 契约、日志结构、revision 连续性</td></tr><tr><td><code>src/persist/replay.js</code></td><td>348</td><td>重放</td><td><code>makeShadow(model)</code> 建影子表，按 <code>actionLog</code> 的 <code>diff</code> 逐步 <code>applyDiff</code>，末态与存档表逐字节比较（<code>canonicalStringify(shadowTables) === canonicalStringify(expectedTables)</code>）</td></tr><tr><td><code>src/persist/migrate.js</code></td><td>334</td><td>迁移</td><td>只迁 <code>schemaVersion</code>；每跳 <code>from→to</code> 校验、环检测（<code>seen.has(hop.to)</code> → <code>E_MIGRATION_FORMAT</code>）、迁移后 <code>checkSchemaAgainstTables</code>；支持多跳链（<code>migrations/samples/three-hop</code>）</td></tr></tbody></table>
+<h3>Host API：唯一门面</h3>
+<p><code>src/host/api.js</code> 顶部固定 <code>API_VERSION = '1.0'</code> 与 21 个方法白名单（<code>api.js:21–32</code>）：</p>
+<div class="codebox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">src/host/api.js:22–32</span></div><pre><code data-lang="js">const METHODS = [
+  'workspace.validate', 'workspace.open', 'workspace.close', 'workspace.list',
+  'objects.list', 'objects.describe', 'table.read',
+  'query.run', 'command.dryRun', 'command.execute',
+  'analyze.explainUnavailable', 'analyze.impact',
+  'save.save', 'save.load', 'save.replay',
+  // R4 只追加（ADR-0017）
+  'workspace.source', 'save.list', 'save.inspect', 'save.verify', 'save.migrate', 'analyze.prove',
+];</code></pre></div>
+<p>信封统一为 <code>{ok, kind, code, message, data, diagnostics, apiVersion, revision, phase, workspaceId, …}</code>（13 字段）；错误走 <code>_err(e, phase, workspaceId, revision)</code>，异常也转信封而不是裸抛。路径经 <code>isInside(root, target)</code> 沙箱；分页游标 <code>encodeCursor</code> 把 <code>{h:hostId, w:workspaceId, i:instanceId, r:revision, o:offset}</code> 编码进 base64url，<code>decodeCursor</code> 逐项比对，任一变化即 <code>E_HOST_STALE_CURSOR</code>。</p>
+<h3>适配层：三种入口，一条语义路径</h3>
+<table><thead><tr><th>入口</th><th>关键行</th><th>做法</th></tr></thead><tbody><tr><td>CLI</td><td><code>src/cli.js:5</code></td><td><code>const { createHost, API_VERSION } = require('./host/api');</code> ——<strong>唯一 require</strong>；<code>--json</code> 输出信封</td></tr><tr><td>MCP</td><td><code>src/mcp/server.js:31</code></td><td><code>require('../host/api.js')</code>；只读 9 工具默认注册；写模式（<code>--enable-write</code> / <code>CHALK_MCP_ENABLE_WRITE=1</code>）才注册 4 写工具；<code>PROTOCOL_VERSION = '2026-07-28'</code>，无状态，不实现 <code>initialize</code></td></tr><tr><td>Workbench</td><td><code>workbench/server.js:28</code></td><td><code>require('../src/host/api.js')</code>；只做静态文件 + <code>POST /api/invoke</code> 透传 + <code>GET /api/mode</code> 自描述；仅绑定 <code>127.0.0.1</code>；写模式 4 方法（<code>command.execute/save.save/save.load/save.migrate</code>）还要求 HTTP 层 <code>input.confirm === true</code>，转发前剥离 <code>confirm</code></td></tr></tbody></table>
+</section>
+<section id="s4">
+<h2><span class="sec-no">4</span>结合机制：层与层怎么被「焊」起来</h2>
+<ol>
+<li><strong>装载期绑定</strong>：<code>loadModel()</code>（<code>src/core/loader.js</code>）把 <code>loadModules → expandModules → analyzeSystem</code> 串成一次纯函数调用，结果是一个内存 <code>model</code>；没有注册表、没有全局单例、没有运行时代码生成。</li>
+<li><strong>模型即契约</strong>：<code>Runtime</code> 构造(<code>src/runtime/runtime.js:96</code>)只接收 <code>model</code>；<code>evaluateRules</code>、<code>checkConstraints</code>、<code>query</code> 全部从 <code>model.tables / model.rules / model.strata</code> 读结构。</li>
+<li><strong>Host API 即门面</strong>：三个适配器不共享内部函数，只共享 <code>createHost()</code>；<code>workbench/server.js</code> 的 <code>wantsWrite</code> 分支还把 <code>confirm</code> 字段在转发前剥掉，避免上层协议污染 Host 输入。</li>
+<li><strong>模板/模块在装载期折叠</strong>：<code>IMPORT/EXPORT</code> 与 <code>TPL</code> 在进入语义分析前展开（<code>sema/modules.js</code>、<code>sema/template.js</code>），运行时看不到「模块」概念，降低内核状态维度。</li>
+<li><strong>静态扫描把边界变成门禁</strong>：<code>scripts/scan-no-game-terms.js</code> 同时检查「游戏词表命中」与「引擎核心目录 require IO」，<code>run-all</code> 第 13 步与 CI 第 3 步都跑它。</li>
+</ol>
+</section>
+<section id="s5">
+<h2><span class="sec-no">5</span>数据流：一次 <code>command.execute</code> 如何贯穿各层</h2>
+<div class="flow">
+  <div class="step"><span class="idx" style="background:var(--green)">1</span><div><div class="st">入口与参数校验</div><div class="sd">CLI/HTTP/MCP 只做协议层校验；Workbench 需 confirm:true 才转发；MCP 写调用需经过 elicitation 审批拿到 requestState</div></div><span class="side">适配层</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--green)">2</span><div><div class="st">Host 门面</div><div class="sd">allowWrite 校验 → 解析 workspace → 调用 runtime.execute；Host 记录 workspaceId / revision；写成功落审计（MCP 侧）</div></div><span class="side">src/host/api.js</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--blue)">3</span><div><div class="st">幂等与并发门</div><div class="sd">同 (workspaceId, instanceId, requestId) 命中缓存直接返回；同 requestId 不同参数 → E_HOST_DUPLICATE_REQUEST；expectedRevision ≠ 当前 revision → E_STALE_REVISION</div></div><span class="side">runtime.js:366–379</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--amber);color:#fff">4</span><div><div class="st">规则求值 + REQUIRES 判定</div><div class="sd">evaluateRules 派生关系；_checkRequires 判断命令可用性；不可用返回结构化 unavailable（不抛异常）</div></div><span class="side">interp/eval.js</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--amber);color:#fff">5</span><div><div class="st">WHERE 绑定（RANDOM 仅此可用）</div><div class="sd">按顺序绑定变量；draftRng 克隆并记录 draws；进入 EFFECTS 前关闭 RANDOM</div></div><span class="side">runtime.js:406–421</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--red);color:#fff">6</span><div><div class="st">草稿表 EFFECTS + 不变量</div><div class="sd">cloneTables 出 draft → 写草稿 → 全表键唯一 → 在草稿上重新派生并 checkConstraints（E_INVARIANT 附约束名与绑定）</div></div><span class="side">runtime.js:423–447</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--green)">7</span><div><div class="st">提交 + 日志</div><div class="sd">diffTables(before, draft) → actionLog.push({rngDraws,diff,revisionBefore,revisionAfter}) → revision+1</div></div><span class="side">runtime.js:448–465</span></div>
+  <div class="join">▼</div>
+  <div class="step"><span class="idx" style="background:var(--green)">8</span><div><div class="st">存档落盘（可选 save.save）</div><div class="sd">buildSave → serializeSave → 写临时文件 → rename 原子替换；语言/系统版本与 checksum 封入信封</div></div><span class="side">api.js:1258–1268</span></div>
+</div>
+<div class="callout ok"><span class="t">设计意图</span>每一步的失败都<strong>可归因</strong>：<code>phase</code> 标注出错阶段，<code>diagnostics</code>/<code>data</code> 带约束名/列名/当前与期望版本；第 6 步的草稿写法制使「回滚」不是补偿事务，而是<strong>根本没碰正式状态</strong>。</div>
+</section>
+<section id="s6">
+<h2><span class="sec-no">6</span>校验与守护体系（八道闸）</h2>
+<table><thead><tr><th>层</th><th>守什么</th><th>代码证据</th></tr></thead><tbody><tr><td>① 词法/语法</td><td>记号合法、括号/参数/语句结构、同原子不得混写位置与命名参数</td><td><code>src/core/lexer.js</code>、<code>parser.js</code>（<code>parseTermArgs</code> 的 <code>E_PARSE_UNEXPECTED</code>）</td></tr><tr><td>② 静态语义</td><td>未定义符号/列、类型冲突、元数、未绑定变量、否定安全（<code>E_SEM_UNSAFE_NEGATION</code>）、重复声明、分层可判定（<code>E_SEM_UNSTRATIFIED</code>，<code>analyzer.js:425</code>）、命名绑定列存在且不重复</td><td><code>src/sema/analyzer.js</code></td></tr><tr><td>③ 求值限额</td><td>规则/视图迭代轮次、查询结果行数（<code>MAX_QUERY_ROWS</code>）、总步数（<code>DEFAULT_LIMIT=200000</code>），超限带当前规则/视图与轮次归因</td><td><code>src/interp/eval.js:5,48–75,592,637,966</code></td></tr><tr><td>④ 事务不变量</td><td>提交前键唯一（<code>E_EFFECT_CONFLICT</code>）、提交前重新派生 + 约束（<code>E_INVARIANT</code>）</td><td><code>src/runtime/runtime.js:423–445</code></td></tr><tr><td>⑤ 存档封套</td><td>形状/未知键、版本、checksum、RNG 契约、日志结构、revision 连续；<code>schemaVersion</code> 不匹配要求先迁移（<code>E_MIGRATION_REQUIRED</code>）</td><td><code>src/persist/save.js:51,70–99,183–222</code></td></tr><tr><td>⑥ Host 边界</td><td>路径沙箱、游标绑定 <code>host/workspace/instance/revision</code>、写权限 <code>allowWrite</code>、<code>requestId</code>/<code>expectedRevision</code> 必填、<code>evalLimit</code> 正整数校验</td><td><code>src/host/api.js:34–37,59–78,323,1163</code></td></tr><tr><td>⑦ 写门</td><td>Workbench：仅 <code>127.0.0.1</code> + 白名单 + <code>confirm:true</code>；MCP：默认只读，写调用 <code>elicitation</code> 审批 → HMAC <code>requestState</code> + 一次性 <code>nonce</code> + TTL + <code>usedNonces</code> + JSONL 审计。</td><td><code>workbench/server.js:32,62–70,290–300</code>；<code>src/mcp/server.js:208,488,527,666–697,718–742,906</code></td></tr><tr><td>⑧ CI / 静态门禁</td><td><code>run-all --with-verify</code>（20 项）+ <code>check-doc-links</code> + <code>scan-no-game-terms</code> + <code>verify-r0</code>；插件单独工作流</td><td><code>.github/workflows/ci.yml</code>、<code>.github/workflows/rider-plugin-ci.yml</code></td></tr></tbody></table>
+</section>
+<section id="s7">
+<h2><span class="sec-no">7</span>架构评估</h2>
+<div class="dual">
+  <div class="card">
+    <span class="tag" style="background:var(--green-soft);color:#14543a">优势</span>
+    <h4>1. 语义单点，边界可执行</h4>
+    <p>三端共享唯一 Host API（`cli.js:5`、`mcp/server.js:31`、`workbench/server.js:28` 是直接证据）；「引擎无游戏词 + 核心不碰 IO」不是口号，而是 `scan-no-game-terms.js` 每次 CI 都跑的门禁（`files=25 hits=0`）。</p>
+    <h4>2. 语义变更不靠「改运行时」</h4>
+    <p>命名绑定、模板、模块全部在装载期折叠为同一棵 AST/同一张模型；`expandNamedColumns` 之后 `interp/runtime/persist` 零改动，黄金集双跑字节一致。</p>
+    <h4>3. 事务与存档的确定性闭环</h4>
+    <p>草稿表 + 确定性 RNG `draws` + `actionLog.diff` + checksum + 影子表重放：给定种子与输入，状态可重建、可逐字节比对。重放与迁移都带显式失败码。</p>
+    <h4>4. 写路径默认不安全假设</h4>
+    <p>默认只读（Host `allowWrite`、Workbench 只读、MCP 只注册 9 只读工具）；写必须同时满足权限、确认、版本、幂等四道门，MCP 还加上人工审批与审计。</p>
+  </div>
+  <div class="card">
+    <span class="tag" style="background:var(--red-soft);color:#7c2b27">代价 / 风险</span>
+    <h4>1. 巨型单文件，认知与维护成本高</h4>
+    <p>`host/api.js` 1714 行、`sema/analyzer.js` 1556 行、`mcp/server.js` 1455 行、`interp/eval.js` 1038 行——四文件占 `src/` 约 55%。协议细节与语义检查都在单文件里，改一处要通读上下文。</p>
+    <h4>2. 无执行 IR 的性能天花板</h4>
+    <p>直解（ADR-0001）换来可解释性与诊断回指，但每次命令重新派生、全表检查、全量 clone 表；`tests/perf-bench.js` 只能设预算，难以做编译级优化。规模上限是设计取舍而非缺陷，但需要持续监控。</p>
+    <h4>3. 0.2 原型与 `src/` 尚未合流</h4>
+    <p>规则数据结构（L2 投影、组合求值、模式库）全部住在 `prototypes/rule-model/`，不进 `run-all`、不落盘、不是运行时真实输入。出口判据 §6.3 要求的「运行时真的读取 Rule 数据结构」目前仍是「原型验证 + 模式库旁挂」。</p>
+    <h4>4. 语言表面可读性仍是主要产品风险</h4>
+    <p>项目负责人 12-29 晚的意见（`docs/提示词2.txt`）直指：一个 IF 要拆两条规则、缺少 ELSE/集合/时间等表达，尚不能描述俄罗斯方块/象棋/扑克；这正是「贴人思维」公理（D）尚未兑现的部分——底层 Rule 抽象再完善，表面不可用也会让投入贬值。</p>
+    <h4>5. 文档口径漂移反复出现</h4>
+    <p>ADR 计数（22/23/24）在 `docs/README.md` 与 `docs/adr/README.md` 间不一致；新教程未入索引；命名绑定规范条款 `RULE-11` 只在 ADR 里，0.1 冻结规范不改——需要一次收口核对，否则「自证裂缝」会随版本累积。</p>
+  </div>
+</div>
+</section>
+<section id="s8">
+<h2><span class="sec-no">8</span>结论</h2>
+<ol>
+<li><strong>架构上是成立的</strong>：前端（core/sema）→ 内存模型 → 内核（interp/runtime/persist）→ Host 门面 → 三端适配，依赖方向单向；边界由静态扫描和测试守卫，三端一致性 18/18、黄金集字节一致、MCP 33/33 与 Workbench 37/37 均可复跑。</li>
+<li><strong>进度上是「0.2 工程面基本完成、证据面卡住、方向面刚被重置」</strong>：M0/M1 完成，M2 除 F-5 真实用户（0/2）外完成，F-8 未做；新需求（五种游戏、IF/ELSE 可读性、HP 归零语义）尚无 01–08 交付物。</li>
+<li><strong>下一步最值得做的三件事</strong>：① 先提交/审阅当前未提交的 ADR-0025 与教程，消掉工作区脏状态；② 把真实用户执行包发出去（F-5 0→2），否则 0.2 的价值主张没有外部证据；③ 对 <code>提示词2/3</code> 做正式响应——先能力审计与五游戏表达样例，再决定 0.3 的语言表面改造，避免在表层不可用时继续加厚底层。</li>
+</ol>
+<p>*本报告为「深度项目分析」三份产物之一：<code>analysis/CHALK架构实现分析.md</code> · <code>CHALK架构演化分析.md</code> · <code>CHALK第一性原理与设计巧思分析.md</code>*</p>
+</section>
+
+      <footer style="margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span>CHALK 架构实现分析 · analysis/CHALK架构实现分析.md</span>
+        <span><a href="CHALK架构演化分析.html">演化分析</a> · <a href="CHALK第一性原理与设计巧思分析.html">第一性原理与设计巧思</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- 目录生成 + scrollspy ---------- */
+(function(){
+  var nav = document.getElementById('tocNav');
+  var sections = document.querySelectorAll('section[id]');
+  var html = '<div class="toc-label">目录</div>';
+  sections.forEach(function(s){
+    var no = s.querySelector('.sec-no');
+    var t = s.querySelector('h2');
+    if(!t) return;
+    var label = (no ? no.textContent + ' · ' : '') + t.textContent.replace(no ? no.textContent : '', '').trim();
+    html += '<a href="#' + s.id + '" data-target="' + s.id + '">' + label + '</a>';
+    s.querySelectorAll('h3').forEach(function(h3){
+      var id = s.id + '-' + h3.textContent.replace(/\s+/g,'').slice(0,8);
+      h3.id = id;
+      html += '<a class="l2" href="#' + id + '" data-target="' + id + '">' + h3.textContent + '</a>';
+    });
+  });
+  nav.innerHTML = html;
+  var links = nav.querySelectorAll('a');
+  var map = {};
+  links.forEach(function(a){ map[a.dataset.target] = a; });
+  var targets = [];
+  document.querySelectorAll('h2[id],h3[id],section[id]').forEach(function(el){ if(el.id) targets.push(el); });
+  window.addEventListener('scroll', function(){
+    var pos = window.scrollY + 90, current = null;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i].offsetTop <= pos) current = targets[i];
+    }
+    links.forEach(function(a){ a.classList.remove('active'); });
+    if(current && map[current.id]) map[current.id].classList.add('active');
+  }, {passive:true});
+})();
+
+/* ---------- 巧思卡展开 ---------- */
+(function(){
+  document.querySelectorAll('.cv .cv-h').forEach(function(header){
+    header.addEventListener('click', function(){
+      header.parentElement.classList.toggle('open');
+    });
+  });
+})();
+
+/* ---------- 轻量代码高亮（Python / YAML） ---------- */
+(function(){
+  var KEYWORDS = new Set(("def class return import from if elif else for in not and or raise with try except lambda "+
+    "yield pass break continue global nonlocal del assert async await is None True False self super").split(' '));
+  var YAML_KEYS = new Set(("schema name version description objects relations functions actions properties type required "+
+    "from to ref runtime implementation model property_definitions object_types relation_types interaction_policies "+
+    "presentation_tools available_on context_input requires confirmation handler icon inputs effects summary params "+
+    "status details role code amount period date datetime string number boolean json money open mutable source "+
+    "id_field config database kind display_name type_policy mutability data_source instructions acyclic from_types "+
+    "to_types default message create_object update_object delete_object create_relation update_relation delete_relation").split(' '));
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function colorize(code, lang){
+    var out = '', i = 0, n = code.length;
+    var isYaml = lang === 'yaml';
+    while(i < n){
+      var c = code[i];
+      if(c === '#' && (i === 0 || code[i-1] === '\n')){
+        var j = code.indexOf('\n', i); if(j === -1) j = n;
+        out += '<span class="tok-c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(c === '"' || c === "'"){
+        var q = c, j = i + 1;
+        while(j < n){ if(code[j] === q){ j++; break; } if(code[j] === '\\') j++; j++; }
+        out += '<span class="tok-s">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(/[0-9]/.test(c) || (c === '-' && /[0-9]/.test(code[i+1]||''))){
+        var j = i; while(j < n && /[0-9.\-]/.test(code[j])) j++;
+        out += '<span class="tok-n">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(/[A-Za-z_\u4e00-\u9fa5]/.test(c)){
+        var j = i; while(j < n && /[A-Za-z0-9_\u4e00-\u9fa5]/.test(code[j])) j++;
+        var word = code.slice(i, j);
+        var next = code[j] || '';
+        if(isYaml && next === ':' && YAML_KEYS.has(word)) out += '<span class="tok-k">' + esc(word) + '</span>';
+        else if(!isYaml && KEYWORDS.has(word)) out += '<span class="tok-k">' + esc(word) + '</span>';
+        else if(/^[A-Z]/.test(word)) out += '<span class="tok-f">' + esc(word) + '</span>';
+        else out += esc(word);
+        i = j; continue;
+      }
+      if(c === '(' || c === ')' || c === '[' || c === ']' || c === '{' || c === '}'){
+        out += '<span class="tok-p">' + c + '</span>'; i++; continue;
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  document.querySelectorAll('pre code[data-lang]').forEach(function(el){
+    el.innerHTML = colorize(el.textContent, el.dataset.lang);
+  });
+})();
+</script>
+</body>
+</html>

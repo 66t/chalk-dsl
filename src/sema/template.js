@@ -247,6 +247,9 @@ function expandModules(modGraph) {
         return node('Atom', env.callSpan, {
           pred: resolveTopName(g.pred, env),
           args: g.args.map(a => cloneTerm(a, env)),
+          named: Array.isArray(g.named)
+            ? g.named.map(p => ({ column: p.column, term: cloneTerm(p.term, env), span: env.callSpan }))
+            : null,
           negated: Boolean(g.negated),
         });
       case 'Compare':

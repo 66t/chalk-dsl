@@ -1,7 +1,7 @@
 # CI 与独立复跑记录（0.2 M0 · F-4）
 
 > 日期：2026-12-29。对应 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) F-4 的「最小 CI + 非作者复跑记录」。
-> **诚实边界**：本轮复跑是在**全新克隆的干净工作区、独立 Node 进程**中完成，可证明「换工作区可复跑、不依赖本机残留状态」；它**不是第二个人类复核**（同一作者/同一环境模型），真实非作者人工复核仍列为残余（见 [CURRENT_ISSUES P1-5](../PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）。
+> **诚实边界**：本轮复跑是在**全新克隆的干净工作区、独立 Node 进程**中完成，可证明「换工作区可复跑、不依赖本机残留状态」；它**不是第二个人类复核**（同一作者/同一环境模型），真实非作者人工复核仍列为残余（见 [CURRENT_ISSUES P1-5](../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）。
 
 ## 1. 最小 CI
 

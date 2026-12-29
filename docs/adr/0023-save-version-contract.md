@@ -1,7 +1,7 @@
 # ADR-0023：存档版本契约（D9）——fail-closed 与明确升级路径
 
 - 状态：**Accepted（2026-12-29，项目负责人经 0.2 决策门 D-05 批准）**
-- 相关：[CHALK-0.2-PLAN.md](../CHALK-0.2-PLAN.md) §5（D-05 / PENDING-05）、[VERSIONING.md](../VERSIONING.md)、[ERROR-CODES.md](../ERROR-CODES.md)、[ADR-0017](0017-R4-host-api-additive.md)（存档可选 `schemaVersion`）、[ADR-0022](0022-page-rulebase-structure.md)（页指纹，后续）、[16-RULE-DATA-MODEL.md](../research/16-RULE-DATA-MODEL.md)（D-04 `Instance` 暂不落盘）
+- 相关：[CHALK-0.2-PLAN.md](../CHALK-0.2-PLAN.md) §5（D-05 / PENDING-05）、[VERSIONING.md](../VERSIONING.md)、[ERROR-CODES.md](../ERROR-CODES.md)、[ADR-0017](0017-R4-host-api-additive.md)（存档可选 `schemaVersion`）、[ADR-0022](../archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)（页指纹，后续）、[16-RULE-DATA-MODEL.md](../archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)（D-04 `Instance` 暂不落盘）
 - 性质：**确认 0.1 现有存档版本行为并给出明确升级路径**；不改 0.1 冻结面（不改存档格式、不改错误码、不改 `save.*` 方法语义、不改 `src/`）
 - 证据：2026-12-29 实测矩阵（D9 探针，6 格 A–F，见 §2）；3 跳迁移样例 `migrations/samples/three-hop/run.js`（`SAMPLE-THREE-HOP PASS steps=3 from=1 to=4 rows=2 replay=E_SAVE_REPLAY_MISMATCH`）；回归 `tests/r4/run.js` R4-MIG-33/34（`MIG-SAMPLE` 节，225/225）
 

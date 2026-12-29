@@ -1,8 +1,9 @@
 # CHALK 0.2 · WP1 规则组合基准集（10 类 / 12 例）
 
-> **用途**：用 0.1 现有（冻结）语义复跑规则组合基准，区分「直接表达 / 模式绕过 / 不可表达 / 部分可表达」，量化模式绕过的模型代价、隐含约定与语义缺口，为 [16-RULE-DATA-MODEL](../16-RULE-DATA-MODEL.md)（L1 v1 定稿）的字段与 12 例打标提供可跑证据。
-> **对应**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) P-1（打标）/ F-4（加固与并入）；[17-RULE-STATIC-DISAMBIGUATION](../17-RULE-STATIC-DISAMBIGUATION.md)（消歧清单）。
+> **用途**：用 0.1 现有（冻结）语义复跑规则组合基准，区分「直接表达 / 模式绕过 / 不可表达 / 部分可表达」，量化模式绕过的模型代价、隐含约定与语义缺口，为 [16-RULE-DATA-MODEL](../../archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)（L1 v1 定稿）的字段与 12 例打标提供可跑证据。
+> **对应**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) P-1（打标）/ F-4（加固与并入）；[17-RULE-STATIC-DISAMBIGUATION](../../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)（消歧清单）。
 > **边界**：只演示 0.1 冻结语义，**不改 `src/`、不构成新功能提案**；已按 **D-07（2026-12-29）并入 `run-all`**：run-all 14→**15 套件**，`--with-verify` 19→**20 项**（0.1 四件套的语义/错误码/测试基线本身未改）。runner 已去硬编码（`deriveAmbiguous` 推导多值英雄、逐例源码行数/计数实测打印 `METRICS` 行）。
+> **⚠ 2026-12-30 方向校正**：本基准已**降级为 0.1 历史证据**（仍随回归复跑，但不再作为 0.2 目标度量）；其引用的 16/17 研究稿已挂起并归档到 `docs/archive/superseded/2026-12-30/research/`。现行 0.2 方向见 [../../CHALK-0.2-GOALS.md](../../CHALK-0.2-GOALS.md)。
 
 ## 运行
 
@@ -107,7 +108,7 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 ### 5. 覆盖并列（override-tie）
 - **0.1 表达**：1 个表 + 2 个视图（Top/Pick）+ 3 条规则；同优先级时 `OverridePick` 产多行。
 - **判定**：**unsupported**（静默多解）。隐藏约定是“priority 必须唯一”，但模型里没有检查。
-- **A2 复核补充**：另加 TOP 视图 + 约束可做“模型侧检测”，但那仍是用户自己补的检查，不是语言内建 tie_break；且不消除有效值多解。见 `docs/research/16-RULE-DATA-MODEL.md` §5.1。
+- **A2 复核补充**：另加 TOP 视图 + 约束可做“模型侧检测”，但那仍是用户自己补的检查，不是语言内建 tie_break；且不消除有效值多解。见 `docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md` §5.1。
 - **0.2 字段**：`tie_break` + 装载期 `E_OVERRIDE_TIE`。
 
 ### 6. 互斥（mutex）
@@ -135,7 +136,7 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 ### 10. 移除重算（removal-recalc）
 - **0.1 表达**：1 个存档表 + 2 条规则 + 2 个操作 + 2 个命令；用布尔列控制生效。
 - **判定**：**partial**。attach/detach 后查询能重算；没有规则实例、没有贡献分解、没有 provenance。
-- **复核补充**：本机对 `EffectiveAtk(1,150)` 调 `analyze.prove` 曾返回 `E_EVAL_TYPE`（赋值不得覆盖已绑定变量，见 `PROJECT_REVIEW/ADVERSARIAL_EVALUATION/issues/OPEN/ADV-0013_prove-assignment-failure.md`）。**M0 F-2 已修复**：`src/interp/prove.js` 对体赋值定义的头部变量延后校验，现 `EffectiveAtk(1,150)` proven true（绑定 `{hero:1,base:100,active:false,amt:50,atk:150}`，回归见 `tests/r4/run.js` R4-PRV-27…34）；但证明树仍不等于「基础 100 + Buff 50」的贡献分解。
+- **复核补充**：本机对 `EffectiveAtk(1,150)` 调 `analyze.prove` 曾返回 `E_EVAL_TYPE`（赋值不得覆盖已绑定变量，见 `archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/issues/OPEN/ADV-0013_prove-assignment-failure.md`）。**M0 F-2 已修复**：`src/interp/prove.js` 对体赋值定义的头部变量延后校验，现 `EffectiveAtk(1,150)` proven true（绑定 `{hero:1,base:100,active:false,amt:50,atk:150}`，回归见 `tests/r4/run.js` R4-PRV-27…34）；但证明树仍不等于「基础 100 + Buff 50」的贡献分解。
 - **0.2 字段**：`Lifecycle`、`Result.contributions/winners/blocked/provenance`。
 
 ### 11. 优先级（priority）
@@ -160,8 +161,8 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 
 ## 与 16 号（原 WP7）的关系
 
-- [16 号](../16-RULE-DATA-MODEL.md) L1 已 **v1 定稿（2026-12-29）**：12 例逐例打标见其 §8（Subject / `Meaning.kind` / layer / `Composition` / `RelationEdge` / `Result` 字段 / 0.1 载体与判定）。
-- 12 例打标由第一作者完成并自检唯一性（单作者）；**第二人盲标尚未执行**，冲突处理流程见 [17 号 §5](../17-RULE-STATIC-DISAMBIGUATION.md)。
+- [16 号](../../archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) L1 已 **v1 定稿（2026-12-29）**：12 例逐例打标见其 §8（Subject / `Meaning.kind` / layer / `Composition` / `RelationEdge` / `Result` 字段 / 0.1 载体与判定）。
+- 12 例打标由第一作者完成并自检唯一性（单作者）；**第二人盲标尚未执行**，冲突处理流程见 [17 号 §5](../../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)。
 - 打标复核记录（第二人盲标）：**尚无记录**（按流程执行后在此表追加：日期 / 案例 / 字段 / 双方标注 / 定性 / 裁定）。
 
 ## 打标复核记录
@@ -172,6 +173,6 @@ COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
 
 ## 后续
 
-- 第二人盲标 12 例并按 [17 号 §5](../17-RULE-STATIC-DISAMBIGUATION.md) 记录冲突（M0 末 / M1 初）。
+- 第二人盲标 12 例并按 [17 号 §5](../../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md) 记录冲突（M0 末 / M1 初）。
 - 准备 WP2 六方案外部对照。
 - 已并入 `run-all`（D-07，2026-12-29）：run-all 15 套件 / `--with-verify` 20 项；不再单独维持 19 项口径。

@@ -239,4 +239,23 @@ class RuleAnnotationsTest : BasePlatformTestCase() {
         assertTrue("expected valid CLI result, got: ${result.output}", result.valid)
         assertTrue(result.output.contains("valid: true"))
     }
+
+    // ------------------------------------------------------ 回归：真实 battle 样例 0 诊断
+
+    /**
+     * 锁定 3 类编辑器误报不再出现：
+     * 1) 规则体内中间变量赋值 `raw = expr`（raw 非规则头变量）曾误判「变量未绑定」；
+     * 2) `NOT EXISTS Pred(...)` 曾被 parseComparison 的 NOT IN 分支误吞；
+     * 3) COMMAND `-> Op(a, b, c)` 的参数计数曾把空白当实参（4 报成 7）。
+     */
+    fun testAnnotatorPassesOnBattleSample() {
+        val sys = File(repoRoot, "examples/battle/system.chalk").readText(Charsets.UTF_8)
+        val vf = myFixture.addFileToProject("battle/system.chalk", sys).virtualFile
+        myFixture.configureFromExistingVirtualFile(vf)
+        val errors = myFixture.doHighlighting().filter { it.severity == HighlightSeverity.ERROR }
+        assertTrue(
+            "examples/battle/system.chalk 应无 ERROR 诊断，实际: ${errors.map { it.description }}",
+            errors.isEmpty()
+        )
+    }
 }

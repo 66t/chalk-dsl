@@ -1,0 +1,49 @@
+# 01-D 试写：中国象棋（离散规则最小片段）
+# 只验证：马腿阻挡、象/相不过河判定、将帅照面（中间无子）。
+# 未覆盖：走法生成（方向枚举）、被将军/将死判定。
+TABLE BoardW { w Int PRIMARY KEY, h Int }
+
+SAVE TABLE Piece { id Int PRIMARY KEY, side String, kind String, file Int, rank Int }
+
+# 马腿被占：马在 (f, r) 往 (f+1, r+2) 跳时，腿位 (f, r+1) 有子则不能跳
+RULE HorseLegBlocked(id) {
+    Piece(id, side, "horse", f, r)
+    lf = f
+    lr = r + 1
+    Piece(_, _, _, lf, lr)
+}
+
+# 象过河：黑方象 rank 越过河界（以 rank < 5 为过河侧，取值口径仅示意）
+RULE ElephantCrossesRiver(id) {
+    Piece(id, side, "elephant", f, r)
+    side = "black"
+    r < 5
+}
+
+# 同列两将之间的棋子（辅助规则：把“中间有子”物化为可否定谓词）
+RULE BetweenPiece(f, rr, br, pid) {
+    Piece(rid, "red", "general", f, rr)
+    Piece(bid, "black", "general", f, br)
+    Piece(pid, _, _, f, midr)
+    midr > rr
+    midr < br
+}
+
+# 将帅照面：同列两将且中间没有任何棋子
+RULE GeneralsFace(rid, bid) {
+    Piece(rid, "red", "general", f, rr)
+    Piece(bid, "black", "general", f, br)
+    rr < br
+    NOT BetweenPiece(f, rr, br, _)
+}
+
+OPERATION Capture(id: Int) {
+    REQUIRES {
+        Piece(id, _, kind, file, rank)
+    }
+    EFFECTS {
+        del Piece(id)
+    }
+}
+
+COMMAND capture(id: Int) -> Capture(id)

@@ -1,0 +1,36 @@
+diff -ruN base/src/core/parser.js EXP-02/B2/src/core/parser.js
+--- base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
++++ EXP-02/B2/src/core/parser.js	2026-12-30 00:54:17.166433500 +0800
+@@ -355,11 +355,31 @@
+       if (!this.matchPunct(',')) break;
+     }
+     this.expectPunct(')');
+-    const body = this.parseGoalBlock();
++    const body = this.parseRuleGoalBlock();
+     this.skipSemi();
+     return Ast.RuleDecl(name, headArgs, body, spanOf(k));
+   }
+ 
++  parseRuleGoalBlock() {
++    this.expectPunct('{');
++    const goals = [];
++    while (!this.isPunct('}')) {
++      this.skipSeps();
++      if (this.isPunct('}')) break;
++      let g = this.parseGoal();
++      if (this.isKw('OR')) {
++        const opTok = this.next();
++        this.skipSeps();
++        const rhs = this.parseGoal();
++        g = { kind: 'OrGoal', goals: [g, rhs], span: spanOf(opTok) };
++      }
++      goals.push(g);
++      this.skipSeps();
++    }
++    this.expectPunct('}');
++    return goals;
++  }
++
+   parseViewDecl() {
+     const k = this.next();
+     const name = this.expectName('视图名');

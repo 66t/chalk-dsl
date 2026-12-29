@@ -1,0 +1,24 @@
+# 01-D 试写：炸金花（离散规则最小片段）
+# 只验证：同花、顺子（按 slot 升序这一种排列）、豹子 的判定。
+# 未覆盖：任意三张排列的顺子（需排序或 6 种排列）、牌型大小比较与比牌结算、下注/跟注/弃牌状态机、洗牌发牌（随机多次抽取）。
+SAVE TABLE Hand { player Int, slot Int, rank Int, suit Int, KEY (player, slot) }
+
+RULE Flush(p) {
+    Hand(p, 0, _, s)
+    Hand(p, 1, _, s)
+    Hand(p, 2, _, s)
+}
+
+RULE StraightInOrder(p) {
+    Hand(p, 0, r0, _)
+    Hand(p, 1, r1, _)
+    Hand(p, 2, r2, _)
+    r1 = r0 + 1
+    r2 = r1 + 1
+}
+
+RULE ThreeOfKind(p) {
+    Hand(p, 0, r, _)
+    Hand(p, 1, r, _)
+    Hand(p, 2, r, _)
+}

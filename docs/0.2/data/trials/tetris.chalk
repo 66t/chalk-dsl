@@ -1,0 +1,59 @@
+# 01-D 试写：俄罗斯方块（离散规则最小片段）
+# 只验证：棋盘占用、方块下落受阻判定、满行判定。
+# 不在片段内：方块锁定写入四格（需循环写，见 01 报告 D-3）、消行删除（同上）、旋转方向枚举。
+
+TABLE Board { w Int PRIMARY KEY, h Int }
+TABLE Col { x Int PRIMARY KEY }
+TABLE Row { y Int PRIMARY KEY }
+TABLE Shape { kind String, rot Int, dx Int, dy Int, KEY (kind, rot, dx, dy) }
+
+SAVE TABLE Cell { x Int, y Int, KEY (x, y) }
+SAVE TABLE Piece { id Int PRIMARY KEY, kind String, rot Int, px Int, py Int }
+
+# 方块再下落一格会受阻（出界）——分支 1
+RULE BlockedBelow(id) {
+    Piece(id, kind, rot, px, py)
+    Shape(kind, rot, dx, dy)
+    Board(w, h)
+    ty = py + 1 + dy
+    ty >= h
+}
+
+# 方块再下落一格会受阻（撞到已有格子）——分支 2（同名 RULE 追加）
+RULE BlockedBelow(id) {
+    Piece(id, kind, rot, px, py)
+    Shape(kind, rot, dx, dy)
+    tx = px + dx
+    ty = py + 1 + dy
+    Cell(tx, ty)
+}
+
+RULE CanDrop(id) {
+    Piece(id, _, _, _, _)
+    NOT BlockedBelow(id)
+}
+
+# 某行有一个空位
+RULE EmptyInRow(x, y) {
+    Row(y)
+    Col(x)
+    NOT Cell(x, y)
+}
+
+# 满行：该行没有任何空位（全称量化用“否定存在”表达）
+RULE FullRow(y) {
+    Row(y)
+    NOT EmptyInRow(_, y)
+}
+
+OPERATION Drop(id: Int) {
+    REQUIRES {
+        Piece(id, kind, rot, px, py)
+        CanDrop(id)
+    }
+    EFFECTS {
+        set Piece(id).py = py + 1
+    }
+}
+
+COMMAND drop(id: Int) -> Drop(id)

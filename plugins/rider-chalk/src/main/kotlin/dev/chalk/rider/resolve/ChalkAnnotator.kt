@@ -210,14 +210,14 @@ class ChalkAnnotator : Annotator {
     }
 
     private fun argCount(argList: PsiElement): Int {
-        var count = 0
-        var c = argList.node?.firstChildNode
-        while (c != null) {
-            val t = c.elementType
-            if (t != ChalkTokenTypes.LPAREN && t != ChalkTokenTypes.RPAREN && t != ChalkTokenTypes.COMMA) count++
-            c = c.treeNext
+        // 只统计实参节点本身：括号、逗号、空白、注释都不计入。
+        // 空白叶子在 AST 中是平台标准 TokenType.WHITE_SPACE（非 ChalkTokenTypes.WHITESPACE），
+        // 用 PSI 类型判断最稳妥，否则 `(a, b, c)` 中的空格会被误当作实参（个数虚高）。
+        return argList.children.count { child ->
+            val t = child.node?.elementType
+            child !is com.intellij.psi.PsiWhiteSpace && child !is com.intellij.psi.PsiComment &&
+                t != ChalkTokenTypes.LPAREN && t != ChalkTokenTypes.RPAREN && t != ChalkTokenTypes.COMMA
         }
-        return count
     }
 
     private fun checkApply(element: PsiElement, holder: AnnotationHolder) {

@@ -1,0 +1,4 @@
+CONTENT PACK "xiangqi-trial" VERSION 1;
+
+BoardW: (9, 10);
+Piece: (1, "red", "general", 4, 0), (2, "black", "general", 4, 9), (3, "red", "horse", 3, 0), (4, "red", "soldier", 3, 1), (5, "black", "elephant", 2, 3);

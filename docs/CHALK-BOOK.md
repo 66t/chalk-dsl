@@ -1,5 +1,8 @@
 # CHALK 语言之书
 
+> **⚠ 0.2 方向校正注记（2026-12-30）**
+> 本书描述 0.1 冻结语言。书中涉及的 **HP 负数→约束回滚** 与 **普通 IF/ELSE 拆成多条同名 RULE + `NOT` 兜底** 两类写法，已被 2026-12-30 反馈判定为错误设计：正确语义是 `HP = MAX(0, HP − Damage)`（截断到 0，不回滚）；条件分支应有自然表达。0.2 将修正并同步修订相关章节。详见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md) 与 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。
+
 > **从第一张表到可重放的规则世界**
 > 适用规范：CHALK v0.1（`docs/spec/CHALK-SPEC-v0.1.md`，2026-12-27 冻结）
 > 写给：想用一门语言，而不是一堆脚本，把规则说清楚的人。

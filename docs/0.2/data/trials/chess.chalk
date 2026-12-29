@@ -1,0 +1,29 @@
+# 01-D 试写：国际象棋（离散规则最小片段）
+# 只验证：王车易位所需的“历史状态”（moved 标志）+ 路径空格判定 + 双格同时移动。
+# 未覆盖：被将军/穿越攻击格（需生成对手攻击集）、吃过路兵、升变选子。
+SAVE TABLE Piece { id Int PRIMARY KEY, side String, kind String, file Int, rank Int, moved Int }
+
+RULE PieceAt(f, r) {
+    Piece(_, _, _, f, r, _)
+}
+
+RULE CanCastleKingside(side) {
+    Piece(kid, side, "king", 4, 0, 0)
+    Piece(rid, side, "rook", 7, 0, 0)
+    NOT PieceAt(5, 0)
+    NOT PieceAt(6, 0)
+}
+
+OPERATION CastleKingside(side: String) {
+    REQUIRES {
+        CanCastleKingside(side)
+        Piece(kid, side, "king", 4, 0, 0)
+        Piece(rid, side, "rook", 7, 0, 0)
+    }
+    EFFECTS {
+        set Piece(kid).file = 6
+        set Piece(rid).file = 5
+    }
+}
+
+COMMAND castle_kingside(side: String) -> CastleKingside(side)

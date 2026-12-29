@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHALK 架构演化分析</title>
+<style>
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --surface-subtle:#f7f8f7;
+  --ink:#17201c; --muted:#68736d; --line:#dfe4e1; --line-strong:#cbd3ce;
+  --green:#156b4a; --green-dark:#0e5238; --green-soft:#e7f2ec;
+  --red:#b83b35; --red-soft:#f8e9e7; --amber:#9a6418; --amber-soft:#f8eedc;
+  --blue:#356a91; --blue-soft:#e7eff5;
+  --code-bg:#0f1a16; --code-ink:#d9e6df;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;line-height:1.7;font-size:15px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+/* ---------- 侧边 TOC ---------- */
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;background:#17231e;color:#edf4f0;padding:22px 16px;border-right:1px solid #25362e}
+.toc .brand{display:flex;align-items:center;gap:11px;padding:0 6px 22px}
+.toc .brand-mark{display:grid;place-items:center;width:38px;height:38px;background:#e7f2ec;color:var(--green-dark);font-weight:800;border-radius:8px;font-size:12px;letter-spacing:.5px}
+.toc .brand strong{display:block;font-size:14px}
+.toc .brand span{display:block;margin-top:2px;color:#97a89f;font-size:11px}
+.toc nav{display:grid;gap:2px}
+.toc a{display:block;padding:7px 10px;border-radius:6px;color:#aebdb5;font-size:13px;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{color:#fff;background:rgba(255,255,255,.06);text-decoration:none}
+.toc a.active{color:#fff;background:#274337;border-left-color:#4fbf8d}
+.toc a.l2{padding-left:24px;font-size:12.5px;color:#8fa29a}
+.toc .toc-label{padding:14px 10px 6px;font-size:10.5px;letter-spacing:1.5px;color:#6f8379;text-transform:uppercase}
+main{min-width:0}
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(135deg,#0e5238 0%,#14573f 45%,#1d3b30 100%);color:#edf4f0;padding:56px 0 44px}
+.hero .wrap{max-width:940px;margin:0 auto;padding:0 32px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;color:#9dcdb6;text-transform:uppercase;font-weight:600}
+.hero .kicker::before{content:"";width:26px;height:2px;background:#4fbf8d}
+.hero h1{margin:14px 0 10px;font-size:32px;line-height:1.25}
+.hero p{margin:0;color:#b9c9c1;max-width:74ch;font-size:15px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:12px;color:#d8e5de}
+.hero .chip b{color:#fff;font-weight:600}
+.hero .conclusion{margin-top:24px;padding:16px 18px;border-radius:10px;background:rgba(255,255,255,.07);border-left:3px solid #4fbf8d;font-size:14px;color:#cfe0d7}
+/* ---------- 正文 ---------- */
+.content{max-width:940px;margin:0 auto;padding:48px 32px 90px}
+section{margin-top:52px}
+section:first-child{margin-top:0}
+h2{font-size:24px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .sec-no{font-size:13px;font-weight:700;color:#fff;background:var(--green);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+h3{font-size:17.5px;margin:34px 0 10px;color:#14352a}
+h4{font-size:15px;margin:22px 0 8px;color:#0e5238}
+p{margin:10px 0;color:#2c3731}
+.lead{border-left:3px solid var(--green);padding:10px 16px;background:var(--green-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:#173b2d;margin:14px 0}
+/* ---------- 代码框 ---------- */
+.codebox{margin:16px 0;border-radius:10px;overflow:hidden;border:1px solid #1c2d25;background:var(--code-bg);box-shadow:0 6px 18px rgba(20,40,32,.12)}
+.codebox .bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#14221c;border-bottom:1px solid #22352c;color:#7f9a8e;font-size:11.5px}
+.codebox .bar .dot{width:9px;height:9px;border-radius:50%}
+.codebox .bar .dot:nth-child(1){background:#f0635c}.codebox .bar .dot:nth-child(2){background:#e2b25c}.codebox .bar .dot:nth-child(3){background:#5fc98a}
+.codebox .bar .fname{margin-left:6px;font-family:var(--mono);color:#9fb6ab}
+.codebox pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;color:var(--code-ink)}
+.codebox pre code{font-family:inherit;background:none;color:inherit;padding:0}
+.tok-c{color:#6d8a7e;font-style:italic}
+.tok-s{color:#e6c97a}
+.tok-k{color:#7fd6a8;font-weight:600}
+.tok-n{color:#86c5e8}
+.tok-f{color:#d9a7f0}
+.tok-p{color:#c88fd8}
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(28,41,34,.06)}
+th{background:#eef3f0;color:#24402f;text-align:left;padding:10px 14px;font-size:12.5px;letter-spacing:.3px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code,li code,p code{font-family:var(--mono);font-size:12px;background:#e9efec;border:1px solid #dbe2de;border-radius:5px;padding:1.5px 6px;color:#0e5238}
+/* ---------- 卡片 / Callout ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(28,41,34,.05)}
+.card h4{margin:0 0 8px}
+.card p{margin:6px 0;font-size:13.5px}
+.card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.callout{border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;border:1px solid}
+.callout.info{background:var(--blue-soft);border-color:#c9dbe8;color:#234a66}
+.callout.warn{background:var(--amber-soft);border-color:#e8d9b8;color:#6d4712}
+.callout.ok{background:var(--green-soft);border-color:#c4e0d1;color:#14543a}
+.callout.red{background:var(--red-soft);border-color:#ecc9c6;color:#7c2b27}
+.callout .t{font-weight:700;display:block;margin-bottom:4px}
+/* ---------- 分层图 ---------- */
+.layers{display:grid;gap:0;margin:20px 0;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--surface)}
+.layer{padding:16px 20px;border-top:1px solid var(--line)}
+.layer:first-child{border-top:none}
+.layer .lname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
+.layer .lname .badge{font-size:10.5px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:6px}
+.layer .ldesc{font-size:13px;color:var(--muted);margin-top:4px}
+.layer .lfiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layer .lfiles span{font-family:var(--mono);font-size:11.5px;background:#f0f3f1;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:#33453c}
+.l-base{background:#e7f2ec}.l-domain{background:#fff}.l-agent{background:#e7eff5}
+.badge-base{background:#c4e0d1;color:#14543a}.badge-domain{background:#e8d9b8;color:#6d4712}.badge-agent{background:#c9dbe8;color:#234a66}
+/* ---------- 流程图 ---------- */
+.flow{display:grid;gap:10px;margin:18px 0}
+.flow .step{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.flow .idx{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff}
+.flow .step .st{font-weight:700;font-size:14px}
+.flow .step .sd{font-size:12.8px;color:var(--muted)}
+.flow .side{font-family:var(--mono);font-size:11px;color:#3f5249;background:#eef2ef;border-radius:7px;padding:4px 9px;white-space:nowrap}
+.flow .join{text-align:center;color:var(--green);font-weight:700;font-size:13px;letter-spacing:3px}
+/* ---------- 时间线 ---------- */
+.master-tl{position:relative;margin:24px 0;padding-left:34px}
+.master-tl::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:3px;background:linear-gradient(#156b4a,#356a91)}
+.master-tl .mt{position:relative;margin:0 0 14px}
+.master-tl .mt .dot{position:absolute;left:-32px;top:8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--green)}
+.master-tl .mt .ph{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.master-tl .mt .ph .badge{font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 10px;border-radius:6px}
+.master-tl .mt .ph .date{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.master-tl .mt .ph .commit{font-family:var(--mono);font-size:11.5px;color:#4a5c53;background:#eef2ef;border-radius:6px;padding:2px 8px}
+.master-tl .mt .ph .title{font-weight:700;font-size:15px}
+.master-tl .mt .desc{font-size:13px;color:#3a4a42;margin-top:3px}
+.b-a{background:#e7f2ec;color:#14543a}.b-b{background:#dcefe4;color:#14543a}.b-c{background:#f8eedc;color:#6d4712}
+.b-d{background:#f3e8c9;color:#6d4712}.b-e{background:#e7eff5;color:#234a66}.b-f{background:#e8d9b8;color:#6d4712}
+.b-g{background:#c9dbe8;color:#234a66}.b-h{background:#d9c9e8;color:#4a2a66}
+/* ---------- 巧思可折叠卡 ---------- */
+.clever{display:grid;gap:14px;margin:14px 0}
+.cv{background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 10px rgba(28,41,34,.05)}
+.cv .cv-h{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:13px 18px;background:#fafbfa;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.cv .cv-n{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
+.cv .cv-t{font-weight:800;font-size:14.5px;line-height:1.4}
+.cv .cv-f{font-family:var(--mono);font-size:11px;color:var(--muted);background:#eef2ef;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.cv .cv-b{display:none;padding:6px 18px 16px}
+.cv.open .cv-b{display:block}
+.cv .cv-b p{font-size:13.6px;color:#33423b}
+.cv .cv-b .why{margin-top:10px;padding:10px 14px;border-radius:9px;background:var(--green-soft);border-left:3px solid var(--green);font-size:13px;color:#173b2d}
+.cv .toggle{color:var(--muted);font-size:18px;transition:.2s}
+.cv.open .toggle{transform:rotate(45deg)}
+/* ---------- 双栏 / 列表 / 响应式 ---------- */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.check li{margin:6px 0;list-style:none;padding-left:28px;position:relative}
+.check li::before{content:"✓";position:absolute;left:2px;top:0;color:var(--green);font-weight:800}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .toc{display:none}
+  .hero h1{font-size:25px}
+  .dual{grid-template-columns:1fr}
+  .cv .cv-h{grid-template-columns:40px 1fr}
+  .cv .cv-f{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="brand">
+      <div class="brand-mark">EVOL</div>
+      <div><strong>CHALK 架构演化分析</strong><span>49 提交 · 4 次重心切换</span></div>
+    </div>
+    <nav id="tocNav"></nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="wrap">
+        <div class="kicker">Deep Project Analysis · 演化分析</div>
+        <h1>CHALK 架构演化分析</h1>
+        <p>从 49 个提交还原：工程冲刺 → 版本重定基 → 0.2 双线计划 → 语言表达力再校正。</p>
+        <div class="meta">
+          <span class="chip">分析对象 <b>CHALK 仓库 · 2026-12-27 → 2026-12-29</b></span>
+          <span class="chip">范围 <b>49 提交 + 工作区未提交改动</b></span>
+          <span class="chip">方法 <b>全量 git log + 关键提交逐文件</b></span>
+        </div>
+        <div class="conclusion"><b>结论先行：</b>三天里项目没有推倒重写代码，但四次改写了对「什么算完成」的定义：从测试绿 → 可复跑 → 权威口径唯一 → 有外部证据 → 能被真实设计者用来写不同游戏；当前处于 ADR-0024「0.2 不增语法」与负责人「要能写五种游戏」的张力点。</div>
+      </div>
+    </header>
+
+    <div class="content">
+<section id="s1">
+<h2><span class="sec-no">1</span>演化时间线总览</h2>
+<p>49 个提交全部集中在 2026-12-27 至 2026-12-29（12-28 18:00 之后进入评估与 0.2 阶段）；工作区另有 1 批未提交改动（12-29 12:00–16:58）。</p>
+<div class="master-tl">
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-a">A</span><span class="date">12-27 07:41–09:57</span><span class="commit">56d6ddf → c1dc091</span><span class="title">工程奠基：R0–R3 基线 + R4 硬化关闭</span></div><div class="desc">161 文件一次性入库（含 legacy compiler 归档）；MCP 受控写、104 错误码矩阵、Workbench MVP、三端一致性、R4 审查闭环（9 个提交）。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-b">B</span><span class="date">12-27 10:05–12:14</span><span class="commit">8478d5c → 63ce9e9</span><span class="title">R5 交付与规范冻结</span></div><div class="desc">三案例完整版、跨类型示例、164 条款规范（当时叫 v1.0）、黄金集 + 一条命令回归、Workbench 打包、MCP 联调日志、A1–A18 验收、R5 关闭（8 个提交）。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-c">C</span><span class="date">12-27 16:24–23:42</span><span class="commit">ddc919d → 99dc74a</span><span class="title">严查整改 + 对外材料</span></div><div class="desc">MCP 2026-07-28 对齐（E-11）、求值限额归因、版本契约条款、手册网页、20 分钟纪录片、项目管理论文。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-d">D</span><span class="date">12-28 00:37–10:12</span><span class="commit">19b3827 → c8b636f</span><span class="title">复盘整改与版本重定基：v1.0 → 0.1，确立 0.2</span></div><div class="desc">ADR-0020 目标层级；100 文件全仓版本号校正；CHARTER + ADR-0021/0022；docs 49 处归档重命名；page-model 原型；rider-chalk 插件首次入库；审计报告；可复现基线闭环。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-e">E</span><span class="date">12-28 18:07–12-29 00:07</span><span class="commit">07d27d9 → 6ed4033</span><span class="title">G0 收口与 22 角色评估 → 0.2 双线计划</span></div><div class="desc">WP1 规则组合基准 10 类 12 例；ROUND_0002 22 角色评审 → V2/V3/V4 裁决 → CURRENT_ISSUES；0.2 计划改为「P 线理念 × F 线清账」、M0–M3、9 个决策门。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-f">F</span><span class="date">12-29 00:39–01:07</span><span class="commit">2558ea8 → 49d77f6</span><span class="title">0.2 M0 收口：语义定形 + 基线加固</span></div><div class="desc">Rule L1 v1（六类 kind）、静态消歧提案、prove 赋值型修复、ADR-0023 版本契约、WP1 并入 run-all（20/20）、最小 CI 与干净克隆复跑记录。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-g">G</span><span class="date">12-29 01:24–10:01</span><span class="commit">b2cb862 → 5db9b08</span><span class="title">0.2 M1 原型：Rule 数据结构真的被求值</span></div><div class="desc">L2 内存投影 + 静态消歧 + 影响分析（92/92）；Definition→Instance→Result 组合求值与来源解释（107/107）；解释器映射表；F-5 同题对照任务包 33/33；Workbench 首次打开小修。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-h">H</span><span class="date">12-29 10:08–11:42</span><span class="commit">f1d3841 → 1935803</span><span class="title">0.2 M2 决策、模式库与编辑器资产</span></div><div class="desc">ADR-0024 裁定「留模式库+检查器」；属性/技能/状态三套示例 + 72 checks；P-5 收口；F-5 执行包（0/2 参与者，AI 模拟演练）；Rider 插件 0.2.0（11/11 JUnit、独立 CI）。</div></div>
+  <div class="mt"><div class="dot"></div><div class="ph"><span class="badge b-d">W</span><span class="date">12-29 12:00–21:23</span><span class="commit">工作区（未提交）</span><span class="title">命名绑定 + 教程 + 新方向输入</span></div><div class="desc">ADR-0025 命名绑定落地（parser/analyzer/template + 5/5 测试 + 插件同步）；CHALK-TUTORIAL.md；21:23 项目负责人粘贴 `提示词2/3`：五游戏、IF/ELSE、HP 归零——尚无 01–08 响应文档。</div></div>
+</div>
+</section>
+<section id="s2">
+<h2><span class="sec-no">2</span>阶段详解</h2>
+<h3>阶段 A（12-27 07:41–09:57）：以「可复跑工程」立身</h3>
+<ul>
+<li><code>56d6ddf</code> 一次入库 161 文件 / +39,055 行：<code>src/</code> <strong>20 个文件在起点就是现在的形状</strong>（core/sema/interp/runtime/persist/host/mcp/cli），另有 <code>archive/legacy-chalk-m0-m4/src/chalk/compiler.js</code>——旧版含 compiler 的历史快照被<strong>隔离归档、不参与构建</strong>，与 ADR-0001「解释器直解」形成清楚对照。</li>
+<li><code>6c974e7</code>（R4-9）：<code>src/mcp/server.js</code> +863 行、<code>tests/mcp/run.js</code> +820 行，把 MCP 从只读推进到「elicitation 审批 + HMAC requestState + 一次性 nonce + JSONL 审计」的受控写。</li>
+<li><code>37f54c4</code>（R4-10）：<code>workbench/public/app.js</code> +1235 行、<code>tests/workbench/e2e.js</code> +601 行，Workbench 从外壳变成可写工作台（<code>confirm</code> 门 + 七步旅程）。</li>
+<li><code>c1dc091</code>（R4-12）：首次出现 <code>*-REVIEW.md → *-REWORK.md → *-CLOSURE-REVIEW.md</code> 的「审查→返工→关闭复审」闭环，从此成为每个阶段的固定收口仪式。</li>
+</ul>
+<h3>阶段 B（12-27 10:05–12:14）：R5 交付与规范冻结</h3>
+<ul>
+<li><code>6fe1826</code> 新增 <code>CHALK-SPEC-v1.0.md</code> 886 行（164 条款）；<code>3f59b7f</code> 黄金集 10 用例/106 步 + <code>scripts/run-all.js</code>，回归第一次有「一条命令」入口；<code>63ce9e9</code> R5 关闭。</li>
+<li>这一阶段的冻结面（规范 + Host API 21 方法 + 存档格式 + 测试计数）后来成为 0.2 的<strong>不可动边界</strong>：此后所有新语义都被要求「不改 0.1 冻结面、不增测试计数、先证据后语法」。</li>
+</ul>
+<h3>阶段 C（12-27 16:24–23:42）：严查与对外叙事</h3>
+<ul>
+<li><code>ddc919d</code> 一次修正 MCP 协议版本对齐（E-11）、求值超限归因（E-12）、SAVE-11/WB-08（E-13）与 LIM-02 规模上限；<code>67c6359</code> 单页教程；<code>fe37925</code> 纪录片；<code>99dc74a</code> 项目管理论文。</li>
+<li>演化信号：项目开始同时生产<strong>面向人的传播材料</strong>，但也因此积累「v1.0 已发布」的对外口径——这正是下一阶段被推翻的对象。</li>
+</ul>
+<h3>阶段 D（12-28 00:37–10:12）：版本与目标的「重定基」</h3>
+<ul>
+<li><code>19b3827</code>：领导复盘 → ADR-0020 把目标层级改为「游戏对象 → 基础规则 → 规则修饰与组合 → 求值」，治理降为工程价值；新增 R6 backlog BL-50…BL-55（24 条）。</li>
+<li><code>87eedd7</code>：100 文件 / +1024 −849 的<strong>全仓版本号校正</strong>——README、验收、发布说明、ADRs、论文、纪录片文稿统一把「v1.0（发布候选）」改成「0.1（开发基线）」，下一版从 v1.1 改成 0.2；同时 <strong>删除</strong> <code>.miora/</code>、视频构建产物与空目录。</li>
+<li><code>22814f6</code>：<code>docs/</code> 大重组（<strong>49 处 rename</strong>），<code>CHARTER.md</code> 首次成文，ADR-0021/0022 落盘，<code>prototypes/page-model/</code> 与 <code>plugins/rider-chalk/</code> 首次入库，<code>PROJECT_OVERVIEW_AND_STATUS.md</code> 2425 行审计报告。</li>
+<li><code>c8b636f</code>：可复现基线闭环——测试改独立临时根、6 处口径校准、审计补记。</li>
+</ul>
+<h3>阶段 E（12-28 18:07–12-29 00:07）：从「角色评审」到「双线计划」</h3>
+<ul>
+<li><code>1af3a40</code> 补全 WP1（10 类 12 例）；<code>e977aab</code> 22 角色面板 → <code>805b197</code> V4 正式裁决 → <code>4c361a8</code> <code>CURRENT_ISSUES.md</code>（B1/B2/B3/P1-1…P1-5）；<code>e89784a</code> 下一切片提案；<code>6ed4033</code> 把 0.2 计划重写为 P 线（P-1…P-7）+ F 线（F-1…F-8）+ M0–M3 + 9 个决策门。</li>
+<li>关键变化：<strong>计划的最小单位从「功能」变成「可复核证据」</strong>——每项任务带交付物与验收判据，F-5 明确不能拿 AI 角色评审冒充用户证据。</li>
+</ul>
+<h3>阶段 F（12-29 00:39–01:07）：0.2 M0 收口</h3>
+<ul>
+<li><code>2558ea8</code>（34 文件 / +1152 −200）是 0.2 的「定形提交」：16 号 v1、17 号消歧提案、<code>src/interp/prove.js</code> 修赋值型规则头绑定、ADR-0023 版本契约、WP1 并入 <code>run-all</code> 改为 20 项、<code>.github/workflows/ci.yml</code>。</li>
+<li><code>fc3a3ae</code> 统一 LF 行尾修「干净克隆 CRLF 失败」；<code>b304cd5</code> / <code>49d77f6</code> 记录 Actions 首跑与干净克隆复跑。<strong>「环境可复现」第一次跨出本机。</strong></li>
+</ul>
+<h3>阶段 G（12-29 01:24–10:01）：M1 原型——Rule 数据结构进入求值</h3>
+<ul>
+<li><code>b2cb862</code>（P-3，12 文件 +1380）：<code>prototypes/rule-model/</code> 首次出现，<code>rulebase.js</code> 500 行内存投影、<code>check.js</code> 262 行静态消歧、<code>impact.js</code> 影响分析、<code>probe.js</code> 367 行（92/92）。</li>
+<li><code>06d7d2a</code>（P-4/P-5/P-7，8 文件 +1159）：<code>eval.js</code> 588 行组合求值、<code>eval-probe.js</code> 202 行（107/107）、<code>INTERPRETER-MAPPING.md</code>。</li>
+<li><code>5db9b08</code>（F-5/F-6）：同题对照任务包与 Workbench 默认文件/手册入口/首次打开冒烟。</li>
+<li>架构信号：<strong>新语义全部先在 <code>prototypes/</code> 证明，不碰 <code>src/</code></strong>；原型不落盘、不是 IR、不进 20 项口径。</li>
+</ul>
+<h3>阶段 H（12-29 10:08–11:42）：M2 决策与交付物</h3>
+<ul>
+<li><code>f1d3841</code> ADR-0024：P-6 裁定「修饰/组合语义留模式库 + 静态检查器，0.2 不新增语言语法」——这是演化中的一次<strong>克制</strong>：有能力进语言，但证据不足就不进。</li>
+<li><code>752db33</code> 模式库三套示例（<code>attribute</code>/<code>skill</code>/<code>state</code>）+ <code>_template</code> + 7 个负例 + <code>conventions.js</code> 告警；<code>REPORT.md</code> 入库。</li>
+<li><code>6aff9a1</code> / <code>9b66335</code> F-5 盲化执行包与招募文案；<code>37d29f3</code> F-7/F-8 Rider 插件 0.2.0（25 文件 +1815，含 <code>ChalkCliValidateAction.kt</code>、<code>RuleChecks.kt</code>、独立 CI）；<code>1935803</code> 记录插件 CI 首跑。</li>
+<li>残余被明确写下：<strong>真实参与者 0/2、B3 未关闭、F-5 未闭环</strong>。</li>
+</ul>
+<h3>阶段 W（12-29 12:00 之后，工作区未提交）：两条相反的力</h3>
+<ol>
+<li><strong>可读性小步改良</strong>：ADR-0025 命名绑定落地（<code>parser.js</code> 前瞻 <code>IDENT ':'</code>、<code>analyzer.js</code> <code>expandNamedColumns</code>、<code>template.js</code> 克隆 named 参数），<code>tests/named-binding/run.js</code> 5/5，<code>examples/dnd/system.chalk</code> 与 Rider 插件解析器同步；<code>CHALK-TUTORIAL.md</code> 37 KB 面向新手入门教程。</li>
+<li><strong>方向性大问题浮出</strong>：<code>docs/提示词2.txt</code>（21:23）给出负责人的两点批评——HP 被打到负数应<strong>强制归零</strong>而非约束失败回滚；规则写法太啰嗦（一个 IF 拆两条 <code>EffectiveAtk</code> 规则），要求语言能描述俄罗斯方块、中国象棋、国际象棋、斗地主、炸金花，并要求 8 份响应文档。<code>docs/提示词3.txt</code> 是另一份「游戏规则元语言 / 最小核心」的分析意见。</li>
+</ol>
+</section>
+<section id="s3">
+<h2><span class="sec-no">3</span>决定性重构深挖</h2>
+<h3>重构一：<code>87eedd7</code> 版本重定基——不改变代码语义，改变「项目是谁」</h3>
+<p><code>git show --shortstat 87eedd7</code> → <strong>100 files changed, 1024 insertions(+), 849 deletions(-)</strong>。逐类看：</p>
+<table><thead><tr><th>迁移/变化</th><th>旧</th><th>新</th><th>说明了什么</th></tr></thead><tbody><tr><td>规范文件名</td><td><code>docs/spec/CHALK-SPEC-v1.0.md</code></td><td><code>docs/spec/CHALK-SPEC-v0.1.md</code></td><td>164 条款内容不变，仅版本语义从「已发布」变成「开发基线」</td></tr><tr><td>发布说明</td><td><code>RELEASE-NOTES-v1.0.md</code></td><td><code>RELEASE-NOTES-v0.1.md</code></td><td>对外口径整体降级，避免「未验证就宣称发布」</td></tr><tr><td>计划</td><td><code>docs/CHALK-0.2-PLAN.md</code>（v1.1 改为 0.2）</td><td>同左</td><td>下一版从「增量」变成「规则组合研究主轴」</td></tr><tr><td>清理</td><td><code>.miora/</code>、视频构建产物、<code>.gitkeep</code></td><td>删除</td><td>把过程性缓存与产物赶出仓库</td></tr><tr><td>文档</td><td>新增 <code>VERSIONING.md</code>、<code>CHALK-0.1-STAGE-SUMMARY.md</code></td><td>—</td><td>版本口径第一次有单一权威</td></tr></tbody></table>
+<p><strong>本质</strong>：这是一次「<strong>身份重构</strong>」而非代码重构。<code>src/</code> 行为零变化（回归 19/19 保持），改变的是项目对自身的定义：从「已交付 v1.0 的规则引擎」回到「0.1 基线 + 待验证的 0.2 研究计划」。它直接回应了阶段 C 积累的过度声明风险。</p>
+<h3>重构二：<code>22814f6</code> 文档空间重组——49 处 rename 把「历史」与「现行」分开</h3>
+<table><thead><tr><th>旧路径</th><th>新路径</th><th>职责变化</th></tr></thead><tbody><tr><td><code>docs/phase-reports/*</code>（R1…R5、审查/返工/审计等）</td><td><code>docs/archive/phase-reports/*</code></td><td>阶段过程文档变为只读历史，不再随口径改写</td></tr><tr><td><code>docs/phase-reports/R4-ERROR-CODES.md</code></td><td><code>docs/ERROR-CODES.md</code></td><td>仍在生效的契约从归档提升为顶层权威</td></tr><tr><td><code>docs/GRL-PROJECT-PLAN.md</code>、<code>LEGACY-REVIEW.md</code>、<code>M3-M6-PLAN.md</code>…</td><td><code>docs/archive/plans/</code></td><td>旧企划退役，现行角色由 <code>CHARTER + CHALK-0.2-PLAN</code> 接管</td></tr><tr><td><code>docs/adr/0001…</code></td><td>新增 <code>0021</code>/<code>0022</code></td><td>决策体系扩张到「规则制品 vs 执行 IR」「Rule/Page/Rulebase」</td></tr></tbody></table>
+<p><code>22814f6</code> 统计：<strong>133 files changed, +8586 −777</strong>，其中 rename 49 处。同日 <code>CHARTER.md</code> 的「五公理 + 三层划分 + <code>Rule</code> 五元组 + 冲突登记」成为后续所有设计的引用底座；<code>docs/README.md</code> 的「同一事实只在一个权威出处定义」成为文档制度。</p>
+<h3>重构三：<code>2558ea8</code> M0 定形——把「说法」变成「门禁」</h3>
+<table><thead><tr><th>文件</th><th>变化</th><th>意义</th></tr></thead><tbody><tr><td><code>scripts/run-all.js</code> / <code>scripts/verify/verify-r5.mjs</code></td><td>套件 19→20，计数口径同步</td><td>WP1 从「独立研究脚本」升为回归基线的一部分</td></tr><tr><td><code>src/interp/prove.js</code></td><td>+32 行赋值型规则头绑定修复</td><td>消除 22 角色评审的最高频阻断（19/22 提到 <code>E_EVAL_TYPE</code>）</td></tr><tr><td><code>docs/adr/0023-save-version-contract.md</code></td><td>新增 93 行</td><td>存档版本策略从 PENDING 变成 fail-closed 决策</td></tr><tr><td><code>docs/research/16-RULE-DATA-MODEL.md</code></td><td>+290 行改写</td><td>单一权威 kind 目录（六类）落地</td></tr><tr><td><code>.github/workflows/ci.yml</code></td><td>44 行</td><td>第一次离开本机的自动化门禁</td></tr><tr><td><code>migrations/samples/three-hop/*</code></td><td>新增 6 文件</td><td>版本契约有可执行样例，不只是文字</td></tr></tbody></table>
+<p><strong>三条分层本质</strong>：</p>
+<ol>
+<li><strong>语义层不动壳</strong>：修 <code>prove</code> 是内核行为修正，但 0.1 规范不改（<code>tests/run.js 58/58</code>、<code>tests/r4 225/225</code> 保持）——冻结面与内部实现被刻意分离。</li>
+<li><strong>证据层升格</strong>：一个研究脚本（WP1）被并入 <code>run-all</code>，意味着「研究结论」与「发布基线」开始共用同一张回归网。</li>
+<li><strong>文档层分级</strong>：<code>docs/research/</code> 下 16 篇冻结计数不变（P-5 说明里专门解释「15 号未独立落盘」），新研究以 16/17 号续编——保持「研究稿总数」这一外部可核计数稳定。</li>
+</ol>
+<h3>文件迁移对照表（三次提交合并观察）</h3>
+<table><thead><tr><th>职责类别</th><th>早期位置</th><th>当前位置</th><th>迁移性质</th></tr></thead><tbody><tr><td>规范</td><td><code>docs/spec/CHALK-SPEC-v1.0.md</code></td><td><code>docs/spec/CHALK-SPEC-v0.1.md</code></td><td>重命名 + 口径降级</td></tr><tr><td>阶段报告</td><td><code>docs/phase-reports/</code></td><td><code>docs/archive/phase-reports/</code></td><td>归档化</td></tr><tr><td>错误码矩阵</td><td><code>docs/phase-reports/R4-ERROR-CODES.md</code></td><td><code>docs/ERROR-CODES.md</code></td><td>生效契约提升</td></tr><tr><td>理念/计划</td><td><code>docs/GRL-PROJECT-PLAN.md</code></td><td><code>CHARTER.md</code> + <code>CHALK-0.2-PLAN.md</code></td><td>旧企划退役，新双文档接替</td></tr><tr><td>规则模型研究</td><td><code>docs/research/03-*.md</code>（草案）</td><td><code>docs/research/16-RULE-DATA-MODEL.md</code>、<code>17-…</code></td><td>追加新篇，旧稿冻结</td></tr><tr><td>新语义代码</td><td>无（仅 0.1 <code>src/</code>）</td><td><code>prototypes/rule-model/**</code></td><td><strong>平行原型</strong>，不迁入 <code>src/</code></td></tr><tr><td>编辑器</td><td>游离 <code>plugins/rider-chalk/</code>（缺 README/动作/测试）</td><td>0.2 正式资产（README/11 JUnit/独立 CI）</td><td>从游离资产转为受测资产</td></tr><tr><td>教程</td><td><code>docs/manual/index.html</code>（网页）</td><td>新增 <code>docs/CHALK-TUTORIAL.md</code>（未登记）</td><td>面向新手，待入索引</td></tr></tbody></table>
+</section>
+<section id="s4">
+<h2><span class="sec-no">4</span>需求反向驱动核心的证据</h2>
+<p>CHALK 没有「领域层反向驱动基础层」的 UOM 式结构（核心无领域词），但存在三条同构的「<strong>外部需求 → 引擎能力</strong>」下沉：</p>
+<ol>
+<li><strong>MCP 受控写需求 → 协议与 Host 能力下沉</strong>（<code>6c974e7</code>）：为满足「AI 代理可写但不能乱写」，<code>src/mcp/server.js</code> 单次提交 +863 行，新增写工具描述、状态签名、审计；随后 <code>ba4a3af</code> 把 <code>workspace.source</code>、<code>save.list/inspect/verify/migrate</code>、<code>analyze.prove</code> 追加进 Host（15→21 方法）。<strong>协议层的安全需求被固化成 Host 契约</strong>，而不是只留在 MCP 适配器。</li>
+<li><strong>同题对照暴露的表达落后 → 语法糖下沉到语言前端</strong>（工作区未提交）：F-5 走查与模拟反馈「规则写法太啰嗦/要数格子」；ADR-0025 直接把「命名绑定」放进 <code>parser.js</code> + <code>analyzer.js</code>，且<strong>强制在 <code>bodyHash</code> 之前 desugar</strong>、不改 <code>Rule</code>/<code>Host API</code>/求值器。方向是「表面可读性改进 → 前端规范化」，保持内核零扩散。</li>
+<li><strong>负责人五游戏要求 → 尚停留在输入层</strong>（<code>docs/提示词2/3</code>）：要求用同一门语言表达俄罗斯方块、象棋、斗地主等，并要求 IF/ELSE、集合、随机、时间等表达；<code>docs/提示词3.txt</code> 明确提出「游戏规则元语言 + 最小核心 + 标准库分层」。<strong>目前没有对应代码、ADR 或 01–08 文档</strong>，是 0.2 之后最大的反向驱动源，也是对阶段 H「0.2 不新增语法」决策（ADR-0024）的直接张力：P-6 只说「修饰/组合不进语言」，并未解决「条件分支/局面/牌型如何简洁表达」。</li>
+</ol>
+</section>
+<section id="s5">
+<h2><span class="sec-no">5</span>演化规律总结</h2>
+<h3>维度对比表（演化前 vs 演化后）</h3>
+<table><thead><tr><th>维度</th><th>12-27 基线（阶段 A/B）</th><th>12-29 收口（阶段 H/W）</th><th>驱动因素</th></tr></thead><tbody><tr><td>版本口径</td><td>对外称 v1.0（候选发布）</td><td>0.1 开发基线 + 0.2 研究版</td><td>负责人复盘 + 口径风险</td></tr><tr><td>规范权威</td><td>规范 v1.0 直接增补</td><td>0.1 冻结不改；新语义走 ADR + 后续语言版本（<code>RULE-11</code> 只记 ADR-0025）</td><td>R5 验收锁定 164 条款</td></tr><tr><td>规则数据结构</td><td><code>Rule</code> 只是 0.1 语法概念（表+规则+视图手工模拟修饰）</td><td><code>Rule</code> 五元组 + 六类 kind + 关系边 + Page/Rulebase + Definition→Instance→Result（原型 107/107）</td><td>22 角色评审 B1</td></tr><tr><td>新能力落点</td><td>直接改 <code>src/</code> 与规范</td><td>先进 <code>prototypes/</code> 验证；决策门后要么留模式库（P-6），要么前端语法糖（P-1/ADR-0025）</td><td>「先证据后语法」总原则</td></tr><tr><td>回归口径</td><td>14 套件 → 19 项</td><td>20 项（并入 WP1）+ 独立原型探针（92/92、107/107、72/72）+ 插件 11 JUnit</td><td>F-4 证据加固</td></tr><tr><td>自动化门禁</td><td>无 CI，本机复跑</td><td>GitHub Actions 主 CI + 插件独立 CI + 干净克隆复跑记录</td><td>F-4/P1-5 可复现性</td></tr><tr><td>编辑器资产</td><td><code>plugins/rider-chalk</code> 游离（缺动作/测试/README）</td><td>0.2 正式资产（0.2.0、CLI 校验动作、11 JUnit、README、独立 CI）</td><td>F-7 生态接入</td></tr><tr><td>外部证据</td><td>仅内部测试与 AI 评审</td><td>同题对照 3 实现 11 向量（33/33）+ 执行 harness（机制 27/27）+ <strong>真实用户 0/2</strong></td><td>B3 外部证据缺口</td></tr><tr><td>文档制度</td><td>阶段报告与现行文档混放</td><td>现行四类主文档 + archive 只读 + 链接检查（442 链接 0 断链）</td><td>F-1 口径归一</td></tr><tr><td>变更节奏</td><td>单日 25+ 提交的冲刺</td><td>每阶段「实现→自验→审查→关闭」+ 每天日志</td><td>过程治理内化</td></tr></tbody></table>
+<h3>驱动力量（4 条）</h3>
+<ol>
+<li><strong>范式觉醒（被评审逼出来的）</strong>：<code>19b3827 → 87eedd7 → 6ed4033</code> 连续三步把项目从「治理/平台叙事」拉回「规则及其组合的研究中心」；此后每一项工作都要能映射到五公理或 0.2 出口判据。</li>
+<li><strong>工具/证据驱动</strong>：<code>run-all</code>、黄金集、CI、探针、<code>harness</code>、JUnit——每次「宣称」都被要求绑定一条可复跑命令；数字口径（20 项、514、104 码）被写进多个校验脚本，迫使变更同步。</li>
+<li><strong>外部需求反向驱动</strong>：MCP 受控写 → MCP 协议/Host 方法；Workbench 首次打开体验 → F-6 小修；规则啰嗦 → 命名绑定；五游戏要求 → 待落地的语言表面改造。</li>
+<li><strong>人的判断反复纠偏</strong>：12-28 复盘（目标层级）、12-29 G0 后被 22 角色评审拉回问题清单、12-29 晚负责人直接否定现有表达力。<strong>项目最有活力的部分恰恰是它不断承认上一版定义不够。</strong></li>
+</ol>
+</section>
+<section id="s6">
+<h2><span class="sec-no">6</span>结论</h2>
+<ul>
+<li>49 个提交的演化不是「越写越多功能」，而是<strong>把完成定义从工程绿推进到证据与可理解性</strong>：0.1 冻结 → 0.2 双线 → 语言表面再检视。</li>
+<li>决定性节点是三次「重定基」而非任何单次代码重构：版本口径（87eedd7）、文档/权威（22814f6）、门禁/证据（2558ea8）；它们共同保住了 0.1 冻结面与回归基线，同时把新能力隔离在原型与模式库。</li>
+<li>当前演化处在<strong>新的范式张力点</strong>：ADR-0024 的「0.2 不增语法」与负责人「要能写五种游戏、要 IF/ELSE」的要求正面对撞。下一步演化大概率不是继续加厚 Rule 原型，而是先做能力审计与表达模型（01–08），再决定 0.3 的语言表面与标准库边界。</li>
+</ul>
+<p>*本报告为「深度项目分析」三份产物之一：<code>analysis/CHALK架构实现分析.md</code> · <code>CHALK架构演化分析.md</code> · <code>CHALK第一性原理与设计巧思分析.md</code>*</p>
+</section>
+
+      <footer style="margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span>CHALK 架构演化分析 · analysis/CHALK架构演化分析.md</span>
+        <span><a href="CHALK架构实现分析.html">架构实现分析</a> · <a href="CHALK第一性原理与设计巧思分析.html">第一性原理与设计巧思</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- 目录生成 + scrollspy ---------- */
+(function(){
+  var nav = document.getElementById('tocNav');
+  var sections = document.querySelectorAll('section[id]');
+  var html = '<div class="toc-label">目录</div>';
+  sections.forEach(function(s){
+    var no = s.querySelector('.sec-no');
+    var t = s.querySelector('h2');
+    if(!t) return;
+    var label = (no ? no.textContent + ' · ' : '') + t.textContent.replace(no ? no.textContent : '', '').trim();
+    html += '<a href="#' + s.id + '" data-target="' + s.id + '">' + label + '</a>';
+    s.querySelectorAll('h3').forEach(function(h3){
+      var id = s.id + '-' + h3.textContent.replace(/\s+/g,'').slice(0,8);
+      h3.id = id;
+      html += '<a class="l2" href="#' + id + '" data-target="' + id + '">' + h3.textContent + '</a>';
+    });
+  });
+  nav.innerHTML = html;
+  var links = nav.querySelectorAll('a');
+  var map = {};
+  links.forEach(function(a){ map[a.dataset.target] = a; });
+  var targets = [];
+  document.querySelectorAll('h2[id],h3[id],section[id]').forEach(function(el){ if(el.id) targets.push(el); });
+  window.addEventListener('scroll', function(){
+    var pos = window.scrollY + 90, current = null;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i].offsetTop <= pos) current = targets[i];
+    }
+    links.forEach(function(a){ a.classList.remove('active'); });
+    if(current && map[current.id]) map[current.id].classList.add('active');
+  }, {passive:true});
+})();
+
+/* ---------- 巧思卡展开 ---------- */
+(function(){
+  document.querySelectorAll('.cv .cv-h').forEach(function(header){
+    header.addEventListener('click', function(){
+      header.parentElement.classList.toggle('open');
+    });
+  });
+})();
+
+/* ---------- 轻量代码高亮（Python / YAML） ---------- */
+(function(){
+  var KEYWORDS = new Set(("def class return import from if elif else for in not and or raise with try except lambda "+
+    "yield pass break continue global nonlocal del assert async await is None True False self super").split(' '));
+  var YAML_KEYS = new Set(("schema name version description objects relations functions actions properties type required "+
+    "from to ref runtime implementation model property_definitions object_types relation_types interaction_policies "+
+    "presentation_tools available_on context_input requires confirmation handler icon inputs effects summary params "+
+    "status details role code amount period date datetime string number boolean json money open mutable source "+
+    "id_field config database kind display_name type_policy mutability data_source instructions acyclic from_types "+
+    "to_types default message create_object update_object delete_object create_relation update_relation delete_relation").split(' '));
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function colorize(code, lang){
+    var out = '', i = 0, n = code.length;
+    var isYaml = lang === 'yaml';
+    while(i < n){
+      var c = code[i];
+      if(c === '#' && (i === 0 || code[i-1] === '\n')){
+        var j = code.indexOf('\n', i); if(j === -1) j = n;
+        out += '<span class="tok-c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(c === '"' || c === "'"){
+        var q = c, j = i + 1;
+        while(j < n){ if(code[j] === q){ j++; break; } if(code[j] === '\\') j++; j++; }
+        out += '<span class="tok-s">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(/[0-9]/.test(c) || (c === '-' && /[0-9]/.test(code[i+1]||''))){
+        var j = i; while(j < n && /[0-9.\-]/.test(code[j])) j++;
+        out += '<span class="tok-n">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if(/[A-Za-z_\u4e00-\u9fa5]/.test(c)){
+        var j = i; while(j < n && /[A-Za-z0-9_\u4e00-\u9fa5]/.test(code[j])) j++;
+        var word = code.slice(i, j);
+        var next = code[j] || '';
+        if(isYaml && next === ':' && YAML_KEYS.has(word)) out += '<span class="tok-k">' + esc(word) + '</span>';
+        else if(!isYaml && KEYWORDS.has(word)) out += '<span class="tok-k">' + esc(word) + '</span>';
+        else if(/^[A-Z]/.test(word)) out += '<span class="tok-f">' + esc(word) + '</span>';
+        else out += esc(word);
+        i = j; continue;
+      }
+      if(c === '(' || c === ')' || c === '[' || c === ']' || c === '{' || c === '}'){
+        out += '<span class="tok-p">' + c + '</span>'; i++; continue;
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  document.querySelectorAll('pre code[data-lang]').forEach(function(el){
+    el.innerHTML = colorize(el.textContent, el.dataset.lang);
+  });
+})();
+</script>
+</body>
+</html>

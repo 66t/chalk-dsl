@@ -1,0 +1,5 @@
+CONTENT PACK "hp-clamp" VERSION 1;
+
+Unit: (1, 100);
+Hit: (1, 30), (2, 250);
+State: (1, 80);

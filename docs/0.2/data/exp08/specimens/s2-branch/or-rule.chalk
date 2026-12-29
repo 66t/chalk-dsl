@@ -1,0 +1,19 @@
+# S2/B2 探针：规则体内析取（goal OR goal）
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+RULE Rich(id) {
+    Hero(id, base, 5)
+    OR
+    Hero(id, 5, mod)
+}
+OPERATION Check(id: Int) {
+    REQUIRES {
+        Hero(id, _, _)
+        Rich(id)
+        HeroState(id, _)
+    }
+    EFFECTS {
+        set HeroState(id).total = 1
+    }
+}
+COMMAND check(id: Int) -> Check(id)

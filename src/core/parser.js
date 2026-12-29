@@ -416,14 +416,18 @@ class Parser {
       const k = this.next();
       this.matchKw('EXISTS');
       const pred = this.expectName('谓词名');
-      const args = this.parseTermArgs();
-      return Ast.Atom(pred, args, spanOf(k), true);
+      const parsed = this.parseTermArgs();
+      const atom = Ast.Atom(pred, parsed.args, spanOf(k), true);
+      if (parsed.named) atom.named = parsed.named;
+      return atom;
     }
     if ((this.peek().type === 'ident' || this.peek().type === 'param') && this.isPunct('(', 1)) {
       const k = this.peek();
       const pred = this.expectName('谓词名');
-      const args = this.parseTermArgs();
-      return Ast.Atom(pred, args, spanOf(k), false);
+      const parsed = this.parseTermArgs();
+      const atom = Ast.Atom(pred, parsed.args, spanOf(k), false);
+      if (parsed.named) atom.named = parsed.named;
+      return atom;
     }
     const start = this.peek();
     const lhs = this.parseAdditive('var');
@@ -466,13 +470,38 @@ class Parser {
 
   parseTermArgs() {
     this.expectPunct('(');
+    // 命名绑定（ADR-0025）：'(' 后紧跟 `IDENT ':'` 即按列名绑定；未列出的列由 sema
+    // desugar 为匿名变量 `_`。这样 `T(id: x, atk: y)` 等价 `T(x, _, y, _)`，
+    // 不再数格子、不再暴露魔数。位置写法完全保留，同一原子内不得混用两种写法。
+    if (this.peek().type === 'ident' && this.isPunct(':', 1)) {
+      const named = [];
+      while (!this.isPunct(')')) {
+        const colTok = this.peek();
+        if (colTok.type !== 'ident') {
+          this.error('E_PARSE_UNEXPECTED', '命名绑定的列名必须是标识符', colTok);
+        }
+        const column = this.next().value;
+        if (!this.isPunct(':')) {
+          this.error('E_PARSE_UNEXPECTED', '命名绑定须写成 列名: 取值，且同一原子内不得混用位置与命名参数', this.peek());
+        }
+        this.next(); // ':'
+        const term = this.parseTerm();
+        named.push({ column, term, span: spanOf(colTok) });
+        if (!this.matchPunct(',')) break;
+      }
+      this.expectPunct(')');
+      return { args: [], named };
+    }
     const args = [];
     while (!this.isPunct(')')) {
       args.push(this.parseTerm());
+      if (this.isPunct(':')) {
+        this.error('E_PARSE_UNEXPECTED', '同一原子内不得混用位置与命名绑定（列名: 取值 须全用命名写法）', this.peek());
+      }
       if (!this.matchPunct(',')) break;
     }
     this.expectPunct(')');
-    return args;
+    return { args, named: null };
   }
 
   parseTerm() {

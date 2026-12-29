@@ -1,0 +1,36 @@
+# ============================================================================
+# CHALK 内容包（.chalkc）示例：回合制战斗案例的初始数据行
+# ----------------------------------------------------------------------------
+# 【这是什么】内容包 = 纯数据格式，只放 CONTENT PACK 头 + 各表初始行，不含规则/查询/操作。
+# 【为什么单独成包】一份结构（battle/system.chalk）可配多份内容包（不同战斗开局）；版本用于存档契约。
+# 【语法】`表名: (第1行), (第2行), ...;`
+#   每行记录按该表在 system.chalk 里的【列声明顺序】依次给值。
+#   每条记录可单独换行书写，行尾用 `#` 注释说明该行的含义。
+# ============================================================================
+
+# 声明内容包名 "battle"、结构版本 1（版本用于存档契约匹配，改动数据应提升版本）。
+CONTENT PACK "battle" VERSION 1;
+
+# Character 表初始行（列顺序：id, name, max_hp, max_mp, atk, def, speed）。
+Character:
+    (1, "Hero", 100, 30, 20, 8, 10),    # 行1：id=1 英雄 Hero，血100/蓝30，攻20/防8/速10
+    (2, "Slime", 40, 0, 12, 2, 5);      # 行2：id=2 史莱姆 Slime，血40/蓝0，攻12/防2/速5
+
+# Skill 表初始行（列顺序：id, name, mp_cost, power, kind）。
+Skill:
+    (1, "Fireball", 10, 25, "magic"),   # 行1：id=1 火球 Fireball，耗蓝10、威力25、魔法系(magic)
+    (2, "Slash", 0, 15, "physical");    # 行2：id=2 斩击 Slash，耗蓝0、威力15、物理系(physical)
+
+# TurnNext 表初始行（列顺序：battle_id, actor_id, next_actor_id）——定义回合轮转顺序。
+TurnNext:
+    (1, 1, 2),                          # 战斗1：行动者1 之后轮到 2
+    (1, 2, 1);                          # 战斗1：行动者2 之后轮到 1（两人交替）
+
+# PlayerCharacter 表初始行（存档表，列顺序：battle_id, actor_id, side, hp, mp）。
+PlayerCharacter:
+    (1, 1, 0, 100, 30),                 # 战斗1：英雄(actor1) 属 0 方，血100/蓝30
+    (1, 2, 1, 40, 0);                   # 战斗1：史莱姆(actor2) 属 1 方，血40/蓝0
+
+# BattleState 表初始行（列顺序：battle_id, turn, mode, active_side, active_actor）。
+BattleState:
+    (1, 1, "ACTION", 0, 1);             # 战斗1：第1回合、阶段 ACTION、行动方 0、行动者 1（英雄先手）

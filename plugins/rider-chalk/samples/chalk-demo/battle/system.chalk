@@ -1,0 +1,205 @@
+# ============================================================================
+# CHALK 系统模型示例：回合制战斗（第二案例 R1）——系统模型文件（.chalk）
+# ----------------------------------------------------------------------------
+# 【涉及对象】
+#   Character        角色模板（静态表，只读常量数据）
+#   Skill            技能模板（静态表）
+#   TurnNext         回合轮转表（静态表，决定“当前行动者之后轮到谁”）
+#   PlayerCharacter  存档角色状态（SAVE TABLE，可被操作修改并写入存档）
+#   BattleState      存档战斗状态（SAVE TABLE）
+# 【语义依据】docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §2
+# 【语法】CHALK 0.1 冻结子集；`#` 之后到行尾都是注释，可写在任意语句的行尾。
+# ============================================================================
+
+# 角色主表（静态表，只读常量数据）：记录每个角色模板的基础属性。
+TABLE Character {
+    id     Int PRIMARY KEY   # 第1列 id：整数、主键，唯一标识一个角色
+    name   String            # 第2列 name：字符串，角色名称
+    max_hp Int               # 第3列 max_hp：整数，生命上限
+    max_mp Int               # 第4列 max_mp：整数，法力上限
+    atk    Int               # 第5列 atk：整数，攻击力（参与伤害计算）
+    def    Int               # 第6列 def：整数，防御力（参与伤害计算）
+    speed  Int               # 第7列 speed：整数，速度（决定出手顺序）
+}
+
+# 技能主表（静态表）：记录每个技能的基础参数。
+TABLE Skill {
+    id      Int PRIMARY KEY  # 第1列 id：整数、主键，唯一标识一个技能
+    name    String           # 第2列 name：字符串，技能名称
+    mp_cost Int              # 第3列 mp_cost：整数，施放该技能消耗的法力
+    power   Int              # 第4列 power：整数，技能威力（参与伤害计算）
+    kind    String           # 第5列 kind：字符串，技能类别（如 "magic" / "physical"）
+}
+
+# 回合轮转表（静态表）：定义“当前行动者之后轮到谁”。
+TABLE TurnNext {
+    battle_id     Int        # 第1列 battle_id：整数，哪一场战斗
+    actor_id      Int        # 第2列 actor_id：整数，当前行动者ID
+    next_actor_id Int        # 第3列 next_actor_id：整数，下一个行动者ID
+    KEY (battle_id, actor_id)  # 复合主键：一场战斗内，每个行动者只有唯一一条轮转记录
+}
+
+# 角色状态存档表（SAVE TABLE：数据会写入存档，可被操作修改）。
+SAVE TABLE PlayerCharacter {
+    battle_id Int            # 第1列 battle_id：整数，战斗ID
+    actor_id  Int            # 第2列 actor_id：整数，角色ID
+    side      Int            # 第3列 side：整数，所属阵营（0/1，用于区分敌我）
+    hp        Int            # 第4列 hp：整数，当前生命值
+    mp        Int            # 第5列 mp：整数，当前法力值
+    KEY (battle_id, actor_id)  # 复合主键：一场战斗内的一个角色状态唯一
+}
+
+# 战斗状态存档表（SAVE TABLE）：记录当前回合、阶段、行动方/行动者。
+SAVE TABLE BattleState {
+    battle_id    Int PRIMARY KEY  # 第1列 battle_id：整数、主键，战斗ID
+    turn         Int              # 第2列 turn：整数，当前回合数
+    mode         String           # 第3列 mode：字符串，战斗阶段（如 "ACTION"）
+    active_side  Int              # 第4列 active_side：整数，当前行动方（阵营）
+    active_actor Int              # 第5列 active_actor：整数，当前行动者ID
+}
+
+# 规则 CanUseSkill：判断某角色此刻能否使用某技能（下列前提全部满足才成立）。
+RULE CanUseSkill(battle, actor, target, skill) {                       # 规则头：入参=战斗/行动者/目标/技能
+    BattleState(battle, _, mode, active_side, active_actor)          # 取战斗状态（_ 忽略 turn，拿到阶段/行动方/行动者）
+    PlayerCharacter(battle, actor, actor_side, actor_hp, actor_mp)   # 取行动者的阵营/血量/蓝量
+    PlayerCharacter(battle, target, target_side, target_hp, _)       # 取目标的阵营/血量（_ 忽略 mp）
+    Skill(skill, _, mp_cost, _, _)                                   # 取技能的法力消耗 mp_cost（_ 忽略 id/name/power/kind）
+    mode = "ACTION"                                                  # 前提1：当前处于行动阶段
+    actor = active_actor                                             # 前提2：行动者就是当前该出手的人
+    actor_side = active_side                                         # 前提3：行动者属于当前行动方
+    target_side <> actor_side                                        # 前提4a：目标与自己不是同一阵营（<> 为不等于）
+    actor_hp > 0                                                     # 前提4b：行动者还活着
+    target_hp > 0                                                    # 前提4c：目标还活着
+    actor_mp >= mp_cost                                              # 前提4d：蓝量足够施放该技能
+}
+
+# 约束 HpNonNegative：任何角色血量不得为负（底线不变量；命中即为违规）。
+CONSTRAINT HpNonNegative {                                             # 约束头：不满足即视为违规
+    PlayerCharacter(_, _, _, hp, _), hp < 0   # 触发条件：存在某角色血量 hp < 0（逗号分隔两个目标，需同时成立）
+}
+
+# 规则 Damage（分支一）：原始伤害 > 0 时，实际伤害 = 攻击 + 威力 - 防御。
+RULE Damage(actor, target, skill, dmg) {                               # 规则头：入参=攻击者/目标/技能/伤害
+    Character(actor, _, _, _, atk, _, _)      # 取攻击者的攻击力 atk（_ 忽略 id/name/max_hp/max_mp/def/speed）
+    Character(target, _, _, _, _, def, _)     # 取目标的防御力 def（_ 忽略其余列）
+    Skill(skill, _, _, power, _)              # 取技能威力 power（_ 忽略 id/name/mp_cost/kind）
+    raw = atk + power - def                   # 计算原始伤害 raw（规则体内引入的中间变量）
+    raw > 0                                   # 前提：仅当原始伤害为正时…
+    dmg = raw                                 # 结论：…实际伤害 dmg 取原始伤害
+}
+
+# 规则 Damage（分支二）：原始伤害 <= 0 时，伤害保底为 1。
+RULE Damage(actor, target, skill, dmg) {                               # 同名第二分支：与分支一按条件互斥合并
+    Character(actor, _, _, _, atk, _, _)      # 取攻击者的攻击力 atk
+    Character(target, _, _, _, _, def, _)     # 取目标的防御力 def
+    Skill(skill, _, _, power, _)              # 取技能威力 power
+    raw = atk + power - def                   # 计算原始伤害 raw
+    raw <= 0                                  # 前提：当原始伤害不为正时…
+    dmg = 1                                   # 结论：…实际伤害保底为 1
+}
+
+# 规则 NextTurn（分支一）：当前行动者阵亡后，若下一行动者存活，则直接轮到下一个。
+RULE NextTurn(battle, actor, next_actor, next_side) {                  # 规则头：入参=战斗/当前行动者/下一位/下一方
+    TurnNext(battle, actor, next_actor)                         # 按轮转表取 actor 的直接下一位 next_actor
+    PlayerCharacter(battle, next_actor, next_side, next_hp, _)  # 取下一位的阵营与血量
+    next_hp > 0                                                 # 前提：下一位还活着
+}
+
+# 规则 NextTurn（分支二）：下一行动者也已阵亡时，沿轮转表继续找，直到找到存活者。
+RULE NextTurn(battle, actor, next_actor, next_side) {                  # 同名第二分支：处理“下一位已死”的情况
+    TurnNext(battle, actor, skipped)                            # 先取 actor 的直接下一位 skipped
+    PlayerCharacter(battle, skipped, _, skipped_hp, _)          # 取 skipped 的血量
+    skipped_hp <= 0                                             # 前提：skipped 已阵亡，需要跳过
+    TurnNext(battle, skipped, next_actor)                       # 再从 skipped 往下找，得到 next_actor
+    PlayerCharacter(battle, next_actor, next_side, next_hp, _)  # 取最终 next_actor 的阵营与血量
+    next_hp > 0                                                 # 前提：最终 next_actor 存活
+}
+
+# 目标死亡后的状态更新说明（由 BattleState 数据列表达，不设内置 PHASE）：
+# 当前行动者已阵亡（hp <= 0）时由 advance_turn 跳过；敌方全灭（无存活者）时可 finish_battle 收尾。
+
+# 规则 EnemyAlive：判断敌方阵营（与当前行动方不同）是否还有人存活。
+RULE EnemyAlive(battle, active_side) {                                 # 规则头：入参=战斗/当前行动方
+    BattleState(battle, _, _, active_side, _)         # 取当前行动方 active_side（_ 忽略 turn/mode/active_actor）
+    PlayerCharacter(battle, _, side, hp, _)           # 取任意一个角色的阵营 side 与血量 hp
+    side <> active_side                               # 前提：该角色属于敌方阵营（与行动方不同）
+    hp > 0                                            # 前提：该敌方角色仍存活
+}
+
+# 规则 BattleOver：当前为行动阶段且敌方已无可存活者时，战斗结束。
+RULE BattleOver(battle, active_side) {                                 # 规则头：入参=战斗/当前行动方
+    BattleState(battle, _, "ACTION", active_side, _)  # 当前处于行动阶段（mode 固定 "ACTION"）并拿到行动方
+    NOT EXISTS EnemyAlive(battle, active_side)        # 敌方不存在任何存活者（否定存在量词 NOT EXISTS）
+}
+
+# 操作 UseSkill：施放技能的事务（前置检查 REQUIRES → 计算 WHERE → 应用 EFFECTS）。
+OPERATION UseSkill(battle: Int, actor: Int, target: Int, skill: Int) {  # 操作头：参数均带 Int 类型标注
+    REQUIRES {                                        # 前置条件块：必须全部满足，否则“不可用”
+        CanUseSkill(battle, actor, target, skill)     # 保证此刻可以使用该技能
+        BattleState(battle, turn, _, _, _)            # 读取当前回合数 turn
+        PlayerCharacter(battle, actor, _, _, actor_mp)   # 读取行动者蓝量 actor_mp
+        PlayerCharacter(battle, target, _, target_hp, _) # 读取目标血量 target_hp
+        Skill(skill, _, mp_cost, _, _)               # 读取技能耗蓝 mp_cost
+        Damage(actor, target, skill, damage)          # 通过 Damage 规则算出本次伤害 damage
+        NextTurn(battle, actor, next_actor, next_side)   # 通过 NextTurn 规则算出下一位行动者/方
+    }
+    WHERE {                                           # 计算中间量块（仅本事务内使用）
+        new_mp = actor_mp - mp_cost                   # 行动者扣蓝后的新蓝量 new_mp
+        new_hp = target_hp - damage                   # 目标扣血后的新血量 new_hp
+    }
+    EFFECTS {                                         # 写回块：把变化写回存档表（按书写顺序应用）
+        set PlayerCharacter(battle, actor) { mp = new_mp }   # 更新行动者蓝量
+        set PlayerCharacter(battle, target) { hp = new_hp }  # 更新目标血量
+        set BattleState(battle) {                     # 更新战斗状态
+            turn = turn + 1,                          # 回合数 +1
+            active_actor = next_actor,                # 当前行动者切到下一位
+            active_side = next_side                   # 当前行动方切到下一方
+        }
+    }
+}
+
+# 命令 use_skill：外部请求动词，一对一映射到操作 UseSkill（无独立执行体）。
+COMMAND use_skill(battle: Int, actor: Int, target: Int, skill: Int)    # 命令头：参数与目标操作一致
+    -> UseSkill(battle, actor, target, skill)         # 映射：把命令参数原样传给操作
+
+# 操作 AdvanceTurn：当前行动者已阵亡时，推进到下一回合/下一行动者。
+OPERATION AdvanceTurn(battle: Int) {                                   # 操作头：参数=战斗ID
+    REQUIRES {                                        # 前置条件块
+        BattleState(battle, turn, "ACTION", active_side, active_actor)  # 处于行动阶段，拿到当前行动者
+        PlayerCharacter(battle, active_actor, _, active_hp, _)          # 取当前行动者血量
+        active_hp <= 0                                                  # 前提：当前行动者已阵亡
+        NextTurn(battle, active_actor, next_actor, next_side)           # 算出下一位行动者/方
+    }
+    WHERE {                                           # 计算中间量块
+        new_turn = turn + 1                           # 新回合数 = 当前回合 + 1
+    }
+    EFFECTS {                                         # 写回块
+        set BattleState(battle) {                     # 更新战斗状态
+            turn = new_turn,                          # 回合数更新为新回合
+            active_actor = next_actor,                # 行动者切换到下一位
+            active_side = next_side                   # 行动方切换到下一方
+        }
+    }
+}
+
+# 操作 FinishBattle：敌方全灭时结束战斗（把阶段改为 FINISHED）。
+OPERATION FinishBattle(battle: Int) {                                  # 操作头：参数=战斗ID
+    REQUIRES {                                        # 前置条件块
+        BattleOver(battle, active_side)               # 前提：战斗已满足结束条件
+        BattleState(battle, turn, "ACTION", active_side, _)  # 前提：处于行动阶段，拿到行动方与回合
+    }
+    WHERE {                                           # 计算中间量块
+        new_turn = turn + 1                           # 结束时的回合数
+    }
+    EFFECTS {                                         # 写回块
+        set BattleState(battle) {                     # 更新战斗状态
+            mode = "FINISHED",                        # 阶段置为已结束
+            turn = new_turn                           # 回合数更新
+        }
+    }
+}
+
+# 命令 advance_turn：外部动词，映射到操作 AdvanceTurn（推进回合）。
+COMMAND advance_turn(battle: Int) -> AdvanceTurn(battle)               # 参数原样传给 AdvanceTurn
+# 命令 finish_battle：外部动词，映射到操作 FinishBattle（结束战斗）。
+COMMAND finish_battle(battle: Int) -> FinishBattle(battle)             # 参数原样传给 FinishBattle

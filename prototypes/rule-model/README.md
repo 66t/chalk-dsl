@@ -1,6 +1,10 @@
 # rule-model 原型（L2 结构投影 · P-3 / P-4 / P-5 / P-7 · P-6 裁定对齐与模式库 · P-5 收口）
 
-> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）、**P-4**（最小组合求值）、**P-5**（Result 来源解释）、**P-7**（解释器映射表），M2 · **P-6** 裁定对齐 + 后续实现（[模式库](patterns/README.md)）、**P-5 收口**（[EXPLAINABILITY.md](EXPLAINABILITY.md)）；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md)。
+> **⚠ 已挂起（SUSPENDED，2026-12-30 方向校正）**
+> 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
+> 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../docs/CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../docs/CHALK-0.2-CLEANUP-LEDGER.md)。
+
+> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）、**P-4**（最小组合求值）、**P-5**（Result 来源解释）、**P-7**（解释器映射表），M2 · **P-6** 裁定对齐 + 后续实现（[模式库](patterns/README.md)）、**P-5 收口**（[EXPLAINABILITY.md](EXPLAINABILITY.md)）；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)。
 > 性质：**只读原型**——不改 `src/`、不改 0.1 冻结面、不写盘、不生成执行 IR/字节码；**不进入 `run-all` 的 20 项计数**（口径与 `prototypes/page-model` 相同）。
 
 ## 运行
@@ -136,5 +140,5 @@ ADR-0024 裁定 0.2 留「模式库 + 静态检查器」后，本轮补齐其后
 
 - **不落盘**：没有规则制品文件格式（`Rulebase` 与 Instance 只在内存；落盘制品需另立 ADR，且不得成为执行 IR —— 守 ADR-0001/0021；D-04 已批 `Instance` 暂不落盘）；
 - **不是完整执行器**：不解释 0.1 的 Horn 子句/视图/SQL 文本，也不执行 `OPERATION` 事务；Instance 由夹具提供，求值只消费 `Rule` 的 five-tuple/组合字段（0.1 解释器到 Instance 的映射由 **P-7** 记录）；不碰 Host API、Workbench、MCP；
-- **不写语法**：不新增 `.chalk` 关键字/注解语法（P-6 已由 [ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md) 裁定 0.2 留模式库 + 静态检查器）；
+- **不写语法**：不新增 `.chalk` 关键字/注解语法（P-6 已由 [ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md) 裁定 0.2 留模式库 + 静态检查器）；
 - **不改冻结面**：0.1 规范 164 条款、Host API 21 方法、存档格式、104 错误码、既有回归全部不动。

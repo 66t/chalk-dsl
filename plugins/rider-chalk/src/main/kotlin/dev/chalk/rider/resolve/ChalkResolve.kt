@@ -307,9 +307,14 @@ object ChalkResolve {
         for (binding in scope.descendantsOfType(ChalkElementTypes.BINDING)) {
             binding.directChildIds().firstOrNull()?.let { names.add(it.text) }
         }
-        // 规则/约束/操作目标里的赋值 `x = expr` 左侧定义 x
+        // 规则/约束/操作目标里的赋值 `x = expr` 左侧定义 x。
+        // 注意：PSI 直接子节点中包含空白/注释（如 [VAR_REF, 空白, EQ, 空白, …]）。空白叶子在 AST 中
+        // 被规范化为平台标准 `TokenType.WHITE_SPACE`（并非 ChalkTokenTypes.WHITESPACE），必须用 PSI
+        // 类型 PsiWhiteSpace / PsiComment 过滤，否则 `d[1]` 恒为空白而匹配不到 EQ，导致中间变量（如 raw）被误判未绑定。
         for (bin in scope.descendantsOfType(ChalkElementTypes.BINARY_EXPR)) {
-            val d = bin.directChildren()
+            val d = bin.directChildren().filter {
+                it !is com.intellij.psi.PsiWhiteSpace && it !is com.intellij.psi.PsiComment
+            }
             if (d.size >= 2 && d[0].node?.elementType == ChalkElementTypes.VAR_REF &&
                 d[1].node?.elementType == ChalkTokenTypes.EQ
             ) {

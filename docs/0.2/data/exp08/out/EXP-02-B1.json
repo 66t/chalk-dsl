@@ -1,0 +1,399 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-02\\B1",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-02\\B1\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-29T16:53:59.448Z",
+  "cases": {
+    "s2-hand": {
+      "title": "S2 条件分支基线：两条同名 RULE + 互补比较",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 3,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s2-if": {
+      "title": "S2 条件意图（IF / ELSE IF / ELSE）：与手写基线输出逐项一致",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 3,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s2-neg-hand": {
+      "title": "S2/否定探针：手写分支 + NOT Total",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s2-neg-if": {
+      "title": "S2/否定探针：IF 糖 + NOT Total",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s2-neg-if-reordered": {
+      "title": "S2/否定探针：IF 糖 + 声明顺序颠倒",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 17,
+    "matched": 17,
+    "mismatched": 0,
+    "errored": 0,
+    "cases": 5,
+    "casesPassed": 5
+  },
+  "finishedAt": "2026-12-29T16:54:00.941Z"
+}

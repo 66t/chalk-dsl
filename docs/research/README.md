@@ -6,9 +6,8 @@
 > 证据：`node scripts/verify/verify-r0.mjs` → `7 passed, 0 failed`；`node tests/run.js` → `61 passed, 0 failed`；`node src/cli.js validate examples/pokemon/system.chalk examples/pokemon/kanto.chalkc` → `0 错误 · 9 规则 / 5 动作 / 2 阶段 / 5 命令`。
 > 保留限制：R0-8 未检索 backlog、D11 历史原型/44 项不可复跑、MCP fixtures 非官方 schema、模板/宏卫生未充分覆盖；均已在 `R0.md` §4 披露，不冒称已解决。
 > **R1 进展（2026-12-27）**：R1-M0 旧 61 项测试迁移映射已完成（`../archive/phase-reports/R1-LEGACY-TEST-MAPPING.md`）；R1 语义内核纵切与最小 Host API 已实现并自验通过（`../archive/phase-reports/R1.md`；`node tests/run.js` → 43/0/0，`node scripts/verify/verify-r1.mjs` → 52/0），R2 尚未启动；本项目台账保留 R0 历史结论与限制。
-> **0.2 补记（2026-12-29，M0）**：新增 [16-RULE-DATA-MODEL.md](16-RULE-DATA-MODEL.md)（Rule 数据结构 L1 v1 定稿）、[17-RULE-STATIC-DISAMBIGUATION.md](17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧清单与错误码提案）、[composition-bench/](composition-bench/README.md)（WP1 12 例基准，已并入 run-all）；`docs/research` 下 .md 现为 **16 个**（本台账 R0 段落中的「14」为当时快照，不改写）。
-> **0.2 M1 补记（2026-12-29）**：新增子目录 [comparison/](comparison/README.md)（F-5 EXP-0002 同题对照任务包：任务卡 + ORACLE 11 向量 + 3 个可执行实现交叉核对 33/33；真实用户与计时留待 M2）；顶层 .md 数量仍为 16。
-> **0.2 M2 补记（2026-12-29）**：P-6 后续实现的模式库三套示例（属性/技能/状态）、模板、静态检查器接入与 P-5 收口文档均落于 `prototypes/rule-model/`（[模式库](../../prototypes/rule-model/patterns/README.md)、[P-5 收口](../../prototypes/rule-model/EXPLAINABILITY.md)）；原定 `15-EFFECTIVE-VALUE-EXPLAINABILITY.md` 未独立落盘，`docs/research` 顶层 .md 数量仍为 **16**（`verify-r0` 冻结计数不变）。
+> **0.2 补记（2026-12-29，历史）**：当时新增 [16-RULE-DATA-MODEL.md](../archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)、[17-RULE-STATIC-DISAMBIGUATION.md](../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)、[composition-bench/](composition-bench/README.md)（WP1 基准）与 [comparison/](../archive/superseded/2026-12-30/research/comparison/README.md)；它们均属旧 0.2 主线，已由 2026-12-30 方向校正处置。
+> **⚠ 0.2 方向校正与物理归档（2026-12-30）**：16/17 研究稿（挂起）与 `comparison/`（作废）已移入 [../archive/superseded/2026-12-30/](../archive/superseded/2026-12-30/)；[composition-bench/](composition-bench/README.md) 降级为 0.1 历史证据（保留在回归中，不作 0.2 度量）；`prototypes/rule-model/` 冻结在原型目录。`docs/research` 顶层现为 **14 个 .md**（01–13 + README；`verify-r0` 冻结计数已同步为 14）。现行 0.2 目标见 [../CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)，清理台账见 [../CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md)。
 
 ---
 

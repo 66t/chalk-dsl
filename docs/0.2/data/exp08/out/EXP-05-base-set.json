@@ -1,0 +1,79 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\base",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\base\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-29T16:56:06.687Z",
+  "cases": {
+    "s3-set-batch": {
+      "title": "S3 扩展：多解 set 批量更新两行（E1 应拒绝，E2 应通过）",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "boost",
+          "exit": 1,
+          "ok": false,
+          "code": "E_AMBIGUOUS_BINDING",
+          "message": "REQUIRES 对变量 base 产生多组不同绑定",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed",
+              "expect": {
+                "$len": 2
+              }
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.1",
+              "expect": 15
+            },
+            {
+              "path": "data.result.diff.0.changed.1.after.1",
+              "expect": 25
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_AMBIGUOUS_BINDING",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    }
+  },
+  "summary": {
+    "steps": 2,
+    "matched": 1,
+    "mismatched": 1,
+    "errored": 0,
+    "cases": 1,
+    "casesPassed": 0
+  },
+  "finishedAt": "2026-12-29T16:56:06.857Z"
+}

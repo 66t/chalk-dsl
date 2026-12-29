@@ -2,7 +2,7 @@
 
 > 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
 > 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
-> 当前：ADR-0001…0018 与 ADR-0020…0024 共 **23 项 Accepted**（ADR-0001 为此前已确认；ADR-0002…0015 于 2026-12-27 经项目方确认；ADR-0016 为 R3 阶段冻结决策；ADR-0017/0018 为 R4 阶段只追加扩展与受控写决策；ADR-0020 为 2026-12-28 依领导复盘整改指示的项目定位/目标/研究议程决策；ADR-0021/0022 于 2026-12-29 经 0.2 决策门 D-02「先修订后接受」批准，ADR-0023 于同日经 D-05 批准，ADR-0024 于同日经 P-6 决策门批准）；ADR-0019（R5 严查：MCP 2026-07-28 协议一致性，勘误 E-11）仍为 **Proposed**，待项目方确认。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
+> **当前状态（2026-12-30 方向校正 + 物理归档后）**：`docs/adr/` 现行 **22 项 = 21 项 Accepted**（ADR-0001…0018、0020、0023、0025）**+ 1 项 Proposed**（ADR-0019 MCP 协议一致性）。另有 **3 项旧方向决策已移入归档** `docs/archive/superseded/2026-12-30/adr/`：ADR-0021/0022（**Suspended**，待 08 号复核）、ADR-0024（**Superseded**，「0.2 不新增语言语法」被反馈否定）。其中 ADR-0020 仅 0.1 复盘事实有效、其「v0.2 以规则组合为主题」的方向表述被 2026-12-30 反馈取代；ADR-0025（命名绑定）作为已实现的语言表面减负样例保留。变更依据见 [CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md) 与 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
 
 | ADR | 决策 | 状态 | 备注 |
 |---|---|---|---|
@@ -25,15 +25,16 @@
 | 0017 | R4：Host API 只追加扩展 | Accepted | `API_VERSION` 保持 `'1.0'`；追加 6 方法（`workspace.source`、`save.list`/`inspect`/`verify`/`migrate`、`analyze.prove`，总 21）；`impact` 追加字段；存档可选 `schemaVersion`；见 `HOST-API-V1.md` §3.4 |
 | 0018 | R4：MCP 受控写与 Workbench 写门禁 | Accepted | MCP 写工具默认不注册，`--enable-write`/`CHALK_MCP_ENABLE_WRITE=1` 开启；逐次 `elicitation` + HMAC `requestState` + 一次性 nonce；审计/限额/注入标注；Workbench 默认只读、`--enable-write` + `confirm:true` 可写 |
 | 0019 | R5 严查：MCP 2026-07-28 协议一致性（勘误 E-11） | Proposed | `server/discover` 改 `DiscoverResult`；每请求必填 `_meta`（缺 → `-32602`）；版本不符 `-32022`；缺 elicitation 能力 `-32021`；`initialize` `-32601` 并列支持版本；见 `0019-R5-mcp-protocol-conformance-erratum.md` |
-| 0020 | v0.1 复盘整改：项目定位、目标层级与规则组合研究议程 | Accepted | 依 2026-12-28 领导复盘指示；以规则及其组合关系为研究核心，治理降为工程价值；新增 R6 BL-50…BL-55；**不改 v0.1 冻结语义**；见 `docs/CHALK-0.1-REVIEW-RECTIFICATION.md` |
-| 0021 | 立项理念：规则制品 vs 执行中间表示；`Rule` 统一一等结构（五元组 + kind + 关系边 + 组合算子 + 三层） | Accepted | 2026-12-29 经 D-02「先修订后接受」批准；修订：四构件作 0.1 语法载体、语义 kind 六类（D-01）；ADR-0001 边界只禁执行 IR；见 `0021-rule-artifact-vs-execution-ir.md` |
-| 0022 | 规则数据结构三层：`Rule` 记录（行）→ `Page` 规则页（表）→ `Rulebase` 规则库（库）；0.2 只做 L2 结构投影，L3 语法后置 | Accepted | 2026-12-29 经 D-02 批准；修订：结构种类改名 `recordKind`、`kind` 专指六类语义种类；形状探针 `prototypes/page-model/probe.js` 19/19；见 `0022-page-rulebase-structure.md` |
+| 0020 | v0.1 复盘整改：项目定位、目标层级与规则组合研究议程 | Accepted（方向部分被 2026-12-30 取代） | 0.1 复盘事实有效；「v0.2 以规则组合为研究主题」的方向表述作废，见 GOALS |
+| 0021 | 立项理念：规则制品 vs 执行中间表示；`Rule` 统一一等结构（五元组 + kind + 关系边 + 组合算子 + 三层） | **Suspended（挂起待复核，2026-12-30）** | 属旧 0.2 主线；已归入 [归档](../archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)，仅作 08 号架构评估审计输入 |
+| 0022 | 规则数据结构三层：`Rule` 记录 → `Page` 规则页 → `Rulebase` 规则库 | **Suspended（挂起待复核，2026-12-30）** | 属旧 0.2 主线；已归入 [归档](../archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)，同上 |
 | 0023 | 存档版本契约（D9）：维持 fail-closed；仅 `schemaVersion` 可走 `save.migrate`；跨 `systemVersion`/`languageVersion` 不迁移（`E_SAVE_CONTRACT`/`E_SAVE_FORMAT`）；同版本改规则有语义漂移风险（靠升 `systemVersion`/后续页指纹） | Accepted | 2026-12-29 经 D-05 批准；6 格实测矩阵 A–F；3 跳样例 `migrations/samples/three-hop/`；见 `0023-save-version-contract.md` |
-| 0024 | P-6 决策门：修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法；裁定冲突/并列/叠层/生命周期语义与 M-01…M-03 | Accepted | 2026-12-29 经 P-6 批准；基于 WP1 12 例、P-3/P-4/P-5/P-7 原型与 F-5 EXP-0002 对照；6 提案码只留 L2 检查器；后续实现（模式库三套示例 + 检查器接入，17 场景 / 探针 72/72）与 P-5 收口已交付，见 `prototypes/rule-model/patterns/`、`EXPLAINABILITY.md`；见 `0024-p6-modifier-composition-delivery.md` |
+| 0024 | P-6 决策门：修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法 | **Superseded（已作废，2026-12-30）** | 「0.2 不新增语言语法」被反馈直接否定；已归入 [归档](../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)，三套模式库/检查器产物挂起 |
+| 0025 | 规则原子命名绑定：按列名取值、未列列缺省 `_`，编译期 desugar 为位置原子 | Accepted（保留，纳入 0.2 审计） | 已实现（`parser.js`/`analyzer.js`/`template.js` + `tests/named-binding`）；作为语言表面减负样例保留 |
 
 ## 变更流程
 
 1. 新决策/改决策先写 ADR 草案（问题、选项、代价、验证）；
 2. 项目方确认后状态改为 Accepted 并记录日期/确认人；
 3. 影响规范/阶段的，同步更新 `docs/spec/` 与 `docs/archive/plans/GRL-PROJECT-PLAN.md`；
-4. 被替代的 ADR 不删除，标记 `Superseded by ADR-xxxx`。
+4. 被替代的 ADR 不删除：标记 `Superseded by ADR-xxxx`（挂起的标记 `Suspended`），并移入 `docs/archive/superseded/<日期>/adr/`，本表保留索引与去向。

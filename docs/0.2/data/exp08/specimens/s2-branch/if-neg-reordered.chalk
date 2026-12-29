@@ -1,0 +1,31 @@
+# S2/B 探针：IF 糖 + 否定 + 声明顺序颠倒（Operator/Nope 在 Total 之前）
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+OPERATION Nope(id: Int) {
+    REQUIRES {
+        Hero(id, _, _)
+        NotTwentyTwo(id)
+        HeroState(id, _)
+    }
+    EFFECTS {
+        set HeroState(id).total = 999
+    }
+}
+COMMAND nope(id: Int) -> Nope(id)
+
+RULE NotTwentyTwo(id) {
+    Hero(id, _, _)
+    NOT Total(id, 22)
+}
+
+RULE Total(id, t) {
+    Hero(id, base, mod)
+    IF base + mod >= 20 {
+        t = (base + mod) * 3
+    } ELSE IF base + mod >= 10 {
+        t = (base + mod) * 2
+    } ELSE {
+        t = base + mod + 1
+    }
+}

@@ -1,6 +1,6 @@
 # page-model 形状探针
 
-> 对应决策：[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)（`Rule` 记录 → `Page` 规则页 → `Rulebase` 规则库）。
+> 对应决策：[ADR-0022](../../docs/archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)（`Rule` 记录 → `Page` 规则页 → `Rulebase` 规则库）。
 > 性质：只读探针，**不改 `src/`、不进入回归套件**；证明三层结构是现有 0.1 flat model 的确定性投影，而不是新语义。
 
 ## 运行

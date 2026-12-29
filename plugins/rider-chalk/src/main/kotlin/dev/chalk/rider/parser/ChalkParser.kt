@@ -700,17 +700,23 @@ class ChalkParser(private val b: PsiBuilder) {
         val m = b.mark()
         parseAdditive(columnMode)
 
-        // NOT IN / IN
+        // NOT IN / IN。注意：规则体 goal 之间以换行/逗号分隔，而解析器不感知换行，
+        // 因此这里的 `NOT` 可能是「下一个 goal 的开头」（如 `NOT EXISTS P(...)` / `NOT P(...)`）。
+        // 只有当 `NOT` 紧跟 `IN` 时才作为本表达式的 `NOT IN` 运算符，否则不消费该 `NOT`，
+        // 交回上层 goal 循环按 negAtom 处理，避免把跨 goal 的 NOT 误吞成 NOT IN。
         if (atKw("IN") || atKw("NOT")) {
             var negated = false
             if (atKw("NOT")) {
-                negated = true
-                advance()
-                if (!atKw("IN")) {
-                    b.error("期望 IN，实际 ${describeToken()}")
-                    m.done(ChalkElementTypes.IN_EXPR)
+                val probe = b.mark()
+                advance() // 试探性消费 NOT
+                val followedByIn = atKw("IN")
+                probe.rollbackTo()
+                if (!followedByIn) {
+                    m.drop()
                     return
                 }
+                negated = true
+                advance() // NOT
             }
             advance() // IN
             if (match(ChalkTokenTypes.LPAREN)) {
@@ -831,7 +837,17 @@ class ChalkParser(private val b: PsiBuilder) {
             atKw("EXISTS") -> {
                 val m = b.mark()
                 advance()
-                if (match(ChalkTokenTypes.LPAREN)) {
+                if (at(ChalkTokenTypes.IDENTIFIER)) {
+                    // goal 级谓词存在性：`EXISTS Pred(...)`（典型出现在 `NOT EXISTS Pred(...)`）。
+                    val call = b.mark()
+                    advance() // 谓词名
+                    if (at(ChalkTokenTypes.LPAREN)) {
+                        parseArgList(columnMode)
+                    } else {
+                        b.error("EXISTS 后的谓词需要 '('，实际 ${describeToken()}")
+                    }
+                    call.done(ChalkElementTypes.CALL_EXPR)
+                } else if (match(ChalkTokenTypes.LPAREN)) {
                     if (atKw("SELECT")) {
                         parseQuery()
                     } else {
@@ -839,7 +855,7 @@ class ChalkParser(private val b: PsiBuilder) {
                     }
                     if (!match(ChalkTokenTypes.RPAREN)) b.error("期望 ')'")
                 } else {
-                    b.error("EXISTS 后需要 '('，实际 ${describeToken()}")
+                    b.error("EXISTS 后需要谓词或 '('，实际 ${describeToken()}")
                 }
                 m.done(ChalkElementTypes.EXISTS_EXPR)
                 return

@@ -1,0 +1,22 @@
+# S7 隐藏信息：同一存档，两个玩家视角查询手牌
+TABLE Player { id Int PRIMARY KEY, name String }
+
+SAVE TABLE Hand {
+    owner Int
+    card  Int
+    KEY (owner, card)
+}
+
+VIEW AllHands AS SELECT h.owner AS owner, h.card AS card FROM Hand AS h
+
+OPERATION Play(owner: Int, card: Int) {
+    REQUIRES {
+        Player(owner, _)
+        Hand(owner, card)
+    }
+    EFFECTS {
+        del Hand(owner, card)
+    }
+}
+
+COMMAND play(owner: Int, card: Int) -> Play(owner, card)

@@ -2,7 +2,7 @@
 
 > 版本 **0.2.0**；编译基线 IntelliJ Platform **243**（IDEA Community 2024.3.7，兼容 Rider 2024.3+ / IDEA 2024.3+）；JDK 21。
 > 对应 [CHALK-0.2-PLAN](../../docs/CHALK-0.2-PLAN.md) 的 F-7 / F-8 归属决策：**补 README、索引、JUnit 测试并打包**，作为 0.2 正式编辑器资产（不再游离）。
-> 权威口径：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1（L1 规则数据模型）、[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧）、[ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md)（留模式库 + 静态检查器，0.2 不新增语言语法）。
+> 权威口径：[16-RULE-DATA-MODEL.md](../../docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) v1（L1 规则数据模型）、[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧）、[ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)（留模式库 + 静态检查器，0.2 不新增语言语法）。
 
 ## 1. 功能
 

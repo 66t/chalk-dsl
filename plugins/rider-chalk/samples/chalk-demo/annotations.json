@@ -1,0 +1,64 @@
+{
+  "note": "L1 sidecar：把 .chalk 声明映射为 Rule 五元组。JSON 不支持注释，用 note 代替说明，校验器忽略 note。字段见 16-RULE-DATA-MODEL。",
+  "rules": {
+    "main.EffectiveAtk": {
+      "note": "EffectiveAtk：flat 加值叠加到 Hero.atk。meaning=MODIFY；policy=add；tier=0（乘区前）；stacking=none；lifecycle=PERSISTENT。",
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.RageAtk": {
+      "note": "RageAtk：未封印时固定 +20 加到 Hero.atk。meaning=MODIFY；policy=add；tier=0；stacking=none；lifecycle=PERSISTENT；when hp<50 才生效。",
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      },
+      "applicability": {
+        "when": { "var": "hp", "op": "<", "value": 50 }
+      }
+    },
+    "main.PctMod": {
+      "note": "PctMod：百分比乘区，缩放 Hero.atk。meaning=MODIFY；policy=mul；tier=1（加法之后）；stacking=none；lifecycle=PERSISTENT。",
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "mul",
+        "tier": 1,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.OverrideMod": {
+      "note": "OverrideMod：最高优先级直接设定 Hero.atk。meaning=MODIFY；policy=override；tier=5；tie_break=error；stacking=none；lifecycle=PERSISTENT。",
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "override",
+        "tier": 5,
+        "tie_break": "error",
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.Sealed": {
+      "note": "Sealed：封印闸门，命中禁止一切攻击修饰。meaning=GATE；policy=forbid；tier=6（最高）；stacking=none；lifecycle=PERSISTENT。",
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.atk" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "forbid",
+        "tier": 6,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    }
+  }
+}

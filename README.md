@@ -1,14 +1,17 @@
-# CHALK — 面向游戏规则及其组合的声明式语言（0.1）
+# CHALK — 面向游戏规则的声明式语言（0.1）
 
 **CHALK 是描述「游戏规则」的声明式语言**：人把游戏规则写成规则声明，唯一的解释器把它变成确定的数据结构与计算过程；再由统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。类比 SQL：`CREATE TABLE` 建出的是表，CHALK 的规则声明建出的是游戏规则——语义唯一，给定输入与种子行为确定可复现。
 
-> 立项理念、五条公理、`Rule` 数据结构与术语口径见 **[docs/CHARTER.md](docs/CHARTER.md)**；下一步方向见 **[docs/CHALK-0.2-PLAN.md](docs/CHALK-0.2-PLAN.md)**；完整文档地图见 [docs/README.md](docs/README.md)。
+> 立项理念与术语口径见 **[docs/CHARTER.md](docs/CHARTER.md)**（⚠ 其中 §4/§8 已按 2026-12-30 方向修订挂起）；**现行 0.2 方向与目标见 [docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md) §0（一页纸）**；完整文档地图见 [docs/README.md](docs/README.md)（旧方向文档已物理归档到 `docs/archive/superseded/2026-12-30/`，历史评审/快照移到根 `archive/`）。
 
-> **当前版本：0.1（开发基线，不是正式发布）** — 2026-12-27 冻结，2026-12-28 校正版本口径（见 [docs/VERSIONING.md](docs/VERSIONING.md)）。下一版本 **0.2** 以「规则数据模型 + 规则组合」为主轴，先证据后语法。
+> **当前版本：0.1（开发基线，不是正式发布）** — 2026-12-27 冻结，2026-12-28 校正版本口径（见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
+>
+> **0.2 方向校正（2026-12-30）**：旧 0.2 计划（「规则数据模型 + 规则组合」为主轴）与 ADR-0024（「0.2 不新增语言语法」）**已作废**，不再作为依据。现行 **0.2 目标**：把 CHALK 校准为贴合游戏设计思维的**游戏规则元语言**——修正 HP/边界语义（`MAX(0, HP−Damage)`，不回滚）、解决 IF/ELSE 条件表达繁琐、以俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花五类游戏验证通用性，并完成核心最小化与架构评估。
+> 入口：[反馈分析](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md) · [0.2 目标](docs/CHALK-0.2-GOALS.md) · [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)
 
 
 
-> **0.1 能力边界**：已实现静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程的解释执行，以及约束/事务/存档/迁移/重放与三端接口；**规则修饰与组合（多来源修饰、叠加/覆盖/互斥/禁止/优先级、移除重算、有效值来源解释）尚未成为一等语义**，只能以普通表 + 视图 + 规则手工建模。0.1 因此归类为「基础规则引擎 + 确定性执行/存档工程基线」，缺口见 [0.1 阶段总结](docs/CHALK-0.1-STAGE-SUMMARY.md)、[复盘整改报告](docs/CHALK-0.1-REVIEW-RECTIFICATION.md) 与 [R6](docs/archive/phase-reports/R6.md) §6（BL-50…BL-55）。
+> **0.1 能力边界**：已实现静态表、存档表、操作指令、声明式规则、类 SQL 查询与受限元编程的解释执行，以及约束/事务/存档/迁移/重放与三端接口。0.1 归类为「基础规则引擎 + 确定性执行/存档工程基线」；已知边界（修饰/组合无原生语义、无 IF/ELSE 条件结构、边界截断缺通用能力、无事件/定时器）见 [0.1 阶段总结](docs/CHALK-0.1-STAGE-SUMMARY.md)。⚠ 旧 0.2 曾把「规则修饰与组合」定为主线，该方向已于 2026-12-30 校正，见 [0.2 目标](docs/CHALK-0.2-GOALS.md)。
 
 ## 四个交付物
 
@@ -28,7 +31,7 @@
 环境：Node.js 22 LTS 及以上（实测 v22.23.4 与 v24.18.0；零第三方依赖、无根 `package.json`/`node_modules`、CommonJS；测试为自建 runner）。
 
 ```bash
-# 一条命令全量回归：15 套件/门禁（末行 FULL-REGRESSION PASS suites=15 passed=15 failed=0；含 0.2 WP1 规则组合基准）
+# 一条命令全量回归：15 套件/门禁（末行 FULL-REGRESSION PASS suites=15 passed=15 failed=0；含 0.1 规则组合历史基准）
 node scripts/run-all.js
 # 追加阶段自验 verify-r1..r5（20 项）→ FULL-REGRESSION PASS suites=20 passed=20 failed=0
 node scripts/run-all.js --with-verify
@@ -40,18 +43,18 @@ node tests/conformance/run.js           # 一致性总入口：514/514
 node tests/conformance/spec-v0.1.js     # 0.1 规范校验：22/22（冻结标记/条款/互查表/逐字示例）
 node tests/r3/run.js                    # R3 语言层：49/49
 node tests/r4/run.js                    # R4 内核：225/225
-node docs/research/composition-bench/run.js # 0.2 WP1 组合基准：12/12（已并入 run-all）
+node docs/research/composition-bench/run.js # 0.1 属性/组合历史基准：12/12（已并入 run-all；不属 0.2 新方向度量）
 node tests/mcp/run.js                   # MCP：33/33（只读 23 + 受控写 10）
 node tests/workbench/e2e.js             # Workbench E2E：37/37
 node tests/consistency/run.js           # 三端一致性：18/18
 node tests/examples/run.js              # 跨类型示例：12/12
 node prototypes/workbench-query/e2e.js  # R2 查询组件原型 E2E：20/20
-node prototypes/rule-model/probe.js     # 0.2 P-3 L2 规则模型原型：92/92（不改 0.1、不进 run-all）
-node prototypes/rule-model/eval-probe.js # 0.2 P-4/P-5/P-6 组合求值、来源解释与裁定回归原型：107/107
-node prototypes/rule-model/patterns/run.js   # 0.2 P-6 模式库：属性/技能/状态三套示例 + 静态检查器接入（17 场景）
-node prototypes/rule-model/patterns/probe.js # 0.2 模式库探针：72/72（0.1 validate + 检查器负例 + 约定告警 + 模板）
-node docs/research/comparison/run.js    # 0.2 F-5 EXP-0002 同题对照校验台：33/33（3 实现 × 11 向量）
-CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/research/comparison/execution/probe.js # F-5 真实用户执行 harness 自测：27/27（仅机制，不是用户数据）
+node prototypes/rule-model/probe.js     # ⚠已挂起：旧 0.2 P-3 L2 规则模型原型 92/92（仅历史证据）
+node prototypes/rule-model/eval-probe.js # ⚠已挂起：旧 0.2 组合求值/来源解释原型 107/107（仅历史证据）
+node prototypes/rule-model/patterns/run.js   # ⚠已挂起：旧 0.2 模式库三套示例（17 场景，历史证据）
+node prototypes/rule-model/patterns/probe.js # ⚠已挂起：旧 0.2 模式库探针 72/72（历史证据）
+node docs/archive/superseded/2026-12-30/research/comparison/run.js    # ⛔已作废：旧 0.2 属性修饰切片对照 33/33（仅历史记录，停止招募/执行）
+CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/archive/superseded/2026-12-30/research/comparison/execution/probe.js # ⛔已作废：旧 F-5 执行 harness 自测（仅历史记录）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准
 node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=25 hits=0
@@ -115,13 +118,13 @@ src/                  解释器与运行时（20 文件，约 1.03 万行；无 
 workbench/            Workbench（原生前端无构建；server.js + public/，仅经 Host API）
 tests/                回归与一致性：run.js、conformance/、golden/、r3/、r4/、mcp/、workbench/、consistency/、examples/、book/、perf-bench.js、helpers/
 examples/             7 套规则模型：buy-item / battle / quest / card / dnd / mud / pokemon
-prototypes/           workbench-query（R2 查询组件原型）、rule-model（0.2 P-3/P-4/P-5/P-6 规则模型原型：投影/静态检查/影响分析/组合求值/来源解释/模式库三套示例与检查器接入/P-5 收口）、page-model（三层形状探针 19/19）
+prototypes/           workbench-query（R2 查询组件原型）、rule-model（⚠已挂起：旧 0.2 P-3/P-4/P-5/P-6 规则模型/组合求值/模式库原型，仅历史证据）、page-model（三层形状探针 19/19）
 plugins/              rider-chalk（JetBrains Rider/IDEA 插件 0.2.0，见 plugins/rider-chalk/README.md；独立 Gradle 构建，不进 run-all）
 scripts/              run-all.js、demo-three-cases.js、package-workbench.js、scan-no-game-terms.js、check-doc-links.js
   verify/             verify-r0…verify-r5.mjs（阶段自验脚本）
 migrations/           迁移示例声明
-docs/                 理念/计划/规范/契约/ADR/手册/验收快照/研究稿/归档（见 docs/README.md）
-archive/              M0–M4 legacy 源码与旧 DRPG MAKER 只读快照（不参与构建）
+docs/                 理念/方向/规范/契约/ADR/手册/验收快照/研究稿/归档（见 docs/README.md；现行 0.2 权威三篇 + 归档区）
+archive/              只读历史：M0–M4 legacy 源码、旧 DRPG MAKER zip、PROJECT_REVIEW/（旧多智能体评审 115 文件）、PROJECT_OVERVIEW_AND_STATUS-2026-12-28.md（旧全景快照）
 video/                纪录片成片 + 可复现工程源码（构建物不入库）
 ```
 
@@ -129,8 +132,11 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 
 | 文档                                                                                                        | 内容                                                                                                              |
 | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [docs/CHARTER.md](docs/CHARTER.md)                                                                        | **立项理念与方向**：五条公理、三层划分、`Rule` 数据结构、术语表、冲突登记                                                                      |
-| [docs/CHALK-0.2-PLAN.md](docs/CHALK-0.2-PLAN.md)                                                          | **0.2 开发计划**：规则数据模型（WP7）为主线，WP1–WP6、出口判据、不做清单                                                                   |
+| [docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md)                                                        | **现行 0.2 目标与范围**（§0 一页纸方向）：HP/边界语义、IF/ELSE 条件表达、五游戏可执行验证、核心最小化与架构评估、验收标准与 11 份交付物                      |
+| [docs/CHALK-0.2-FEEDBACK-ANALYSIS.md](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md)                                | 2026-12-30 反馈分析：三个必须解决的问题、旧 0.2 方向为何被判定错误、两份提示词的增量与张力                                                      |
+| [docs/CHALK-0.2-CLEANUP-LEDGER.md](docs/CHALK-0.2-CLEANUP-LEDGER.md)                                      | 错误方向清理台账：作废/挂起/保留清单、HP 与条件表达的旧语义落点、索引同步记录                                                              |
+| [docs/CHARTER.md](docs/CHARTER.md)                                                                        | **立项理念与术语**：五条公理、三层划分、术语表、冲突登记（⚠ §4/§8 旧方向已挂起待重写）                                                                 |
+| [docs/CHALK-0.2-PLAN.md](docs/CHALK-0.2-PLAN.md)                                                          | ⛔ **已作废**：旧 0.2 计划（仅占位；正文见 [归档](docs/archive/superseded/2026-12-30/CHALK-0.2-PLAN.md)，禁止作为依据）                                   |
 | [docs/spec/CHALK-SPEC-v0.1.md](docs/spec/CHALK-SPEC-v0.1.md)                                              | **0.1 唯一规范性总纲**（164 条款 / E-01…E-14 / LIM-01…LIM-12 / 互查表）                                                       |
 | [docs/HOST-API-V1.md](docs/HOST-API-V1.md)                                                                | Host API v1 契约（21 方法、13 字段信封、错误码、分页、路径沙箱）                                                                       |
 | [docs/ERROR-CODES.md](docs/ERROR-CODES.md)                                                                | 错误码全集 104 码矩阵                                                                                                   |
@@ -138,13 +144,14 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 | [docs/RELEASE-NOTES-v0.1.md](docs/RELEASE-NOTES-v0.1.md)                                                  | 0.1 版本说明（开发基线；交付内容、快速开始、验收结论、兼容性、证据索引）                                                                          |
 | [docs/CHALK-0.1-STAGE-SUMMARY.md](docs/CHALK-0.1-STAGE-SUMMARY.md)                                        | 0.1 阶段总结（基线、证据、边界、遗留）                                                                                           |
 | [docs/CHALK-0.1-REVIEW-RECTIFICATION.md](docs/CHALK-0.1-REVIEW-RECTIFICATION.md)                          | 复盘整改报告（逐条核实、探针证据、目标调整）                                                                                          |
-| [docs/adr/README.md](docs/adr/README.md)                                                                  | 架构决策记录总表（ADR-0020 目标层级；ADR-0021 规则制品 vs 执行 IR）                                                                  |
+| [docs/adr/README.md](docs/adr/README.md)                                                                  | 架构决策记录总表：现行 22 项（21 Accepted + 1 Proposed）；旧方向 3 项（ADR-0021/0022 挂起、ADR-0024 作废）已归档                                                     |
 | [docs/archive/phase-reports/R6.md](docs/archive/phase-reports/R6.md)                                      | 0.2 backlog（24 条 = 18 + BL-50…BL-55；非排期承诺）                                                                      |
 | [docs/CI-AND-RERUN.md](docs/CI-AND-RERUN.md)                                                              | 最小 CI（`.github/workflows/ci.yml`）与干净克隆独立复跑记录；§4 为 GitHub Actions 首跑实测（run `52342247573`、`52342955657`）           |
 | [docs/CHALK-BOOK.md](docs/CHALK-BOOK.md) · [docs/manual/index.html](docs/manual/index.html)               | 《CHALK 语言之书》5 部 16 章；单页网页教程 14 章                                                                                |
 | [docs/WORKBENCH-MANUAL.md](docs/WORKBENCH-MANUAL.md) · [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) | Workbench 用户手册（手测见 [HANDTEST](docs/WORKBENCH-HANDTEST.md)）；MCP 接入说明（联调见 [SESSION-LOG](docs/MCP-SESSION-LOG.md)） |
-| [docs/archive/](docs/archive/)                                                                            | 归档：R0–R5 报告与审查/返工/复审、主企划书、历史规范、论文、视频稿                                                                           |
-| [docs/README.md](docs/README.md)                                                                          | 完整文档索引（主文档 / 规范契约 / 决策 / 交付材料 / 验收快照 / 归档）                                                                      |
+| [docs/archive/](docs/archive/)                                                                            | 归档：R0–R5 报告与审查/返工/复审、主企划书、历史规范、论文、视频稿；`superseded/2026-12-30/`（旧计划 / 旧 ADR / 研究 16–17 / comparison）、`prompts/`（旧元提示词）、`analysis-2026-12-30/`（反馈前分析） |
+| [archive/PROJECT_REVIEW/](archive/PROJECT_REVIEW/) · [archive/PROJECT_OVERVIEW_AND_STATUS-2026-12-28.md](archive/PROJECT_OVERVIEW_AND_STATUS-2026-12-28.md) | 旧多智能体评审档案（115 文件）与 2026-12-28 项目全景快照（历史，只读） |
+| [docs/README.md](docs/README.md)                                                                          | **完整文档地图（唯一入口）**：方向三篇 → 规范契约 → 决策 → 使用材料 → 0.1 验收 → 归档                                                                      |
 | [plugins/rider-chalk/README.md](plugins/rider-chalk/README.md)                                            | Rider / IDEA 插件 0.2.0（L1 规则标注 sidecar 校验/补全/跳转、CLI 校验动作、构建与安装）                                                      |
 
 ## 阶段历史（R0–R5 均已内部关闭）
@@ -160,12 +167,17 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 
 阶段报告已归档：[docs/archive/phase-reports/R5.md](docs/archive/phase-reports/R5.md)（含 R0–R5 全部报告、审查与返工记录）。旧表述「候选发布 / 发布签字」为 2026-12-27 当时口径，现行口径以 [docs/VERSIONING.md](docs/VERSIONING.md) 为准。
 
-## 下一步：0.2
+## 下一步：0.2（2026-12-30 方向校正后）
 
-1. **规则数据模型（WP7，主线）**：`Rule` 五元组 + kind + 关系边 + 组合算子 + 三层分离 → L1 规范草案与基准案例标注。
-2. **WP1 基准集（BL-50）**：把规则组合探针扩为 10 类修饰/组合、12–15 例可复跑基准。
-3. **WP2 外部对照（BL-54）**、**WP3 语义决策（BL-51/52）**、**WP4 有效值可解释性（BL-53）**、**WP5 口径复核（BL-55）**、**WP6 基线维护**。  
-   细节与出口判据见 [docs/CHALK-0.2-PLAN.md](docs/CHALK-0.2-PLAN.md)。
+1. **语义校正**：HP/边界处理——`HP_new = MAX(0, HP_old − Damage)`，超额伤害截断到 0、不回滚；约束只拦真正非法状态；提供通用边界能力（非 HP 特例）。
+2. **语言表面**：解决「一个 IF/ELSE 要拆两条同名 RULE + NOT 兜底」的问题——研究规则体内条件分支、条件表达式返回值、默认值、集合存在/为空/计数/筛选/聚合；保持声明式确定语义。
+3. **跨类型验证**：以俄罗斯方块、中国象棋、国际象棋、斗地主、炸金花为验证样本，各出最小可执行规则案例与两种实现（核心直写 / 核心+通用构件），建立表达成本评价表。
+4. **元语言结构**：核心最小化（删除测试）、三层结构（核心 / 通用构件与标准库 / 具体游戏规则）、新增语法审查；评估现有架构影响并制定下一步路线图。
+5. **方法**：先现状审计（阶段一）→ 共通结构研究 → 核心最小化 → 语言模型设计 → 最小可执行原型 → 路线重构；任何语言变更必须有真实可执行案例验证。
+
+**立即顺序（2026-12-30 起）**：先做阶段一的 **01 方向校正与能力审计 / 02 共通规则结构 / 08 现有架构影响评估**；审计完成前不写新语法、不改 0.1 冻结面、不重写解释器；然后才做 06（条件表达）/ 07（边界语义）设计与 05 五游戏最小可执行原型。旧 Rule 数据结构 / 组合代数 / 切片对照不再作为 0.2 主线。
+
+**11 份交付物清单与验收标准见 [docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md)。** 旧计划（Rule 数据模型 + 规则组合）与 ADR-0024 已作废：见 [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)。
 
 ## 工作约束
 

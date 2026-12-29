@@ -234,7 +234,7 @@ console.log('\n[5] 既有探针保持');
   const cases = [
     { name: 'P-3 rule-model 92/92', args: ['prototypes/rule-model/probe.js'], re: /RULE-MODEL PROBE PASS checks=92 failed=0/ },
     { name: 'P-4/P-5 eval 107/107', args: ['prototypes/rule-model/eval-probe.js'], re: /RULE-EVAL PROBE PASS checks=107 failed=0/ },
-    { name: 'F-5 comparison 33/33', args: ['docs/research/comparison/run.js'], re: /COMPARISON-HARNESS PASS implementations=3 vectors=11 checks=33 failed=0/ },
+    { name: 'F-5 comparison 33/33', args: ['docs/archive/superseded/2026-12-30/research/comparison/run.js'], re: /COMPARISON-HARNESS PASS implementations=3 vectors=11 checks=33 failed=0/ },
   ];
   for (const c of cases) {
     const r = spawnSync(process.execPath, c.args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });

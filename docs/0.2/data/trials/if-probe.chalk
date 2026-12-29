@@ -1,0 +1,17 @@
+# 01-B 试写：规则体内直接写 IF (...) { ... } ELSE { ... } 是否被 0.1 词法/语法接受
+TABLE Unit {
+    id     Int PRIMARY KEY
+    max_hp Int
+}
+
+SAVE TABLE State {
+    id Int PRIMARY KEY
+    hp Int
+}
+
+RULE Step(id, h) {
+    State(id, hp)
+    IF hp > 10 { h = hp - 10 } ELSE { h = 0 }
+}
+
+COMMAND step(id: Int) -> Step(id, h)

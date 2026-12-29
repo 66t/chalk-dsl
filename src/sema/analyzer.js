@@ -236,8 +236,30 @@ function bindVar(bound, name, type, node) {
   return true;
 }
 
+/**
+ * 命名绑定 desugar（ADR-0025）：把 `P(col: term, …)` 就地展开为按列序的位置原子。
+ * 未列出的列填匿名变量 `_`；列名须存在于关系 schema；同一原子内不得重复列。
+ * 展开后与等价位置写法语义完全一致——求值 / prove / 依赖图零改动。
+ */
+function expandNamedColumns(goal, rel) {
+  const indexByName = new Map();
+  for (let i = 0; i < rel.columns.length; i++) indexByName.set(rel.columns[i].name, i);
+  const slots = new Array(rel.columns.length).fill(null);
+  const seen = new Set();
+  for (const p of goal.named) {
+    const idx = indexByName.get(p.column);
+    if (idx === undefined) err('E_SEM_UNDEFINED', `关系 ${goal.pred} 没有列: ${p.column}`, p.term || goal);
+    if (seen.has(p.column)) err('E_SEM_DUPLICATE', `关系 ${goal.pred} 命名绑定列重复: ${p.column}`, p.term || goal);
+    seen.add(p.column);
+    slots[idx] = p.term;
+  }
+  goal.args = slots.map(t => t || { kind: 'Var', name: '_', span: goal.span });
+  delete goal.named;
+}
+
 function checkAtom(goal, bound, ctx, model) {
   const rel = lookupRelation(model, goal.pred, goal);
+  if (goal.named) expandNamedColumns(goal, rel);
   if (goal.args.length !== rel.arity) {
     err('E_SEM_ARITY', `关系 ${goal.pred} 需要 ${rel.arity} 个参数，实际 ${goal.args.length}`, goal);
   }

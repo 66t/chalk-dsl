@@ -1,0 +1,734 @@
+{
+  "cases": {
+    "s1": {
+      "title": "S1 HP 截断：超额伤害 HP=0 且不回滚",
+      "system": "specimens/s1-hp/hp-clamp.chalk",
+      "content": "specimens/s1-hp/hp-clamp.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "hit",
+          "args": {
+            "id": 1,
+            "hit": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 0
+          }
+        }
+      ]
+    },
+    "s2-hand": {
+      "title": "S2 条件分支基线：两条同名 RULE + 互补比较",
+      "system": "specimens/s2-branch/hand.chalk",
+      "content": "specimens/s2-branch/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 22
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.diff.0.changed.0.after.1": 8
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 3
+          },
+          "expect": {
+            "ok": true,
+            "data.result.diff.0.changed.0.after.1": 20
+          }
+        }
+      ]
+    },
+    "s2-if": {
+      "title": "S2 条件意图（IF / ELSE IF / ELSE）：与手写基线输出逐项一致",
+      "system": "specimens/s2-branch/if.chalk",
+      "content": "specimens/s2-branch/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 22
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.diff.0.changed.0.after.1": 8
+          }
+        },
+        {
+          "type": "execute",
+          "command": "calc",
+          "args": {
+            "id": 3
+          },
+          "expect": {
+            "ok": true,
+            "data.result.diff.0.changed.0.after.1": 20
+          }
+        }
+      ]
+    },
+    "s3-tetris": {
+      "title": "S3 批量写：一次命令写入整块四格（基线 E_AMBIGUOUS_BINDING）",
+      "system": "specimens/s3-batch/tetris-lock-foreach.chalk",
+      "content": "specimens/s3-batch/tetris.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "lock",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.added": {
+              "$len": 4
+            }
+          }
+        }
+      ]
+    },
+    "s3-host": {
+      "title": "S3 E3 宿主循环：单格写入命令调用 4 次",
+      "system": "specimens/s3-batch/lock-one.chalk",
+      "content": "specimens/s3-batch/tetris.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "lock_cell",
+          "args": {
+            "id": 1,
+            "dx": 0,
+            "dy": 0
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.added": {
+              "$len": 1
+            }
+          }
+        },
+        {
+          "type": "execute",
+          "command": "lock_cell",
+          "args": {
+            "id": 1,
+            "dx": 1,
+            "dy": 0
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.added": {
+              "$len": 1
+            }
+          }
+        },
+        {
+          "type": "execute",
+          "command": "lock_cell",
+          "args": {
+            "id": 1,
+            "dx": 2,
+            "dy": 0
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.added": {
+              "$len": 1
+            }
+          }
+        },
+        {
+          "type": "execute",
+          "command": "lock_cell",
+          "args": {
+            "id": 1,
+            "dx": 3,
+            "dy": 0
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.added": {
+              "$len": 1
+            }
+          }
+        }
+      ]
+    },
+    "s4-query": {
+      "title": "S4 F3 两段式：查询聚合 + 命令传参",
+      "system": "specimens/s4-aggregate/agg-query.chalk",
+      "content": "specimens/s4-aggregate/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "query",
+          "query": "SELECT h.player AS player, COUNT(*) AS n FROM Hand AS h GROUP BY h.player ORDER BY player ASC",
+          "expect": {
+            "ok": true,
+            "data.rows": {
+              "$equals": [
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "execute",
+          "command": "mark",
+          "args": {
+            "player": 1,
+            "n": 4
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 4
+          }
+        },
+        {
+          "type": "execute",
+          "command": "mark",
+          "args": {
+            "player": 2,
+            "n": 2
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s4-rule": {
+      "title": "S4 F1 目的：规则体内聚合（基线 E_SEM_AGG_POSITION）",
+      "system": "specimens/s4-aggregate/agg-rule.chalk",
+      "content": "specimens/s4-aggregate/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "mark",
+          "args": {
+            "player": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 1
+          }
+        },
+        {
+          "type": "execute",
+          "command": "mark",
+          "args": {
+            "player": 2
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s5-domain": {
+      "title": "S5 D1 域表规避：Probe 表承载候选坐标",
+      "system": "specimens/s5-param/domain.chalk",
+      "content": "specimens/s5-param/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "place",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.2": 1,
+            "data.result.diff.0.changed.0.after.3": 1
+          }
+        },
+        {
+          "type": "execute",
+          "command": "place",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s5-param": {
+      "title": "S5 D2 目的：CanPlace(id, tx, ty) 输入参数化规则",
+      "system": "specimens/s5-param/param.chalk",
+      "content": "specimens/s5-param/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "place",
+          "args": {
+            "id": 1,
+            "tx": 1,
+            "ty": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.2": 1,
+            "data.result.diff.0.changed.0.after.3": 1
+          }
+        },
+        {
+          "type": "execute",
+          "command": "place",
+          "args": {
+            "id": 2,
+            "tx": 8,
+            "ty": 0
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s6": {
+      "title": "S6 多次随机：一次命令 3 次 RANDOM 并重放",
+      "system": "specimens/s6-random/random.chalk",
+      "content": "specimens/s6-random/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "draw3",
+          "args": {
+            "id": 1
+          },
+          "saveOut": "$TMP/s6.save.json",
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.rngDraws": {
+              "$len": 3
+            }
+          }
+        },
+        {
+          "type": "replay",
+          "save": "$TMP/s6.save.json",
+          "expect": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    "s7": {
+      "title": "S7 可见性现状：query 与 table 读取全部手牌（无视角概念）",
+      "system": "specimens/s7-hidden/hidden.chalk",
+      "content": "specimens/s7-hidden/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "query",
+          "query": "SELECT h.owner AS owner, h.card AS card FROM Hand AS h ORDER BY owner ASC, card ASC",
+          "expect": {
+            "ok": true,
+            "data.rows": {
+              "$len": 4
+            }
+          }
+        },
+        {
+          "type": "table",
+          "name": "Hand",
+          "expect": {
+            "ok": true,
+            "data.rows": {
+              "$len": 4
+            }
+          }
+        }
+      ]
+    },
+    "s8": {
+      "title": "S8 版本兼容：0.1 存档在 0.1 引擎 load/replay",
+      "system": "specimens/s1-hp/hp-clamp.chalk",
+      "content": "specimens/s1-hp/hp-clamp.chalkc",
+      "steps": [
+        {
+          "type": "load",
+          "save": "specimens/s8-version/v01-hp.save.json",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "replay",
+          "save": "specimens/s8-version/v01-hp.save.json",
+          "expect": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    "s2-neg-hand": {
+      "title": "S2/否定探针：手写分支 + NOT Total",
+      "system": "specimens/s2-branch/hand-neg.chalk",
+      "content": "specimens/s2-branch/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 999
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s2-neg-if": {
+      "title": "S2/否定探针：IF 糖 + NOT Total",
+      "system": "specimens/s2-branch/if-neg.chalk",
+      "content": "specimens/s2-branch/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 999
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s2-neg-if-reordered": {
+      "title": "S2/否定探针：IF 糖 + 声明顺序颠倒",
+      "system": "specimens/s2-branch/if-neg-reordered.chalk",
+      "content": "specimens/s2-branch/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 999
+          }
+        },
+        {
+          "type": "execute",
+          "command": "nope",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": false,
+            "code": "UNAVAILABLE"
+          }
+        }
+      ]
+    },
+    "s1-cap-c4": {
+      "title": "S1 扩展 C1/C4：同名 MIN/MAX 标量钳制",
+      "system": "specimens/s1-cap/cap.chalk",
+      "content": "specimens/s1-cap/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "earn",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 100
+          }
+        },
+        {
+          "type": "execute",
+          "command": "spend",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 10
+          }
+        }
+      ]
+    },
+    "s1-cap-c2": {
+      "title": "S1 扩展 C2：改名 min2/max2",
+      "system": "specimens/s1-cap/cap-c2.chalk",
+      "content": "specimens/s1-cap/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "earn",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 100
+          }
+        },
+        {
+          "type": "execute",
+          "command": "spend",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 10
+          }
+        }
+      ]
+    },
+    "s1-cap-c3": {
+      "title": "S1 扩展 C3：标准库规则对（零引擎改动）",
+      "system": "specimens/s1-cap/cap-c3.chalk",
+      "content": "specimens/s1-cap/content.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "earn",
+          "args": {
+            "id": 1
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 100
+          }
+        },
+        {
+          "type": "execute",
+          "command": "spend",
+          "args": {
+            "id": 2
+          },
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed.0.after.1": 10
+          }
+        }
+      ]
+    },
+    "s3-set-batch": {
+      "title": "S3 扩展：多解 set 批量更新两行（E1 应拒绝，E2 应通过）",
+      "system": "specimens/s3-batch/set-batch.chalk",
+      "content": "specimens/s3-batch/set-batch.chalkc",
+      "steps": [
+        {
+          "type": "validate",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "execute",
+          "command": "boost",
+          "args": {},
+          "expect": {
+            "ok": true,
+            "data.result.status": "committed",
+            "data.result.diff.0.changed": {
+              "$len": 2
+            },
+            "data.result.diff.0.changed.0.after.1": 15,
+            "data.result.diff.0.changed.1.after.1": 25
+          }
+        }
+      ]
+    }
+  }
+}

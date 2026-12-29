@@ -1,7 +1,11 @@
 # CHALK 解释器 → Rule 数据结构映射表（L1/L2 · P-7）
 
-> **状态：v1（2026-12-29，M1 · P-7 交付）**。依据 [CHALK-0.2-PLAN](../../docs/CHALK-0.2-PLAN.md) §2.4 P-7；字段与语义权威 [16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧 [17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；L2 投影与求值原型 [README.md](README.md)。
-> **边界**：本文件是**映射与代码落点清单**，不改 0.1 冻结面、不新增语法、不引入可落盘执行 IR（[ADR-0001](../../docs/adr/0001-C1-interpreter-not-compiler.md)、[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md) Accepted；D-04 已批 `Instance` 暂不落盘）。
+> **⚠ 已挂起（SUSPENDED，2026-12-30 方向校正）**
+> 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
+> 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../docs/CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../docs/CHALK-0.2-CLEANUP-LEDGER.md)。
+
+> **状态：v1（2026-12-29，M1 · P-7 交付）**。依据 [CHALK-0.2-PLAN](../../docs/CHALK-0.2-PLAN.md) §2.4 P-7；字段与语义权威 [16-RULE-DATA-MODEL.md](../../docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) v1；静态消歧 [17-RULE-STATIC-DISAMBIGUATION.md](../../docs/archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)；L2 投影与求值原型 [README.md](README.md)。
+> **边界**：本文件是**映射与代码落点清单**，不改 0.1 冻结面、不新增语法、不引入可落盘执行 IR（[ADR-0001](../../docs/adr/0001-C1-interpreter-not-compiler.md)、[ADR-0021](../../docs/archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md) Accepted；D-04 已批 `Instance` 暂不落盘）。
 
 ---
 
@@ -19,7 +23,7 @@ DSL 文本 (.chalk / .chalkc)
   └─ S8 Result      evaluate()/explainResult() [P-4/P-5] → {value, contributions, winners, blocked, provenance}
 ```
 
-- **0.1 已实现 S1–S4 + Horn 最小不动点/视图求值/约束/事务/存档**；**S5–S8 在 M1 独立原型中验证**，尚未回流 `src/`（M2 · P-6 [ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md) 已裁定 0.2 不新增语言语法、留模式库 + 静态检查器，故 S5–S8 继续不进 `src/`）。
+- **0.1 已实现 S1–S4 + Horn 最小不动点/视图求值/约束/事务/存档**；**S5–S8 在 M1 独立原型中验证**，尚未回流 `src/`（M2 · P-6 [ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md) 已裁定 0.2 不新增语言语法、留模式库 + 静态检查器，故 S5–S8 继续不进 `src/`）。
 - `LoadModel` / Host API 21 方法**只产生内存对象**；`save` 落盘的是存档态（`SAVE TABLE` 行 + contract），不是 `Rulebase` 或求值计划；不存在可执行 IR/字节码落盘点。
 
 ---
@@ -96,7 +100,7 @@ P-4 原型中 Instance 由夹具显式给出，以便独立验证组合代数；
 
 ---
 
-## 5. 映射时发现的规格待裁定项（已由 M2 · P-6 [ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md) 裁定）
+## 5. 映射时发现的规格待裁定项（已由 M2 · P-6 [ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md) 裁定）
 
 | 编号 | 位置 | 现象 | Accepted 裁定口径 | 原型对齐 |
 |---|---|---|---|---|

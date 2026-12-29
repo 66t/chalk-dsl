@@ -1,0 +1,21 @@
+# 01-D 试写：斗地主（离散规则最小片段）
+# 只验证：手牌对子/三张/三连对（局部牌型）的判定。
+# 未覆盖：洗牌发牌（随机多次抽取）、5 张顺子与炸弹（需计数与连续段）、牌型比较与压牌、地主/农民身份与计分。
+SAVE TABLE Hand { id Int PRIMARY KEY, player Int, rank Int, suit String }
+
+# 对子：同一玩家两张同点数
+RULE Pair(p, r) {
+    Hand(i1, p, r, _)
+    Hand(i2, p, r, _)
+    i1 <> i2
+}
+
+# 三张：同一玩家三张同点数（三条绑定 + 两两不同）
+RULE Triple(p, r) {
+    Hand(i1, p, r, _)
+    Hand(i2, p, r, _)
+    Hand(i3, p, r, _)
+    i1 <> i2
+    i1 <> i3
+    i2 <> i3
+}

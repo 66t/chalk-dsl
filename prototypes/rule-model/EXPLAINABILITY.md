@@ -1,7 +1,11 @@
 # P-5 收口：Result 有效值来源解释（0.2 M2）
 
+> **⚠ 已挂起（SUSPENDED，2026-12-30 方向校正）**
+> 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
+> 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../docs/CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../docs/CHALK-0.2-CLEANUP-LEDGER.md)。
+
 - 状态：**已收口（2026-12-29，M2）**——原型实现与三套模式库示例实证齐备；只读原型，不改 0.1 Host API `explain` / `prove` / `impact` 既有语义。
-- 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) §2.4 **P-5**（Result 有效值解释，原 WP4）与 §6 出口判据 4；语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1 §5/§6；消歧与求值期处置：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md) §2/§4；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md)。
+- 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) §2.4 **P-5**（Result 有效值解释，原 WP4）与 §6 出口判据 4；语义权威：[16-RULE-DATA-MODEL.md](../../docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) v1 §5/§6；消歧与求值期处置：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md) §2/§4；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)。
 - 实现：`eval.js`（`evaluate` / `explainResult`）、模式库示例（`patterns/attribute`、`patterns/skill`、`patterns/state` 的逐场景解释）、探针 `eval-probe.js`（107/107）与 `patterns/probe.js`（72/72）。
 - 文件说明：0.2 计划中 P-5 的原定产出名为 `docs/research/15-EFFECTIVE-VALUE-EXPLAINABILITY.md`，该独立文件**未落盘**——`scripts/verify/verify-r0.mjs` 冻结 `docs/research` 顶层 `.md` 为 16 篇；P-5 收口文档改落于本文件（与 P-7 映射表落于 `prototypes/rule-model/` 的处理一致）。
 
@@ -149,7 +153,7 @@ node prototypes/rule-model/patterns/probe.js                  # RULE-PATTERNS PR
 node prototypes/rule-model/patterns/run.js                    # RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0
 node prototypes/rule-model/patterns/run.js --write            # 重新生成三套 REPORT.md
 node prototypes/rule-model/probe.js                           # RULE-MODEL PROBE PASS checks=92 failed=0
-node docs/research/comparison/run.js                          # COMPARISON-HARNESS PASS implementations=3 vectors=11 checks=33 failed=0
+node docs/archive/superseded/2026-12-30/research/comparison/run.js                          # COMPARISON-HARNESS PASS implementations=3 vectors=11 checks=33 failed=0
 node scripts/check-doc-links.js                               # broken=0
 CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify   # suites=20 passed=20 failed=0
 ```

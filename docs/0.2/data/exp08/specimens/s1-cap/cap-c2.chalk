@@ -1,0 +1,26 @@
+# S1 扩展（C2 改名内置）：max2 / min2 避开聚合函数名
+TABLE Limit { id Int PRIMARY KEY, cap Int, floor Int }
+SAVE TABLE Purse { id Int PRIMARY KEY, gold Int }
+
+RULE NewEarn(id, g) {
+    Purse(id, gold)
+    Limit(id, cap, floor)
+    g = min2(cap, gold + 10)
+}
+RULE NewSpend(id, g) {
+    Purse(id, gold)
+    Limit(id, cap, floor)
+    g = max2(floor, gold - 20)
+}
+
+OPERATION Earn(id: Int) {
+    REQUIRES { Purse(id, _) NewEarn(id, ng) }
+    EFFECTS { set Purse(id).gold = ng }
+}
+OPERATION Spend(id: Int) {
+    REQUIRES { Purse(id, _) NewSpend(id, ng) }
+    EFFECTS { set Purse(id).gold = ng }
+}
+
+COMMAND earn(id: Int) -> Earn(id)
+COMMAND spend(id: Int) -> Spend(id)

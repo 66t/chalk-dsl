@@ -1,0 +1,36 @@
+# S2 基线：0.1 现状写法（条件分支 = 两条同名 RULE + 互补比较）
+TABLE Hero {
+    id  Int PRIMARY KEY
+    base Int
+    mod  Int
+}
+
+SAVE TABLE HeroState {
+    id    Int PRIMARY KEY
+    total Int
+}
+
+RULE Total(id, t) {
+    Hero(id, base, mod)
+    base + mod >= 10
+    t = (base + mod) * 2
+}
+
+RULE Total(id, t) {
+    Hero(id, base, mod)
+    base + mod < 10
+    t = base + mod + 1
+}
+
+OPERATION Calc(id: Int) {
+    REQUIRES {
+        Hero(id, _, _)
+        Total(id, t)
+        HeroState(id, _)
+    }
+    EFFECTS {
+        set HeroState(id).total = t
+    }
+}
+
+COMMAND calc(id: Int) -> Calc(id)
