@@ -1,7 +1,7 @@
 # EXP-0002 任务卡 · 属性修饰切片（F-5 M1 对照包）
 
 > 基线依据：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) F-5、决策门 D-06（目标用户=技术策划/独立开发者，首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）。
-> 状态：**M2 执行包已就绪（[execution/](execution/README.md)），参与者 0 / 2**；真实用户执行与计时/错误率记录待执行，本包不包含任何自测计时冒充用户数据。给参与者的是盲化任务书 [execution/PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)，**不要**直接发本文件（§2 含期望值）。
+> 状态：**M2 执行包已就绪（[execution/](execution/README.md)），真实参与者 0 / 2**；真实用户执行与计时/错误率记录待执行，本包不包含任何自测计时冒充用户数据。另有 **AI 智能体模拟演练 2 名（S1 / S2；[execution/SIMULATION.md](execution/SIMULATION.md)）**：仅走通流程、暴露任务书 9 项规格歧义与模式库走查反馈，**非用户证据，不填 §4、不关闭 B3**。给参与者的是盲化任务书 [execution/PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)，**不要**直接发本文件（§2 含期望值）。
 
 ## 1. 给参与者的任务描述（不含技术倾向）
 
@@ -70,6 +70,8 @@
 |---|---|---|---|---|---|---|---|
 | （待招募，D-09 ≥2 名） | — | — | — | — | — | — | — |
 
+> 2026-12-29 模拟演练（**非本表**）：2 名 AI 智能体模拟参与者（S1 / S2）按盲化任务书跑完 base（11/11、0 返工）→ E1（11/11）→ E2（12/12）；记录与规格歧义清单见 [execution/SIMULATION.md](execution/SIMULATION.md)。**模拟不是真实用户，本表仍为 0 / 2，B3 未关闭**；不得把模拟耗时/行数当作人类数据引用。
+
 ## 5. 证据边界（禁止夸大）
 
 - 本任务包证明的是「同一规格可由多种方案实现并交叉核对」，**不是**「CHALK 已优于 Lua/表格/脚本」。
@@ -82,4 +84,5 @@
 - **主试手册**：[execution/FACILITATOR.md](execution/FACILITATOR.md)（准入、约 90–110 分钟流程、计分口径、盲法、异常与入库边界）。
 - **计分/计时工具**：`execution/harness.js`（`start / submit / phase / annotate / report`；输出只给 PASS/FAIL 与差异字段，不打印期望值）；自测 `execution/probe.js` → `F5-EXEC PROBE PASS checks=27 failed=0`（仅为机制验证，不是用户数据）。
 - **规则演进**：E1 把叠层上限 3 → 5；E2 在 E1 基础上把覆盖并列由 fail-closed 改为 `ref` 字典序最大者胜出（新增 1 个与输入顺序无关的并列向量，E2 共 12 向量）；预期见 [execution/ORACLE-EVOLUTION.json](execution/ORACLE-EVOLUTION.json)。
-- **当前状态**：**0 / 2 名参与者**。招募文案已备（[execution/RECRUIT.md](execution/RECRUIT.md)，由项目方转发给 2 名技术策划 / 独立开发者）；执行后用 `harness.js report --out docs/research/comparison/execution/RESULTS.md` 生成记录并如实填入 §4。
+- **当前状态**：**真实参与者 0 / 2 名**。招募文案已备（[execution/RECRUIT.md](execution/RECRUIT.md)，由项目方转发给 2 名技术策划 / 独立开发者）；执行后用 `harness.js report --out docs/research/comparison/execution/RESULTS.md` 生成记录并如实填入 §4。
+- **模拟演练（非用户数据）**：[execution/SIMULATION.md](execution/SIMULATION.md) 记录 2 名 AI 智能体模拟参与者（S1：Node 过程式脚本 176 行；S2：配置表 + 通用求值器 217 行）按同一任务书跑完 base / E1 / E2（均首次全过、0 返工），并暴露 9 项规格未写死的边界（`pct` 非整数取整、刷新 `when`、满层 `cap` 与 `condition` 优先级、带 `when` 的 `DETACH` 等）；**建议真实执行前先修订任务书并保持两名真实参与者同一版本**。模拟不改变 0 / 2 与 B3 未关闭的口径。

@@ -2,7 +2,7 @@
 
 > **用途**：把「无同题对照、无真实用户证据」（[CURRENT_ISSUES B3](../../../PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）转成可复跑、可交给真实参与者的固定任务，避免用 AI 角色结论或自测计时冒充市场证据。
 > **依据**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) F-5、D-06（目标用户=技术策划/独立开发者；首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）；[TASK-CARD](TASK-CARD.md)；[ORACLE](ORACLE.json)；[WP1 组合基准](../composition-bench/README.md)。
-> **阶段**：M1 交付「任务卡 + 传统基线 + 可复跑校验台」；M2 已备好**真实用户执行包**（[execution/](execution/README.md)：盲化任务书 + 主试手册 + `harness.js` 计时/计分 + E1/E2 演进向量 + 招募文案）；**真实参与者 0 / 2**，当前无任何用户结果。
+> **阶段**：M1 交付「任务卡 + 传统基线 + 可复跑校验台」；M2 已备好**真实用户执行包**（[execution/](execution/README.md)：盲化任务书 + 主试手册 + `harness.js` 计时/计分 + E1/E2 演进向量 + 招募文案）；**真实参与者 0 / 2**，当前无任何用户结果。另有 2 名 **AI 智能体模拟演练**（S1 / S2，[execution/SIMULATION.md](execution/SIMULATION.md)）：走通流程、暴露任务书 9 项规格歧义与模式库走查反馈，**非用户证据、不关闭 B3**。
 
 ## 运行
 
@@ -38,6 +38,7 @@ node docs/research/comparison/run.js
 - 演进向量：[ORACLE-EVOLUTION.json](execution/ORACLE-EVOLUTION.json)（E1：叠层上限 3→5；E2：并列改为 `ref` 字典序最大者胜出并新增 1 个与输入顺序无关的并列向量，E2 共 12 向量）。
 - 自测：`CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/research/comparison/execution/probe.js` → `F5-EXEC PROBE PASS checks=27 failed=0`（参数化机器人验证机制，不写入 `runs/`，**不是用户数据**）。
 - 状态：`runs/` 已被 `.gitignore` 忽略；尚无 `RESULTS.md`；`TASK-CARD.md` §4 仍为空。**在两名真实参与者完成前，F-5 未闭环、B3 未关闭。**
+- 模拟演练（非用户数据）：[execution/SIMULATION.md](execution/SIMULATION.md)——2 名 AI 智能体模拟参与者按盲化任务书完成 base（11/11）→ E1（11/11）→ E2（12/12），均 0 返工；仅证明流程可跑通并暴露规格歧义（详见该文件 §4）。不改变上述 0 / 2 与 B3 口径。
 
 ## 与相邻证据的关系
 

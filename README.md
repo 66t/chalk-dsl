@@ -59,6 +59,10 @@ node scripts/demo-three-cases.js        # 三案例演示：48 步 / 291 断言�
 node tests/book/verify-book.js          # 《CHALK 语言之书》示例校验：BOOK-VERIFY pass=22 fail=0
 node scripts/check-doc-links.js         # 文档链接检查：DOC-LINKS PASS（0 断链）
 
+# Rider / IDEA 插件 0.2.0（独立 Gradle 构建，不进 run-all；JDK 21）
+cd plugins/rider-chalk && JAVA_HOME="C:/Program Files/Java/jdk-21" ./gradlew test buildPlugin --console=plain
+# 期望：11/11 JUnit 通过，BUILD SUCCESSFUL；安装包见 plugins/rider-chalk/README.md
+
 # 阶段自验（scripts/verify/；verify-r0 为 R0 历史收口脚本）
 node scripts/verify/verify-r1.mjs       # 52/52
 node scripts/verify/verify-r2.mjs       # 27/27
@@ -94,6 +98,8 @@ node src/cli.js --help
 
 **已核验记录（2026-12-29）**：run `52342247573`（push `6d11080`）与 run `52342955657`（push `b304cd5`）均 `completed` / `success`，job `regression (22.x)` 及全部 step 均 `success`；同 HEAD 从远端干净克隆本地复跑 `run-all --with-verify` → `FULL-REGRESSION PASS suites=20 passed=20 failed=0`，`check-doc-links` / `scan-no-game-terms` / `verify-r0` 均通过。残余：第二人类复核（见 [docs/CI-AND-RERUN.md](docs/CI-AND-RERUN.md)）。
 
+Rider / IDEA 插件 0.2.0 使用独立工作流 [`.github/workflows/rider-plugin-ci.yml`](.github/workflows/rider-plugin-ci.yml)：JDK 21 + Node 22，在插件/CLI/模式库变更时运行 `./gradlew test buildPlugin`（11/11 JUnit）；不阻塞主 `chalk-ci` 的 20 项回归口径。
+
 ## 目录结构
 
 ```text
@@ -110,6 +116,7 @@ workbench/            Workbench（原生前端无构建；server.js + public/，
 tests/                回归与一致性：run.js、conformance/、golden/、r3/、r4/、mcp/、workbench/、consistency/、examples/、book/、perf-bench.js、helpers/
 examples/             7 套规则模型：buy-item / battle / quest / card / dnd / mud / pokemon
 prototypes/           workbench-query（R2 查询组件原型）、rule-model（0.2 P-3/P-4/P-5/P-6 规则模型原型：投影/静态检查/影响分析/组合求值/来源解释/模式库三套示例与检查器接入/P-5 收口）、page-model（三层形状探针 19/19）
+plugins/              rider-chalk（JetBrains Rider/IDEA 插件 0.2.0，见 plugins/rider-chalk/README.md；独立 Gradle 构建，不进 run-all）
 scripts/              run-all.js、demo-three-cases.js、package-workbench.js、scan-no-game-terms.js、check-doc-links.js
   verify/             verify-r0…verify-r5.mjs（阶段自验脚本）
 migrations/           迁移示例声明
@@ -138,6 +145,7 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 | [docs/WORKBENCH-MANUAL.md](docs/WORKBENCH-MANUAL.md) · [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) | Workbench 用户手册（手测见 [HANDTEST](docs/WORKBENCH-HANDTEST.md)）；MCP 接入说明（联调见 [SESSION-LOG](docs/MCP-SESSION-LOG.md)） |
 | [docs/archive/](docs/archive/)                                                                            | 归档：R0–R5 报告与审查/返工/复审、主企划书、历史规范、论文、视频稿                                                                           |
 | [docs/README.md](docs/README.md)                                                                          | 完整文档索引（主文档 / 规范契约 / 决策 / 交付材料 / 验收快照 / 归档）                                                                      |
+| [plugins/rider-chalk/README.md](plugins/rider-chalk/README.md)                                            | Rider / IDEA 插件 0.2.0（L1 规则标注 sidecar 校验/补全/跳转、CLI 校验动作、构建与安装）                                                      |
 
 ## 阶段历史（R0–R5 均已内部关闭）
 

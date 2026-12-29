@@ -2,7 +2,7 @@
 'use strict';
 
 // CHALK 文档链接检查（0.2 WP6 出口判据「文档链接 0 断链」）
-// 扫描范围：README.md、docs/**/*.md、docs/**/*.html 中的相对链接（Markdown 链接/图片、HTML href/src）。
+// 扫描范围：README.md、docs/**/*.md、docs/**/*.html、plugins/**/*.md 中的相对链接（Markdown 链接/图片、HTML href/src）。
 // 跳过：http(s)/mailto/anchor/盘符绝对路径，以及含 { } < > 的模板占位符（如 docs/{...}）。
 // 用法：node scripts/check-doc-links.js [--json]；退出码 0 = 0 断链，1 = 存在断链。
 
@@ -23,7 +23,7 @@ function walk(relDir, out) {
   return out;
 }
 
-const files = ['README.md', ...walk('docs', [])];
+const files = ['README.md', ...walk('docs', []), ...walk('plugins', [])];
 const broken = [];
 let checked = 0;
 

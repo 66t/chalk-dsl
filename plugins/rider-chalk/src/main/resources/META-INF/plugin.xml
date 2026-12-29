@@ -2,9 +2,11 @@
     <id>dev.chalk.rider</id>
     <name>CHALK Language Support</name>
     <vendor>CHALK</vendor>
-    <description>CHALK 语言（0.1 开发基线）的编辑器支持。</description>
+    <description>CHALK 语言（0.2；语言语法保持 0.1 冻结面）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图，以及 0.2 规则数据模型 L1 标注（annotations.json）的校验/补全/跳转。</description>
 
     <depends>com.intellij.modules.platform</depends>
+    <!-- JSON 为 Rider / IntelliJ IDEA 内置插件：用于 0.2 的 annotations.json 规则标注（L1 sidecar） -->
+    <depends>com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="CHALK System Model"
@@ -20,5 +22,54 @@
 
         <lang.parserDefinition language="CHALK"
                                implementationClass="dev.chalk.rider.parser.ChalkParserDefinition"/>
+
+        <!-- 高亮与配色 -->
+        <lang.syntaxHighlighterFactory language="CHALK"
+                                       implementationClass="dev.chalk.rider.highlight.ChalkSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="dev.chalk.rider.highlight.ChalkColorSettingsPage"/>
+
+        <!-- 语义注解、引用解析、补全 -->
+        <annotator language="CHALK"
+                   implementationClass="dev.chalk.rider.resolve.ChalkAnnotator"/>
+        <psi.referenceContributor language="CHALK"
+                                  implementation="dev.chalk.rider.resolve.ChalkReferenceContributor"/>
+        <completion.contributor language="CHALK"
+                                implementationClass="dev.chalk.rider.completion.ChalkCompletionContributor"/>
+
+        <!-- 编辑：折叠、格式化、代码风格、注释、括号匹配 -->
+        <lang.foldingBuilder language="CHALK"
+                             implementationClass="dev.chalk.rider.editing.ChalkFoldingBuilder"/>
+        <lang.formatter language="CHALK"
+                        implementationClass="dev.chalk.rider.editing.ChalkFormattingModelBuilder"/>
+        <langCodeStyleSettingsProvider implementation="dev.chalk.rider.editing.ChalkCodeStyleSettingsProvider"/>
+        <lang.commenter language="CHALK"
+                        implementationClass="dev.chalk.rider.editing.ChalkCommenter"/>
+        <lang.braceMatcher language="CHALK"
+                           implementationClass="dev.chalk.rider.editing.ChalkPairedBraceMatcher"/>
+
+        <!-- 结构视图 -->
+        <lang.psiStructureViewFactory language="CHALK"
+                                      implementationClass="dev.chalk.rider.structure.ChalkStructureViewFactory"/>
+
+        <!-- 0.2 规则数据模型 L1：annotations.json（规则标注 sidecar）校验、补全与跳转 -->
+        <annotator language="JSON"
+                   implementationClass="dev.chalk.rider.rule.ChalkAnnotationsAnnotator"/>
+        <completion.contributor language="JSON"
+                                order="before JsonCompletionContributor"
+                                implementationClass="dev.chalk.rider.rule.ChalkAnnotationsCompletionContributor"/>
+        <psi.referenceContributor language="JSON"
+                                  implementation="dev.chalk.rider.rule.ChalkAnnotationsReferenceContributor"/>
+
+        <!-- CLI 校验输出通知 -->
+        <notificationGroup id="CHALK Validation" displayType="BALLOON" notificationType="INFORMATION"/>
     </extensions>
+
+    <actions>
+        <action id="Chalk.ValidateWithCli"
+                class="dev.chalk.rider.action.ChalkCliValidateAction"
+                text="用 CHALK CLI 校验当前文件"
+                description="调用仓库内 src/cli.js 的 validate 子命令，展示 CHALK 诊断输出">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>

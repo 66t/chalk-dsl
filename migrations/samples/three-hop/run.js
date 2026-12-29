@@ -15,10 +15,12 @@ const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
+const { removeTmpDir, tmpRel, tmpAbs } = require(path.join(ROOT, 'tests', 'helpers', 'tmp-clean.js'));
 
 const DIR = 'migrations/samples/three-hop';
-const TMP = `.chalk-tmp/sample-three-hop-${process.pid}`;
-const TMP_ABS = path.join(ROOT, TMP);
+const TMP_LABEL = `sample-three-hop-${process.pid}`;
+const TMP = tmpRel(TMP_LABEL);
+const TMP_ABS = tmpAbs(TMP_LABEL);
 const SPEC = `${DIR}/spec.json`;
 
 function ok(env, what) {
@@ -30,7 +32,7 @@ function openWs(host, systemPaths, contentPaths) {
 }
 
 function main() {
-  fs.rmSync(TMP_ABS, { recursive: true, force: true });
+  removeTmpDir(TMP_ABS, { quiet: true });
   fs.mkdirSync(path.join(TMP_ABS, 'saves'), { recursive: true });
   try {
     // 1. 用 v1 模型 + 内容包建立初始存档（revision 0）
@@ -111,7 +113,7 @@ function main() {
     console.log(`replay=${replayNote}`);
     console.log(`SAMPLE-THREE-HOP PASS steps=3 from=1 to=4 rows=2 replay=${rep.ok ? 'ok' : rep.code}`);
   } finally {
-    fs.rmSync(TMP_ABS, { recursive: true, force: true });
+    removeTmpDir(TMP_ABS, { quiet: true });
   }
 }
 

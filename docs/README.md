@@ -40,6 +40,7 @@
 | [adr/0024-p6-modifier-composition-delivery.md](adr/0024-p6-modifier-composition-delivery.md) | 0.2 M2 · P-6 Accepted ADR：修饰/组合语义留模式库 + 静态检查器（0.2 不新增语言语法）；裁定冲突/并列/叠层/生命周期与 M-01…M-03 |
 | [research/comparison/](research/comparison/README.md) · [任务卡](research/comparison/TASK-CARD.md) · [ORACLE](research/comparison/ORACLE.json) · [执行包](research/comparison/execution/README.md) | 0.2 M1–M2 · F-5：EXP-0002 同题对照任务包（属性修饰切片；11 向量 / 3 个可执行实现交叉核对 33/33；Lua 参考未执行、CHALK 0.1 记为不可直接表达）；M2 真实用户执行包（盲化任务书 + 主试手册 + `harness.js` 计时/盲法计分 + E1/E2 演进向量 + 招募文案；`probe.js` 27/27 仅验证机制）；**真实参与者 0 / 2，耗时/错误率待真实执行** |
 | [manual/workbench.html](manual/workbench.html) | Workbench 同服务内置手册（顶栏「手册」入口 → `/manual.html`；面板索引、七步旅程位置、PowerShell 5.1 `--args` 传参、常见错误码） |
+| [plugins/rider-chalk/README.md](../plugins/rider-chalk/README.md) | 0.2 F-7/F-8 Rider / IDEA 插件 0.2.0：0.1 冻结语法支持 + L1 `annotations.json` 校验/补全/跳转 + CLI 校验动作；11/11 JUnit 与 `buildPlugin` 通过 |
 
 ## 5. 0.1 验收与快照（对外口径以本组为准）
 

@@ -1,0 +1,43 @@
+name: rider-plugin-ci
+
+# 0.2 F-7/F-8：Rider / IDEA 插件 0.2.0 独立 CI。
+# 与主 chalk-ci（零第三方依赖、Node 20 项回归）分离，避免 Gradle 下载 IDEA SDK 拖慢主回归。
+# 触发：插件源码 / 0.1 CLI / 模式库示例 / 本工作流变更，或手动触发。
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'plugins/rider-chalk/**'
+      - 'src/**'
+      - 'prototypes/rule-model/patterns/**'
+      - '.github/workflows/rider-plugin-ci.yml'
+  pull_request:
+    paths:
+      - 'plugins/rider-chalk/**'
+      - 'src/**'
+      - 'prototypes/rule-model/patterns/**'
+      - '.github/workflows/rider-plugin-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rider-plugin:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Gradle test & buildPlugin (11 JUnit)
+        working-directory: plugins/rider-chalk
+        shell: bash
+        run: ./gradlew test buildPlugin --console=plain
