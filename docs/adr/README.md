@@ -29,7 +29,7 @@
 | 0021 | 立项理念：规则制品 vs 执行中间表示；`Rule` 统一一等结构（五元组 + kind + 关系边 + 组合算子 + 三层） | Accepted | 2026-12-29 经 D-02「先修订后接受」批准；修订：四构件作 0.1 语法载体、语义 kind 六类（D-01）；ADR-0001 边界只禁执行 IR；见 `0021-rule-artifact-vs-execution-ir.md` |
 | 0022 | 规则数据结构三层：`Rule` 记录（行）→ `Page` 规则页（表）→ `Rulebase` 规则库（库）；0.2 只做 L2 结构投影，L3 语法后置 | Accepted | 2026-12-29 经 D-02 批准；修订：结构种类改名 `recordKind`、`kind` 专指六类语义种类；形状探针 `prototypes/page-model/probe.js` 19/19；见 `0022-page-rulebase-structure.md` |
 | 0023 | 存档版本契约（D9）：维持 fail-closed；仅 `schemaVersion` 可走 `save.migrate`；跨 `systemVersion`/`languageVersion` 不迁移（`E_SAVE_CONTRACT`/`E_SAVE_FORMAT`）；同版本改规则有语义漂移风险（靠升 `systemVersion`/后续页指纹） | Accepted | 2026-12-29 经 D-05 批准；6 格实测矩阵 A–F；3 跳样例 `migrations/samples/three-hop/`；见 `0023-save-version-contract.md` |
-| 0024 | P-6 决策门：修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法；裁定冲突/并列/叠层/生命周期语义与 M-01…M-03 | Accepted | 2026-12-29 经 P-6 批准；基于 WP1 12 例、P-3/P-4/P-5/P-7 原型与 F-5 EXP-0002 对照；6 提案码只留 L2 检查器；见 `0024-p6-modifier-composition-delivery.md` |
+| 0024 | P-6 决策门：修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法；裁定冲突/并列/叠层/生命周期语义与 M-01…M-03 | Accepted | 2026-12-29 经 P-6 批准；基于 WP1 12 例、P-3/P-4/P-5/P-7 原型与 F-5 EXP-0002 对照；6 提案码只留 L2 检查器；后续实现（模式库三套示例 + 检查器接入，17 场景 / 探针 72/72）与 P-5 收口已交付，见 `prototypes/rule-model/patterns/`、`EXPLAINABILITY.md`；见 `0024-p6-modifier-composition-delivery.md` |
 
 ## 变更流程
 

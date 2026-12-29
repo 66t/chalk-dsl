@@ -1,0 +1,8 @@
+CONTENT PACK "pattern-skill" VERSION 1;
+
+Skill: (1, "Fireball", 30, 5), (2, "Shield", 20, 1);
+Player: (1, "Mage", 10, 80, 0), (2, "Silenced Mage", 10, 80, 1);
+CostMod: (1, 1, "surcharge", "add", 10), (2, 1, "discount", "pct", 50);
+CostLock: (1, 1, "mana_lock", 15);
+BlockSource: (1, 1, "silence");
+BusySource: (1, 1, "action#1"), (2, 1, "action#2");

@@ -94,6 +94,8 @@ P-6 决策门（[CHALK-0.2-PLAN §2.4](../CHALK-0.2-PLAN.md) / §6 出口判据 
 node prototypes/rule-model/probe.js          # RULE-MODEL PROBE PASS checks=92 failed=0
 node prototypes/rule-model/eval-probe.js     # RULE-EVAL PROBE PASS checks=<N> failed=0（含 M-01/M-03 裁定回归）
 node docs/research/comparison/run.js         # COMPARISON-HARNESS PASS implementations=3 vectors=11 checks=33 failed=0
+node prototypes/rule-model/patterns/run.js   # RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0（P-6 后续实现）
+node prototypes/rule-model/patterns/probe.js # RULE-PATTERNS PROBE PASS checks=72 failed=0（0.1 validate + 检查器负例 + 约定告警 + 模板）
 node scripts/check-doc-links.js              # broken=0
 node scripts/scan-no-game-terms.js           # hits=0
 CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify   # FULL-REGRESSION PASS suites=20 passed=20 failed=0
@@ -109,5 +111,5 @@ CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify   # FULL-R
 | ADR 索引与 0.2 计划 | `docs/adr/README.md` 增 ADR-0024 Accepted；`docs/CHALK-0.2-PLAN.md` M2/P-6 状态更新 |
 | 16 号 / 17 号 / P-7 映射表 | 追加「P-6 裁定补注」标记 M-01…M-03 的 Accepted 结论；不改写 v1 §8 打标与 0.1 判定 |
 | 原型对齐（本 ADR 同步完成） | `eval.js` 单一贡献级 `max/min`、硬上限 `cap(n)`；`check.js` SD-06/SD-10 拒绝 `cap(n)+ADD_STACK`；夹具 `stacking-stack-addstack` 与 P-6 裁定回归断言 |
-| P-6 后续实现项（未在本 ADR 内交付） | 模式库 + 模板 + **属性 / 技能 / 状态**三套完整示例（0.1 冻结语法 + sidecar + 检查报告 + 来源解释），并接入 `checkRulebase` 静态检查器；P-5 收口 |
-| 与 0.2 出口判据对应 | §6.5「决策」由本 ADR 满足；§6.4「可解释」由 P-5 原型满足；§6.3 由「原型真实求值 + 冻结面不变绿」满足 |
+| P-6 后续实现项（2026-12-29 已交付） | **已交付**：模式库 [prototypes/rule-model/patterns/](../../prototypes/rule-model/patterns/README.md) 含模板 + **属性 / 技能 / 状态**三套完整示例（0.1 冻结语法 + sidecar + 场景 + 生成 `REPORT.md`，`run.js` → `RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0`），并接入 `checkRulebase` 静态检查器（7 个负例覆盖 6 个提案码 + `E_SEM_UNDEFINED`；`probe.js` → 72/72）；隐含约定登记为 `W_PATTERN_*` 告警（非错误码）。P-5 收口见 [EXPLAINABILITY.md](../../prototypes/rule-model/EXPLAINABILITY.md)（`Result`/`explainResult` 契约 + 5 例真实来源分解） |
+| 与 0.2 出口判据对应 | §6.5「决策」由本 ADR 满足；§6.4「可解释」由 P-5 原型与收口文档（含三套模式库示例 17 场景）满足；§6.3 由「原型真实求值 + 冻结面不变绿」满足 |

@@ -256,4 +256,4 @@ CHALK 0.1 的四构件（`RULE` / `VIEW` / `CONSTRAINT` / `OPERATION`）已实�
 | **M-03**（§5.3 `cap(n)` + `ADD_STACK`） | **`cap(n)` 是硬上限**；`refresh=ADD_STACK` 仅允许 `stacking=stack`，`cap(n)+ADD_STACK` 报 `E_STACKING_CONFLICT` | §5.3「`cap(n)`：`ADD_STACK` 继续叠」判定为与「最多 n 层」冲突的表述，以硬上限 + `blocked[cap]` 为准；17 号 SD-06/SD-10 同步收紧 |
 | **M-02**（§5.4 / 17 号 SD-07） | 0.2 保持内存 Instance 事件配对，未配对 `DETACH` 报 `E_LIFECYCLE_INVALID`；配对检查前移留待未来 L3 另立 ADR | 与 §5.4 现行实现一致；§9 的 L3 条款保持后置 |
 
-交付形态一并确认：0.2 采用**模式库 + 静态检查器，不新增语言语法**（ADR-0024 决定 1）。
+交付形态一并确认：0.2 采用**模式库 + 静态检查器，不新增语言语法**（ADR-0024 决定 1）。后续落地：模式库三套示例（属性/技能/状态）+ 模板 + `checkRulebase` 接入见 [prototypes/rule-model/patterns/](../../prototypes/rule-model/patterns/README.md)；有效值来源解释收口见 [prototypes/rule-model/EXPLAINABILITY.md](../../prototypes/rule-model/EXPLAINABILITY.md)。

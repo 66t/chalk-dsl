@@ -30,6 +30,8 @@
 
 > **M2 进展（2026-12-29 · P-6 决策门）**：**P-6 Accepted ADR 已完成**——[ADR-0024](adr/0024-p6-modifier-composition-delivery.md) 裁定「修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法」，回答冲突/并列/叠层/生命周期语义，并裁定 M-01（`max/min` 贡献级唯一口径）、M-02（内存事件配对）、M-03（`cap(n)` 硬上限、`ADD_STACK` 仅 `stacking=stack`）；原型 `eval.js` / `check.js` / `fixtures/eval-cases.json` / `eval-probe.js` 已同步对齐，`eval-probe.js` → `RULE-EVAL PROBE PASS checks=107 failed=0`，0.1 冻结面与 20 项回归不变。ADR §8 登记的 P-6 后续实现项：**模式库 + 模板 + 属性/技能/状态三套完整示例与检查器接入**；P-5 收口；M2 其余项为 F-5 真实用户执行（D-09 ≥2 人）、F-7 生态接入。
 
+> **M2 进展（2026-12-29 · P-6 后续实现 + P-5 收口）**：**模式库与静态检查器接入已交付**——[prototypes/rule-model/patterns/](../prototypes/rule-model/patterns/README.md) 含 `attribute`（属性修饰）/`skill`（技能消耗与准入）/`state`（状态叠层/到期/显式 rank 覆盖）三套完整示例（0.1 冻结语法 `system.chalk`+`content.chalkc` + L1 sidecar + 内存 Instance/事件场景 + 生成 `REPORT.md`，均经 0.1 `validate` 0 诊断）、模板 `_template/`、7 个 `negative/cases.json` 负例验证 `checkRulebase` 提案码捕获，以及 `W_PATTERN_*` 隐含约定检查项（`/10000`、空集兜底、先加后乘、priority 唯一性、叠层上限/刷新、禁与允许、移除重算）；`patterns/run.js` → `RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0`、`patterns/probe.js` → `RULE-PATTERNS PROBE PASS checks=72 failed=0`。**P-5 收口完成**——[EXPLAINABILITY.md](../prototypes/rule-model/EXPLAINABILITY.md) 固化 `Result`/`explainResult` 契约、9 条硬口径、5 例真实来源分解与已知边界（`mul` 贡献优先显示 `ratio=/scale=`）。0.1 冻结面与 20 项回归不变。M2 剩余：**F-5 真实用户任务执行（D-09 ≥2 人，需真实参与者）**、**F-7 生态接入**；之后 F-8 版本物（M3）。
+
 > **M0 执行结果（2026-12-29）**：P-1 [16 号 v1](research/16-RULE-DATA-MODEL.md) 定稿（单一六类 kind + policy 9 值 + 12 例打标）；P-2 [17 号](research/17-RULE-STATIC-DISAMBIGUATION.md) 消歧清单与 6 个提案错误码（与 0.1 104 码 0 冲突）；F-1 口径归一 + ADR-0021/0022 Accepted（D-02 先修订后接受）+ ADR-0023 Accepted；F-2 prove 赋值型修复（R1 58/58、R4 225/225）；F-3 D9 决策 + 3 跳迁移样例；F-4 WP1 去硬编码/并入 run-all/等价性属性测试/最小 CI/独立复跑记录。`run-all --with-verify` → **20/20**（15 套件 + verify 5 项）；`check-doc-links` 0 断链；`scan-no-game-terms` 0 命中。残余（非 M0 出口阻塞）：第二人盲标、真实第二人复核、L2/L3 原型（M1/M2）。
 
 ---
@@ -137,7 +139,7 @@
 | **P-2** | 静态确定性规则与错误码提案 | 装载期消歧规则清单 + 错误码提案（`E_OVERRIDE_TIE`/`E_TIER_CYCLE`/叠层冲突…）；「歧义 → 报错还是唯一归约」判定表 | 每类歧义有确定处置；与 0.1 错误码 104 码不冲突（新增码仅作提案） |
 | **P-3** | 结构投影 L2（原 ADR-0022） | `prototypes/rule-model/`：内存 `Rule/RelationEdge/Page/Rulebase` 投影 + 静态检查 + 影响分析；不落盘、非 IR | 以现有 `.chalk` 模型投影出对象并经 3 例结构检查；`prototypes/page-model/probe.js` 19/19 保持 |
 | **P-4** | 最小组合求值原型 | 同一独立原型上实现 Definition → Instance → Result：add/mul/override(+tie)/priority(tier)/stacking(cap)/lifecycle(removal) | 3–5 例（覆盖并列/叠层 cap/移除重算/多重修饰/优先级）给出唯一值；0.1 回归不变绿；不触碰冻结面 |
-| **P-5** | Result 有效值解释（原 WP4） | `Result{value, contributions, winners, blocked, provenance}` 输出（原型/只读诊断）；对应 `docs/research/15-EFFECTIVE-VALUE-EXPLAINABILITY.md` | ≥3 例给出「基础值 + 各来源贡献 + 谁赢/谁被挡」；只读，不改 0.1 Host API 既有方法语义 |
+| **P-5** | Result 有效值解释（原 WP4） | `Result{value, contributions, winners, blocked, provenance}` 输出（原型/只读诊断）；收口文档 [prototypes/rule-model/EXPLAINABILITY.md](../prototypes/rule-model/EXPLAINABILITY.md)（原定 `docs/research/15-EFFECTIVE-VALUE-EXPLAINABILITY.md` 未独立落盘，`docs/research` 顶层 .md 保持 16 篇冻结计数） | ≥3 例给出「基础值 + 各来源贡献 + 谁赢/谁被挡」；只读，不改 0.1 Host API 既有方法语义 |
 | **P-6** | L3 最小语言表面（门控） | WP3 ADR 的结论：进语言 → 新规范草案（条款 + 逐字示例 + 错误码）+ `src/` 增量 + 测试（新规范版本）；留模式库 → 模式库 + 模板 + 属性/技能/状态三套完整示例；两种都须带静态检查器 | 由 M2 决策门放行；每设计点能引用 WP1/WP2 证据；0.1 回归全绿；破坏性变更另立版本与迁移说明 |
 | **P-7** | 解释器映射表 | 记录「DSL 文本 → AST → Rule 数据结构（Definition）→ 求值（Instance）→ Result」每一步的输出结构与代码落点；明确不产生可落盘 IR | 映射覆盖 0.1 现有流水线与 P-3/P-4 原型；`LoadModel` 仅内存；ADR-0001/0021 边界不越线 |
 
@@ -311,7 +313,7 @@ flowchart TB
 | WP7（BL-51）规则数据模型 L1 | 16 号 DRAFT | → P-1（定稿）；单一 kind 目录为 D-01 |
 | WP2（BL-54）外部对照 | `14-EXTERNAL-COMPARISON.md` | → M1–M2（P-6 决策输入）；F-5 传统基线纳入 |
 | WP3（BL-51/52）修饰与组合语义决策 | ADR | → P-6（M2 决策门） |
-| WP4（BL-53）有效值来源解释 | 15 号 + 原型 | → P-5 |
+| WP4（BL-53）有效值来源解释 | 15 号（未独立落盘）+ 原型 + P-5 收口 | → P-5 |
 | WP5（BL-55）对外材料口径复核 | 口径核对表 | → F-1（文档/术语/口径） |
 | WP6 基线维护 | 回归/链接/扫描 | → F-4 + F-8 |
 | ADR-0021/0022、`page-model` 探针 | 结构边界 / 形状探针 19/19 | → P-3（L2 投影原型） |

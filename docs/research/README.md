@@ -8,6 +8,7 @@
 > **R1 进展（2026-12-27）**：R1-M0 旧 61 项测试迁移映射已完成（`../archive/phase-reports/R1-LEGACY-TEST-MAPPING.md`）；R1 语义内核纵切与最小 Host API 已实现并自验通过（`../archive/phase-reports/R1.md`；`node tests/run.js` → 43/0/0，`node scripts/verify/verify-r1.mjs` → 52/0），R2 尚未启动；本项目台账保留 R0 历史结论与限制。
 > **0.2 补记（2026-12-29，M0）**：新增 [16-RULE-DATA-MODEL.md](16-RULE-DATA-MODEL.md)（Rule 数据结构 L1 v1 定稿）、[17-RULE-STATIC-DISAMBIGUATION.md](17-RULE-STATIC-DISAMBIGUATION.md)（静态消歧清单与错误码提案）、[composition-bench/](composition-bench/README.md)（WP1 12 例基准，已并入 run-all）；`docs/research` 下 .md 现为 **16 个**（本台账 R0 段落中的「14」为当时快照，不改写）。
 > **0.2 M1 补记（2026-12-29）**：新增子目录 [comparison/](comparison/README.md)（F-5 EXP-0002 同题对照任务包：任务卡 + ORACLE 11 向量 + 3 个可执行实现交叉核对 33/33；真实用户与计时留待 M2）；顶层 .md 数量仍为 16。
+> **0.2 M2 补记（2026-12-29）**：P-6 后续实现的模式库三套示例（属性/技能/状态）、模板、静态检查器接入与 P-5 收口文档均落于 `prototypes/rule-model/`（[模式库](../../prototypes/rule-model/patterns/README.md)、[P-5 收口](../../prototypes/rule-model/EXPLAINABILITY.md)）；原定 `15-EFFECTIVE-VALUE-EXPLAINABILITY.md` 未独立落盘，`docs/research` 顶层 .md 数量仍为 **16**（`verify-r0` 冻结计数不变）。
 
 ---
 

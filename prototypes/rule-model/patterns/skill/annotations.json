@@ -1,0 +1,66 @@
+{
+  "note": "L1 sidecar 标注（过渡输入，非持久化格式）：消耗侧 MODIFY（add/mul/override），准入侧 GATE（union/forbid/mutex）。字段权威：docs/research/16-RULE-DATA-MODEL.md v1。",
+  "rules": {
+    "main.CostAdd": {
+      "subject": { "target": { "kind": "Attribute", "key": "Skill.cost" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.CostMul": {
+      "subject": { "target": { "kind": "Attribute", "key": "Skill.cost" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "mul",
+        "tier": 1,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.CostOverride": {
+      "subject": { "target": { "kind": "Attribute", "key": "Skill.cost" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "override",
+        "tier": 5,
+        "tie_break": "error",
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.CanUseSkill": {
+      "subject": { "target": { "kind": "Action", "key": "use_skill" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "union",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.Blocked": {
+      "subject": { "target": { "kind": "Action", "key": "use_skill" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "forbid",
+        "tier": 1,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.Busy": {
+      "subject": { "target": { "kind": "Action", "key": "use_skill" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "mutex",
+        "tier": 2,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    }
+  }
+}

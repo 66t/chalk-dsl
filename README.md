@@ -48,6 +48,8 @@ node tests/examples/run.js              # 跨类型示例：12/12
 node prototypes/workbench-query/e2e.js  # R2 查询组件原型 E2E：20/20
 node prototypes/rule-model/probe.js     # 0.2 P-3 L2 规则模型原型：92/92（不改 0.1、不进 run-all）
 node prototypes/rule-model/eval-probe.js # 0.2 P-4/P-5/P-6 组合求值、来源解释与裁定回归原型：107/107
+node prototypes/rule-model/patterns/run.js   # 0.2 P-6 模式库：属性/技能/状态三套示例 + 静态检查器接入（17 场景）
+node prototypes/rule-model/patterns/probe.js # 0.2 模式库探针：72/72（0.1 validate + 检查器负例 + 约定告警 + 模板）
 node docs/research/comparison/run.js    # 0.2 F-5 EXP-0002 同题对照校验台：33/33（3 实现 × 11 向量）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准
@@ -106,7 +108,7 @@ src/                  解释器与运行时（20 文件，约 1.03 万行；无 
 workbench/            Workbench（原生前端无构建；server.js + public/，仅经 Host API）
 tests/                回归与一致性：run.js、conformance/、golden/、r3/、r4/、mcp/、workbench/、consistency/、examples/、book/、perf-bench.js、helpers/
 examples/             7 套规则模型：buy-item / battle / quest / card / dnd / mud / pokemon
-prototypes/           workbench-query（R2 查询组件原型）、rule-model（0.2 P-3/P-4/P-5 规则模型原型：投影/静态检查/影响分析/组合求值/来源解释）、page-model（三层形状探针 19/19）
+prototypes/           workbench-query（R2 查询组件原型）、rule-model（0.2 P-3/P-4/P-5/P-6 规则模型原型：投影/静态检查/影响分析/组合求值/来源解释/模式库三套示例与检查器接入/P-5 收口）、page-model（三层形状探针 19/19）
 scripts/              run-all.js、demo-three-cases.js、package-workbench.js、scan-no-game-terms.js、check-doc-links.js
   verify/             verify-r0…verify-r5.mjs（阶段自验脚本）
 migrations/           迁移示例声明

@@ -1,0 +1,59 @@
+{
+  "note": "L1 sidecar 标注（过渡输入，非持久化格式）：叠层 cap(3)/REFRESH、限时 EXPIRE/ttl、显式 rank 覆盖与 forbid 准入。字段权威：docs/research/16-RULE-DATA-MODEL.md v1。",
+  "rules": {
+    "main.GuardStack": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.def" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "cap(3)",
+        "refresh": "REFRESH",
+        "lifecycle": "ATTACH"
+      }
+    },
+    "main.TimedGuard": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.def" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 1,
+        "stacking": "none",
+        "lifecycle": "EXPIRE",
+        "ttl": 2
+      }
+    },
+    "main.GuardPct": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.def" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "mul",
+        "tier": 2,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.GuardOverride": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.def" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "override",
+        "tier": 5,
+        "tie_break": "explicit_rank",
+        "rank": 5,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.Sealed": {
+      "subject": { "target": { "kind": "Attribute", "key": "Hero.def" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "forbid",
+        "tier": 6,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    }
+  }
+}

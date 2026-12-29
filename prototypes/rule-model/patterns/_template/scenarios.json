@@ -1,0 +1,42 @@
+{
+  "pattern": "_template",
+  "title": "模式库模板（Template）",
+  "summary": "复制本目录为新模式：0.1 冻结语法写 system.chalk / content.chalkc，用 annotations.json 标注 L1 语义，用 scenarios.json 给出内存 Instance 场景与期望；至少保留一个空集场景。",
+  "subjects": ["Attribute:Sample.value"],
+  "scenarios": [
+    {
+      "id": "sample-add",
+      "title": "基础示例：一个 add 来源生效",
+      "base": { "Attribute:Sample.value": 10 },
+      "instances": [
+        { "ruleId": "main.SampleValue", "sourceRef": "demo", "value": 5 }
+      ],
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "bySubject": {
+          "Attribute:Sample.value": { "value": 15, "contributions": 1, "winners": 1, "blocked": 0 }
+        },
+        "explainContains": {
+          "Attribute:Sample.value": ["有效值: 15"]
+        }
+      }
+    },
+    {
+      "id": "sample-empty",
+      "title": "空集不隐式兜底：无来源时有效值 = 基础值",
+      "base": { "Attribute:Sample.value": 10 },
+      "instances": [],
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "bySubject": {
+          "Attribute:Sample.value": { "value": 10, "contributions": 0, "winners": 0, "blocked": 0 }
+        },
+        "explainContains": {
+          "Attribute:Sample.value": ["空集不隐式兜底", "有效值: 10"]
+        }
+      }
+    }
+  ]
+}

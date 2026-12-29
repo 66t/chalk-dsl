@@ -1,0 +1,25 @@
+{
+  "note": "L1 sidecar 标注模板（过渡输入，非持久化格式）：键为 `main.<声明名>`，字段见 docs/research/16-RULE-DATA-MODEL.md v1。",
+  "rules": {
+    "main.SampleValue": {
+      "subject": { "target": { "kind": "Attribute", "key": "Sample.value" } },
+      "meaning": { "kind": "MODIFY" },
+      "composition": {
+        "policy": "add",
+        "tier": 0,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    },
+    "main.SampleBlocked": {
+      "subject": { "target": { "kind": "Attribute", "key": "Sample.value" } },
+      "meaning": { "kind": "GATE" },
+      "composition": {
+        "policy": "forbid",
+        "tier": 1,
+        "stacking": "none",
+        "lifecycle": "PERSISTENT"
+      }
+    }
+  }
+}

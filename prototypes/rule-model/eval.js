@@ -569,7 +569,11 @@ function explainResult(res, subjectKey) {
     for (const c of r.contributions) {
       const src = c.sourceRef === null ? '' : ` (${c.sourceRef})`;
       const loc = c.provenance && c.provenance.line ? ` @${c.provenance.file || '?'}:${c.provenance.line}` : '';
-      const val = c.factor !== null ? `factor=${canon(c.factor)}` : `value=${canon(c.value)}`;
+      const val = c.factor !== null
+        ? `factor=${canon(c.factor)}`
+        : (c.ratio !== null && c.scale !== null
+          ? `ratio=${canon(c.ratio)}/scale=${canon(c.scale)}`
+          : `value=${canon(c.value)}`);
       lines.push(`  + ${c.ruleId}${src} [tier ${c.tier}, ${c.policy}, ${val}, stacks=${c.stacks}]${loc}`);
     }
   }

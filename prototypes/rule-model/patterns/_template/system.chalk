@@ -1,0 +1,18 @@
+# 模式库模板 · system.chalk（复制本目录为你的模式）
+# 语言：0.1 冻结语法（R1–R4 子集）。L1 语义写在 annotations.json 的 sidecar 标注里。
+# 骨架给出最小可跑组合：MODIFY add（属性修饰）+ GATE forbid（禁止优先）；
+# 按需在 annotations.json 增加 mul（显式 ratio/scale）、override（显式 tie_break）、
+# stacking（cap(n)/stack）、lifecycle（ATTACH/DETACH/EXPIRE）规则，并同步 scenarios.json。
+
+TABLE Sample {
+    id    Int PRIMARY KEY
+    value Int
+}
+
+RULE SampleValue(sample, value) {
+    Sample(sample, value)
+}
+
+RULE SampleBlocked(sample) {
+    Sample(sample, 0)
+}

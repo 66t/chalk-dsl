@@ -1,6 +1,6 @@
-# rule-model 原型（L2 结构投影 · P-3 / P-4 / P-5 / P-7 · P-6 裁定对齐）
+# rule-model 原型（L2 结构投影 · P-3 / P-4 / P-5 / P-7 · P-6 裁定对齐与模式库 · P-5 收口）
 
-> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）、**P-4**（最小组合求值）、**P-5**（Result 来源解释）、**P-7**（解释器映射表），M2 · **P-6** 裁定对齐；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md)。
+> 对应：[CHALK-0.2-PLAN.md](../../docs/CHALK-0.2-PLAN.md) M1 · **P-3**（结构投影 L2）、**P-4**（最小组合求值）、**P-5**（Result 来源解释）、**P-7**（解释器映射表），M2 · **P-6** 裁定对齐 + 后续实现（[模式库](patterns/README.md)）、**P-5 收口**（[EXPLAINABILITY.md](EXPLAINABILITY.md)）；字段与语义权威：[16-RULE-DATA-MODEL.md](../../docs/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../docs/research/17-RULE-STATIC-DISAMBIGUATION.md)；结构决策：[ADR-0021](../../docs/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../../docs/adr/0022-page-rulebase-structure.md)；交付形态与 M-01…M-03 裁定：[ADR-0024](../../docs/adr/0024-p6-modifier-composition-delivery.md)。
 > 性质：**只读原型**——不改 `src/`、不改 0.1 冻结面、不写盘、不生成执行 IR/字节码；**不进入 `run-all` 的 20 项计数**（口径与 `prototypes/page-model` 相同）。
 
 ## 运行
@@ -10,6 +10,12 @@ node prototypes/rule-model/probe.js
 # 期望末行：RULE-MODEL PROBE PASS checks=92 failed=0
 node prototypes/rule-model/eval-probe.js
 # 期望末行：RULE-EVAL PROBE PASS checks=107 failed=0（含 P-3 92/92 与 page-model 19/19）
+node prototypes/rule-model/patterns/run.js
+# 三套模式库示例 + 静态检查器接入：期望末行 RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0
+node prototypes/rule-model/patterns/run.js --write
+# 重新生成 patterns/{attribute,skill,state}/REPORT.md（确定性输出）
+node prototypes/rule-model/patterns/probe.js
+# 模式库探针：期望末行 RULE-PATTERNS PROBE PASS checks=72 failed=0
 node prototypes/page-model/probe.js
 # 既有形状探针保持：RESULT: PASS (checks=19, failed=0)
 ```
@@ -29,6 +35,8 @@ node prototypes/page-model/probe.js
 | `fixtures/eval-cases.json` | 10 个求值夹具 + 1 个 lifecycle 夹具（引用 0.1 案例源码与 sidecar 标注；Instance/事件仅内存态） |
 | `eval-probe.js` | 可复跑探针（107 checks）：10 个求值夹具 + ATTACH/DETACH 失效传播与重算 + 顺序无关 + P-5 解释样例 + P-6 裁定回归（M-01/M-03）+ 既有探针保持 |
 | `INTERPRETER-MAPPING.md` | **P-7**：DSL 文本 → AST → Definition(Rulebase) → Instance → Result 逐段映射与 0.1 代码落点、三层对应、规格待裁定项（M-01…M-03，已由 ADR-0024 裁定） |
+| `patterns/`（[README](patterns/README.md)） | **P-6 后续实现**：模式库 + 模板 + **属性 / 技能 / 状态**三套完整示例（0.1 冻结语法 + sidecar 标注 + 场景 + 生成的 `REPORT.md`）+ `checkRulebase` 静态检查器接入（含 `negative/cases.json`）+ 隐含约定检查项（`W_PATTERN_*` 告警）；`run.js` / `probe.js` → 72/72 |
+| `EXPLAINABILITY.md` | **P-5 收口**：`Result` 字段契约、`explainResult` 文本行契约、硬口径、≥3 例真实来源分解（取自模式库示例）、与 `prove/explain/impact` 的关系、已知边界 |
 
 ## 0.1 声明 → L2 kind 的投影规则（结构性、不猜语义）
 
@@ -112,6 +120,17 @@ console.log(explainResult(res, 'Attribute:Hero.atk'));
 **评估覆盖（10 例 + 1 lifecycle）**：`add-multi`（多重修饰）、`add-empty`（空集无兜底）、`add-mul-pipeline`（tier 0 add + tier 1 mul → 360）、`override-tie-eval`（fail-closed）、`override-rank`、`priority-tier`（tier 5 胜出）、`stacking-cap-refresh`（4 层封顶 3 → 130）、`stacking-stack-addstack`（4 层生效 → 140）、`conditional-when`（命中/未命中）、`forbid-gate`；`removal-recalc`（ATTACH 150 → DETACH 100，失效链覆盖 `BuffState` / `AttachBuff` / `DetachBuff`，provenance 清空）；另含 P-6 裁定回归：M-01 `max` 贡献级 100+50=150、M-03 `cap(3)+ADD_STACK` 静态拒绝。
 
 **探针结果（2026-12-29 实测）**：`eval-probe.js` → `RULE-EVAL PROBE PASS checks=107 failed=0`；`probe.js` 92/92 与 `page-model` 19/19 保持。
+
+## P-6 后续实现：模式库 + 静态检查器接入 & P-5 收口
+
+ADR-0024 裁定 0.2 留「模式库 + 静态检查器」后，本轮补齐其后续实现项：
+
+- **三套完整示例**（`patterns/attribute` 属性修饰、`patterns/skill` 技能消耗与准入、`patterns/state` 状态叠层/到期/显式 rank 覆盖）：每套均为 0.1 冻结语法的完整模型（`src/cli.js validate` 0 诊断）+ L1 sidecar 标注 + 内存 Instance/事件场景 + 生成的 `REPORT.md`（L2 投影表、`checkRulebase` 结果、逐场景 `explainResult` 原文、约定告警）。合计 **17 个场景**覆盖 add / mul（显式 `ratio/scale`）/ max·min 贡献级口径 / override（error、explicit_rank）/ stacking（cap(3) REFRESH、stack ADD_STACK）/ 生命周期 ATTACH·DETACH·EXPIRE / when 条件 / forbid 优先 / mutex 冲突（`E_INVARIANT`）/ 多 Subject（消耗 + 准入）。
+- **模板** `patterns/_template/`：复制即用的骨架，探针验证 0.1 validate、`checkRulebase`、2 个场景（含空集）与 0 告警。
+- **静态检查器接入**：`patterns/run.js` 对每套示例跑 `projectModel` → `checkRulebase` → `evaluate` → `explainResult`；`patterns/negative/cases.json` 的 7 个负例（缺 policy、同 tier 混 policy、tier 环、ttl 错配、`cap(3)+ADD_STACK`、explicit_rank 重复、未定义 higher_than 引用）验证 6 个提案码 + `E_SEM_UNDEFINED` 可被检查器捕获。提案码仍只在 L2 检查器内，不进 0.1 的 104 码。
+- **隐含约定登记**（[patterns/README §5](patterns/README.md)）：`/10000` 百分比、空集兜底、先加后乘、priority 唯一性、禁与允许先后、叠层上限/刷新、移除重算；每项给出模式库显式写法、`W_PATTERN_*` 检查项（告警，非错误码）与 `checkRulebase`/`evaluate` 判定。
+- **P-5 收口**（[EXPLAINABILITY.md](EXPLAINABILITY.md)）：`Result` 字段与 `explainResult` 文本契约、9 条硬口径、5 例真实来源分解（含 GATE Subject 值形状与 `detach-recalc` provenance 清空）、与 `prove/explain/impact` 边界；`explainResult` 对 `mul` 贡献优先显示 `factor=` / `ratio=/scale=`。
+- **实测**：`patterns/run.js` → `RULE-PATTERNS RUN patterns=3 scenarios=17 warnings=0 failed=0`；`patterns/probe.js` → `RULE-PATTERNS PROBE PASS checks=72 failed=0`；`eval-probe.js` 107/107、`probe.js` 92/92、`comparison` 33/33 保持。
 
 ## 边界与不做
 
