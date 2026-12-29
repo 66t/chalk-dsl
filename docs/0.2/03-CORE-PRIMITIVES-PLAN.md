@@ -1,8 +1,8 @@
 # 03 核心原语与元编程边界 · 评估方案
 
 > 编号：03-P（03 号交付物的执行方案）
-> 状态：**评估方案（M-SET 已执行，U1–U6 待执行）**｜日期：2026-12-30
-> 执行进度：M-SET 探针已跑（`docs/0.2/data/exp03/probes/` 30 个探针、`out/` 32 文件；`MATCH 25 / OBSERVE 5 / MISMATCH 0`），结果与预注册修订见 [data/exp03/M-SET-results.md](data/exp03/M-SET-results.md)；U1–U6 尚未开始，`03-CORE-PRIMITIVES.md` 未写。
+> 状态：**评估方案（M-SET 已执行；U1–U2 已判，U3–U6 待执行）**｜日期：2026-12-30
+> 执行进度：M-SET 探针已跑（`docs/0.2/data/exp03/probes/` 30 个探针、`out/` 32 文件；`MATCH 25 / OBSERVE 5 / MISMATCH 0`），结果与预注册修订见 [data/exp03/M-SET-results.md](data/exp03/M-SET-results.md)；**U1/U2 已判**（M-01…M-12 全部「保留基线」，缺口挂账），见 [03-CORE-PRIMITIVES.md](03-CORE-PRIMITIVES.md) §3/§4；U3–U6 待执行。
 > 上游：[CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md) §0/§4/§6/§7（G1、G2）、[需求文本B](../requirements/需求文本B-三门一体方向稿.txt) §03-A/§04/§09、[01 方向校正与能力审计报告](01-DIRECTION-CORRECTION.md) §3（CAP-01…28）、§6（GAP 聚类）、§7.3 Q9、§10；[08 架构影响评估方案](08-ARCHITECTURE-IMPACT-PLAN.md) EXP-09（元编程架构基线，并行）
 > 下游：执行完毕后产出 **`docs/0.2/03-CORE-PRIMITIVES.md`**（03 正式报告）；向 04 / 05 / 06 / 07 / 08 / 09 / 11 提供输入
 > 性质：本文只规定「**评什么、拿什么对照、判据是什么、证据放哪、什么算评完**」，不含任何取舍结论；文中所有"预期现状"均为**待核对的预注册**，允许被探针推翻。
