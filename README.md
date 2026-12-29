@@ -51,6 +51,7 @@ node prototypes/rule-model/eval-probe.js # 0.2 P-4/P-5/P-6 组合求值、来源
 node prototypes/rule-model/patterns/run.js   # 0.2 P-6 模式库：属性/技能/状态三套示例 + 静态检查器接入（17 场景）
 node prototypes/rule-model/patterns/probe.js # 0.2 模式库探针：72/72（0.1 validate + 检查器负例 + 约定告警 + 模板）
 node docs/research/comparison/run.js    # 0.2 F-5 EXP-0002 同题对照校验台：33/33（3 实现 × 11 向量）
+CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/research/comparison/execution/probe.js # F-5 真实用户执行 harness 自测：27/27（仅机制，不是用户数据）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准
 node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=25 hits=0

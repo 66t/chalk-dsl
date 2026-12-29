@@ -1,7 +1,7 @@
 # EXP-0002 任务卡 · 属性修饰切片（F-5 M1 对照包）
 
 > 基线依据：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) F-5、决策门 D-06（目标用户=技术策划/独立开发者，首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）。
-> 状态：**M1 任务包已就绪**；真实用户执行与计时/错误率记录待 M2，本包不包含任何自测计时冒充用户数据。
+> 状态：**M2 执行包已就绪（[execution/](execution/README.md)），参与者 0 / 2**；真实用户执行与计时/错误率记录待执行，本包不包含任何自测计时冒充用户数据。给参与者的是盲化任务书 [execution/PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)，**不要**直接发本文件（§2 含期望值）。
 
 ## 1. 给参与者的任务描述（不含技术倾向）
 
@@ -16,7 +16,8 @@
 5. **覆盖（tier 10+，policy=override）**：`override` 按 `tier` 从低到高依次覆盖前序结果；同 tier 出现不同值时 **fail-closed**（报错 `E_OVERRIDE_TIE`，不按书写顺序挑一个）。
 6. **条件生效**：任一来源可带 `when: { op: "<", var: "hp", value: 50 }`；条件不满足时该来源不进入有效值，记入 `blocked[condition]`。
 7. **禁止优先（forbid）**：`sealed: true` 时禁止优先于所有修饰，有效值回到 `base`，全部修饰来源记入 `blocked[forbid]`。
-8. **来源解释**：输出必须是 `{ ok, value, contributions, winners, blocked }`；`contributions` 列出实际生效来源，`winners` 列出各 tier 胜出者，`blocked` 列出被挡来源及原因（`cap` / `forbid` / `condition` / `tie` / `override`）。
+8. **来源解释**：输出必须是 `{ ok, value, codes, contributions, winners, blocked }`；`contributions` / `winners` 在本任务中均为「实际生效来源 `ref`」的集合（顺序不限），`blocked` 列出被挡来源及原因（`cap` / `forbid` / `condition` / `tie` / `override`），`DETACH` 事件不计入 `blocked`。
+9. **失败与禁止时的形状**：并列 fail-closed 时 `ok:false`、`value:null`、`codes:["E_OVERRIDE_TIE"]`、`contributions/winners` 为空，并列条目记 `blocked[reason=tie]`；`sealed:true` 时有效值为 `base`、`contributions/winners` 为空、所有修饰来源记 `blocked[reason=forbid]`；成功时 `codes:[]`（可省略）。
 
 输入 JSON 形状：
 
@@ -63,13 +64,22 @@
 ## 4. 记录表（M2 真实用户执行时填写；当前留空）
 
 > 计时/改动行数/错误率只能由真实参与者产生；作者自实现的代码行数与静态能力对照另记于 [README.md](README.md)，不得混为用户结果。
+> 执行工具与盲化任务书见 [execution/](execution/README.md)（`harness.js` 计时/计分/生成记录表，`PARTICIPANT-PACKET.md` 给参与者）；**当前 0 / 2 名参与者**。
 
 | 参与者 | 背景 | 使用方案 | 完成耗时（分钟） | 改动/新增行数 | 首次通过向量数 | 返工轮次 | 卡点 |
 |---|---|---|---|---|---|---|---|
-| （待 M2 招募，D-09 ≥2 名） | — | — | — | — | — | — | — |
+| （待招募，D-09 ≥2 名） | — | — | — | — | — | — | — |
 
 ## 5. 证据边界（禁止夸大）
 
 - 本任务包证明的是「同一规格可由多种方案实现并交叉核对」，**不是**「CHALK 已优于 Lua/表格/脚本」。
 - `run.js` PASS 仅表示各可执行实现与 ORACLE 一致；耗时、错误率、学习成本必须由真实用户任务得出，且如实报告「没有更好」。
 - 0.2 规则模型仍为独立原型，不落盘 IR、不改 0.1 冻结面；M2 的 P-6 决策门决定该能力进语言还是留模式库。
+
+## 6. 执行包（M2 · F-5）
+
+- **盲化任务书**：[execution/PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)（含 §2 规格、§3 输出契约、§4 提交方式、§5 E1/E2、§6 收尾问卷、§7 CHALK 0.2 走查问题；不含期望值）。
+- **主试手册**：[execution/FACILITATOR.md](execution/FACILITATOR.md)（准入、约 90–110 分钟流程、计分口径、盲法、异常与入库边界）。
+- **计分/计时工具**：`execution/harness.js`（`start / submit / phase / annotate / report`；输出只给 PASS/FAIL 与差异字段，不打印期望值）；自测 `execution/probe.js` → `F5-EXEC PROBE PASS checks=27 failed=0`（仅为机制验证，不是用户数据）。
+- **规则演进**：E1 把叠层上限 3 → 5；E2 在 E1 基础上把覆盖并列由 fail-closed 改为 `ref` 字典序最大者胜出（新增 1 个与输入顺序无关的并列向量，E2 共 12 向量）；预期见 [execution/ORACLE-EVOLUTION.json](execution/ORACLE-EVOLUTION.json)。
+- **当前状态**：**0 / 2 名参与者**。招募文案已备（[execution/RECRUIT.md](execution/RECRUIT.md)，由项目方转发给 2 名技术策划 / 独立开发者）；执行后用 `harness.js report --out docs/research/comparison/execution/RESULTS.md` 生成记录并如实填入 §4。

@@ -2,7 +2,7 @@
 
 > **用途**：把「无同题对照、无真实用户证据」（[CURRENT_ISSUES B3](../../../PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）转成可复跑、可交给真实参与者的固定任务，避免用 AI 角色结论或自测计时冒充市场证据。
 > **依据**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) F-5、D-06（目标用户=技术策划/独立开发者；首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）；[TASK-CARD](TASK-CARD.md)；[ORACLE](ORACLE.json)；[WP1 组合基准](../composition-bench/README.md)。
-> **阶段**：M1 交付「任务卡 + 传统基线 + 可复跑校验台」；**真实用户执行、耗时、改动量与错误率留待 M2**，当前无任何用户结果。
+> **阶段**：M1 交付「任务卡 + 传统基线 + 可复跑校验台」；M2 已备好**真实用户执行包**（[execution/](execution/README.md)：盲化任务书 + 主试手册 + `harness.js` 计时/计分 + E1/E2 演进向量 + 招募文案）；**真实参与者 0 / 2**，当前无任何用户结果。
 
 ## 运行
 
@@ -30,6 +30,14 @@ node docs/research/comparison/run.js
 - D-06 已定目标用户与首个任务，但 D-09 要求 M2 前至少 2 名真实用户；作者自实现 baseline 与自测计时**不构成**用户证据。
 - 对照必须在 M1 原型可用后执行（0.2 计划 §4.2）；本包先把规格、ORACLE、传统基线与记录表固定，避免执行阶段临时改题。
 - 记录表留在 [TASK-CARD §4](TASK-CARD.md#4-记录表m2-真实用户执行时填写当前留空)，M2 招募后按真实参与者填写耗时、改动行数、首次通过向量数与返工轮次。
+
+## M2 执行包（F-5 执行，0 / 2 名参与者）
+
+- 入口：[execution/README.md](execution/README.md)。参与者读 [PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)（盲化规格 + 输出契约 + E1/E2 + 问卷 + CHALK 0.2 走查问题，不含期望值）；主试按 [FACILITATOR.md](execution/FACILITATOR.md) 执行（建议 90–110 分钟/人）；招募文案见 [RECRUIT.md](execution/RECRUIT.md)，由项目方转发给 2 名技术策划 / 独立开发者（D-06、D-09）。
+- 工具：`execution/harness.js`（`start / submit / phase / annotate / report`）——`submit` 只打印 `PASS/FAIL` 与差异字段，不打印期望值；`phase` 复制上一阶段目录并进入演进；`report` 从 `runs/<代号>/session.json` 汇总生成 `RESULTS.md` 与 TASK-CARD §4 所需两行。
+- 演进向量：[ORACLE-EVOLUTION.json](execution/ORACLE-EVOLUTION.json)（E1：叠层上限 3→5；E2：并列改为 `ref` 字典序最大者胜出并新增 1 个与输入顺序无关的并列向量，E2 共 12 向量）。
+- 自测：`CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/research/comparison/execution/probe.js` → `F5-EXEC PROBE PASS checks=27 failed=0`（参数化机器人验证机制，不写入 `runs/`，**不是用户数据**）。
+- 状态：`runs/` 已被 `.gitignore` 忽略；尚无 `RESULTS.md`；`TASK-CARD.md` §4 仍为空。**在两名真实参与者完成前，F-5 未闭环、B3 未关闭。**
 
 ## 与相邻证据的关系
 
