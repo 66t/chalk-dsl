@@ -73,3 +73,14 @@
 | `node scripts/verify/verify-r0.mjs` | `R0 SELF-CHECK: 7 passed, 0 failed`（exit 0） |
 
 **结论**：GitHub Actions 托管运行器真实可跑且首跑全绿；本地从远端干净克隆独立复跑与 CI 同口径全绿（20/20）。CI 与本地结果互相印证，剩余残余仅为**第二人类复核**。
+
+## 5. Rider / IDEA 插件独立 CI 真实运行（2026-12-29 · F-7/F-8）
+
+插件 0.2.0 使用独立工作流 [`.github/workflows/rider-plugin-ci.yml`](../.github/workflows/rider-plugin-ci.yml)（JDK 21 + Node 22；插件 / CLI / 模式库变更触发，或手动触发），与主 `chalk-ci` 分离，避免 Gradle 下载 IDEA SDK 拖慢 20 项主回归。提交 `37d29f3` 同推触发两条工作流，均经 GitHub REST API 核验 `status`/`conclusion`：
+
+| Run | 工作流 | 时间（UTC） | 结论 |
+|---|---|---|---|
+| `52442437366` | `chalk-ci`（head `37d29f3`） | 03:37:49Z → 03:39:48Z | `completed` / `success`；job `regression (22.x)` 与 4 个主步骤全 `success`（20 项 / 0 断链 / 0 命中 / R0 7/7） |
+| `52442437430` | `rider-plugin-ci`（head `37d29f3`） | 03:37:49Z → 03:42:06Z | `completed` / `success`；job `rider-plugin` 与 `Gradle test & buildPlugin (11 JUnit)` 等全部步骤 `success`（首次下载 IDEA 243 SDK，约 4 分 17 秒） |
+
+**结论**：插件编译、11 项 JUnit、打包与托管 CI 均已真实通过；主回归 20/20 与文档链接（扩展扫描 `plugins/**/*.md` 后 430 链接 0 断链）同 HEAD 全绿。残余仍为第二人类复核与 F-5 的真实用户 0 / 2。
