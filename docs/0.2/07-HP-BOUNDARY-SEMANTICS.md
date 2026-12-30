@@ -189,7 +189,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | T-07-01 | 标量 `MAX/MIN` 基本值 | `MAX(3,5)=5`、`MIN(3,5)=3`、相等、负数、大数 | `待原型` |
 | T-07-02 | `CLAMP` 三态 | `CLAMP(-5,0,10)=0`、`CLAMP(5,0,10)=5`、`CLAMP(15,0,10)=10`、`lo=hi`、嵌套 `CLAMP(a+b,0,MAX(c,d))` | `待原型` |
 | T-07-03 | 表达式位置 | 规则赋值/比较、`EFFECTS` 右值、查询 `SELECT` 标量列、`HAVING`/`ORDER BY` 中标量 `MAX(a,b)` 可用 | `待原型` |
-| T-07-04 | 元数/类型错误 | 规则体 `MAX(1)` → `E_SEM_AGG_POSITION`；`MAX(1,2,3)`/`CLAMP(1,2)` → `E_SEM_ARITY`；`MAX("a",1)` → `E_TYPE_MISMATCH` | `待原型` |
+| T-07-04 | 元数/类型错误 | 规则体 `MAX(1)`、`MAX(1,2,3)` → `E_SEM_AGG_POSITION`（DEC-03 定案：非 2 参不视为标量）；`CLAMP(1,2)` → `E_SEM_ARITY`；`MAX("a",1)` → `E_TYPE_MISMATCH`；见 13 定稿 §4.4 | 原型已验证（S5-diag 5/5） |
 | T-07-05 | 聚合契约不变 | 查询 1 参 `MAX/MIN` 聚合结果与 0.1 一致；conformance 514/514（含 `M-AGG-N3/N6/N7`、`EC-E_SEM_AGG_POSITION-POS`） | 部分已验证（EXP-03/C4 conformance 514/514） |
 | T-07-06 | HP 下限 | 80−250 → hp=0 committed、无 `E_INVARIANT`、revision+1；80−30 → 50；80−80 → 0 | 现状写法已验证（`hp-clamp`）；C4 写法 `待原型` |
 | T-07-07 | HP 上限 | hp 90/100 治疗 30 → 100；治疗 5 → 95 | `待原型` |
