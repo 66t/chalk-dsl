@@ -1,0 +1,10 @@
+# U4-13 探针（D2）：在 EFFECTS 里直接写 RANDOM
+TABLE Box { id Int PRIMARY KEY }
+SAVE TABLE State { id Int PRIMARY KEY, v Int }
+
+OPERATION RollBad() {
+    REQUIRES { Box(1) }
+    EFFECTS { set State(1).v = RANDOM(1, 6) }
+}
+
+COMMAND roll_bad() -> RollBad()

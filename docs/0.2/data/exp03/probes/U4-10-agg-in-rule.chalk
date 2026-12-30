@@ -1,0 +1,8 @@
+# U4-10 探针（D2）：规则体内直接写聚合（COUNT）——0.1 现状
+SAVE TABLE Hand { id Int PRIMARY KEY, player Int, rank Int, suit String }
+
+RULE HasFive(p) {
+    Hand(_, p, rank, _)
+    c = COUNT(*)
+    c >= 5
+}

@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "U4-13-random-effects",
+    "m": "P-02-13",
+    "title": "RANDOM 写在 EFFECTS",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-13-random-effects.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-13-random-effects.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_RANDOM_POSITION",
+        "message": "RANDOM 只能出现在 OPERATION.WHERE",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_RANDOM_POSITION",
+              "message": "RANDOM 只能出现在 OPERATION.WHERE",
+              "file": "docs/0.2/data/exp03/probes/U4-13-random-effects.chalk",
+              "line": 7,
+              "col": 32,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_RANDOM_POSITION",
+            "message": "RANDOM 只能出现在 OPERATION.WHERE",
+            "file": "docs/0.2/data/exp03/probes/U4-13-random-effects.chalk",
+            "line": 7,
+            "col": 32,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

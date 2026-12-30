@@ -1,0 +1,17 @@
+# U3-09 探针：模板体内写运行时赋值语句（试"展开期执行运行时动作/自定义求值语义"）
+MODULE main
+
+SAVE TABLE Wallet {
+    id   Int PRIMARY KEY
+    gold Int
+}
+
+TEMPLATE Drain($r)
+BEGIN
+  RULE $r(id) {
+    Wallet(id, gold)
+  };
+  set Wallet(1).gold = 0;
+END
+
+APPLY Drain(Drained);

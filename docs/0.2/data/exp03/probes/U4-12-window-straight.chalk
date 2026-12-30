@@ -1,0 +1,32 @@
+# U4-12 探针（D2 替代）：变长连续段 = 预聚合视图 + 点数域表 + 窗口表 + 两级 NOT
+SAVE TABLE Hand { id Int PRIMARY KEY, player Int, rank Int, suit String }
+
+TABLE RankDom { r Int PRIMARY KEY }
+TABLE Window { lo Int PRIMARY KEY, len Int }
+
+VIEW RankCount AS
+SELECT h.player AS player, h.rank AS rank, COUNT(*) AS cnt
+FROM Hand AS h
+GROUP BY h.player, h.rank;
+
+RULE HasRank(p, r) {
+    RankCount(p, r, cnt)
+    cnt >= 1
+}
+
+# 窗口内有缺牌：点数域里落在窗口内、但该玩家没有的点数
+RULE MissingInWindow(p, lo, len) {
+    Window(lo, len)
+    RankDom(r)
+    Hand(_, p, _, _)
+    r >= lo
+    r <= lo + len - 1
+    NOT HasRank(p, r)
+}
+
+# 该玩家在某窗口内无缺牌（5 张及以上顺子只取固定长度窗口）
+RULE FilledWindow(p, lo, len) {
+    Window(lo, len)
+    Hand(_, p, _, _)
+    NOT MissingInWindow(p, lo, len)
+}

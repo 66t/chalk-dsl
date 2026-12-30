@@ -1,0 +1,23 @@
+# U4-15 探针（D2 替代）：历史状态 = 追加日志表 + 最新一条用 NOT EXISTS 读出（无新原语）
+SAVE TABLE MoveLog { seq Int PRIMARY KEY, piece Int, x Int, y Int }
+SAVE TABLE Turn { id Int PRIMARY KEY, last_seq Int }
+
+OPERATION Move(seq: Int, piece: Int, x: Int, y: Int) {
+    REQUIRES { Turn(1, cur) }
+    EFFECTS {
+        add MoveLog(seq, piece, x, y)
+        set Turn(1).last_seq = seq
+    }
+}
+
+RULE LastMove(seq, piece, x, y) {
+    Turn(1, seq)
+    MoveLog(seq, piece, x, y)
+}
+
+RULE EarlierMove(seq) {
+    MoveLog(seq, _, _, _)
+    NOT Turn(1, seq)
+}
+
+COMMAND move(seq: Int, piece: Int, x: Int, y: Int) -> Move(seq, piece, x, y)

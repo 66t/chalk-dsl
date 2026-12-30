@@ -1,0 +1,6 @@
+# U4-25 探针（D1）：规则体内写 OR 析取
+TABLE Item { id Int PRIMARY KEY, kind String }
+
+RULE PotionOrSword(id) {
+    Item(id, "potion") OR Item(id, "sword")
+}

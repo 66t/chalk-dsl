@@ -1,0 +1,1065 @@
+{
+  "set": "U4-SET",
+  "when": "2026-12-30T00:17:33.899Z",
+  "results": [
+    {
+      "id": "U4-10-agg-in-rule",
+      "m": "P-02-10",
+      "title": "规则体内直接写聚合 COUNT",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_SEM_AGG_POSITION",
+        "diagCode": "E_SEM_AGG_POSITION",
+        "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_SEM_AGG_POSITION",
+          "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_SEM_AGG_POSITION",
+              "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套",
+              "file": "docs/0.2/data/exp03/probes/U4-10-agg-in-rule.chalk",
+              "line": 6,
+              "col": 9,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U4-10-view-count",
+      "m": "P-02-10",
+      "title": "D2 替代：预聚合 VIEW + 固定 5 连规则",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 1,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-10-view",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-11-foreach-delete",
+      "m": "P-02-11",
+      "title": "D1：一次操作按 Shape 偏移写多格（for-each）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 2
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-11-foreach",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "lock",
+          "args": {
+            "id": 1
+          },
+          "ok": false,
+          "code": "E_AMBIGUOUS_BINDING",
+          "message": "REQUIRES 对变量 dx 产生多组不同绑定",
+          "phase": "command",
+          "diff": null,
+          "revisionBefore": null,
+          "revisionAfter": null,
+          "diagnostics": [],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U4-11-unrolled-delete",
+      "m": "P-02-11",
+      "title": "D2 替代：固定 4 格逐条显式 add",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 2
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-11-unrolled",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "lock_at",
+          "args": {
+            "id": 1
+          },
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "Cell",
+              "added": [
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ],
+              "removed": [],
+              "changed": []
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-12-straight-perms",
+      "m": "P-02-12",
+      "title": "D2 替代：任意三张顺子 = 6 条同名规则",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 6,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-12-perms",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-12-window-straight",
+      "m": "P-02-12",
+      "title": "D2 替代：预聚合 VIEW + 点数域/窗口表 + 两级 NOT",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 1
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 1,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 3,
+            "contentPack": {
+              "name": "u4-12-window",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-13-random-draw",
+      "m": "P-02-13",
+      "title": "D2：WHERE 内单抽/双抽 RANDOM",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 1
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 2,
+            "commands": 2,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-13-draw",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "roll",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "State",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    0
+                  ],
+                  "after": [
+                    1,
+                    2
+                  ],
+                  "changes": [
+                    {
+                      "column": "v",
+                      "before": 0,
+                      "after": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "roll",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "State",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    0
+                  ],
+                  "after": [
+                    1,
+                    6
+                  ],
+                  "changes": [
+                    {
+                      "column": "v",
+                      "before": 0,
+                      "after": 6
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "roll2",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "State",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    0
+                  ],
+                  "after": [
+                    1,
+                    24
+                  ],
+                  "changes": [
+                    {
+                      "column": "v",
+                      "before": 0,
+                      "after": 24
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-13-random-effects",
+      "m": "P-02-13",
+      "title": "RANDOM 写在 EFFECTS",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_RANDOM_POSITION",
+        "diagCode": "E_RANDOM_POSITION",
+        "message": "RANDOM 只能出现在 OPERATION.WHERE"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_RANDOM_POSITION",
+          "message": "RANDOM 只能出现在 OPERATION.WHERE",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_RANDOM_POSITION",
+              "message": "RANDOM 只能出现在 OPERATION.WHERE",
+              "file": "docs/0.2/data/exp03/probes/U4-13-random-effects.chalk",
+              "line": 7,
+              "col": 32,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U4-14-move-gen",
+      "m": "P-02-14",
+      "title": "D2 替代：偏移静态表 + 规则生成走法（马）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 1
+            },
+            "rules": 1,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-14-move",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-15-history",
+      "m": "P-02-15",
+      "title": "D2 替代：日志表追加 + 最新一条读取",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 2
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-15-history",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "move",
+          "args": {
+            "seq": 3,
+            "piece": 9,
+            "x": 1,
+            "y": 1
+          },
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "MoveLog",
+              "added": [
+                [
+                  3,
+                  9,
+                  1,
+                  1
+                ]
+              ],
+              "removed": [],
+              "changed": []
+            },
+            {
+              "table": "Turn",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    2
+                  ],
+                  "after": [
+                    1,
+                    3
+                  ],
+                  "changes": [
+                    {
+                      "column": "last_seq",
+                      "before": 2,
+                      "after": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-22-visibility",
+      "m": "P-02-22",
+      "title": "D1：同一查询返回所有玩家手牌（无可见性概念）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-22-visibility",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "query",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "columns": [
+            {
+              "name": "player",
+              "type": "Int"
+            },
+            {
+              "name": "slot",
+              "type": "Int"
+            },
+            {
+              "name": "rank",
+              "type": "Int"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              1,
+              1,
+              7
+            ],
+            [
+              2,
+              0,
+              4
+            ],
+            [
+              2,
+              1,
+              9
+            ]
+          ],
+          "rowCount": 4,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "U4-25-or-rule-body",
+      "m": "P-02-25",
+      "title": "D1：规则体内写 OR",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "期望表达式，实际 'OR'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "期望表达式，实际 'OR'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "期望表达式，实际 'OR'",
+              "file": "docs/0.2/data/exp03/probes/U4-25-or-rule-body.chalk",
+              "line": 5,
+              "col": 24,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U4-25-or-split",
+      "m": "P-02-25",
+      "title": "D2 替代：同名规则并集表达析取",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 2,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-25-split",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "proofs": null,
+          "data": {
+            "proven": true,
+            "count": null
+          },
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "proofs": null,
+          "data": {
+            "proven": false,
+            "count": null
+          },
+          "exit": 0
+        }
+      ]
+    }
+  ]
+}

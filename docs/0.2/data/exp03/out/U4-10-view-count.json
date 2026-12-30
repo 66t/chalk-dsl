@@ -1,0 +1,391 @@
+{
+  "probe": {
+    "id": "U4-10-view-count",
+    "m": "P-02-10",
+    "title": "D2 替代：预聚合 VIEW + 固定 5 连规则",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 1,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-10-view",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalkc",
+        "--relation",
+        "Straight5",
+        "--tuple",
+        "[1]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": true,
+          "relation": "Straight5",
+          "tuple": [
+            1
+          ],
+          "proof": {
+            "kind": "rule",
+            "relation": "Straight5",
+            "tuple": [
+              1
+            ],
+            "rule": {
+              "id": "R1",
+              "stratum": 0,
+              "span": {
+                "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                "line": 15,
+                "col": 1
+              }
+            },
+            "binding": {
+              "p": 1
+            },
+            "children": [
+              {
+                "kind": "rule",
+                "relation": "HasRank",
+                "tuple": [
+                  1,
+                  3
+                ],
+                "rule": {
+                  "id": "R0",
+                  "stratum": 0,
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                    "line": 9,
+                    "col": 1
+                  }
+                },
+                "binding": {
+                  "p": 1,
+                  "r": 3,
+                  "cnt": 1
+                },
+                "children": [
+                  {
+                    "kind": "fact",
+                    "relation": "RankCount",
+                    "tuple": [
+                      1,
+                      3,
+                      1
+                    ],
+                    "source": {
+                      "kind": "view",
+                      "row": [
+                        1,
+                        3,
+                        1
+                      ],
+                      "span": {
+                        "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                        "line": 4,
+                        "col": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "relation": "HasRank",
+                "tuple": [
+                  1,
+                  4
+                ],
+                "rule": {
+                  "id": "R0",
+                  "stratum": 0,
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                    "line": 9,
+                    "col": 1
+                  }
+                },
+                "binding": {
+                  "p": 1,
+                  "r": 4,
+                  "cnt": 1
+                },
+                "children": [
+                  {
+                    "kind": "fact",
+                    "relation": "RankCount",
+                    "tuple": [
+                      1,
+                      4,
+                      1
+                    ],
+                    "source": {
+                      "kind": "view",
+                      "row": [
+                        1,
+                        4,
+                        1
+                      ],
+                      "span": {
+                        "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                        "line": 4,
+                        "col": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "relation": "HasRank",
+                "tuple": [
+                  1,
+                  5
+                ],
+                "rule": {
+                  "id": "R0",
+                  "stratum": 0,
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                    "line": 9,
+                    "col": 1
+                  }
+                },
+                "binding": {
+                  "p": 1,
+                  "r": 5,
+                  "cnt": 1
+                },
+                "children": [
+                  {
+                    "kind": "fact",
+                    "relation": "RankCount",
+                    "tuple": [
+                      1,
+                      5,
+                      1
+                    ],
+                    "source": {
+                      "kind": "view",
+                      "row": [
+                        1,
+                        5,
+                        1
+                      ],
+                      "span": {
+                        "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                        "line": 4,
+                        "col": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "relation": "HasRank",
+                "tuple": [
+                  1,
+                  6
+                ],
+                "rule": {
+                  "id": "R0",
+                  "stratum": 0,
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                    "line": 9,
+                    "col": 1
+                  }
+                },
+                "binding": {
+                  "p": 1,
+                  "r": 6,
+                  "cnt": 1
+                },
+                "children": [
+                  {
+                    "kind": "fact",
+                    "relation": "RankCount",
+                    "tuple": [
+                      1,
+                      6,
+                      1
+                    ],
+                    "source": {
+                      "kind": "view",
+                      "row": [
+                        1,
+                        6,
+                        1
+                      ],
+                      "span": {
+                        "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                        "line": 4,
+                        "col": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "relation": "HasRank",
+                "tuple": [
+                  1,
+                  7
+                ],
+                "rule": {
+                  "id": "R0",
+                  "stratum": 0,
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                    "line": 9,
+                    "col": 1
+                  }
+                },
+                "binding": {
+                  "p": 1,
+                  "r": 7,
+                  "cnt": 1
+                },
+                "children": [
+                  {
+                    "kind": "fact",
+                    "relation": "RankCount",
+                    "tuple": [
+                      1,
+                      7,
+                      1
+                    ],
+                    "source": {
+                      "kind": "view",
+                      "row": [
+                        1,
+                        7,
+                        1
+                      ],
+                      "span": {
+                        "file": "docs/0.2/data/exp03/probes/U4-10-view-count.chalk",
+                        "line": 4,
+                        "col": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "nodes": 11,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-10-view-count.chalkc",
+        "--relation",
+        "Straight5",
+        "--tuple",
+        "[2]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": false,
+          "relation": "Straight5",
+          "tuple": [
+            2
+          ],
+          "proof": null,
+          "nodes": 0,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

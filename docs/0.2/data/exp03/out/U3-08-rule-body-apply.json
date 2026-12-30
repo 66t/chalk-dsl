@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "U3-08-rule-body-apply",
+    "m": "U3-NB-08",
+    "title": "规则体内 APPLY（运行期生成声明）",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U3-08-rule-body-apply.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U3-08-rule-body-apply.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "message": "期望表达式，实际 'APPLY'",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "期望表达式，实际 'APPLY'",
+              "file": "docs/0.2/data/exp03/probes/U3-08-rule-body-apply.chalk",
+              "line": 17,
+              "col": 5,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_UNEXPECTED",
+            "message": "期望表达式，实际 'APPLY'",
+            "file": "docs/0.2/data/exp03/probes/U3-08-rule-body-apply.chalk",
+            "line": 17,
+            "col": 5,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

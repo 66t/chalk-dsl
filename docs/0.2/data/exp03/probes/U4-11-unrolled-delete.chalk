@@ -1,0 +1,17 @@
+# U4-11 探针（D2 替代）：固定 4 格逐条显式写（无遍历）
+SAVE TABLE Piece { id Int PRIMARY KEY, px Int, py Int }
+SAVE TABLE Cell { x Int, y Int, KEY (x, y) }
+
+OPERATION LockAt(id: Int) {
+    REQUIRES {
+        Piece(id, px, py)
+    }
+    EFFECTS {
+        add Cell(px, py)
+        add Cell(px + 1, py)
+        add Cell(px + 2, py)
+        add Cell(px + 3, py)
+    }
+}
+
+COMMAND lock_at(id: Int) -> LockAt(id)

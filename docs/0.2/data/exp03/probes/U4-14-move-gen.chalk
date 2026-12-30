@@ -1,0 +1,16 @@
+# U4-14 探针（D2 替代）：走法生成 = 偏移静态表 + 规则（不使用自由输入谓词）
+TABLE Board { w Int PRIMARY KEY, h Int }
+TABLE Step { kind String, dx Int, dy Int, KEY (kind, dx, dy) }
+SAVE TABLE Piece { id Int PRIMARY KEY, kind String, x Int, y Int }
+
+RULE CanMove(id, x2, y2) {
+    Piece(id, kind, x, y)
+    Step(kind, dx, dy)
+    Board(w, h)
+    x2 = x + dx
+    y2 = y + dy
+    x2 >= 0
+    x2 < w
+    y2 >= 0
+    y2 < h
+}

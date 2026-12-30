@@ -1,0 +1,391 @@
+{
+  "set": "U3-SET",
+  "when": "2026-12-30T00:17:30.820Z",
+  "results": [
+    {
+      "id": "U3-01-expr-arg",
+      "m": "U3-NB-01",
+      "title": "模板实参写算术表达式（编译期求值）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望 ')'，实际 '+'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望 ')'，实际 '+'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 ')'，实际 '+'",
+              "file": "docs/0.2/data/exp03/probes/U3-01-expr-arg.chalk",
+              "line": 17,
+              "col": 31,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-02-call-arg",
+      "m": "U3-NB-02",
+      "title": "规则调用作模板实参（编译期执行用户规则）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望 ')'，实际 '('"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望 ')'，实际 '('",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 ')'，实际 '('",
+              "file": "docs/0.2/data/exp03/probes/U3-02-call-arg.chalk",
+              "line": 17,
+              "col": 33,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-03-nested-template",
+      "m": "U3-NB-03",
+      "title": "模板体内嵌套 TEMPLATE",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "模板体内不允许嵌套 TEMPLATE"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "模板体内不允许嵌套 TEMPLATE",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "模板体内不允许嵌套 TEMPLATE",
+              "file": "docs/0.2/data/exp03/probes/U3-03-nested-template.chalk",
+              "line": 6,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-04-literal-name",
+      "m": "U3-NB-04",
+      "title": "数字实参传到名称位置",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_ARG",
+        "diagCode": "E_TEMPLATE_ARG",
+        "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_ARG",
+          "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_ARG",
+              "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量",
+              "file": "docs/0.2/data/exp03/probes/U3-04-literal-name.chalk",
+              "line": 12,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-05-string-name",
+      "m": "U3-NB-05",
+      "title": "字符串实参传到名称位置（文本拼名字）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_ARG",
+        "diagCode": "E_TEMPLATE_ARG",
+        "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_ARG",
+          "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_ARG",
+              "message": "模板参数 $t 在名称位置需要标识符实参，实际是字面量",
+              "file": "docs/0.2/data/exp03/probes/U3-05-string-name.chalk",
+              "line": 12,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-06-name-concat",
+      "m": "U3-NB-06",
+      "title": "参数名后拼后缀（$t__x）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_ARG",
+        "diagCode": "E_TEMPLATE_ARG",
+        "message": "模板 WithSuffix 使用了未声明的参数 $t__x"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_ARG",
+          "message": "模板 WithSuffix 使用了未声明的参数 $t__x",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_ARG",
+              "message": "模板 WithSuffix 使用了未声明的参数 $t__x",
+              "file": "docs/0.2/data/exp03/probes/U3-06-name-concat.chalk",
+              "line": 6,
+              "col": 9,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-07-arity",
+      "m": "U3-NB-07",
+      "title": "APPLY 实参个数不等",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_ARITY",
+        "diagCode": "E_TEMPLATE_ARITY",
+        "message": "模板 ItemTemplate 需要 1 个实参，实际 2"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_ARITY",
+          "message": "模板 ItemTemplate 需要 1 个实参，实际 2",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_ARITY",
+              "message": "模板 ItemTemplate 需要 1 个实参，实际 2",
+              "file": "docs/0.2/data/exp03/probes/U3-07-arity.chalk",
+              "line": 11,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-08-rule-body-apply",
+      "m": "U3-NB-08",
+      "title": "规则体内 APPLY（运行期生成声明）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "期望表达式，实际 'APPLY'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "期望表达式，实际 'APPLY'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "期望表达式，实际 'APPLY'",
+              "file": "docs/0.2/data/exp03/probes/U3-08-rule-body-apply.chalk",
+              "line": 17,
+              "col": 5,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-09-template-body-set",
+      "m": "U3-NB-09",
+      "title": "模板体内写运行时赋值 set（展开期执行动作）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_UNEXPECTED",
+        "diagCode": "E_PARSE_UNEXPECTED",
+        "message": "模板体不支持的语句 set"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_UNEXPECTED",
+          "message": "模板体不支持的语句 set",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_UNEXPECTED",
+              "message": "模板体不支持的语句 set",
+              "file": "docs/0.2/data/exp03/probes/U3-09-template-body-set.chalk",
+              "line": 14,
+              "col": 3,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-10-runtime-value-arg",
+      "m": "U3-NB-10",
+      "title": "存档取值表达式作实参（运行时数据生成）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望 ')'，实际 '['"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望 ')'，实际 '['",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 ')'，实际 '['",
+              "file": "docs/0.2/data/exp03/probes/U3-10-runtime-value-arg.chalk",
+              "line": 17,
+              "col": 29,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "U3-11-generated-limit",
+      "m": "U3-NB-11",
+      "title": "200 条语句模板 × 11 次 APPLY 超 2000 生成声明",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_LIMIT",
+        "diagCode": "E_TEMPLATE_LIMIT",
+        "message": "展开生成的顶层声明总数超过上限 2000"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_LIMIT",
+          "message": "展开生成的顶层声明总数超过上限 2000",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_LIMIT",
+              "message": "展开生成的顶层声明总数超过上限 2000",
+              "file": "docs/0.2/data/exp03/probes/U3-11-generated-limit.chalk",
+              "line": 218,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

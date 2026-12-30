@@ -1,0 +1,3 @@
+CONTENT PACK "u4-25-split" VERSION 1;
+
+Item: (1, "potion"), (2, "sword"), (3, "shield");

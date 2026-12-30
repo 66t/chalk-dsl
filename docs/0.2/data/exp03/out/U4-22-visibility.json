@@ -1,0 +1,131 @@
+{
+  "probe": {
+    "id": "U4-22-visibility",
+    "m": "P-02-22",
+    "title": "D1：同一查询返回所有玩家手牌（无可见性概念）",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-22-visibility.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-22-visibility.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 0,
+              "save": 1
+            },
+            "rules": 0,
+            "ruleRelations": 0,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-22-visibility",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-22-visibility.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-22-visibility.chalkc",
+        "--query",
+        "SELECT h.player AS player, h.slot AS slot, h.rank AS rank FROM Hand AS h",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "columns": [
+            {
+              "name": "player",
+              "type": "Int"
+            },
+            {
+              "name": "slot",
+              "type": "Int"
+            },
+            {
+              "name": "rank",
+              "type": "Int"
+            }
+          ],
+          "rows": [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              1,
+              1,
+              7
+            ],
+            [
+              2,
+              0,
+              4
+            ],
+            [
+              2,
+              1,
+              9
+            ]
+          ],
+          "rowCount": 4,
+          "total": 4,
+          "truncated": false,
+          "nextCursor": null,
+          "revision": 0,
+          "elapsedMs": 1
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

@@ -2,14 +2,15 @@
 'use strict';
 
 /**
- * 03 M-SET 探针 runner（只读根仓库；只写 docs/0.2/data/exp03/out）
+ * 03 探针 runner（M-SET + U3 越界反例；只读根仓库；只写 docs/0.2/data/exp03/out）
  * 用法:
- *   node scripts/audit/03-probe.js            # 跑全部 M-SET 探针，写 out/
+ *   node scripts/audit/03-probe.js            # 跑全部 M-SET 探针，写 out/M-SET-results.*
+ *   node scripts/audit/03-probe.js --set U3   # 跑 U3 越界反例探针，写 out/U3-SET-results.*
  *   node scripts/audit/03-probe.js --id M07-rule-template
  *   node scripts/audit/03-probe.js --list
  *
  * 说明: 对 src/cli.js 发子进程（只读探针，不改仓库）；每条探针的 CLI 调用与
- * 原始信封写入 out/<id>.json；汇总写入 out/M-SET-results.{json,txt}。
+ * 原始信封写入 out/<id>.json；按 --set 汇总写入 out/<SET>-results.{json,txt}。
  * 探针只用 0.1 现有语法；expect 仅为预注册预期（valid/error/observe），不修改结果。
  */
 const fs = require('fs');
@@ -76,19 +77,62 @@ const CASES = [
       run('CmdPut', { who: 1, v: 60 }, 'ok'),
       run('CmdPut', { who: 1, v: -100 }, 'error'),
     ] },
+  // ---- U3 越界反例（03-P §5 U3：不做清单的 P1 探针；全部预期 error） ----
+  { id: 'U3-01-expr-arg', set: 'U3', m: 'U3-NB-01', title: '模板实参写算术表达式（编译期求值）', file: 'U3-01-expr-arg', expect: 'error' },
+  { id: 'U3-02-call-arg', set: 'U3', m: 'U3-NB-02', title: '规则调用作模板实参（编译期执行用户规则）', file: 'U3-02-call-arg', expect: 'error' },
+  { id: 'U3-03-nested-template', set: 'U3', m: 'U3-NB-03', title: '模板体内嵌套 TEMPLATE', file: 'U3-03-nested-template', expect: 'error' },
+  { id: 'U3-04-literal-name', set: 'U3', m: 'U3-NB-04', title: '数字实参传到名称位置', file: 'U3-04-literal-name', expect: 'error' },
+  { id: 'U3-05-string-name', set: 'U3', m: 'U3-NB-05', title: '字符串实参传到名称位置（文本拼名字）', file: 'U3-05-string-name', expect: 'error' },
+  { id: 'U3-06-name-concat', set: 'U3', m: 'U3-NB-06', title: '参数名后拼后缀（$t__x）', file: 'U3-06-name-concat', expect: 'error' },
+  { id: 'U3-07-arity', set: 'U3', m: 'U3-NB-07', title: 'APPLY 实参个数不等', file: 'U3-07-arity', expect: 'error' },
+  { id: 'U3-08-rule-body-apply', set: 'U3', m: 'U3-NB-08', title: '规则体内 APPLY（运行期生成声明）', file: 'U3-08-rule-body-apply', expect: 'error' },
+  { id: 'U3-09-template-body-set', set: 'U3', m: 'U3-NB-09', title: '模板体内写运行时赋值 set（展开期执行动作）', file: 'U3-09-template-body-set', expect: 'error' },
+  { id: 'U3-10-runtime-value-arg', set: 'U3', m: 'U3-NB-10', title: '存档取值表达式作实参（运行时数据生成）', file: 'U3-10-runtime-value-arg', expect: 'error' },
+  { id: 'U3-11-generated-limit', set: 'U3', m: 'U3-NB-11', title: '200 条语句模板 × 11 次 APPLY 超 2000 生成声明', file: 'U3-11-generated-limit', expect: 'error' },
+  // ---- U4 核心原语删除测试（03-P §5 U4：D1 现状 / D2 实写替代写法；只用 0.1 语法） ----
+  { id: 'U4-10-agg-in-rule', set: 'U4', m: 'P-02-10', title: '规则体内直接写聚合 COUNT', file: 'U4-10-agg-in-rule', expect: 'error' },
+  { id: 'U4-10-view-count', set: 'U4', m: 'P-02-10', title: 'D2 替代：预聚合 VIEW + 固定 5 连规则', file: 'U4-10-view-count', expect: 'valid',
+    steps: [p('Straight5', [1]), p('Straight5', [2])] },
+  { id: 'U4-11-foreach-delete', set: 'U4', m: 'P-02-11', title: 'D1：一次操作按 Shape 偏移写多格（for-each）', file: 'U4-11-foreach-delete', expect: 'valid',
+    steps: [run('lock', { id: 1 }, 'error')] },
+  { id: 'U4-11-unrolled-delete', set: 'U4', m: 'P-02-11', title: 'D2 替代：固定 4 格逐条显式 add', file: 'U4-11-unrolled-delete', expect: 'valid',
+    steps: [run('lock_at', { id: 1 }, 'ok')] },
+  { id: 'U4-12-straight-perms', set: 'U4', m: 'P-02-12', title: 'D2 替代：任意三张顺子 = 6 条同名规则', file: 'U4-12-straight-perms', expect: 'valid',
+    steps: [p('StraightAny', [1]), p('StraightAny', [2]), p('StraightAny', [3])] },
+  { id: 'U4-12-window-straight', set: 'U4', m: 'P-02-12', title: 'D2 替代：预聚合 VIEW + 点数域/窗口表 + 两级 NOT', file: 'U4-12-window-straight', expect: 'valid',
+    steps: [p('FilledWindow', [1, 3, 5]), p('FilledWindow', [2, 3, 5]), p('FilledWindow', [2, 5, 5])] },
+  { id: 'U4-13-random-draw', set: 'U4', m: 'P-02-13', title: 'D2：WHERE 内单抽/双抽 RANDOM', file: 'U4-13-random-draw', expect: 'valid',
+    steps: [run('roll', {}, 'ok'), { cmd: 'run', command: 'roll', args: {}, execute: true, seed: 2, expect: 'ok' },
+      { cmd: 'run', command: 'roll2', args: {}, execute: true, seed: 1, expect: 'ok' }] },
+  { id: 'U4-13-random-effects', set: 'U4', m: 'P-02-13', title: 'RANDOM 写在 EFFECTS', file: 'U4-13-random-effects', expect: 'error' },
+  { id: 'U4-14-move-gen', set: 'U4', m: 'P-02-14', title: 'D2 替代：偏移静态表 + 规则生成走法（马）', file: 'U4-14-move-gen', expect: 'valid',
+    steps: [p('CanMove', [1, 6, 5]), p('CanMove', [1, 5, 5]), p('CanMove', [1, 2, 3])] },
+  { id: 'U4-15-history', set: 'U4', m: 'P-02-15', title: 'D2 替代：日志表追加 + 最新一条读取', file: 'U4-15-history', expect: 'valid',
+    steps: [p('LastMove', [2, 8, 5, 5]), p('EarlierMove', [1]), p('EarlierMove', [2]), run('move', { seq: 3, piece: 9, x: 1, y: 1 }, 'ok')] },
+  { id: 'U4-22-visibility', set: 'U4', m: 'P-02-22', title: 'D1：同一查询返回所有玩家手牌（无可见性概念）', file: 'U4-22-visibility', expect: 'valid',
+    steps: [q('SELECT h.player AS player, h.slot AS slot, h.rank AS rank FROM Hand AS h')] },
+  { id: 'U4-25-or-rule-body', set: 'U4', m: 'P-02-25', title: 'D1：规则体内写 OR', file: 'U4-25-or-rule-body', expect: 'error' },
+  { id: 'U4-25-or-split', set: 'U4', m: 'P-02-25', title: 'D2 替代：同名规则并集表达析取', file: 'U4-25-or-split', expect: 'valid',
+    steps: [p('PotionOrSword', [1]), p('PotionOrSword', [3])] },
 ];
 
+for (const c of CASES) if (!c.set) c.set = 'M-SET';
+
 if (argv.includes('--list')) {
-  for (const c of CASES) console.log(c.id, '-', c.m, c.title);
+  for (const c of CASES) console.log(c.set, c.id, '-', c.m, c.title);
   process.exit(0);
 }
 
 const onlyId = flag('id', null);
-const selected = onlyId ? CASES.filter(c => c.id === onlyId) : CASES;
+const onlySet = flag('set', null) || (onlyId ? null : 'M-SET');
+let selected = onlyId ? CASES.filter(c => c.id === onlyId) : CASES;
+if (onlySet) selected = selected.filter(c => c.set === onlySet);
 if (!selected.length) {
-  console.error('unknown probe id: ' + onlyId);
+  console.error('unknown probe id/set: ' + (onlyId || onlySet));
   process.exit(2);
 }
+const sets = [...new Set(selected.map(c => c.set))];
+const RESULT_TAG = sets.length === 1 ? (sets[0] === 'M-SET' ? 'M-SET' : sets[0] + '-SET') : 'ALL';
 
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -239,15 +283,15 @@ for (const c of selected) {
   }
 }
 
-fs.writeFileSync(path.join(OUT, 'M-SET-results.json'), JSON.stringify({ when: new Date().toISOString(), results }, null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, RESULT_TAG + '-results.json'), JSON.stringify({ set: RESULT_TAG, when: new Date().toISOString(), results }, null, 2) + '\n');
 
 const lines = [];
 for (const r of results) {
   const a = r.actual;
   lines.push(`${r.id}\t${r.m}\t${r.expect}\t${a.kind}\t${a.diagCode || a.code || '-'}\t${r.match === true ? 'match' : r.match === false ? 'MISMATCH' : 'observe'}\t${a.message || ''}`);
 }
-fs.writeFileSync(path.join(OUT, 'M-SET-results.txt'), ['id\tm\texpect\tactual\tcode\tmatch\tmessage', ...lines].join('\n') + '\n');
+fs.writeFileSync(path.join(OUT, RESULT_TAG + '-results.txt'), ['id\tm\texpect\tactual\tcode\tmatch\tmessage', ...lines].join('\n') + '\n');
 
 const mismatches = results.filter(r => r.match === false);
-console.log(`\nM-SET probes: ${results.length}; match=${results.filter(r => r.match === true).length}; mismatch=${mismatches.length}; observe=${results.filter(r => r.match === null).length}`);
+console.log(`\n${RESULT_TAG} probes: ${results.length}; match=${results.filter(r => r.match === true).length}; mismatch=${mismatches.length}; observe=${results.filter(r => r.match === null).length}`);
 if (mismatches.length) console.log('mismatches: ' + mismatches.map(r => r.id).join(', '));

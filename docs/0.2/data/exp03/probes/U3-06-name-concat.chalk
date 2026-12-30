@@ -1,0 +1,11 @@
+# U3-06 探针：在参数名后拼后缀（试"名字拼接"）
+MODULE main
+
+TEMPLATE WithSuffix($t)
+BEGIN
+  TABLE $t__x {
+    id Int PRIMARY KEY
+  };
+END
+
+APPLY WithSuffix(Item);

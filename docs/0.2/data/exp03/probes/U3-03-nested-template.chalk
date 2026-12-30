@@ -1,0 +1,14 @@
+# U3-03 探针：模板体内嵌套 TEMPLATE 定义（试"用语言定义新模板机制/任意生成器"）
+MODULE main
+
+TEMPLATE Outer($t)
+BEGIN
+  TEMPLATE Inner($u)
+  BEGIN
+    TABLE $u {
+      id Int PRIMARY KEY
+    };
+  END
+END
+
+APPLY Outer(X);

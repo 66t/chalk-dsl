@@ -1,0 +1,61 @@
+{
+  "probe": {
+    "id": "U3-02-call-arg",
+    "m": "U3-NB-02",
+    "title": "规则调用作模板实参（编译期执行用户规则）",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U3-02-call-arg.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U3-02-call-arg.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "message": "期望 ')'，实际 '('",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 ')'，实际 '('",
+              "file": "docs/0.2/data/exp03/probes/U3-02-call-arg.chalk",
+              "line": 17,
+              "col": 33,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_EXPECTED",
+            "message": "期望 ')'，实际 '('",
+            "file": "docs/0.2/data/exp03/probes/U3-02-call-arg.chalk",
+            "line": 17,
+            "col": 33,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

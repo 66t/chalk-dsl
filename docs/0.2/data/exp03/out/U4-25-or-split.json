@@ -1,0 +1,181 @@
+{
+  "probe": {
+    "id": "U4-25-or-split",
+    "m": "P-02-25",
+    "title": "D2 替代：同名规则并集表达析取",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 0
+            },
+            "rules": 2,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "u4-25-split",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalkc",
+        "--relation",
+        "PotionOrSword",
+        "--tuple",
+        "[1]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": true,
+          "relation": "PotionOrSword",
+          "tuple": [
+            1
+          ],
+          "proof": {
+            "kind": "rule",
+            "relation": "PotionOrSword",
+            "tuple": [
+              1
+            ],
+            "rule": {
+              "id": "R0",
+              "stratum": 0,
+              "span": {
+                "file": "docs/0.2/data/exp03/probes/U4-25-or-split.chalk",
+                "line": 4,
+                "col": 1
+              }
+            },
+            "binding": {
+              "id": 1
+            },
+            "children": [
+              {
+                "kind": "fact",
+                "relation": "Item",
+                "tuple": [
+                  1,
+                  "potion"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    1,
+                    "potion"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp03/probes/U4-25-or-split.chalk",
+                    "line": 2,
+                    "col": 1
+                  }
+                }
+              }
+            ]
+          },
+          "nodes": 2,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp03\\probes\\U4-25-or-split.chalkc",
+        "--relation",
+        "PotionOrSword",
+        "--tuple",
+        "[3]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": false,
+          "relation": "PotionOrSword",
+          "tuple": [
+            3
+          ],
+          "proof": null,
+          "nodes": 0,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

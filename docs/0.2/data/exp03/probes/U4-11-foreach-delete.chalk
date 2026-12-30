@@ -1,0 +1,20 @@
+# U4-11 探针（D1）：一次操作按 Shape 偏移批量写多格（for-each 写法）
+TABLE Shape { kind String, rot Int, dx Int, dy Int, KEY (kind, rot, dx, dy) }
+SAVE TABLE Piece { id Int PRIMARY KEY, kind String, rot Int, px Int, py Int }
+SAVE TABLE Cell { x Int, y Int, KEY (x, y) }
+
+OPERATION Lock(id: Int) {
+    REQUIRES {
+        Piece(id, kind, rot, px, py)
+        Shape(kind, rot, dx, dy)
+    }
+    WHERE {
+        tx = px + dx
+        ty = py + dy
+    }
+    EFFECTS {
+        add Cell(tx, ty)
+    }
+}
+
+COMMAND lock(id: Int) -> Lock(id)
