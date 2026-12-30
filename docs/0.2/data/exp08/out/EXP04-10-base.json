@@ -1,0 +1,548 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-30T16:33:23.332Z",
+  "cases": {
+    "s4-rule": {
+      "title": "S4 F1 目的：规则体内聚合（基线 E_SEM_AGG_POSITION）",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_AGG_POSITION",
+          "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_AGG_POSITION",
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "mark",
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_AGG_POSITION",
+          "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.1",
+              "expect": 1
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_AGG_POSITION",
+            "status": null
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "mark",
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_AGG_POSITION",
+          "message": "聚合 COUNT 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "code",
+              "expect": "UNAVAILABLE",
+              "actual": "E_SEM_AGG_POSITION"
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_AGG_POSITION",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    },
+    "s4-query": {
+      "title": "S4 F3 两段式：查询聚合 + 命令传参",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "query",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null,
+            "rows": [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "mark",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Need",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 3,
+          "type": "execute",
+          "command": "mark",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s5-domain": {
+      "title": "S5 D1 域表规避：Probe 表承载候选坐标",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "place",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Piece",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "place",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s5-param": {
+      "title": "S5 D2 目的：CanPlace(id, tx, ty) 输入参数化规则",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_UNBOUND",
+          "message": "比较左侧变量未绑定: tx",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_UNBOUND",
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "place",
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_UNBOUND",
+          "message": "比较左侧变量未绑定: tx",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.2",
+              "expect": 1
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.3",
+              "expect": 1
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_UNBOUND",
+            "status": null
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "place",
+          "exit": 1,
+          "ok": false,
+          "code": "E_SEM_UNBOUND",
+          "message": "比较左侧变量未绑定: tx",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "code",
+              "expect": "UNAVAILABLE",
+              "actual": "E_SEM_UNBOUND"
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_SEM_UNBOUND",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    },
+    "s6": {
+      "title": "S6 多次随机：一次命令 3 次 RANDOM 并重放",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "draw3",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Draw",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": [
+              {
+                "lo": 1,
+                "hi": 52,
+                "value": 19,
+                "stateAfter": 1831565813
+              },
+              {
+                "lo": 1,
+                "hi": 52,
+                "value": 28,
+                "stateAfter": 3663131626
+              },
+              {
+                "lo": 1,
+                "hi": 52,
+                "value": 17,
+                "stateAfter": 1199730143
+              }
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "type": "replay",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s7": {
+      "title": "S7 可见性现状：query 与 table 读取全部手牌（无视角概念）",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "query",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null,
+            "rows": [
+              [
+                1,
+                101
+              ],
+              [
+                1,
+                102
+              ],
+              [
+                2,
+                201
+              ],
+              [
+                2,
+                202
+              ]
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "type": "table",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null,
+            "rows": [
+              [
+                1,
+                101
+              ],
+              [
+                1,
+                102
+              ],
+              [
+                2,
+                201
+              ],
+              [
+                2,
+                202
+              ]
+            ]
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s8": {
+      "title": "S8 版本兼容：0.1 存档在 0.1 引擎 load/replay",
+      "steps": [
+        {
+          "i": 0,
+          "type": "load",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "replay",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 21,
+    "matched": 15,
+    "mismatched": 6,
+    "errored": 0,
+    "cases": 7,
+    "casesPassed": 5
+  },
+  "finishedAt": "2026-12-30T16:33:24.980Z"
+}

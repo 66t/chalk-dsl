@@ -1,7 +1,24 @@
 # 08 实验数据目录（`docs/0.2/data/exp08/`）
 
 > 配套方案：[08-ARCHITECTURE-IMPACT-PLAN.md](../../08-ARCHITECTURE-IMPACT-PLAN.md)（§3 方法、§4 共享基线、§5 十个实验）。
-> 当前状态（2026-12-30）：**执行中**。`out/` 已有 15 个原始输出（EXP00-base、EXP-01-A1/A2、EXP-02-B0/B0-neg/B1、EXP-03-base/C1/C2/C4、EXP-05-base-set/E1/E2，以及两份 arm 回归日志 `EXP00-base-reg.txt`、`EXP-01-A1-reg.txt`）；`EXP-01…04` 各有 `prereg.md`（EXP-01/02 另有臂补丁）；`EXP-04` 尚无输出，`EXP-06…10` 未开始；各实验 `result.md` 未写。沙箱本体在 `.chalk-tmp/arch08/`，**不入库**。
+> 当前状态（2026-12-31）：**已完成**。10 个实验均有 `prereg.md` 与 `result.md`；`out/` 有 30 个原始输出（JSON 样本结果 + 回归日志）；臂补丁 12 份（A1/A2、B1/B2、C1/C2/C4、E1/E2、F1、I2、J1）；正式报告见 [08-ARCHITECTURE-IMPACT.md](../../08-ARCHITECTURE-IMPACT.md)。沙箱本体在 `.chalk-tmp/arch08/`，**不入库**。
+
+## 0. 目录清单（已产出的实验文件）
+
+| 实验 | 问题 | 结论条目 | 臂补丁 | 关键 `out/` |
+|---|---|---|---|---|
+| EXP-01 | Q1 IF/ELSE 层级 | RES-08-01 | `ARM-a1.patch`、`ARM-a2.patch` | `EXP-01-A1.json`、`EXP-01-A2.json`、`EXP-01-A1-reg2.txt`（`EXP-01-A1-reg.txt` 为初版日志） |
+| EXP-02 | Q2 分层/否定安全 | RES-08-02 | `ARM-b1.patch`、`ARM-b2.patch` | `EXP-02-B0.json`、`B0-neg.json`、`B1.json`、`B2.json` |
+| EXP-03 | Q3 边界形态 | RES-08-03 | `ARM-c1.patch`、`ARM-c2.patch`、`ARM-c4.patch` | `EXP-03-base.json`、`EXP-03-C1/C2/C3/C4.json`、`EXP-03-C1/C2/C4-reg.txt` |
+| EXP-04 | Q4 规则参数化 | RES-08-04 | 无（D1 零改动） | `EXP00-base.json`、`EXP04-10-base.json` |
+| EXP-05 | Q5 批量写 | RES-08-05 | `ARM-e1.patch`、`ARM-e2.patch` | `EXP-05-base-set.json`、`EXP-05-E1/E2/E3.json`、`EXP-05-E1/E2-reg.txt` |
+| EXP-06 | Q6 聚合位置 | RES-08-06 | `ARM-f1.patch` | `EXP-06-F1.json`、`EXP04-10-base.json` |
+| EXP-07 | Q7 随机契约 | RES-08-07 | 无 | `EXP04-10-base.json`（`s6`） |
+| EXP-08 | Q8 隐藏信息 | RES-08-08 | 无 | `EXP04-10-base.json`（`s7`） |
+| EXP-09 | Q9 模板/元编程基线 | RES-08-09 | `ARM-i2.patch` | `EXP-09-I1.json`、`EXP-09-I2-reg.txt`、`EXP-09-I3.json`、`i3-sample/` |
+| EXP-10 | Q10 版本兼容 | RES-08-10 | `ARM-j1.patch` | `EXP-10-base.json`、`EXP-10-J1.json`、`EXP-10-J3.json` |
+
+样本：`specimens/`（`manifest.json` 21 用例 + `s8-version/` 0.1 存档）；`out/` 另含 `EXP00-base-reg.txt`（base 回归 20/20）。
 
 ## 1. 目录约定
 

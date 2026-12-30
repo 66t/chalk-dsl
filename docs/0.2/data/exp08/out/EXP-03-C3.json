@@ -1,0 +1,88 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-30T16:54:11.155Z",
+  "cases": {
+    "s1-cap-c3": {
+      "title": "S1 扩展 C3：标准库规则对（零引擎改动）",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "earn",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Purse",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "spend",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Purse",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 3,
+    "matched": 3,
+    "mismatched": 0,
+    "errored": 0,
+    "cases": 1,
+    "casesPassed": 1
+  },
+  "finishedAt": "2026-12-30T16:54:11.407Z"
+}

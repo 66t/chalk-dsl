@@ -1,6 +1,6 @@
-diff -ruN base/src/core/lexer.js EXP-01/A1/src/core/lexer.js
---- base/src/core/lexer.js	2026-12-30 00:47:35.187391500 +0800
-+++ EXP-01/A1/src/core/lexer.js	2026-12-30 00:53:06.571370900 +0800
+diff -ruN .chalk-tmp/arch08/base/src/core/lexer.js .chalk-tmp/arch08/EXP-01/A1/src/core/lexer.js
+--- .chalk-tmp/arch08/base/src/core/lexer.js	2026-12-30 00:47:35.187391500 +0800
++++ .chalk-tmp/arch08/EXP-01/A1/src/core/lexer.js	2026-12-30 00:53:06.571370900 +0800
 @@ -6,7 +6,7 @@
    'TABLE', 'SAVE', 'TYPE', 'ENUM', 'KEY', 'PRIMARY', 'RULE', 'CONSTRAINT',
    'OPERATION', 'COMMAND', 'REQUIRES', 'WHERE', 'EFFECTS',
@@ -10,9 +10,9 @@ diff -ruN base/src/core/lexer.js EXP-01/A1/src/core/lexer.js
    'GROUP', 'HAVING', 'UNION', 'VIEW',
    'CONTENT', 'PACK', 'VERSION',
    'MODULE', 'IMPORT', 'EXPORT', 'TEMPLATE', 'APPLY', 'BEGIN', 'END',
-diff -ruN base/src/core/parser.js EXP-01/A1/src/core/parser.js
---- base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
-+++ EXP-01/A1/src/core/parser.js	2026-12-30 00:53:06.573370200 +0800
+diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/arch08/EXP-01/A1/src/core/parser.js
+--- .chalk-tmp/arch08/base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
++++ .chalk-tmp/arch08/EXP-01/A1/src/core/parser.js	2026-12-30 00:53:06.573370200 +0800
 @@ -11,6 +11,19 @@
  // 表达式节点种类：表达式子树深度从表达式根（父节点非表达式）起算为 1；结构节点（System/RuleDecl/SelectItem/Query 等）不计深度。
  const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef']);

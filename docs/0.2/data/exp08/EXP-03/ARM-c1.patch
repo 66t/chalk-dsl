@@ -1,0 +1,60 @@
+diff -ruN .chalk-tmp/arch08/base/src/interp/eval.js .chalk-tmp/arch08/EXP-03/C1/src/interp/eval.js
+--- .chalk-tmp/arch08/base/src/interp/eval.js	2026-12-30 00:47:35.205394200 +0800
++++ .chalk-tmp/arch08/EXP-03/C1/src/interp/eval.js	2026-12-30 00:55:21.801343100 +0800
+@@ -269,7 +269,7 @@
+       break;
+     }
+     case 'Call': {
+-      if (expr.isAggregate || AGG_FUNCS.has(expr.name)) {
++      if (expr.isAggregate) {
+         return evalAggregateCall(expr, bindings, ctx);
+       }
+       if (expr.name === 'RANDOM') {
+@@ -282,6 +282,14 @@
+         }
+         return ctx.rng.random(lo, hi);
+       }
++      if (expr.name === 'MAX' || expr.name === 'MIN' || expr.name === 'CLAMP') {
++        const vs = expr.args.map(a => evalExpr(a, bindings, ctx));
++        if (vs.some(v => typeof v !== 'number' || !Number.isFinite(v))) {
++          evalErr('E_EVAL_TYPE', `${expr.name} 参数必须为数值`, expr, ctx);
++        }
++        if (vs.length === 2) return expr.name === 'MAX' ? Math.max(vs[0], vs[1]) : Math.min(vs[0], vs[1]);
++        return Math.min(Math.max(vs[0], vs[1]), vs[2]);
++      }
+       evalErr('E_EVAL_TYPE', `未知函数 ${expr.name}`, expr, ctx);
+       break;
+     }
+diff -ruN .chalk-tmp/arch08/base/src/sema/analyzer.js .chalk-tmp/arch08/EXP-03/C1/src/sema/analyzer.js
+--- .chalk-tmp/arch08/base/src/sema/analyzer.js	2026-12-30 00:47:35.198393000 +0800
++++ .chalk-tmp/arch08/EXP-03/C1/src/sema/analyzer.js	2026-12-30 00:55:21.800339500 +0800
+@@ -141,8 +141,8 @@
+       break;
+     }
+     case 'Call': {
+-      if (AGG_FUNCS.has(expr.name)) {
+-        if (!ctx.agg || !ctx.agg.allowed || ctx.agg.inAgg) {
++      if (AGG_FUNCS.has(expr.name) && ctx.agg && ctx.agg.allowed) {
++        if (ctx.agg.inAgg) {
+           err('E_SEM_AGG_POSITION', `聚合 ${expr.name} 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套`, expr);
+         }
+         if (expr.args.length !== 1) err('E_SEM_ARITY', `聚合 ${expr.name} 需要恰好 1 个参数`, expr);
+@@ -174,6 +174,18 @@
+         }
+         return 'Int';
+       }
++      if (expr.name === 'MAX' || expr.name === 'MIN' || expr.name === 'CLAMP') {
++        const want = expr.name === 'CLAMP' ? 3 : 2;
++        if (expr.args.length !== want) err('E_SEM_ARITY', `${expr.name} 需要 ${want} 个参数`, expr);
++        let out = null;
++        for (const a of expr.args) {
++          const at = inferExpr(a, ctx, model);
++          if (at != null && !isNumeric(at)) err('E_TYPE_MISMATCH', `${expr.name} 参数必须为数值`, expr);
++          if (at === 'Float') out = 'Float';
++          else if (out !== 'Float' && at === 'Int') out = 'Int';
++        }
++        return out || 'Int';
++      }
+       err('E_SEM_UNDEFINED', `未知函数: ${expr.name}`, expr);
+       break;
+     }

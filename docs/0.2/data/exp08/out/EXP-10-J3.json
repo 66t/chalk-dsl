@@ -1,0 +1,26 @@
+{
+  "relabeledFrom": "docs/0.2/data/exp08/specimens/s8-version/v01-s6.save.json",
+  "languageVersion": "0.9-r2",
+  "checksum": "fnv1a:c7c32b5f",
+  "load": {
+    "ok": true,
+    "code": null,
+    "status": null,
+    "revision": 1
+  },
+  "replay": {
+    "ok": true,
+    "code": null,
+    "steps": 1,
+    "verified": {
+      "steps": 1,
+      "tables": [
+        "Draw"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}

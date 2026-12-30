@@ -1,0 +1,92 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-30T16:43:18.096Z",
+  "cases": {
+    "s8": {
+      "title": "S8 版本兼容：0.1 存档在 0.1 引擎 load/replay",
+      "steps": [
+        {
+          "i": 0,
+          "type": "load",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "replay",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s8-rng": {
+      "title": "S8 扩展：含 rngDraws+revision 的 0.1 存档 load/replay",
+      "steps": [
+        {
+          "i": 0,
+          "type": "load",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "replay",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 4,
+    "matched": 4,
+    "mismatched": 0,
+    "errored": 0,
+    "cases": 2,
+    "casesPassed": 2
+  },
+  "finishedAt": "2026-12-30T16:43:18.414Z"
+}

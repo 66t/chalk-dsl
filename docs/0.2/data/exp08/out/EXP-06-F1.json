@@ -1,0 +1,99 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-06\\F1",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-06\\F1\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-30T16:43:34.192Z",
+  "cases": {
+    "s4-rule": {
+      "title": "S4 F1 目的：规则体内聚合（基线 E_SEM_AGG_POSITION）",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 1,
+          "ok": false,
+          "code": "E_INTERNAL",
+          "message": "内部错误",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_INTERNAL",
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "mark",
+          "exit": 1,
+          "ok": false,
+          "code": "E_INTERNAL",
+          "message": "内部错误",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.1",
+              "expect": 1
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_INTERNAL",
+            "status": null
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "mark",
+          "exit": 1,
+          "ok": false,
+          "code": "E_INTERNAL",
+          "message": "内部错误",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "code",
+              "expect": "UNAVAILABLE",
+              "actual": "E_INTERNAL"
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_INTERNAL",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    }
+  },
+  "summary": {
+    "steps": 3,
+    "matched": 0,
+    "mismatched": 3,
+    "errored": 0,
+    "cases": 1,
+    "casesPassed": 0
+  },
+  "finishedAt": "2026-12-30T16:43:34.429Z"
+}

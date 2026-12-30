@@ -1,0 +1,15 @@
+diff -ruN .chalk-tmp/arch08/base/src/core/loader.js .chalk-tmp/arch08/EXP-09/I2/src/core/loader.js
+--- .chalk-tmp/arch08/base/src/core/loader.js	2026-12-30 00:47:35.195394500 +0800
++++ .chalk-tmp/arch08/EXP-09/I2/src/core/loader.js	2026-12-31 00:34:06.270712400 +0800
+@@ -14,6 +14,11 @@
+     entrySource: options.systemSource,
+     resolver: options.resolver,
+   });
++  // EXP-09 I2 消融（评估用，不进入主干）：存在 TEMPLATE/APPLY 即拒绝
++  if (graph.modules.some(m => (m.templates && m.templates.length) || (m.applies && m.applies.length))) {
++    const { ChalkError } = require('../core/diagnostics');
++    throw new ChalkError('E_TEMPLATE_DISABLED', '模板子系统已禁用（EXP-09 I2 消融）', { phase: 'load' });
++  }
+   const expansion = expandModules(graph);
+   const sysAst = Ast.System(expansion.decls, sysFile, {});
+   let contentAst = null;

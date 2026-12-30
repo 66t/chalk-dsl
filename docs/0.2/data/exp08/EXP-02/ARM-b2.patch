@@ -1,6 +1,6 @@
-diff -ruN base/src/core/parser.js EXP-02/B2/src/core/parser.js
---- base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
-+++ EXP-02/B2/src/core/parser.js	2026-12-30 00:54:17.166433500 +0800
+diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/arch08/EXP-02/B2/src/core/parser.js
+--- .chalk-tmp/arch08/base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
++++ .chalk-tmp/arch08/EXP-02/B2/src/core/parser.js	2026-12-30 00:54:17.166433500 +0800
 @@ -355,11 +355,31 @@
        if (!this.matchPunct(',')) break;
      }

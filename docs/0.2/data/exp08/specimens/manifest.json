@@ -729,6 +729,27 @@
           }
         }
       ]
+    },
+    "s8-rng": {
+      "title": "S8 扩展：含 rngDraws+revision 的 0.1 存档 load/replay",
+      "system": "specimens/s6-random/random.chalk",
+      "content": "specimens/s6-random/content.chalkc",
+      "steps": [
+        {
+          "type": "load",
+          "save": "specimens/s8-version/v01-s6.save.json",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "type": "replay",
+          "save": "specimens/s8-version/v01-s6.save.json",
+          "expect": {
+            "ok": true
+          }
+        }
+      ]
     }
   }
 }

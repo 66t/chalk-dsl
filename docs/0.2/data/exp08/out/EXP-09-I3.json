@@ -1,0 +1,41 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_PARSE_EXPECTED",
+  "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+  "data": {
+    "valid": false,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "code": "E_PARSE_EXPECTED",
+        "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+        "file": ".workbuddy/tmp-08/i3/sys.chalk",
+        "line": 8,
+        "col": 3,
+        "related": [],
+        "phase": "load"
+      }
+    ],
+    "summary": null
+  },
+  "revision": 0,
+  "workspaceId": null,
+  "phase": "load",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_PARSE_EXPECTED",
+      "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+      "file": ".workbuddy/tmp-08/i3/sys.chalk",
+      "line": 8,
+      "col": 3,
+      "related": [],
+      "phase": "load"
+    }
+  ],
+  "apiVersion": "1.0"
+}

@@ -1,0 +1,80 @@
+diff -ruN .chalk-tmp/arch08/base/src/core/ast.js .chalk-tmp/arch08/EXP-01/A2/src/core/ast.js
+--- .chalk-tmp/arch08/base/src/core/ast.js	2026-12-30 00:47:35.185393500 +0800
++++ .chalk-tmp/arch08/EXP-01/A2/src/core/ast.js	2026-12-30 00:53:32.806261800 +0800
+@@ -28,6 +28,7 @@
+   Lit: (type, value, span) => node('Lit', span, { type, value }),
+   EnumLit: (name, span) => node('EnumLit', span, { name }),
+   Compare: (op, lhs, rhs, span) => node('Compare', span, { op, lhs, rhs }),
++  If: (cond, thenGoals, elseGoals, span) => node('If', span, { cond, thenGoals, elseGoals }),
+   Binary: (op, lhs, rhs, span) => node('Binary', span, { op, lhs, rhs }),
+   Unary: (op, expr, span) => node('Unary', span, { op, expr }),
+   Call: (name, args, span) => node('Call', span, { name, args }),
+diff -ruN .chalk-tmp/arch08/base/src/core/lexer.js .chalk-tmp/arch08/EXP-01/A2/src/core/lexer.js
+--- .chalk-tmp/arch08/base/src/core/lexer.js	2026-12-30 00:47:35.187391500 +0800
++++ .chalk-tmp/arch08/EXP-01/A2/src/core/lexer.js	2026-12-30 00:53:32.805261000 +0800
+@@ -6,7 +6,7 @@
+   'TABLE', 'SAVE', 'TYPE', 'ENUM', 'KEY', 'PRIMARY', 'RULE', 'CONSTRAINT',
+   'OPERATION', 'COMMAND', 'REQUIRES', 'WHERE', 'EFFECTS',
+   'SELECT', 'DISTINCT', 'FROM', 'JOIN', 'ON', 'ORDER', 'BY', 'ASC', 'DESC',
+-  'LIMIT', 'AS', 'NOT', 'EXISTS', 'IN', 'AND', 'OR',
++  'LIMIT', 'AS', 'NOT', 'EXISTS', 'IN', 'AND', 'OR', 'IF', 'ELSE',
+   'GROUP', 'HAVING', 'UNION', 'VIEW',
+   'CONTENT', 'PACK', 'VERSION',
+   'MODULE', 'IMPORT', 'EXPORT', 'TEMPLATE', 'APPLY', 'BEGIN', 'END',
+diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/arch08/EXP-01/A2/src/core/parser.js
+--- .chalk-tmp/arch08/base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
++++ .chalk-tmp/arch08/EXP-01/A2/src/core/parser.js	2026-12-30 00:53:32.807260100 +0800
+@@ -355,11 +355,52 @@
+       if (!this.matchPunct(',')) break;
+     }
+     this.expectPunct(')');
+-    const body = this.parseGoalBlock();
++    const body = this.parseRuleGoalBlock();
+     this.skipSemi();
+     return Ast.RuleDecl(name, headArgs, body, spanOf(k));
+   }
+ 
++  parseRuleGoalBlock() {
++    this.expectPunct('{');
++    const goals = [];
++    while (!this.isPunct('}')) {
++      this.skipSeps();
++      if (this.isPunct('}')) break;
++      if (this.isKw('IF')) goals.push(this.parseIfGoal());
++      else goals.push(this.parseGoal());
++      this.skipSeps();
++    }
++    this.expectPunct('}');
++    return goals;
++  }
++
++  parseBranchGoalList() {
++    this.expectPunct('{');
++    const goals = [];
++    while (!this.isPunct('}')) {
++      this.skipSeps();
++      if (this.isPunct('}')) break;
++      goals.push(this.parseGoal());
++      this.skipSeps();
++    }
++    this.expectPunct('}');
++    return goals;
++  }
++
++  parseIfGoal() {
++    const k = this.next();
++    const cond = this.parseExpr('var');
++    const thenGoals = this.parseBranchGoalList();
++    let elseGoals = [];
++    let elseIf = null;
++    if (this.matchKw('ELSE')) {
++      if (this.isKw('IF')) elseIf = this.parseIfGoal();
++      else elseGoals = this.parseBranchGoalList();
++    }
++    if (elseIf) elseGoals = [elseIf];
++    return Ast.If(cond, thenGoals, elseGoals, spanOf(k));
++  }
++
+   parseViewDecl() {
+     const k = this.next();
+     const name = this.expectName('视图名');

@@ -1,0 +1,14 @@
+diff -ruN .chalk-tmp/arch08/base/src/sema/analyzer.js .chalk-tmp/arch08/EXP-06/F1/src/sema/analyzer.js
+--- .chalk-tmp/arch08/base/src/sema/analyzer.js	2026-12-30 00:47:35.198393000 +0800
++++ .chalk-tmp/arch08/EXP-06/F1/src/sema/analyzer.js	2026-12-31 00:43:31.898908300 +0800
+@@ -142,9 +142,7 @@
+     }
+     case 'Call': {
+       if (AGG_FUNCS.has(expr.name)) {
+-        if (!ctx.agg || !ctx.agg.allowed || ctx.agg.inAgg) {
+-          err('E_SEM_AGG_POSITION', `聚合 ${expr.name} 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套`, expr);
+-        }
++        // EXP-06 F1（评估用）：放宽聚合语境检查，观察后续失败点
+         if (expr.args.length !== 1) err('E_SEM_ARITY', `聚合 ${expr.name} 需要恰好 1 个参数`, expr);
+         const arg = expr.args[0];
+         if (arg.kind === 'Star') {

@@ -1,0 +1,245 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-02\\B2",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-02\\B2\\docs\\0.2\\data\\exp08",
+  "startedAt": "2026-12-30T16:54:14.023Z",
+  "cases": {
+    "s2-neg-hand": {
+      "title": "S2/否定探针：手写分支 + NOT Total",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 2,
+          "ok": false,
+          "code": "UNAVAILABLE",
+          "message": "前置条件不满足",
+          "status": "unavailable",
+          "matched": true,
+          "summary": {
+            "ok": false,
+            "code": "UNAVAILABLE",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    "s2-neg-if": {
+      "title": "S2/否定探针：IF 糖 + NOT Total",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.1",
+              "expect": 999
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "code",
+              "expect": "UNAVAILABLE",
+              "actual": "E_PARSE_EXPECTED"
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    },
+    "s2-neg-if-reordered": {
+      "title": "S2/否定探针：IF 糖 + 声明顺序颠倒",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "nope",
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "ok",
+              "expect": true,
+              "actual": false
+            },
+            {
+              "path": "data.result.status",
+              "expect": "committed"
+            },
+            {
+              "path": "data.result.diff.0.changed.0.after.1",
+              "expect": 999
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "nope",
+          "exit": 1,
+          "ok": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望规则目标（原子、EXISTS、IN 或比较）",
+          "status": null,
+          "matched": false,
+          "mismatches": [
+            {
+              "path": "code",
+              "expect": "UNAVAILABLE",
+              "actual": "E_PARSE_EXPECTED"
+            }
+          ],
+          "summary": {
+            "ok": false,
+            "code": "E_PARSE_EXPECTED",
+            "status": null
+          }
+        }
+      ],
+      "passed": false
+    }
+  },
+  "summary": {
+    "steps": 9,
+    "matched": 3,
+    "mismatched": 6,
+    "errored": 0,
+    "cases": 3,
+    "casesPassed": 1
+  },
+  "finishedAt": "2026-12-30T16:54:14.747Z"
+}
