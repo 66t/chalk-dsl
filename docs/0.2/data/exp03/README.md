@@ -1,7 +1,7 @@
 # 03 评估数据目录（`docs/0.2/data/exp03/`）
 
 > 配套方案：[03-CORE-PRIMITIVES-PLAN.md](../../03-CORE-PRIMITIVES-PLAN.md)（§3 方法、§4 共享基线、§5 六个评估单元）。
-> 当前状态（2026-12-30）：**M-SET 已执行**（30 探针，`MATCH 25 / OBSERVE 5 / MISMATCH 0`，见 [M-SET-results.md](M-SET-results.md)）；**U3-SET 越界反例已执行**（11 探针，`MATCH 11 / MISMATCH 0`，见 [U3-SET-results.md](U3-SET-results.md)）；**U4-SET 删除测试已执行**（13 探针，`MATCH 13 / MISMATCH 0`，见 [U4-SET-results.md](U4-SET-results.md)）；U1–U4 已判（[03 报告](../../03-CORE-PRIMITIVES.md) §3–§6），U5–U6 待执行。
+> 当前状态（2026-12-30）：**M-SET 已执行**（30 探针，`MATCH 25 / OBSERVE 5 / MISMATCH 0`，见 [M-SET-results.md](M-SET-results.md)）；**U3-SET 越界反例已执行**（11 探针，`MATCH 11 / MISMATCH 0`，见 [U3-SET-results.md](U3-SET-results.md)）；**U4-SET 删除测试已执行**（13 探针，`MATCH 13 / MISMATCH 0`，见 [U4-SET-results.md](U4-SET-results.md)）；U1–U6 全部已判（[03 报告](../../03-CORE-PRIMITIVES.md) §3–§8，03 完结）。**U5/U6 不新增探针**：U5 的 C-03 成本表复用既有探针与 T-SET/E-SET，逐文件计数底表见 [C03-files.tsv](C03-files.tsv)（46 文件）；U6 复用 `M03-*`/`M11-*`/`U4-22` 输出。
 
 ## 1. 目录约定
 
@@ -11,6 +11,7 @@ docs/0.2/data/exp03/
   M-SET-results.md          M-01…M-12 预注册探针的预期→实测对照与修订记录
   U3-SET-results.md         U3 越界反例 11 条（NB-01…08 的 E1 证据）
   U4-SET-results.md         U4 删除测试 13 条（D1 现状 + D2 实写替代写法）
+  C03-files.tsv             U5 C-03 成本表的逐文件计数底表（46 文件：13 U4 + 17 M + 9 trials + 7 examples system.chalk）
   probes/                   探针源文件（只用 0.1 现有语法）
     M01-basic.chalk / .chalkc … M12-identify.chalk / .chalkc
     M05-template-export/ …  目录型探针（模块：main.chalk + lib.chalk + main.chalkc）
