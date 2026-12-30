@@ -1,0 +1,210 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-01\\A1",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\arch08\\EXP-01\\A1\\docs\\0.2\\data\\exp09",
+  "startedAt": "2026-12-30T17:04:42.860Z",
+  "cases": {
+    "e09-s2-if": {
+      "title": "09 新写法：三分支条件用 IF / ELSE IF / ELSE",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 3,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 4,
+          "type": "execute",
+          "command": "calc",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "HeroState",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    },
+    "e09-hp-if": {
+      "title": "09 新写法：HP 下限截断用 IF/ELSE",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "hit",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "State",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "hit",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "State",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 8,
+    "matched": 8,
+    "mismatched": 0,
+    "errored": 0,
+    "cases": 2,
+    "casesPassed": 2
+  },
+  "finishedAt": "2026-12-30T17:04:43.531Z"
+}

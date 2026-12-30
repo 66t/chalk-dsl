@@ -1,0 +1,36 @@
+# 09 新写法对照（06 方案 B 评估用原型语法）：HP 下限截断用 IF/ELSE 分支
+TABLE Unit {
+    id     Int PRIMARY KEY
+    max_hp Int
+}
+TABLE Hit {
+    id  Int PRIMARY KEY
+    dmg Int
+}
+SAVE TABLE State {
+    id Int PRIMARY KEY
+    hp Int
+}
+
+RULE NewHp(id, hit, h) {
+    State(id, hp)
+    Hit(hit, dmg)
+    IF hp > dmg {
+        h = hp - dmg
+    } ELSE {
+        h = 0
+    }
+}
+
+OPERATION UseHit(id: Int, hit: Int) {
+    REQUIRES {
+        State(id, _)
+        Hit(hit, dmg)
+        NewHp(id, hit, new_hp)
+    }
+    EFFECTS {
+        set State(id).hp = new_hp
+    }
+}
+
+COMMAND hit(id: Int, hit: Int) -> UseHit(id, hit)
