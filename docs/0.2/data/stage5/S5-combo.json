@@ -1,0 +1,88 @@
+{
+  "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto",
+  "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto\\docs\\0.2\\data\\stage5",
+  "startedAt": "2026-12-30T17:07:08.439Z",
+  "cases": {
+    "s5-combo": {
+      "title": "阶段五组合：IF/ELSE 条件糖 + MIN 边界函数同文件",
+      "steps": [
+        {
+          "i": 0,
+          "type": "validate",
+          "command": null,
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": null,
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": null
+          }
+        },
+        {
+          "i": 1,
+          "type": "execute",
+          "command": "hit",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "State",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        },
+        {
+          "i": 2,
+          "type": "execute",
+          "command": "hit",
+          "exit": 0,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "status": "committed",
+          "matched": true,
+          "summary": {
+            "ok": true,
+            "code": null,
+            "status": "committed",
+            "diff": [
+              {
+                "table": "State",
+                "added": 0,
+                "removed": 0,
+                "changed": 1
+              }
+            ],
+            "rngDraws": []
+          }
+        }
+      ],
+      "passed": true
+    }
+  },
+  "summary": {
+    "steps": 3,
+    "matched": 3,
+    "mismatched": 0,
+    "errored": 0,
+    "cases": 1,
+    "casesPassed": 1
+  },
+  "finishedAt": "2026-12-30T17:07:08.688Z"
+}
