@@ -1,0 +1,62 @@
+{
+  "probe": {
+    "id": "P05-qualified",
+    "title": "用别名限定名 APPLY（geo.MoveTemplate）",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "validate",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P05-qualified\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P05-qualified\\main.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "message": "期望 '('，实际 '.'",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 '('，实际 '.'",
+              "file": "docs/0.2/data/exp04/probes/P05-qualified/main.chalk",
+              "line": 7,
+              "col": 10,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_PARSE_EXPECTED",
+            "message": "期望 '('，实际 '.'",
+            "file": "docs/0.2/data/exp04/probes/P05-qualified/main.chalk",
+            "line": 7,
+            "col": 10,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

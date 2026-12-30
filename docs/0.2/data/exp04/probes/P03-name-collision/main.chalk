@@ -1,0 +1,11 @@
+# PR-04-03 · 游戏层先手写同名表，再 APPLY 会生成同名表的库模板 → 预期 E_SEM_DUPLICATE
+MODULE app
+IMPORT "lib/hist.chalk"
+
+SAVE TABLE MoveLog {
+  seq Int PRIMARY KEY
+  px  Int
+  py  Int
+}
+
+APPLY LogTemplate(MoveLog);

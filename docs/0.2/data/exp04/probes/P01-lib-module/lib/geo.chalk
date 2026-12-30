@@ -1,0 +1,28 @@
+# PR-04-01 · 第二层候选库模块（只用 0.1 语法；导出模板供游戏层 APPLY）
+# 对应 03 U4：P-02-14 走法偏移表、P-02-15 历史日志模式 → 「移出：标准库/通用构件」
+MODULE geo
+EXPORT MoveTemplate
+EXPORT LogTemplate
+
+# 走法偏移表 + 类判定规则
+TEMPLATE MoveTemplate($step, $stepRule)
+BEGIN
+  TABLE $step {
+    kind String
+    dx   Int
+    dy   Int
+    KEY (kind, dx, dy)
+  };
+  RULE $stepRule(kind, dx, dy) { $step(kind, dx, dy) };
+END
+
+# 历史日志表（追加行 + 行号主键）
+TEMPLATE LogTemplate($log)
+BEGIN
+  SAVE TABLE $log {
+    seq   Int PRIMARY KEY
+    actor Int
+    px    Int
+    py    Int
+  };
+END

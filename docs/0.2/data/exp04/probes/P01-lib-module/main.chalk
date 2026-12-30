@@ -1,0 +1,46 @@
+# PR-04-01 · 游戏层入口：IMPORT 库模块 → APPLY 库模板 → 库产物被查询/规则/操作命令/证明识别
+MODULE chess
+IMPORT "lib/geo.chalk"
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+SAVE TABLE Piece {
+  id   Int PRIMARY KEY
+  kind String
+  x    Int
+  y    Int
+}
+
+# 库模板生成的走法表与历史日志表（统一符号表，与手写声明同等）
+APPLY MoveTemplate(Step, StepRow);
+APPLY LogTemplate(MoveLog);
+
+RULE CanMove(id, x2, y2) {
+  Piece(id, kind, x, y)
+  Board(w, h)
+  Step(kind, dx, dy)
+  x2 = x + dx
+  y2 = y + dy
+  x2 >= 0
+  x2 < w
+  y2 >= 0
+  y2 < h
+}
+
+OPERATION Move(id: Int, nx: Int, ny: Int) {
+  REQUIRES {
+    Piece(id, kind, x, y)
+  }
+  EFFECTS {
+    set Piece(id) {
+      x = nx,
+      y = ny
+    }
+    add MoveLog(1, 0, nx, ny)
+  }
+}
+
+COMMAND mv(id: Int, nx: Int, ny: Int) -> Move(id, nx, ny)

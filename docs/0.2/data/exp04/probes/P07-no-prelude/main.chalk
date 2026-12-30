@@ -1,0 +1,6 @@
+# PR-04-07 · 不 IMPORT 库模块、直接用库模板名（检验 0.1 是否有隐式预加载）→ 预期 E_TEMPLATE_UNDEFINED
+MODULE app
+
+TABLE Board { w Int PRIMARY KEY, h Int }
+
+APPLY MoveTemplate(Step, StepRow);

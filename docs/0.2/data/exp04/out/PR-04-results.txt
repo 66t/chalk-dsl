@@ -1,0 +1,8 @@
+id	expect	actual	code	match	message
+P01-lib-module	valid	valid	-	match	
+P02-outside-root	error	error	E_MODULE_IMPORT	match	IMPORT 路径越出装载根: ../lib/outside.chalk
+P03-name-collision	error	error	E_SEM_DUPLICATE	match	模板 LogTemplate 展开产物: 表名重复: MoveLog
+P04-alias	valid	valid	-	match	
+P05-qualified	error	error	E_PARSE_EXPECTED	match	期望 '('，实际 '.'
+P06-content-pack	error	error	E_MODULE_IMPORT	match	不能导入/装载内容包作为模块: docs/0.2/data/exp04/probes/P06-content-pack/lib/pack.chalkc
+P07-no-prelude	error	error	E_TEMPLATE_UNDEFINED	match	未找到模板: MoveTemplate

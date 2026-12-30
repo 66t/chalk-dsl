@@ -1,0 +1,64 @@
+{
+  "probe": {
+    "id": "P02-outside-root",
+    "title": "IMPORT 指向装载根之外（工作区外的\"全局库\"）",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "validate",
+        "--root",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P02-outside-root\\workspace",
+        "--system",
+        "main.chalk",
+        "--content",
+        "main.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_MODULE_IMPORT",
+        "message": "IMPORT 路径越出装载根: ../lib/outside.chalk",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_MODULE_IMPORT",
+              "message": "IMPORT 路径越出装载根: ../lib/outside.chalk",
+              "file": "main.chalk",
+              "line": 3,
+              "col": 1,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_MODULE_IMPORT",
+            "message": "IMPORT 路径越出装载根: ../lib/outside.chalk",
+            "file": "main.chalk",
+            "line": 3,
+            "col": 1,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

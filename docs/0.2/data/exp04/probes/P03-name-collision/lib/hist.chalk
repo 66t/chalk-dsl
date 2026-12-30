@@ -1,0 +1,12 @@
+# PR-04-03 · 库模块：历史日志表模板
+MODULE hist
+EXPORT LogTemplate
+
+TEMPLATE LogTemplate($log)
+BEGIN
+  SAVE TABLE $log {
+    seq Int PRIMARY KEY
+    px  Int
+    py  Int
+  };
+END

@@ -1,0 +1,7 @@
+# PR-04-04 · IMPORT ... AS 别名存在时，库模板仍按全局名 APPLY（无命名空间限定）
+MODULE app
+IMPORT "lib/geo.chalk" AS geo
+
+TABLE Board { w Int PRIMARY KEY, h Int }
+
+APPLY MoveTemplate(Step, StepRow);

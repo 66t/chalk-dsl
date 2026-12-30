@@ -1,0 +1,9 @@
+# PR-04-02 · 装载根之外的库文件（模拟"全局标准库"位于工程/工作区之外）
+MODULE outside
+
+TEMPLATE Helper($t)
+BEGIN
+  TABLE $t {
+    id Int PRIMARY KEY
+  };
+END

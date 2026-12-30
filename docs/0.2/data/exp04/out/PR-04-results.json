@@ -1,0 +1,405 @@
+{
+  "set": "PR-04",
+  "when": "2026-12-30T01:19:18.046Z",
+  "results": [
+    {
+      "id": "P01-lib-module",
+      "title": "第二层候选库模块：IMPORT 后 APPLY 库模板，产物被查询/规则/证明/执行识别",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 2
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "pr04-01",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        },
+        {
+          "cmd": "query",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "columns": [
+            "kind",
+            "dx",
+            "dy"
+          ],
+          "rows": [
+            [
+              "N",
+              -2,
+              -1
+            ],
+            [
+              "N",
+              -2,
+              1
+            ],
+            [
+              "N",
+              -1,
+              -2
+            ],
+            [
+              "N",
+              -1,
+              2
+            ],
+            [
+              "N",
+              1,
+              -2
+            ],
+            [
+              "N",
+              1,
+              2
+            ],
+            [
+              "N",
+              2,
+              -1
+            ],
+            [
+              "N",
+              2,
+              1
+            ]
+          ],
+          "rowCount": 8,
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": true,
+          "exit": 0
+        },
+        {
+          "cmd": "prove",
+          "ok": true,
+          "code": null,
+          "message": null,
+          "proven": false,
+          "exit": 0
+        },
+        {
+          "cmd": "run",
+          "command": "mv",
+          "args": {
+            "id": 1,
+            "nx": 6,
+            "ny": 5
+          },
+          "ok": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "diff": [
+            {
+              "table": "MoveLog",
+              "added": [
+                [
+                  1,
+                  0,
+                  6,
+                  5
+                ]
+              ],
+              "removed": [],
+              "changed": []
+            },
+            {
+              "table": "Piece",
+              "added": [],
+              "removed": [],
+              "changed": [
+                {
+                  "key": [
+                    1
+                  ],
+                  "before": [
+                    1,
+                    "N",
+                    4,
+                    4
+                  ],
+                  "after": [
+                    1,
+                    "N",
+                    6,
+                    5
+                  ],
+                  "changes": [
+                    {
+                      "column": "x",
+                      "before": 4,
+                      "after": 6
+                    },
+                    {
+                      "column": "y",
+                      "before": 4,
+                      "after": 5
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "revisionBefore": 0,
+          "revisionAfter": 1,
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "P02-outside-root",
+      "title": "IMPORT 指向装载根之外（工作区外的\"全局库\"）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_MODULE_IMPORT",
+        "diagCode": "E_MODULE_IMPORT",
+        "message": "IMPORT 路径越出装载根: ../lib/outside.chalk"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_MODULE_IMPORT",
+          "message": "IMPORT 路径越出装载根: ../lib/outside.chalk",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_MODULE_IMPORT",
+              "message": "IMPORT 路径越出装载根: ../lib/outside.chalk",
+              "file": "main.chalk",
+              "line": 3,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "P03-name-collision",
+      "title": "手写表与库模板展开产物同名（全局命名空间冲突）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_SEM_DUPLICATE",
+        "diagCode": "E_SEM_DUPLICATE",
+        "message": "模板 LogTemplate 展开产物: 表名重复: MoveLog"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_SEM_DUPLICATE",
+          "message": "模板 LogTemplate 展开产物: 表名重复: MoveLog",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_SEM_DUPLICATE",
+              "message": "模板 LogTemplate 展开产物: 表名重复: MoveLog",
+              "file": "docs/0.2/data/exp04/probes/P03-name-collision/main.chalk",
+              "line": 11,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "P04-alias",
+      "title": "IMPORT ... AS 别名不影响全局名 APPLY（无命名空间限定）",
+      "expect": "valid",
+      "actual": {
+        "kind": "valid",
+        "code": null,
+        "diagCode": null,
+        "message": null
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": true,
+          "valid": true,
+          "code": null,
+          "message": null,
+          "phase": null,
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 0
+            },
+            "rules": 1,
+            "ruleRelations": 1,
+            "views": 0,
+            "constraints": 0,
+            "operations": 0,
+            "commands": 0,
+            "strata": 1,
+            "contentPack": {
+              "name": "pr04-04",
+              "version": 1
+            }
+          },
+          "diagnostics": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "P05-qualified",
+      "title": "用别名限定名 APPLY（geo.MoveTemplate）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_PARSE_EXPECTED",
+        "diagCode": "E_PARSE_EXPECTED",
+        "message": "期望 '('，实际 '.'"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_PARSE_EXPECTED",
+          "message": "期望 '('，实际 '.'",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_PARSE_EXPECTED",
+              "message": "期望 '('，实际 '.'",
+              "file": "docs/0.2/data/exp04/probes/P05-qualified/main.chalk",
+              "line": 7,
+              "col": 10,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "P06-content-pack",
+      "title": "把内容包（.chalkc）当库导入",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_MODULE_IMPORT",
+        "diagCode": "E_MODULE_IMPORT",
+        "message": "不能导入/装载内容包作为模块: docs/0.2/data/exp04/probes/P06-content-pack/lib/pack.chalkc"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_MODULE_IMPORT",
+          "message": "不能导入/装载内容包作为模块: docs/0.2/data/exp04/probes/P06-content-pack/lib/pack.chalkc",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_MODULE_IMPORT",
+              "message": "不能导入/装载内容包作为模块: docs/0.2/data/exp04/probes/P06-content-pack/lib/pack.chalkc",
+              "file": "docs/0.2/data/exp04/probes/P06-content-pack/main.chalk",
+              "line": 3,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "P07-no-prelude",
+      "title": "不 IMPORT 库模块、直接用库模板名（检验是否有隐式预加载）",
+      "expect": "error",
+      "actual": {
+        "kind": "error",
+        "code": "E_TEMPLATE_UNDEFINED",
+        "diagCode": "E_TEMPLATE_UNDEFINED",
+        "message": "未找到模板: MoveTemplate"
+      },
+      "match": true,
+      "steps": [
+        {
+          "cmd": "validate",
+          "ok": false,
+          "valid": false,
+          "code": "E_TEMPLATE_UNDEFINED",
+          "message": "未找到模板: MoveTemplate",
+          "phase": "load",
+          "summary": null,
+          "diagnostics": [
+            {
+              "code": "E_TEMPLATE_UNDEFINED",
+              "message": "未找到模板: MoveTemplate",
+              "file": "docs/0.2/data/exp04/probes/P07-no-prelude/main.chalk",
+              "line": 6,
+              "col": 1,
+              "phase": "load"
+            }
+          ],
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

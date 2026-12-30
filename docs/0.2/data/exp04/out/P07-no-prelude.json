@@ -1,0 +1,62 @@
+{
+  "probe": {
+    "id": "P07-no-prelude",
+    "title": "不 IMPORT 库模块、直接用库模板名（检验是否有隐式预加载）",
+    "expect": "error"
+  },
+  "raw": [
+    {
+      "argv": [
+        "validate",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P07-no-prelude\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P07-no-prelude\\main.chalkc"
+      ],
+      "exit": 1,
+      "ok": false,
+      "envelope": {
+        "ok": false,
+        "kind": "error",
+        "code": "E_TEMPLATE_UNDEFINED",
+        "message": "未找到模板: MoveTemplate",
+        "data": {
+          "valid": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "E_TEMPLATE_UNDEFINED",
+              "message": "未找到模板: MoveTemplate",
+              "file": "docs/0.2/data/exp04/probes/P07-no-prelude/main.chalk",
+              "line": 6,
+              "col": 1,
+              "related": [],
+              "phase": "load"
+            }
+          ],
+          "summary": null
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": "load",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_TEMPLATE_UNDEFINED",
+            "message": "未找到模板: MoveTemplate",
+            "file": "docs/0.2/data/exp04/probes/P07-no-prelude/main.chalk",
+            "line": 6,
+            "col": 1,
+            "related": [],
+            "phase": "load"
+          }
+        ],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "probe": {
+    "id": "P01-lib-module",
+    "title": "第二层候选库模块：IMPORT 后 APPLY 库模板，产物被查询/规则/证明/执行识别",
+    "expect": "valid"
+  },
+  "raw": [
+    {
+      "argv": [
+        "validate",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalkc"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 2,
+              "save": 2
+            },
+            "rules": 2,
+            "ruleRelations": 2,
+            "views": 0,
+            "constraints": 0,
+            "operations": 1,
+            "commands": 1,
+            "strata": 1,
+            "contentPack": {
+              "name": "pr04-01",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "query",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalkc",
+        "--query",
+        "SELECT s.kind AS kind, s.dx AS dx, s.dy AS dy FROM Step AS s",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "columns": [
+            {
+              "name": "kind",
+              "type": "String"
+            },
+            {
+              "name": "dx",
+              "type": "Int"
+            },
+            {
+              "name": "dy",
+              "type": "Int"
+            }
+          ],
+          "rows": [
+            [
+              "N",
+              -2,
+              -1
+            ],
+            [
+              "N",
+              -2,
+              1
+            ],
+            [
+              "N",
+              -1,
+              -2
+            ],
+            [
+              "N",
+              -1,
+              2
+            ],
+            [
+              "N",
+              1,
+              -2
+            ],
+            [
+              "N",
+              1,
+              2
+            ],
+            [
+              "N",
+              2,
+              -1
+            ],
+            [
+              "N",
+              2,
+              1
+            ]
+          ],
+          "rowCount": 8,
+          "total": 8,
+          "truncated": false,
+          "nextCursor": null,
+          "revision": 0,
+          "elapsedMs": 1
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "prove",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalkc",
+        "--relation",
+        "CanMove",
+        "--tuple",
+        "[1,6,5]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": true,
+          "relation": "CanMove",
+          "tuple": [
+            1,
+            6,
+            5
+          ],
+          "proof": null,
+          "nodes": 0,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "prove",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalkc",
+        "--relation",
+        "CanMove",
+        "--tuple",
+        "[1,5,5]",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": false,
+          "relation": "CanMove",
+          "tuple": [
+            1,
+            5,
+            5
+          ],
+          "proof": null,
+          "nodes": 0,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp04\\probes\\P01-lib-module\\main.chalkc",
+        "--command",
+        "mv",
+        "--args",
+        "{\"id\":1,\"nx\":6,\"ny\":5}",
+        "--execute",
+        "--seed",
+        "1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "result": {
+            "status": "committed",
+            "diff": [
+              {
+                "table": "MoveLog",
+                "added": [
+                  [
+                    1,
+                    0,
+                    6,
+                    5
+                  ]
+                ],
+                "removed": [],
+                "changed": []
+              },
+              {
+                "table": "Piece",
+                "added": [],
+                "removed": [],
+                "changed": [
+                  {
+                    "key": [
+                      1
+                    ],
+                    "before": [
+                      1,
+                      "N",
+                      4,
+                      4
+                    ],
+                    "after": [
+                      1,
+                      "N",
+                      6,
+                      5
+                    ],
+                    "changes": [
+                      {
+                        "column": "x",
+                        "before": 4,
+                        "after": 6
+                      },
+                      {
+                        "column": "y",
+                        "before": 4,
+                        "after": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "rngDraws": [],
+            "requestId": "cli_mv_r0_64980237",
+            "command": "mv",
+            "operation": "Move",
+            "revisionBefore": 0,
+            "revisionAfter": 1
+          }
+        },
+        "revision": 1,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

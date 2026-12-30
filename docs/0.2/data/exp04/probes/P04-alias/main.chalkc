@@ -1,0 +1,4 @@
+CONTENT PACK "pr04-04" VERSION 1;
+
+Board: (8, 8);
+Step: ("N", 1, 2);
