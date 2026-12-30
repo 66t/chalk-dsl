@@ -1,0 +1,7 @@
+CONTENT PACK "w1-b-t1" VERSION 1;
+
+Board: (4, 4);
+Offset: ("O", 0, 0), ("O", 1, 0), ("O", 0, 1), ("O", 1, 1);
+Piece: (1, "O", 0, 2);
+Score: (1, 0, 0);
+Status: (1, false);

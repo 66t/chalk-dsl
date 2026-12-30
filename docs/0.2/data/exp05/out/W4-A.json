@@ -1,0 +1,715 @@
+{
+  "probe": {
+    "id": "W4-A",
+    "title": "斗地主 · 核心直写（无 IMPORT/无库）"
+  },
+  "raw": [
+    {
+      "argv": [
+        "validate",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "valid": true,
+          "diagnostics": [],
+          "summary": {
+            "systemVersion": "1.0",
+            "languageVersion": "0.9-r1",
+            "types": 0,
+            "enums": 0,
+            "tables": {
+              "static": 1,
+              "save": 4
+            },
+            "rules": 3,
+            "ruleRelations": 3,
+            "views": 0,
+            "constraints": 0,
+            "operations": 4,
+            "commands": 4,
+            "strata": 1,
+            "contentPack": {
+              "name": "w4-a-t0",
+              "version": 1
+            }
+          }
+        },
+        "revision": 0,
+        "workspaceId": null,
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "prove",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--relation",
+        "Pair",
+        "--tuple",
+        "[0,1,2]",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": true,
+          "relation": "Pair",
+          "tuple": [
+            0,
+            1,
+            2
+          ],
+          "proof": {
+            "kind": "rule",
+            "relation": "Pair",
+            "tuple": [
+              0,
+              1,
+              2
+            ],
+            "rule": {
+              "id": "R1",
+              "stratum": 0,
+              "span": {
+                "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                "line": 39,
+                "col": 1
+              }
+            },
+            "binding": {
+              "seat": 0,
+              "a": 1,
+              "b": 2,
+              "r": 3
+            },
+            "children": [
+              {
+                "kind": "fact",
+                "relation": "Hand",
+                "tuple": [
+                  0,
+                  1
+                ],
+                "source": {
+                  "kind": "save-table",
+                  "row": [
+                    0,
+                    1
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 12,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Hand",
+                "tuple": [
+                  0,
+                  2
+                ],
+                "source": {
+                  "kind": "save-table",
+                  "row": [
+                    0,
+                    2
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 12,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Tile",
+                "tuple": [
+                  1,
+                  3,
+                  "S"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    1,
+                    3,
+                    "S"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 6,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Tile",
+                "tuple": [
+                  2,
+                  3,
+                  "H"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    2,
+                    3,
+                    "H"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 6,
+                    "col": 1
+                  }
+                }
+              }
+            ]
+          },
+          "nodes": 5,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "prove",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--relation",
+        "Straight3",
+        "--tuple",
+        "[0,5]",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "proven": true,
+          "relation": "Straight3",
+          "tuple": [
+            0,
+            5
+          ],
+          "proof": {
+            "kind": "rule",
+            "relation": "Straight3",
+            "tuple": [
+              0,
+              5
+            ],
+            "rule": {
+              "id": "R2",
+              "stratum": 0,
+              "span": {
+                "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                "line": 48,
+                "col": 1
+              }
+            },
+            "binding": {
+              "seat": 0,
+              "r": 5,
+              "a": 3,
+              "b": 4,
+              "c": 5,
+              "r2": 6,
+              "r3": 7
+            },
+            "children": [
+              {
+                "kind": "fact",
+                "relation": "Hand",
+                "tuple": [
+                  0,
+                  3
+                ],
+                "source": {
+                  "kind": "save-table",
+                  "row": [
+                    0,
+                    3
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 12,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Hand",
+                "tuple": [
+                  0,
+                  4
+                ],
+                "source": {
+                  "kind": "save-table",
+                  "row": [
+                    0,
+                    4
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 12,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Hand",
+                "tuple": [
+                  0,
+                  5
+                ],
+                "source": {
+                  "kind": "save-table",
+                  "row": [
+                    0,
+                    5
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 12,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Tile",
+                "tuple": [
+                  3,
+                  5,
+                  "S"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    3,
+                    5,
+                    "S"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 6,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Tile",
+                "tuple": [
+                  4,
+                  6,
+                  "H"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    4,
+                    6,
+                    "H"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 6,
+                    "col": 1
+                  }
+                }
+              },
+              {
+                "kind": "fact",
+                "relation": "Tile",
+                "tuple": [
+                  5,
+                  7,
+                  "S"
+                ],
+                "source": {
+                  "kind": "table",
+                  "row": [
+                    5,
+                    7,
+                    "S"
+                  ],
+                  "span": {
+                    "file": "docs/0.2/data/exp05/probes/W4-A/system.chalk",
+                    "line": 6,
+                    "col": 1
+                  }
+                }
+              }
+            ]
+          },
+          "nodes": 7,
+          "truncated": false,
+          "nextCursor": null
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--command",
+        "play_cmd",
+        "--args",
+        "{\"seat\":0,\"tid\":1}",
+        "--execute",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "result": {
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Hand",
+                "added": [],
+                "removed": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "changed": []
+              }
+            ],
+            "rngDraws": [],
+            "requestId": "cli_play_cmd_r0_3a98134c",
+            "command": "play_cmd",
+            "operation": "play",
+            "revisionBefore": 0,
+            "revisionAfter": 1
+          }
+        },
+        "revision": 1,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--command",
+        "play_cmd",
+        "--args",
+        "{\"seat\":1,\"tid\":6}",
+        "--execute",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 2,
+      "envelope": {
+        "ok": false,
+        "kind": "unavailable",
+        "code": "UNAVAILABLE",
+        "message": "前置条件不满足",
+        "data": {
+          "status": "unavailable",
+          "failedStage": "requires",
+          "failedGoal": "current = seat",
+          "wouldDrawRng": false
+        },
+        "revision": 0,
+        "workspaceId": "ws_1",
+        "phase": "command",
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--command",
+        "playpair_cmd",
+        "--args",
+        "{\"seat\":0,\"a\":1,\"b\":2}",
+        "--execute",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "result": {
+            "status": "committed",
+            "diff": [
+              {
+                "table": "Hand",
+                "added": [],
+                "removed": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "changed": []
+              }
+            ],
+            "rngDraws": [],
+            "requestId": "cli_playpair_cmd_r0_0ebe2530",
+            "command": "playpair_cmd",
+            "operation": "playpair",
+            "revisionBefore": 0,
+            "revisionAfter": 1
+          }
+        },
+        "revision": 1,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--command",
+        "pass_cmd",
+        "--args",
+        "{\"seat\":0}",
+        "--execute",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "result": {
+            "status": "committed",
+            "diff": [
+              {
+                "table": "TableState",
+                "added": [],
+                "removed": [],
+                "changed": [
+                  {
+                    "key": [
+                      1
+                    ],
+                    "before": [
+                      1,
+                      0,
+                      "PLAY"
+                    ],
+                    "after": [
+                      1,
+                      1,
+                      "PLAY"
+                    ],
+                    "changes": [
+                      {
+                        "column": "current",
+                        "before": 0,
+                        "after": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "rngDraws": [],
+            "requestId": "cli_pass_cmd_r0_b4b0571a",
+            "command": "pass_cmd",
+            "operation": "pass",
+            "revisionBefore": 0,
+            "revisionAfter": 1
+          }
+        },
+        "revision": 1,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--system",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\system.chalk",
+        "--content",
+        "E:\\秘契资料\\研究课题\\[引擎]DRPG\\docs\\0.2\\data\\exp05\\probes\\W4-A\\t0.chalkc",
+        "--command",
+        "finish_cmd",
+        "--args",
+        "{\"z\":0}",
+        "--execute",
+        "--seed",
+        "1",
+        "--json"
+      ],
+      "exit": 0,
+      "envelope": {
+        "ok": true,
+        "kind": null,
+        "code": null,
+        "message": null,
+        "data": {
+          "result": {
+            "status": "committed",
+            "diff": [
+              {
+                "table": "ResultState",
+                "added": [],
+                "removed": [],
+                "changed": [
+                  {
+                    "key": [
+                      1
+                    ],
+                    "before": [
+                      1,
+                      false
+                    ],
+                    "after": [
+                      1,
+                      true
+                    ],
+                    "changes": [
+                      {
+                        "column": "over",
+                        "before": false,
+                        "after": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "rngDraws": [],
+            "requestId": "cli_finish_cmd_r0_b0b48a21",
+            "command": "finish_cmd",
+            "operation": "finish",
+            "revisionBefore": 0,
+            "revisionAfter": 1
+          }
+        },
+        "revision": 1,
+        "workspaceId": "ws_1",
+        "phase": null,
+        "truncated": false,
+        "nextCursor": null,
+        "citations": [],
+        "diagnostics": [],
+        "apiVersion": "1.0"
+      },
+      "stderr": ""
+    }
+  ]
+}

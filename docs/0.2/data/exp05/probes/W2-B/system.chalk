@@ -1,0 +1,96 @@
+# W2-B 中国象棋 · 核心 + 标准库（IMPORT lib/geo.chalk 复用 MoveTemplate/LogTemplate）
+# 与 W2-A 同一游戏同一断言；差异：走法偏移表 Offset 与历史 MoveLog 由库模板生成
+MODULE xiangqi_b
+IMPORT "../../lib/geo.chalk"
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+APPLY MoveTemplate(Offset, OffsetRow);
+APPLY LogTemplate(MoveLog);
+
+SAVE TABLE Piece {
+  id   Int PRIMARY KEY
+  side Int
+  kind String
+  x    Int
+  y    Int
+}
+
+SAVE TABLE MoveState {
+  id   Int PRIMARY KEY
+  turn Int
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+RULE OwnPiece(side, x, y) { Piece(_, side, _, x, y) }
+
+RULE CanStep(id, x2, y2) {
+  Piece(id, side, kind, x, y)
+  Board(w, h)
+  Offset(kind, dx, dy)
+  x2 = x + dx
+  y2 = y + dy
+  x2 >= 0
+  x2 < w
+  y2 >= 0
+  y2 < h
+  NOT OwnPiece(side, x2, y2)
+}
+
+RULE LegalMove(id, x2, y2) {
+  Piece(id, side, kind, x, y)
+  kind <> "G"
+  CanStep(id, x2, y2)
+}
+RULE LegalMove(id, x2, y2) {
+  Piece(id, 0, "G", x, y)
+  CanStep(id, x2, y2)
+  x2 >= 3
+  x2 <= 5
+  y2 >= 0
+  y2 <= 2
+}
+RULE LegalMove(id, x2, y2) {
+  Piece(id, 1, "G", x, y)
+  CanStep(id, x2, y2)
+  x2 >= 3
+  x2 <= 5
+  y2 >= 7
+  y2 <= 9
+}
+
+RULE CannonCapture(id, x2, y2) {
+  Piece(id, side, "C", x, y)
+  Offset("C", dx, dy)
+  x1 = x + dx
+  y1 = y + dy
+  x2 = x + dx + dx
+  y2 = y + dy + dy
+  Piece(_, _, _, x1, y1)
+  Piece(oid, os, _, x2, y2)
+  os <> side
+}
+
+# 移动并追加历史日志（库模板 MoveLog 生成的表被 run 识别）
+OPERATION move(id: Int, x2: Int, y2: Int) {
+  REQUIRES { LegalMove(id, x2, y2) }
+  EFFECTS {
+    set Piece(id) { x = x2, y = y2 }
+    add MoveLog(1, id, x2, y2)
+  }
+}
+
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND move_cmd(id: Int, x2: Int, y2: Int) -> move(id, x2, y2)
+COMMAND finish_cmd(z: Int) -> finish(z)

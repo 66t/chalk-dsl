@@ -1,0 +1,108 @@
+# W2-A 中国象棋 · 核心直写（只用 0.1 语法；无 IMPORT、无库）
+# 8 项：数据 / 初始 / 关键规则 / 合法行动 / 条件 / 状态转移 / 结束 / 失败分支
+# 缺口覆盖：P-02-09 九宫边界（内联范围约束）、P-02-10 炮架相关计数（固定距离简化）
+# 简化声明（如实记录）：任意距离炮架/马腿/将死全称在本样本以固定距离 / 手动 finish 演示
+# 约束：0.1 规则参数须在体内被正原子或赋值绑定，故不使用"纯输入谓词"
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+TABLE Offset {
+  kind String
+  dx   Int
+  dy   Int
+  KEY (kind, dx, dy)
+}
+
+SAVE TABLE Piece {
+  id   Int PRIMARY KEY
+  side Int
+  kind String
+  x    Int
+  y    Int
+}
+
+SAVE TABLE MoveState {
+  id   Int PRIMARY KEY
+  turn Int
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+SAVE TABLE MoveLog {
+  seq   Int PRIMARY KEY
+  actor Int
+  px    Int
+  py    Int
+}
+
+RULE OwnPiece(side, x, y) { Piece(_, side, _, x, y) }
+
+# 走一步（按偏移；盘内；目标非己方）
+RULE CanStep(id, x2, y2) {
+  Piece(id, side, kind, x, y)
+  Board(w, h)
+  Offset(kind, dx, dy)
+  x2 = x + dx
+  y2 = y + dy
+  x2 >= 0
+  x2 < w
+  y2 >= 0
+  y2 < h
+  NOT OwnPiece(side, x2, y2)
+}
+
+# 合法：非将按 CanStep；将/帅另加九宫范围（P-02-09，内联按方）
+RULE LegalMove(id, x2, y2) {
+  Piece(id, side, kind, x, y)
+  kind <> "G"
+  CanStep(id, x2, y2)
+}
+RULE LegalMove(id, x2, y2) {
+  Piece(id, 0, "G", x, y)
+  CanStep(id, x2, y2)
+  x2 >= 3
+  x2 <= 5
+  y2 >= 0
+  y2 <= 2
+}
+RULE LegalMove(id, x2, y2) {
+  Piece(id, 1, "G", x, y)
+  CanStep(id, x2, y2)
+  x2 >= 3
+  x2 <= 5
+  y2 >= 7
+  y2 <= 9
+}
+
+# 炮架（P-02-10 固定距离相关计数简化）：炮吃相邻两格外、中间一格有子
+RULE CannonCapture(id, x2, y2) {
+  Piece(id, side, "C", x, y)
+  Offset("C", dx, dy)
+  x1 = x + dx
+  y1 = y + dy
+  x2 = x + dx + dx
+  y2 = y + dy + dy
+  Piece(_, _, _, x1, y1)
+  Piece(oid, os, _, x2, y2)
+  os <> side
+}
+
+OPERATION move(id: Int, x2: Int, y2: Int) {
+  REQUIRES { LegalMove(id, x2, y2) }
+  EFFECTS { set Piece(id) { x = x2, y = y2 } }
+}
+
+# 结束：手动 finish（将死全称判定需 NOT EXISTS 组合，本样本以宿主判死后调用）
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND move_cmd(id: Int, x2: Int, y2: Int) -> move(id, x2, y2)
+COMMAND finish_cmd(z: Int) -> finish(z)

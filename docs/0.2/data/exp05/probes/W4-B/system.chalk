@@ -1,0 +1,97 @@
+# W4-B 斗地主 · 核心 + 标准库（IMPORT lib/geo.chalk 复用 LogTemplate）
+# 与 W4-A 同一游戏同一断言；差异：出牌历史 MoveLog 由库模板生成
+MODULE doudizhu_b
+IMPORT "../../lib/geo.chalk"
+
+TABLE Tile {
+  tid  Int PRIMARY KEY
+  rank Int
+  suit String
+}
+
+SAVE TABLE Hand {
+  seat Int
+  tid  Int
+  KEY (seat, tid)
+}
+
+SAVE TABLE TableState {
+  id      Int PRIMARY KEY
+  current Int
+  phase   String
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+APPLY LogTemplate(MoveLog);
+
+RULE HasTile(seat, tid) { Hand(seat, tid) }
+
+RULE Pair(seat, a, b) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Tile(a, r, _)
+  Tile(b, r, _)
+  a <> b
+}
+
+RULE Straight3(seat, r) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Hand(seat, c)
+  Tile(a, r, _)
+  Tile(b, r2, _)
+  Tile(c, r3, _)
+  r2 = r + 1
+  r3 = r + 2
+  a <> b
+  a <> c
+  b <> c
+}
+
+# 出单张并追加历史日志（库模板 MoveLog 生成的表被 run 识别）
+OPERATION play(seat: Int, tid: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+    Hand(seat, tid)
+  }
+  EFFECTS {
+    del Hand(seat, tid)
+    add MoveLog(1, seat, tid, 0)
+  }
+}
+
+OPERATION playpair(seat: Int, a: Int, b: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+    Pair(seat, a, b)
+  }
+  EFFECTS {
+    del Hand(seat, a)
+    del Hand(seat, b)
+  }
+}
+
+OPERATION pass(seat: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+  }
+  WHERE { nx = (current + 1) % 3 }
+  EFFECTS { set TableState(1) { current = nx } }
+}
+
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND play_cmd(seat: Int, tid: Int) -> play(seat, tid)
+COMMAND playpair_cmd(seat: Int, a: Int, b: Int) -> playpair(seat, a, b)
+COMMAND pass_cmd(seat: Int) -> pass(seat)
+COMMAND finish_cmd(z: Int) -> finish(z)

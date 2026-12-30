@@ -1,0 +1,104 @@
+# W4-A 斗地主 · 核心直写（只用 0.1 语法；无 IMPORT、无库）
+# 8 项：数据 / 初始 / 关键规则 / 合法行动 / 条件 / 状态转移 / 结束 / 失败分支
+# 缺口覆盖：P-02-12 顺子连续段 / P-02-11 出牌删多张 / P-02-22 隐藏手牌(宿主) / P-02-13 洗牌(宿主)
+# 简化声明（如实记录）：洗牌发牌由 content 固定牌堆（宿主桩）；可见性由宿主过滤（query 不区分视角）；出完判定由宿主 finish
+
+TABLE Tile {
+  tid  Int PRIMARY KEY
+  rank Int
+  suit String
+}
+
+SAVE TABLE Hand {
+  seat Int
+  tid  Int
+  KEY (seat, tid)
+}
+
+SAVE TABLE TableState {
+  id      Int PRIMARY KEY
+  current Int
+  phase   String
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+SAVE TABLE MoveLog {
+  seq   Int PRIMARY KEY
+  actor Int
+  px    Int
+  py    Int
+}
+
+RULE HasTile(seat, tid) { Hand(seat, tid) }
+
+# 对子：手中两张同 rank（P-02-12）
+RULE Pair(seat, a, b) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Tile(a, r, _)
+  Tile(b, r, _)
+  a <> b
+}
+
+# 顺子：手中三张连续 rank r,r+1,r+2（P-02-12 连续段，代数表达）
+RULE Straight3(seat, r) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Hand(seat, c)
+  Tile(a, r, _)
+  Tile(b, r2, _)
+  Tile(c, r3, _)
+  r2 = r + 1
+  r3 = r + 2
+  a <> b
+  a <> c
+  b <> c
+}
+
+# 出单张（本轮且在手）；非本轮 / 无牌 → REQUIRES 不满足 unavailable
+OPERATION play(seat: Int, tid: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+    Hand(seat, tid)
+  }
+  EFFECTS { del Hand(seat, tid) }
+}
+
+# 出对子：删两张（P-02-11 固定多条 del）
+OPERATION playpair(seat: Int, a: Int, b: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+    Pair(seat, a, b)
+  }
+  EFFECTS {
+    del Hand(seat, a)
+    del Hand(seat, b)
+  }
+}
+
+# 过牌：轮转下一家
+OPERATION pass(seat: Int) {
+  REQUIRES {
+    TableState(1, current, "PLAY")
+    current = seat
+  }
+  WHERE { nx = (current + 1) % 3 }
+  EFFECTS { set TableState(1) { current = nx } }
+}
+
+# 结束：有人出完由宿主判定后调用
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND play_cmd(seat: Int, tid: Int) -> play(seat, tid)
+COMMAND playpair_cmd(seat: Int, a: Int, b: Int) -> playpair(seat, a, b)
+COMMAND pass_cmd(seat: Int) -> pass(seat)
+COMMAND finish_cmd(z: Int) -> finish(z)
