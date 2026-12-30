@@ -1,7 +1,7 @@
 {
   "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto",
   "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto\\docs\\0.2\\data\\exp09",
-  "startedAt": "2026-12-30T17:07:06.825Z",
+  "startedAt": "2026-12-30T17:20:04.132Z",
   "cases": {
     "e09-s2-hand": {
       "title": "09 旧写法：三分支条件用 3 条同名 RULE",
@@ -472,5 +472,5 @@
     "cases": 5,
     "casesPassed": 5
   },
-  "finishedAt": "2026-12-30T17:07:08.371Z"
+  "finishedAt": "2026-12-30T17:20:05.789Z"
 }

@@ -103,8 +103,8 @@
 |---|---|---|---|---|---|---|
 | C3 标准库规则对 | 无（0） | 无 | base 20/20 | `s1-cap-c3` 3/3 | `cap-c3.chalk` 40 行 / 4 规则 / 2 操作（vs `cap.chalk` 26 行 / 2 规则） | 零改动基线 |
 | C1 同名上下文区分 | `sema/analyzer.js`（+14 −2）、`interp/eval.js`（+9 −1） | 无新错误码；**既有聚合负例报错码改变** | conformance **510/514**（4 失败：`M-AGG-N3/N6/N7`、`EC-E_SEM_AGG_POSITION-POS` 实际 `E_SEM_UNDEFINED`）；r4 225/225 | `s1`、`s1-cap-c4`、`s4-query` 9/9 | 22 有效行 | **需扩展（局部）+ 表面与内部边界不清** |
-| C2 改名内置 | `sema/analyzer.js`（+12）、`interp/eval.js`（+9） | 新函数名 3 个（非关键字） | conformance 514/514；r4 225/225（部分回归） | `s1-cap-c2` 3/3、`s1-cap-c3` 3/3、`s1-cap-c4` 0/3（预期） | 22 有效行 | **需扩展（局部）**（未跑全量 20 项） |
-| C4 同名按元数区分 | `sema/analyzer.js`（+13 −1）、`interp/eval.js`（+9 −1） | 无新错误码 | conformance 514/514；r4 225/225（部分回归） | `s1-cap-c4` 3/3、`s1-cap-c3` 3/3、`s1-cap-c2` 0/3（预期） | 22 有效行 | **需扩展（局部）**（未跑全量 20 项） |
+| C2 改名内置 | `sema/analyzer.js`（+12）、`interp/eval.js`（+9） | 新函数名 3 个（非关键字） | conformance 514/514；r4 225/225；**全量 20/20（2026-12-31 补跑，`EXP-03-C2-reg-full.txt`）** | `s1-cap-c2` 3/3、`s1-cap-c3` 3/3、`s1-cap-c4` 0/3（预期） | 22 有效行 | **需扩展（局部）**（全量已补跑） |
+| C4 同名按元数区分 | `sema/analyzer.js`（+13 −1）、`interp/eval.js`（+9 −1） | 无新错误码 | conformance 514/514；r4 225/225；**全量 20/20（经 12 组合原型，`S5-reg.txt`）** | `s1-cap-c4` 3/3、`s1-cap-c3` 3/3、`s1-cap-c2` 0/3（预期） | 22 有效行 | **需扩展（局部）**（全量已补跑） |
 
 ### 3.4 EXP-04 规则参数化（Q4）
 
@@ -220,11 +220,11 @@
 ### Q3 边界能力的形态（EXP-03，RES-08-03）
 
 - **可行路线与代价**（四形态并列，08 不选型）：
-  - C2 改名内置 `max2/min2/clamp`：`+21 −0`（analyzer +12、eval +9），conformance 514/514、r4 225/225，M4 22 有效行；
-  - C4 同名按元数：`+22 −2`，同回归，M4 22 有效行；
+  - C2 改名内置 `max2/min2/clamp`：`+21 −0`（analyzer +12、eval +9），conformance 514/514、r4 225/225、**全量 20/20**（2026-12-31 补跑），M4 22 有效行；
+  - C4 同名按元数：`+22 −2`，同回归、**全量 20/20**（经 12 组合原型），M4 22 有效行；
   - C1 同名上下文区分：`+23 −3`，conformance **510/514**（报错码改变），M4 22 有效行；
   - C3 标准库规则对：零改动，`s1-cap-c3` 3/3，M4 40 行/4 规则/2 操作（≈2 倍）。
-- **风险**：C1 使既有聚合负例校验失效/改变 → `表面与内部边界不清`；C2/C4 未跑全量 20 项（仅关键受影响面 conformance+r4）；C3 的规则对写法增加用户规则数。
+- **风险**：C1 使既有聚合负例校验失效/改变 → `表面与内部边界不清`；C3 的规则对写法增加用户规则数（C2/C4 全量回归已在收尾时补齐，均 20/20）。
 - **流向**：07（形态比选）、11（内置命名/关键字决策）。
 
 ### Q4 规则参数化（EXP-04，RES-08-04）
@@ -316,7 +316,7 @@
 | EXP-08 | H2 语言可见性 | 未做（依赖 02 语义） | — | — |
 | EXP-10 | J2 双版本并存 | 未做（纸面） | — | — |
 
-**未跑全量 20 项回归的臂**：C2、C4、E1、E2（仅 conformance + r4），J1（未跑回归，仅样本），A2、B2、F1（停在样本）。这些臂的"回归"结论仅覆盖已跑套件，不能外推到全部 20 项。
+**未跑全量 20 项回归的臂**：E1、E2（仅 conformance + r4），J1（未跑回归，仅样本），A2、B2、F1（停在样本）。这些臂的"回归"结论仅覆盖已跑套件，不能外推到全部 20 项。C2（2026-12-31 补跑 20/20，`out/EXP-03-C2-reg-full.txt`）与 C4（经 12 组合原型 20/20，`data/stage5/S5-reg.txt`）已关闭。
 
 ### 8.2 反例与风险
 
@@ -334,7 +334,7 @@
 | 来源 | 需要什么 | 影响的 08 结论 |
 |---|---|---|
 | 06 条件模型 | 条件/析取/循环的最终形态 | A2/B2/D2/F2 的成本对照需按 06 形态复核（08 只按 01 意图样本测） |
-| 07 边界语义 | 计算/截断/不变量三分与 MAX/MIN/CLAMP 形态 | EXP-03 四形态成本表供选型；C2/C4 全量回归待补 |
+| 07 边界语义 | 计算/截断/不变量三分与 MAX/MIN/CLAMP 形态 | EXP-03 四形态成本表供选型；C2/C4 全量回归已补（20/20，2026-12-31） |
 | 02 共通结构 | 隐藏信息/可见性语义边界 | EXP-08 H2 是否立项；H1 适配面已静态清点 |
 | 11 决策清单 | 版本兼容承诺（J1/J2/J3）、E-4a…d | 决定哪些未完成臂需补做 |
 | 05 五游戏 | 已完成（W5 raise 修补已提交 `604f5f6`） | 无待输入 |
@@ -349,7 +349,7 @@
 |---|---|---|---|
 | RES-08-01 | [EXP-01/result.md](data/exp08/EXP-01/result.md) | `out/EXP-01-A1.json`、`out/EXP-01-A2.json`、`out/EXP-01-A1-reg2.txt`、`out/EXP-01-A1-reg.txt` | `EXP-01/ARM-a1.patch`、`ARM-a2.patch` |
 | RES-08-02 | [EXP-02/result.md](data/exp08/EXP-02/result.md) | `out/EXP-02-B0.json`、`B0-neg.json`、`B1.json`、`B2.json` | `EXP-02/ARM-b1.patch`、`ARM-b2.patch` |
-| RES-08-03 | [EXP-03/result.md](data/exp08/EXP-03/result.md) | `out/EXP-03-base.json`、`C1/C2/C3/C4.json`、`C1/C2/C4-reg.txt` | `EXP-03/ARM-c1/c2/c4.patch` |
+| RES-08-03 | [EXP-03/result.md](data/exp08/EXP-03/result.md) | `out/EXP-03-base.json`、`C1/C2/C3/C4.json`、`C1/C2/C4-reg.txt`、`C2-reg-full.txt` | `EXP-03/ARM-c1/c2/c4.patch` |
 | RES-08-04 | [EXP-04/result.md](data/exp08/EXP-04/result.md) | `out/EXP00-base.json`、`out/EXP04-10-base.json` | 无（D1 零改动） |
 | RES-08-05 | [EXP-05/result.md](data/exp08/EXP-05/result.md) | `out/EXP-05-base-set.json`、`E1/E2/E3.json`、`E1/E2-reg.txt`、`EXP00-base.json` | `EXP-05/ARM-e1.patch`、`ARM-e2.patch` |
 | RES-08-06 | [EXP-06/result.md](data/exp08/EXP-06/result.md) | `out/EXP-06-F1.json`、`out/EXP04-10-base.json` | `EXP-06/ARM-f1.patch` |
@@ -401,9 +401,9 @@ node scripts/scan-no-game-terms.js
 
 ### 9.4 状态标注
 
-- **已验证**：EXP-00 基线、EXP-01 A1、EXP-02 B1、EXP-03 C3/C1/C2/C4（C2/C4 为关键回归面）、EXP-05 E1/E2/E3、EXP-06 F1/F3、EXP-07 G1、EXP-08 H3、EXP-09 I1/I2/I3、EXP-10 J1/J3。
+- **已验证**：EXP-00 基线、EXP-01 A1、EXP-02 B1、EXP-03 C3/C1/C2/C4（C2/C4 已补全量 20/20，2026-12-31）、EXP-05 E1/E2/E3、EXP-06 F1/F3、EXP-07 G1、EXP-08 H3、EXP-09 I1/I2/I3、EXP-10 J1/J3。
 - **原型（评估用、不进入主干）**：上述所有臂补丁（`ARM-*.patch`）。
-- **待研究**：A2/B2/D2/D3/F2/G2/G3/H1/H2/J2、语义级迁移、反向兼容格、原生节点 `canonical`/`prove` 影响、C2/C4/E1/E2 全量回归。
+- **待研究**：A2/B2/D2/D3/F2/G2/G3/H1/H2/J2、语义级迁移、反向兼容格、原生节点 `canonical`/`prove` 影响、E1/E2 全量回归。
 - **待 11 决策**：E-4a…d、版本兼容承诺等级（J1/J2/J3）、批量写保护条款、可见性归属（DEC-07）。
 
 ---

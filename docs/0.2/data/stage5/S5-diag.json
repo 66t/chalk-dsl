@@ -1,8 +1,8 @@
 {
   "bad-clamp": {
     "ok": false,
-    "code": "E_SEM_UNDEFINED",
-    "message": "未知函数: CLAMP",
+    "code": "E_SEM_ARITY",
+    "message": "CLAMP 需要 3 个参数 (x, lo, hi)，实际 2",
     "line": 6,
     "col": 9
   },
@@ -31,7 +31,7 @@
     "ok": false,
     "code": "E_PARSE_EXPECTED",
     "message": "IF 条件需要可比较表达式（用于取反）",
-    "line": null,
-    "col": null
+    "line": 5,
+    "col": 11
   }
 }

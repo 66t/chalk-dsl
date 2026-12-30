@@ -1,7 +1,7 @@
 {
   "root": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto",
   "expDir": "E:\\秘契资料\\研究课题\\[引擎]DRPG\\.chalk-tmp\\stage5\\proto\\docs\\0.2\\data\\stage5",
-  "startedAt": "2026-12-30T17:07:08.439Z",
+  "startedAt": "2026-12-30T17:20:05.869Z",
   "cases": {
     "s5-combo": {
       "title": "阶段五组合：IF/ELSE 条件糖 + MIN 边界函数同文件",
@@ -84,5 +84,5 @@
     "cases": 1,
     "casesPassed": 1
   },
-  "finishedAt": "2026-12-30T17:07:08.688Z"
+  "finishedAt": "2026-12-30T17:20:06.135Z"
 }

@@ -1,4 +1,3 @@
-diff -ruN .chalk-tmp/arch08/base/src/core/lexer.js .chalk-tmp/stage5/proto/src/core/lexer.js
 --- .chalk-tmp/arch08/base/src/core/lexer.js	2026-12-30 00:47:35.187391500 +0800
 +++ .chalk-tmp/stage5/proto/src/core/lexer.js	2026-12-31 01:07:01.878416000 +0800
 @@ -6,7 +6,7 @@
@@ -10,9 +9,8 @@ diff -ruN .chalk-tmp/arch08/base/src/core/lexer.js .chalk-tmp/stage5/proto/src/c
    'GROUP', 'HAVING', 'UNION', 'VIEW',
    'CONTENT', 'PACK', 'VERSION',
    'MODULE', 'IMPORT', 'EXPORT', 'TEMPLATE', 'APPLY', 'BEGIN', 'END',
-diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/stage5/proto/src/core/parser.js
 --- .chalk-tmp/arch08/base/src/core/parser.js	2026-12-30 00:47:35.193395100 +0800
-+++ .chalk-tmp/stage5/proto/src/core/parser.js	2026-12-31 01:07:01.901415700 +0800
++++ .chalk-tmp/stage5/proto/src/core/parser.js	2026-12-31 01:19:58.791898300 +0800
 @@ -11,6 +11,19 @@
  // 表达式节点种类：表达式子树深度从表达式根（父节点非表达式）起算为 1；结构节点（System/RuleDecl/SelectItem/Query 等）不计深度。
  const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef']);
@@ -51,7 +49,7 @@ diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/stage5/proto/src/
            case 'VIEW': body.push(this.parseViewDecl()); break;
            case 'CONSTRAINT': body.push(this.parseConstraintDecl()); break;
            case 'OPERATION': body.push(this.parseOperationDecl()); break;
-@@ -355,9 +368,89 @@
+@@ -355,9 +368,90 @@
        if (!this.matchPunct(',')) break;
      }
      this.expectPunct(')');
@@ -110,7 +108,8 @@ diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/stage5/proto/src/
 +      return Ast.Compare(negate ? negateOp(cond.op) : cond.op, cond.lhs, cond.rhs, cond.span);
 +    }
 +    if (negate) {
-+      this.error('E_PARSE_EXPECTED', 'IF 条件需要可比较表达式（用于取反）', cond || this.peek());
++      const errSpan = cond && cond.span ? cond.span : spanOf(this.peek());
++      this.error('E_PARSE_EXPECTED', 'IF 条件需要可比较表达式（用于取反）', errSpan);
 +    }
 +    const sp = cond && cond.span ? cond.span : spanOf(this.peek());
 +    return Ast.Compare('=', cond, Ast.Lit('Bool', true, sp), sp);
@@ -143,7 +142,6 @@ diff -ruN .chalk-tmp/arch08/base/src/core/parser.js .chalk-tmp/stage5/proto/src/
    }
  
    parseViewDecl() {
-diff -ruN .chalk-tmp/arch08/base/src/interp/eval.js .chalk-tmp/stage5/proto/src/interp/eval.js
 --- .chalk-tmp/arch08/base/src/interp/eval.js	2026-12-30 00:47:35.205394200 +0800
 +++ .chalk-tmp/stage5/proto/src/interp/eval.js	2026-12-31 01:07:01.948415800 +0800
 @@ -269,7 +269,7 @@
@@ -170,9 +168,8 @@ diff -ruN .chalk-tmp/arch08/base/src/interp/eval.js .chalk-tmp/stage5/proto/src/
        evalErr('E_EVAL_TYPE', `未知函数 ${expr.name}`, expr, ctx);
        break;
      }
-diff -ruN .chalk-tmp/arch08/base/src/sema/analyzer.js .chalk-tmp/stage5/proto/src/sema/analyzer.js
 --- .chalk-tmp/arch08/base/src/sema/analyzer.js	2026-12-30 00:47:35.198393000 +0800
-+++ .chalk-tmp/stage5/proto/src/sema/analyzer.js	2026-12-31 01:07:01.924417500 +0800
++++ .chalk-tmp/stage5/proto/src/sema/analyzer.js	2026-12-31 01:19:59.000906500 +0800
 @@ -141,7 +141,9 @@
        break;
      }
@@ -184,7 +181,7 @@ diff -ruN .chalk-tmp/arch08/base/src/sema/analyzer.js .chalk-tmp/stage5/proto/sr
          if (!ctx.agg || !ctx.agg.allowed || ctx.agg.inAgg) {
            err('E_SEM_AGG_POSITION', `聚合 ${expr.name} 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套`, expr);
          }
-@@ -174,6 +176,16 @@
+@@ -174,6 +176,19 @@
          }
          return 'Int';
        }
@@ -197,6 +194,9 @@ diff -ruN .chalk-tmp/arch08/base/src/sema/analyzer.js .chalk-tmp/stage5/proto/sr
 +          else if (out !== 'Float' && at === 'Int') out = 'Int';
 +        }
 +        return out || 'Int';
++      }
++      if (expr.name === 'CLAMP') {
++        err('E_SEM_ARITY', `CLAMP 需要 3 个参数 (x, lo, hi)，实际 ${expr.args.length}`, expr);
 +      }
        err('E_SEM_UNDEFINED', `未知函数: ${expr.name}`, expr);
        break;
