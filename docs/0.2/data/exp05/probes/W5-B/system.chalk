@@ -75,16 +75,19 @@ RULE HandRank(seat, k) {
 }
 
 # 加注并追加下注历史（P-02-09 边界拦截写法：超出 cap 则整命令 unavailable；钳制 min 形态待 07）
+# 2026-12-31 修补：chips 已扣除前期 bet，本次只扣 amount；补 amount>0 与 chips>=amount 守卫；封顶仍为单座累计口径
 OPERATION raise(seat: Int, amount: Int) {
   REQUIRES {
     Round(1, current)
     current = seat
     Stack(seat, chips, bet, true)
     CapTable(1, cap)
+    amount > 0
+    chips >= amount
     raw = bet + amount
     raw <= cap
   }
-  WHERE { nchips = chips - raw }
+  WHERE { nchips = chips - amount }
   EFFECTS {
     set Stack(seat) { chips = nchips, bet = raw }
     add MoveLog(1, seat, amount, raw)
