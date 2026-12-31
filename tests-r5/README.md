@@ -1,14 +1,14 @@
-# tests-r5 — CHALK R5 宿主层测试套件（可见性 H1）
+# tests-r5 — CHALK R5 宿主层测试套件（可见性 H1 + H2）
 
-独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立，对应 [16 号设计书](../docs/0.2/16-R5-VISIBILITY-HOST.md) §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 [11 DEC-19](../docs/0.2/11-DECISIONS.md)。
+独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立（T-51，H1 宿主层读时过滤，对应 [16 号设计书](../docs/0.2/16-R5-VISIBILITY-HOST.md) §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 [11 DEC-19](../docs/0.2/11-DECISIONS.md)），并由 **R5-2（RM-55）** 扩展（T-52，H2 语言可见性谓词，0.4 edition，对应 [17 号设计书](../docs/0.2/17-R5-VISIBILITY-LANG.md) §7、[ADR-0028](../docs/adr/0028-r5-visibility-lang-predicate.md)、[CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A S-09 与 [11 DEC-24](../docs/0.2/11-DECISIONS.md)）。
 
 ## 运行
 
 ```bash
-node tests-r5/run.js            # 全量 T-51-01…15（15 用例）；退出码 0 = 全过；1 = 有失败
+node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12（27 用例）；退出码 0 = 全过；1 = 有失败
 ```
 
-期望输出末行：`r5 SUITE suites=1 total=15 passed=15 failed=0 elapsedMs=…`。
+期望输出末行：`r5 SUITE suites=2 total=27 passed=27 failed=0 elapsedMs=…`。
 
 0.1 套件仍由 `node scripts/run-all.js --with-verify` 跑（20/20）；0.2 套件仍由 `node tests-v0.2/run.js` 跑（78/78）；0.3 套件仍由 `node tests-v0.3/run.js` 跑（18/18）；三者不受本目录影响。
 
@@ -32,22 +32,43 @@ node tests-r5/run.js            # 全量 T-51-01…15（15 用例）；退出码
 | T-51-14/invariants | 不变量 | `API_VERSION === '1.0'`、`METHODS.length === 21`、成功/错误信封恰 13 字段；只读不改 revision；写命令幂等不变；视角过滤不改变游标绑定与过期语义（旧游标/非法游标 → `E_HOST_STALE_CURSOR`） |
 | T-51-15/docs-evidence | 文档与证据同步 | 16 号设计书/ADR-0027/HOST-API §3.5/MCP/Workbench/ROADMAP/DECISIONS/README/证据在位；错误码表仍 104 行；ADR 索引登记 0027 Accepted |
 
+## 套件清单（T-52-01…12，R5-2 / 0.4 edition）
+
+| 用例 | 覆盖 | 关键断言 |
+|---|---|---|
+| T-52-01/edition-meta | 0.4 edition 元信息 | `lang.list()` 含 `0.4`；`is02/is03/is04` 真值表；0.1–0.3 元信息不变；未知版本拒绝；打开 0.4 样本 `languageVersion === "0.4"` |
+| T-52-02/syntax-gates | `VISIBLE WHEN` 语法门控 | 0.4 通过；0.1/0.2/0.3 拒绝 `E_PARSE_EXPECTED`（消息提示需要 0.4）；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；重复 `E_SEM_DUPLICATE`；0.4 ⊇ 0.3 样本可跑 |
+| T-52-03/predicate-semantics | 谓词语义校验 | 非 Bool `E_TYPE_MISMATCH`；未知列/表限定列/谓词外 `VIEWER` `E_SEM_UNDEFINED`；子查询 `E_SEM_SUBQUERY`；`RANDOM` `E_RANDOM_POSITION` |
+| T-52-04/table-read-actor | `table.read`（actor） | 存档表/静态表/视图/规则按 `VISIBLE WHEN` + `VIEWER` 过滤；裁判 `"*"` 全量；严格相等（Int 列 vs 字符串 VIEWER 不匹配）；Bool/String 列谓词可用；分页/过滤/投影/13 字段信封不变 |
+| T-52-05/query-actor | `query.run`（actor） | 查询在谓词过滤后的 actor 快照上求值（行 / `COUNT(*)` / 聚合 / JOIN / 视图与规则源 / 静态表）；裁判全量；缺视角 `E_ARG_MISSING` |
+| T-52-06/prove-actor | `analyze.prove`（actor） | 隐藏元组（存档/静态/视图/规则）不可证且载荷为空；可见元组可证；裁判全量；缺视角 `E_ARG_MISSING`；元数/未定义关系语义不变 |
+| T-52-07/gates-describe | 门槛与 `objects.describe` | 模型含 `VISIBLE WHEN`：7 受约束出口缺 viewer → `E_ARG_MISSING`；`describe` 附 `visibleWhen` 文本且无行值；`objects.list`/`workspace.validate` 不要求视角；0.4 无策略可设固定 actor；<0.4 仍拒无策略 viewer |
+| T-52-08/system-mode-write-save | 系统模式（写/约束/存档/重放） | `command.dryRun/execute` 基于全量（可操作他人行）；`save.save` 全量；`save.inspect`/`save.load` 计数按 actor 而运行时全量；`save.verify` 全量判定 + 非裁判脱敏；`save.replay` 各视角一致；H1 ∧ H2 叠加 |
+| T-52-09/cli-adapter | CLI `--lang` | `--lang 0.1|0.2|0.3|0.4`；`--lang 0.4` 可仅 `--viewer` 作 actor（table/query/prove/objects/save）；`CHALK_LANG=0.4` 等价；缺 viewer `E_ARG_MISSING`；非 0.4 仍须 `--visibility` 成对；与策略叠加 |
+| T-52-10/mcp-adapter | MCP `CHALK_LANG` | `CHALK_LANG=0.4` + `CHALK_VIEWER` 可单独设（固定 actor）；工具 schema 仍无 viewer（传 viewer → `-32602`）；无 `CHALK_VIEWER` 时读出口 `E_ARG_MISSING`；与 `CHALK_VISIBILITY` 叠加；非 0.4 仍须成对 |
+| T-52-11/workbench-adapter | Workbench `lang`/`--lang` | `createWorkbenchServer({ lang:'0.4', viewer })` 可单独设固定 actor；`/api/invoke` 读出口按谓词过滤；逐请求 viewer 覆盖被拒；与 visibility 叠加；非 0.4 仍须成对；CLI `--lang`/`--help` |
+| T-52-12/invariants-docs-evidence | 不变量 + 文档/证据 | API 1.0 / 21 方法 / 13 字段信封 / 错误码表 104 行不变；只读（含谓词过滤）不改 revision；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-24/VERSIONING/RELEASE-NOTES/`rm55-summary.json`/`rm55-suite.txt` 在位 |
+
 ## 口径
 
-- 语言版本不变：默认仍 0.1（本套件不设 `--lang`，走默认）；0.1/0.2/0.3 冻结面零改动。
+- 语言版本：T-51 走默认 0.1（不设 `--lang`）；T-52 使用 **0.4 edition**（`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({lang:'0.4'})`）；0.1/0.2/0.3 冻结面零改动（0.4 ⊇ 0.3 ⊇ 0.2）。
 - 0 新错误码（错误码表 104 行不变）、0 新 Host 方法（21 个不变）、信封 13 字段不变。
 - 策略样本：`{ "tables": { "Hand": "owner", "Deck": "holder" } }`（归属列 `owner` Int，视角 `1`/`2` 为数字，`"*"` 为裁判视角）。
+- 0.4 语义：`VISIBLE WHEN` 谓词为行级 Bool，`VIEWER` 为保留字（请求者标量）；仅只读 `phase:'query'`（actor 模式）生效，写/约束/存档/重放/完整性为系统模式（全量）；与 H1 策略叠加取 AND；裁判 `"*"` 全见。
 
 ## 夹具与临时目录
 
 - `fixtures/visibility/hidden.chalk`：模拟系统（0.1 语法）——`Player`（静态表）、`Deck`（静态受控表：`slot/card/holder`）、`SAVE TABLE Hand`（存档受控表：`owner/card`，主键 `(owner, card)`）、视图 `AllHands`、规则 `Owned`、操作/命令 `Play`/`play`。
+- `fixtures/visibility/hidden04.chalk`：0.4 语法样本（T-52 用）——同上表/视图/规则/命令，`Deck` 增 `VISIBLE WHEN holder = VIEWER OR holder = 0`、`SAVE TABLE Hand` 增 `VISIBLE WHEN owner = VIEWER`；`languageVersion: "0.4"`。
 - `fixtures/visibility/content.chalkc`：`Player` 2 行、`Deck` 3 行（含 `holder=0` 的公共牌）、`Hand` 4 行 `(1,101)(1,102)(2,201)(2,202)`。
 - `fixtures/visibility/policy.json`：`{ "tables": { "Hand": "owner", "Deck": "holder" } }`。
-- `lib/harness.js`：CLI 子进程（清除全部 `CHALK_*` 环境）、MCP 子进程（每请求带 `_meta`，按行解析响应）、HTTP 请求（Workbench）、临时目录与夹具复制。
+- `lib/harness.js`：CLI 子进程（清除全部 `CHALK_*` 环境）、MCP 子进程（每请求带 `_meta`，按行解析响应）、HTTP 请求（Workbench）、临时目录与夹具复制（含 `hidden04.chalk`）。
 - 临时目录 `tests-r5/.tmp-*` 每次用后清理（harness `removeTmpDir`）；`.gitignore` 兜底。
 
 ## 证据
 
-- `docs/0.2/data/r5/rm51-suite.txt`：`node tests-r5/run.js` 全量输出（**15/15**）。
-- `docs/0.2/data/r5/rm51-summary.json`：机器可读摘要（阶段 `R5-1`、用例 15/15、改动面、出口矩阵、三端选项、回归数字）。
+- `docs/0.2/data/r5/rm51-suite.txt`：`node tests-r5/run.js` R5-1 全量输出（T-51 **15/15**）。
+- `docs/0.2/data/r5/rm51-summary.json`：R5-1 机器可读摘要（阶段 `R5-1`、用例 15/15、改动面、出口矩阵、三端选项、回归数字）。
+- `docs/0.2/data/r5/rm55-suite.txt`：`node tests-r5/run.js` R5-2 全量输出（T-52 **12/12**，R5 合计 27/27）。
+- `docs/0.2/data/r5/rm55-summary.json`：R5-2 机器可读摘要（阶段 `R5-2`、用例 T-52-01…12 12/12、改动面、0 新码/0 新方法、回归数字）。
 - `docs/0.2/data/r5/README.md`：证据索引与复跑命令。

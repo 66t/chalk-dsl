@@ -2,7 +2,7 @@
 
 > 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
 > 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
-> **当前状态（2026-12-31，R5-1 ADR-0027 Accepted 后）**：`docs/adr/` 现行 **24 项 = 23 项 Accepted**（ADR-0001…0018、0020、0023、0025、0026、0027）**+ 1 项 Proposed**（ADR-0019 MCP 协议一致性）。另有 **3 项旧方向决策已移入归档** `docs/archive/superseded/2026-12-30/adr/`：ADR-0021/0022（**Suspended**，待 08 号复核）、ADR-0024（**Superseded**，「0.2 不新增语言语法」被反馈否定）。其中 ADR-0020 仅 0.1 复盘事实有效、其「v0.2 以规则组合为主题」的方向表述被 2026-12-30 反馈取代；ADR-0025（命名绑定）作为已实现的语言表面减负样例保留。ADR-0026（R4 元编程扩展：结构化字段块实参）2026-12-31 依 DEC-10/DEC-14 立项，同日负责人确认 14 号 §12 六项后转 **Accepted**（R4-1/R4-2）。变更依据见 [CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md) 与 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
+> **当前状态（2026-12-31，R5-2 ADR-0028 Accepted 后）**：`docs/adr/` 现行 **25 项 = 24 项 Accepted**（ADR-0001…0018、0020、0023、0025、0026、0027、0028）**+ 1 项 Proposed**（ADR-0019 MCP 协议一致性）。另有 **3 项旧方向决策已移入归档** `docs/archive/superseded/2026-12-30/adr/`：ADR-0021/0022（**Suspended**，待 08 号复核）、ADR-0024（**Superseded**，「0.2 不新增语言语法」被反馈否定）。其中 ADR-0020 仅 0.1 复盘事实有效、其「v0.2 以规则组合为主题」的方向表述被 2026-12-30 反馈取代；ADR-0025（命名绑定）作为已实现的语言表面减负样例保留。ADR-0026（R4 元编程扩展：结构化字段块实参）2026-12-31 依 DEC-10/DEC-14 立项，同日负责人确认 14 号 §12 六项后转 **Accepted**（R4-1/R4-2）。变更依据见 [CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md) 与 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
 
 | ADR | 决策 | 状态 | 备注 |
 |---|---|---|---|
@@ -33,6 +33,7 @@
 | 0025 | 规则原子命名绑定：按列名取值、未列列缺省 `_`，编译期 desugar 为位置原子 | Accepted（保留，纳入 0.2 审计） | 已实现（`parser.js`/`analyzer.js`/`template.js` + `tests/named-binding`）；作为语言表面减负样例保留 |
 | 0026 | R4 元编程扩展：结构化字段块实参（0.3 edition，AST 层替换） | Accepted（2026-12-31 负责人确认 14 §12） | 依 DEC-10/DEC-14 立项（2026-12-31）；`APPLY` 传字段块 `{ ... }`、模板体 `TABLE $t { $fields }`；新开 0.3 edition（默认仍 0.1，0.1/0.2 冻结）；0 新关键字/错误码/Host API；R4-2 已实现（4 文件），S-08 草案见 [15](../0.2/15-SPEC-0.3-S08-DRAFT.md)；见 [0026](0026-r4-structured-field-block-args.md) 与 [14 立项书](../0.2/14-R4-METAPROG-CHARTER.md) |
 | 0027 | R5-1 可见性 H1：宿主层读时过滤（RM-51） | Accepted（2026-12-31，依 DEC-07/DEC-19） | Host 构造 `visibility`/`viewer` + 7 个受约束读出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`）；存档/重放全量；CLI/MCP/Workbench 固定视角适配；0 新错误码/0 新 Host 方法/信封不变；语言层零改动；见 [0027](0027-r5-visibility-host-read-filter.md) 与 [16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md) |
+| 0028 | R5-2 可见性 H2：语言可见性谓词（`VISIBLE WHEN` / `VIEWER`，0.4 edition，RM-55） | Accepted（2026-12-31，依 DEC-19/DEC-24） | 表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`；actor 模式（`phase:'query'`）与系统模式（写/约束/存档/重放/完整性）分离；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime；0 新错误码/0 新 Host 方法/信封不变；见 [0028](0028-r5-visibility-lang-predicate.md) 与 [17 号设计书](../0.2/17-R5-VISIBILITY-LANG.md) |
 
 ## 变更流程
 

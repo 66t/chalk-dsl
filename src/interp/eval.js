@@ -49,7 +49,16 @@ function makeCtx(opts) {
     // E_EVAL_LIMIT 归因上下文：不动点/视图迭代期间标注当前规则/视图与轮次
     ruleContext: null,
     viewContext: null,
+    // R5-2（0.4）：actor 视图上下文（仅 query 相位由 Runtime 透传；undefined = 系统/裁判模式，不裁剪）
+    actor: normalizeActor(opts.actor),
+    // 谓词过滤结果缓存：表名 -> { rows, out }（仅 actor 模式使用；行数组替换时失效）
+    visRows: null,
   };
+}
+
+function normalizeActor(actor) {
+  if (actor === undefined || actor === null || actor === '*') return undefined;
+  return actor;
 }
 
 function limitContextData(ctx) {
@@ -77,15 +86,39 @@ function tick(ctx, node) {
   }
 }
 
+/** R5-2（0.4）：按表级可见性谓词（VISIBLE WHEN）过滤行（仅在 actor 模式生效；行绑定列名，VIEWER 取 ctx.actor）。 */
+function rowMatchesVisibility(t, row, ctx) {
+  const bindings = Object.create(null);
+  for (let i = 0; i < t.columns.length; i++) bindings[t.columns[i].name] = row[i];
+  return evalExpr(t.visibleWhen, bindings, ctx) === true;
+}
+
 function readRelation(name, ctx) {
   const m = ctx.model;
   if (m.tables[name]) {
     const t = m.tables[name];
-    return t.storage === 'save' ? (ctx.saveTables[name] || []) : (ctx.staticTables[name] || []);
+    const rows = t.storage === 'save' ? (ctx.saveTables[name] || []) : (ctx.staticTables[name] || []);
+    if (ctx.actor === undefined || !t.visibleWhen) return rows;
+    if (!ctx.visRows) ctx.visRows = new Map();
+    const hit = ctx.visRows.get(name);
+    if (hit && hit.rows === rows) return hit.out;
+    const out = rows.filter(r => rowMatchesVisibility(t, r, ctx));
+    ctx.visRows.set(name, { rows, out });
+    return out;
   }
   if (m.ruleGroups[name]) return ctx.derived[name] || [];
   if (m.views && hasOwn(m.views, name)) return (ctx.views && ctx.views[name]) || [];
   return [];
+}
+
+/** R5-2：供宿主统计出口（save.inspect/load 的 tables 计数）按语言可见性谓词过滤行（与求值同一套谓词语义）。 */
+function filterVisibleRows(model, tableName, rows, actor) {
+  const a = normalizeActor(actor);
+  if (a === undefined) return rows;
+  const t = model && model.tables && model.tables[tableName];
+  if (!t || !t.visibleWhen) return rows;
+  const ctx = makeCtx({ model, phase: 'query', actor: a });
+  return rows.filter(r => rowMatchesVisibility(t, r, ctx));
 }
 
 // ---------- values ----------
@@ -200,6 +233,10 @@ function evalExpr(expr, bindings, ctx) {
         evalErr('E_EVAL_UNBOUND', `变量未绑定: ${expr.name}`, expr, ctx);
       }
       return bindings[expr.name];
+    }
+    case 'Actor': {
+      // R5-2（0.4）：VIEWER（仅 VISIBLE WHEN 谓词内可解析）；系统/裁判模式 ctx.actor 为 undefined
+      return ctx.actor;
     }
     case 'Column': {
       // 查询绑定采用原型链作用域：别名限定键 `alias.col` 与裸列名；内层遮蔽外层
@@ -1041,6 +1078,7 @@ module.exports = {
   evalQuery,
   evalQueryAst,
   readRelation,
+  filterVisibleRows,
   compareValues,
   compareRow,
   valuesEqual,

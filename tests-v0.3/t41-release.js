@@ -171,9 +171,10 @@ function run() {
     assert.ok(summary.stage.includes('R4-5'), 'rm42-summary.stage 应含 R4-5');
 
     const cli = read('src/cli.js');
-    assert.ok(cli.includes('--lang <0.1|0.2|0.3>'), 'cli 用法应写 --lang <0.1|0.2|0.3>');
+    assert.ok(cli.includes('--lang <0.1|0.2|0.3|0.4>'), 'cli 用法应写 --lang <0.1|0.2|0.3|0.4>（R5-2 增 0.4）');
+    assert.ok(!cli.includes('--lang <0.1|0.2|0.3>'), 'cli 用法不应残留旧 --lang <0.1|0.2|0.3>');
     assert.ok(!cli.includes('--lang <0.1|0.2>'), 'cli 用法不应残留 --lang <0.1|0.2>');
-    assert.ok(cli.includes('（0.1 / 0.2 / 0.3）'), 'cli --lang 值错误消息应含 0.3');
+    assert.ok(cli.includes('（0.1 / 0.2 / 0.3 / 0.4）'), 'cli --lang 值错误消息应含 0.4');
 
     // 默认仍 0.1；0.3 显式启用可用
     const v01 = runCli(['validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);

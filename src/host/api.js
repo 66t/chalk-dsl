@@ -9,8 +9,8 @@ const { canonicalStringify, checksumOf } = require('../core/canonical');
 const { parseQuery } = require('../core/parser');
 const { analyzeQuery } = require('../sema/analyzer');
 const { loadModel, modelSummary } = require('../core/loader');
-const { Runtime, valueMatchesType, deepClone, goalText } = require('../runtime/runtime');
-const { compareValues, valuesEqual } = require('../interp/eval');
+const { Runtime, valueMatchesType, deepClone, goalText, exprText } = require('../runtime/runtime');
+const { compareValues, valuesEqual, filterVisibleRows } = require('../interp/eval');
 const {
   buildSave, serializeSave, parseSave, validateSave, makeRuntimeFromSave,
   checkRuntimeInvariant, validateSaveEnvelope, saveSchemaVersion, DEFAULT_SCHEMA_VERSION,
@@ -43,7 +43,18 @@ function hostErr(code, message, phase = 'host', data = {}) {
 // R5/RM-51 可见性读时过滤（H1）：宿主层策略 + 视角；不改语言层/存档/求值语义。
 //   策略：{ tables: { <表名>: '<归属列名>' } }；行可见 ⇔ row[归属列] == viewer。
 //   视角：字符串/数字/布尔标量；'*' 为裁判视角（全见）。配置策略后读出口必须带视角。
+// R5-2/RM-55（H2，0.4 edition）：表体 VISIBLE WHEN 谓词由语言求值器执行（src/interp/eval.js），
+//   viewer 同时作为谓词内的 VIEWER（actor）由宿主透传到只读快照；写/约束/存档/重放为系统模式（不裁剪）。
 // ---------------------------------------------------------------------------
+
+/** 模型是否声明了语言级可见性谓词（0.4 VISIBLE WHEN）；有则受约束读出口同样要求 viewer。 */
+function modelHasVisibility(model) {
+  if (!model || !model.tables) return false;
+  for (const t of Object.values(model.tables)) {
+    if (t && t.visibleWhen) return true;
+  }
+  return false;
+}
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -392,9 +403,11 @@ class Host {
     this.saveDir = String(options.saveDir == null ? 'saves' : options.saveDir).replace(/\\/g, '/').replace(/\/+$/, '');
     this.migrationsPath = options.migrationsPath == null ? 'migrations/chalk-migrations.json' : options.migrationsPath;
     // R5/RM-51：可见性策略 + 可选固定视角（宿主级默认视角；配置后对受约束读出口锁定，不可被逐调用覆盖）
+    // R5-2（0.4）：actorSurface = 当前语言版本支持 VISIBLE WHEN（0.4）；支持时 viewer 可单独作 actor 使用
+    this.actorSurface = lang.id() === '0.4';
     this.visibility = normalizeVisibility(options.visibility);
     if (options.viewer !== undefined) {
-      if (!this.visibility) throw hostErr('E_ARG_TYPE', '未配置可见性策略（visibility），viewer 不可用');
+      if (!this.visibility && !this.actorSurface) throw hostErr('E_ARG_TYPE', '未配置可见性策略（visibility），viewer 不可用');
       this.viewer = assertViewerScalar(options.viewer);
     } else {
       this.viewer = undefined;
@@ -537,14 +550,17 @@ class Host {
   }
 
   /**
-   * R5/RM-51：解析并校验本次调用的有效视角。
-   * - 未配置 visibility：禁止传 viewer（E_ARG_TYPE），返回 undefined（行为与 R4 及以前一致）；
-   * - 已配置：有效视角 = input.viewer ?? host.viewer；required 缺失 → E_ARG_MISSING；
+   * R5/RM-51 + R5-2/RM-55：解析并校验本次调用的有效视角（0.4 下同时作为语言谓词的 VIEWER）。
+   * - 无宿主策略、模型无 VISIBLE WHEN 且当前版本不支持 actor（<0.4）：禁止传 viewer（E_ARG_TYPE），返回 undefined；
+   * - 0.4：无策略/无谓词时 viewer 仍可传递（作 actor），不要求必需；有谓词时受约束读出口须带视角；
+   * - 已配置策略：有效视角 = input.viewer ?? host.viewer；受约束读出口 required 缺失 → E_ARG_MISSING；
    * - 宿主固定了 viewer 时，逐调用 viewer 不可覆盖（不同值 → E_ARG_TYPE）。
    */
-  _resolveViewer(input, required) {
+  _resolveViewer(input, required, ws) {
     const hasInput = Boolean(input) && input.viewer !== undefined;
-    if (!this.visibility) {
+    const policy = Boolean(this.visibility);
+    const modelNeed = Boolean(ws) && modelHasVisibility(ws.model);
+    if (!policy && !modelNeed && !this.actorSurface) {
       if (hasInput) throw hostErr('E_ARG_TYPE', '未配置可见性策略（visibility），viewer 不可用');
       return undefined;
     }
@@ -556,8 +572,10 @@ class Host {
       }
     } else if (this.viewer !== undefined) {
       v = this.viewer;
-    } else if (required) {
-      throw hostErr('E_ARG_MISSING', '已配置可见性策略（visibility），缺少 viewer（"*" 表示裁判视角）');
+    } else if (required && (policy || modelNeed)) {
+      throw hostErr('E_ARG_MISSING', policy
+        ? '已配置可见性策略（visibility），缺少 viewer（"*" 表示裁判视角）'
+        : '模型声明了可见性谓词（VISIBLE WHEN），缺少 viewer（"*" 表示裁判视角）');
     } else {
       return undefined;
     }
@@ -602,6 +620,8 @@ class Host {
       evalLimit: rt.evalLimit,
       schemaVersion: rt.schemaVersion,
       systemVersion: rt.systemVersion,
+      // R5-2：actor 仅在 query 相位生效（语言可见性谓词的 VIEWER）；写/约束/存档路径不使用
+      actor: viewer,
     });
     const keep = (rows, ci) => {
       const src = Array.isArray(rows) ? rows : [];
@@ -621,14 +641,22 @@ class Host {
     return view;
   }
 
-  /** R5：按视角统计行数（save.inspect / save.load 的 tables 计数）；裁判/未配置不裁剪。 */
+  /** R5：按视角统计行数（save.inspect / save.load 的 tables 计数）；裁判/未配置不裁剪。
+   *  R5-2：叠加语言级 VISIBLE WHEN 谓词（同一 viewer 与同一谓词语义）。 */
   _visibleCounts(ws, tablesObj, viewer) {
     const specs = this._visibilitySpec(ws);
     const out = {};
     for (const name of Object.keys(tablesObj || {}).sort()) {
       const rows = Array.isArray(tablesObj[name]) ? tablesObj[name] : [];
-      const ci = viewer === undefined || viewer === '*' ? undefined : specs[name];
-      out[name] = ci === undefined ? rows.length : rows.filter(r => Array.isArray(r) && valuesEqual(r[ci], viewer)).length;
+      if (viewer === undefined || viewer === '*') {
+        out[name] = rows.length;
+        continue;
+      }
+      const ci = specs[name];
+      let kept = rows;
+      if (ci !== undefined) kept = kept.filter(r => Array.isArray(r) && valuesEqual(r[ci], viewer));
+      kept = filterVisibleRows(ws.model, name, kept, viewer);
+      out[name] = kept.length;
     }
     return out;
   }
@@ -862,11 +890,14 @@ class Host {
       if (!t) throw hostErr('E_SEM_UNDEFINED', `未找到表: ${name}`);
       const expect = t.storage === 'save' ? 'save-table' : 'table';
       if (kind !== expect) throw hostErr('E_SEM_UNDEFINED', `对象 ${name} 的 kind 是 ${expect}`);
-      return {
+      const out = {
         kind, name, module: t.module || 'main', storage: t.storage,
         columns: t.columns.map(c => ({ name: c.name, type: c.type })),
         keys: t.keyColumns.slice(), span: t.span || null,
       };
+      // R5-2：0.4 表可见性谓词元数据（仅声明了 VISIBLE WHEN 的表附加；不含行数据）
+      if (t.visibleWhen) out.visibleWhen = exprText(t.visibleWhen);
+      return out;
     }
     if (kind === 'rule') {
       const g = model.ruleGroups[name];
@@ -1118,8 +1149,8 @@ class Host {
     let ws = null;
     try {
       ws = this._getWorkspace(input);
-      // R5：配置可见性策略后，对象元数据出口同样要求视角（无行数据可裁剪，出口门槛统一）
-      this._resolveViewer(input, true);
+      // R5/R5-2：配置可见性（宿主策略或模型 VISIBLE WHEN）后，对象元数据出口同样要求视角
+      this._resolveViewer(input, true, ws);
       const data = this._findObject(ws.model, input.kind, input.name);
       return this._ok(data, { revision: ws.runtime.revision, workspaceId: ws.id });
     } catch (e) {
@@ -1202,7 +1233,7 @@ class Host {
     try {
       ws = this._getWorkspace(input);
       if (typeof input.name !== 'string' || !input.name) throw hostErr('E_ARG_MISSING', '缺少 name');
-      const viewer = this._resolveViewer(input, true);
+      const viewer = this._resolveViewer(input, true, ws);
       const view = this._readView(ws, viewer);
       const raw = view.readTable(input.name);
       if (!raw.ok) return this._wrapRaw(raw, ws, 'query');
@@ -1275,7 +1306,7 @@ class Host {
         throw e;
       }
       const qStart = Date.now();
-      const viewer = this._resolveViewer(input, true);
+      const viewer = this._resolveViewer(input, true, ws);
       const view = this._readView(ws, viewer);
       const raw = view.query(ast);
       const elapsedMs = Math.max(0, Date.now() - qStart);
@@ -1396,7 +1427,7 @@ class Host {
     try {
       ws = this._getWorkspace(input);
       // R5：save.save 为写出口，存档永不裁剪（写入全量）；接受并校验可选 viewer，但不改变写入内容
-      this._resolveViewer(input, false);
+      this._resolveViewer(input, false, ws);
       if (!this.allowWrite) throw hostErr('E_PERMISSION_DENIED', '当前 Host 禁止写操作');
       const approvalId = this._validateApprovalId(input);
       // 写参数
@@ -1466,7 +1497,7 @@ class Host {
       ws = this._getWorkspace(input);
       if (!this.allowWrite) throw hostErr('E_PERMISSION_DENIED', '当前 Host 禁止写操作');
       const approvalId = this._validateApprovalId(input);
-      const viewer = this._resolveViewer(input, true);
+      const viewer = this._resolveViewer(input, true, ws);
       if (typeof input.requestId !== 'string' || !input.requestId) {
         throw new ChalkError('E_ARG_MISSING', 'save.load 必须提供 requestId', { phase: 'save' });
       }
@@ -1624,7 +1655,7 @@ class Host {
           }
         }
       }
-      const proveView = this._readView(ws, this._resolveViewer(input, true));
+      const proveView = this._readView(ws, this._resolveViewer(input, true, ws));
       const res = proveTuple({
         model,
         staticTables: proveView.staticTables,
@@ -1633,6 +1664,7 @@ class Host {
         tuple: input.tuple,
         limit,
         evalLimit: runtime.evalLimit,
+        actor: proveView.actor,
       });
       // 仅当本页确实比续页起点多展开了节点才返回游标，避免同游标自环永不收敛
       const nextCursor = (res.truncated && res.nodes > offset) ? encodeCursor(ws, res.nodes) : null;
@@ -1720,7 +1752,7 @@ class Host {
     let ws = null;
     try {
       ws = this._getWorkspace(input);
-      const viewer = this._resolveViewer(input, true);
+      const viewer = this._resolveViewer(input, true, ws);
       const sp = this._resolveSaveRef(input);
       const obj = parseSave(fs.readFileSync(sp.abs, 'utf8'));
       validateSaveEnvelope(obj);
@@ -1737,7 +1769,7 @@ class Host {
     let ws = null;
     try {
       ws = this._getWorkspace(input);
-      const viewer = this._resolveViewer(input, true);
+      const viewer = this._resolveViewer(input, true, ws);
       const sp = this._resolveSaveRef(input);
       const text = fs.readFileSync(sp.abs, 'utf8');
       const out = {

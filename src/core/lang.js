@@ -7,14 +7,17 @@
 //       以及 RM-22/23 的条件糖与边界函数；其余沿用 v0.1。
 // 0.3 = R4/RM-42 增量（languageVersion "0.3"）：结构化字段块实参（S-08）；
 //       0.3 是 0.2 的超集（保留字沿用 IF/ELSE，不新增关键字）。
+// 0.4 = R5-2/RM-55 增量（languageVersion "0.4"）：语言可见性谓词（S-09，表体 VISIBLE WHEN + 保留字 VIEWER）；
+//       0.4 是 0.3 的超集（保留字 IF/ELSE 沿用，另增 VIEWER；仅在 0.4 生效）。
 //
 // 一个进程只运行一个语言版本（DEC-16：J2 双版本并存不做）。
 // 选择顺序：显式 set()（CLI --lang / createHost({lang})）> 环境变量 CHALK_LANG > 默认 0.1。
-// 0.1 套件不设 --lang / CHALK_LANG，恒走 0.1（G-0.1 的 20/20 不因 0.2 实现而变）。
+// 0.1 套件不设 --lang / CHALK_LANG，恒走 0.1（G-0.1 的 20/20 不因 0.2/0.3/0.4 实现而变）。
 //
-// 门控语义（R4）：is02() =「具备 0.2 语言面」（0.2 / 0.3 均为真；0.1 恒假），
-// 故 analyzer/eval 无需改名即可让条件糖与标量 MAX/MIN/CLAMP 在 0.3 下生效；
-// is03() 仅供字段块解析/展开门控（0.1 / 0.2 保持既有 E_PARSE_EXPECTED）。
+// 门控语义（R4/R5-2）：is02() =「具备 0.2 语言面」（0.2 / 0.3 / 0.4 均为真；0.1 恒假），
+// 故 analyzer/eval 无需改名即可让条件糖与标量 MAX/MIN/CLAMP 在 0.3/0.4 下生效；
+// is03() =「具备 0.3 语言面」（0.3 / 0.4 为真），供字段块解析/展开门控；
+// is04() =「具备 0.4 语言面」（仅 0.4 为真），供 VISIBLE WHEN / VIEWER 门控（0.1/0.2/0.3 保持拒绝）。
 
 const { ChalkError } = require('./diagnostics');
 
@@ -22,6 +25,7 @@ const EDITIONS = {
   '0.1': { id: '0.1', languageVersion: '0.9-r1', reserved: [] },
   '0.2': { id: '0.2', languageVersion: '0.2', reserved: ['IF', 'ELSE'] },
   '0.3': { id: '0.3', languageVersion: '0.3', reserved: ['IF', 'ELSE'] },
+  '0.4': { id: '0.4', languageVersion: '0.4', reserved: ['IF', 'ELSE', 'VIEWER'] },
 };
 const DEFAULT_EDITION = '0.1';
 const ENV_VAR = 'CHALK_LANG';
@@ -47,8 +51,9 @@ function current() {
 }
 
 function id() { return current().id; }
-function is02() { const id = current().id; return id === '0.2' || id === '0.3'; }
-function is03() { return current().id === '0.3'; }
+function is02() { const id = current().id; return id === '0.2' || id === '0.3' || id === '0.4'; }
+function is03() { const id = current().id; return id === '0.3' || id === '0.4'; }
+function is04() { return current().id === '0.4'; }
 function languageVersion() { return current().languageVersion; }
 function reserved() { return current().reserved; }
 
@@ -64,5 +69,5 @@ function list() { return Object.keys(EDITIONS); }
 
 module.exports = {
   EDITIONS, ENV_VAR, DEFAULT_EDITION,
-  current, id, is02, is03, languageVersion, reserved, set, reset, list,
+  current, id, is02, is03, is04, languageVersion, reserved, set, reset, list,
 };

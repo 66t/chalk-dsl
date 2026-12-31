@@ -63,13 +63,16 @@ CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: http://
 | `--port <n>` | `8787` | 监听端口；`0` 表示临时端口；仅绑定 `127.0.0.1` |
 | `--enable-write` | 关 | 开启写模式：放行 4 个写方法（`command.execute` / `save.save` / `save.load` / `save.migrate`），HTTP 层仍要求 `input.confirm === true` |
 | `--schema-version <n>` | `1` | Host 当前系统契约版本（`>=1` 整数，仅用于迁移链路联调；`save.migrate` 的 `toVersion` 必须等于它） |
-| `--visibility <file>` | 未设置 | R5 可见性策略 JSON（`{ "tables": { "表名": "归属列" } }`，相对 `--root` 解析）；必须与 `--viewer` 同时给出 |
-| `--viewer <v>` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；与 `--visibility` 必须同时给出；固定后逐请求不可覆盖 |
+| `--lang <id>` | 未设置（`0.1`） | 语言版本：`0.1` / `0.2` / `0.3` / `0.4`（透传 Host `lang`）；`0.4` 启用 `VISIBLE WHEN` / `VIEWER`（R5-2/RM-55） |
+| `--visibility <file>` | 未设置 | R5 可见性策略 JSON（`{ "tables": { "表名": "归属列" } }`，相对 `--root` 解析）；非 0.4 必须与 `--viewer` 同时给出；`--lang 0.4` 时可与 `--viewer` 同时给出（叠加） |
+| `--viewer <v>` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；非 0.4 与 `--visibility` 必须同时给出；`--lang 0.4` 时可单独给出作 `VISIBLE WHEN` 的 `VIEWER`/actor；固定后逐请求不可覆盖 |
 | `--help` / `-h` | — | 打印用法并退出 0 |
 
-参数非法（未知参数、端口越界、`schema-version` 非正整数、`--visibility`/`--viewer` 只给其一或策略文件非法）会打印错误与用法并以退出码 2 结束。
+参数非法（未知参数、端口越界、`schema-version` 非正整数、`--lang` 非支持值、`--visibility`/`--viewer` 只给其一且非 0.4、0.4 下给 `--visibility` 未给 `--viewer`、策略文件非法）会打印错误与用法并以退出码 2 结束。
 
 **R5 可见性（宿主级固定视角）**：HTTP 接口形态不变；`createWorkbenchServer({ visibility, viewer })` 亦可编程配置（`visibility` 可为策略对象或相对 `root` 的路径；两者须同时提供，否则 reject）。启用后 `/api/invoke` 透传 Host：受约束读方法（`table.read` / `query.run` / `analyze.prove` / `objects.describe` / `save.inspect` / `save.verify` / `save.load`）按固定视角过滤；调用方在请求里另传不同 `viewer` 会被 Host 拒绝（`E_ARG_TYPE`，无数据返回）；存档/重放仍全量。另见 [HOST-API-V1 §3.5](HOST-API-V1.md) 与 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)。
+
+**R5-2 H2 语言可见性谓词（`--lang 0.4` / `lang: "0.4"`，RM-55）**：`createWorkbenchServer({ lang: '0.4', viewer })` 可单独给 `viewer`（不配 `visibility`），作为只读求值（actor 模式）的 `VIEWER` 标量透传到 Host 固定视角；模型表声明了 `VISIBLE WHEN` 而读接口未获得视角 → `E_ARG_MISSING`；与 `visibility` 同时设置时两层过滤叠加（AND）；逐请求 `viewer` 覆盖仍被 Host 拒绝；写/重放/存档仍为系统模式（全量）。非 `0.4` 时仅给 `viewer` 仍 reject（`viewer 需要同时提供 visibility 策略（或使用 lang 0.4 将 viewer 作 VISIBLE WHEN 的 VIEWER）`）。详见 [HOST-API-V1 §3.6](HOST-API-V1.md)、[17 号设计书](0.2/17-R5-VISIBILITY-LANG.md) 与 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（S-09）。
 
 ### 3.2 打包为可分发目录
 

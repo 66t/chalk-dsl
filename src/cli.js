@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK CLI（语言版本 0.1 默认 / 0.2、0.3 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+// CHALK CLI（语言版本 0.1 默认 / 0.2、0.3、0.4 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
 const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('./host/api');
 
-const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
+const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
 
 用法:
   node src/cli.js validate --system <system.chalk> --content <content.chalkc> [--json]
@@ -28,10 +28,11 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 经 --lang 或 CH
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
           --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析；R5/RM-51）；
-          --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；与 --visibility 必须同时给出）。
+          --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
+                       0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER；R5-2/RM-55）。
 `;
 
 function parseArgv(argv) {
@@ -253,7 +254,7 @@ function main(argv) {
   try {
     const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
     if (flags.lang != null) {
-      if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3）');
+      if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');
       hostOpts.lang = flags.lang;
     }
     if (flags['schema-version'] != null) {
@@ -261,7 +262,10 @@ function main(argv) {
       if (sv == null || sv < 1) throw new Error(`--schema-version 必须是 >=1 的整数: ${flags['schema-version']}`);
       hostOpts.schemaVersion = sv;
     }
-    // R5/RM-51：可见性策略与固定视角（必须同时给出；策略按 --root 解析）
+    // R5/RM-51 + R5-2/RM-55：可见性策略与固定视角（非 0.4 必须成对；0.4 下 --viewer 可单独作 VIEWER 谓词 actor）
+    const envLang = (typeof process.env.CHALK_LANG === 'string' && process.env.CHALK_LANG.trim())
+      ? process.env.CHALK_LANG.trim() : '0.1';
+    const effectiveLang = typeof flags.lang === 'string' ? flags.lang : envLang;
     if (flags.visibility != null) {
       if (typeof flags.visibility !== 'string' || !flags.visibility) throw new Error('--visibility 需要策略文件路径');
       if (flags.viewer == null || flags.viewer === true) throw new Error('--visibility 需要同时提供 --viewer <v>（"*" 为裁判视角）');
@@ -274,7 +278,9 @@ function main(argv) {
       hostOpts.visibility = policy;
       hostOpts.viewer = parseViewerValue(flags.viewer);
     } else if (flags.viewer != null) {
-      throw new Error('--viewer 需要同时提供 --visibility <策略文件>');
+      if (flags.viewer === true) throw new Error('--viewer 需要视角值（数字/字符串/布尔，或 "*" 裁判视角）');
+      if (effectiveLang !== '0.4') throw new Error('--viewer 需要同时提供 --visibility <策略文件>（或使用 --lang 0.4 将 --viewer 作 VISIBLE WHEN 的 VIEWER）');
+      hostOpts.viewer = parseViewerValue(flags.viewer);
     }
     host = createHost(hostOpts);
     if (cmd === 'validate') {

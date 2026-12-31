@@ -15,7 +15,9 @@ const Ast = {
   ContentPack: (name, version, tables, file) => node('ContentPack', { file, line: 1, col: 1 }, { name, version, tables }),
   TypeDecl: (name, span) => node('TypeDecl', span, { name }),
   EnumDecl: (name, values, span) => node('EnumDecl', span, { name, values }),
-  TableDecl: (storage, name, columns, keys, span) => node('TableDecl', span, { storage, name, columns, keys }),
+  // R5-2（0.4）：visibleWhen 仅在表声明含 VISIBLE WHEN 子句时挂载（0.1–0.3 AST 形状不变）。
+  TableDecl: (storage, name, columns, keys, span, visibleWhen = null) => node('TableDecl', span, Object.assign(
+    { storage, name, columns, keys }, visibleWhen ? { visibleWhen } : {})),
   ColumnDecl: (name, type, span, primary = false) => node('ColumnDecl', span, { name, type, primary }),
   RuleDecl: (name, headArgs, body, span) => node('RuleDecl', span, { name, headArgs, body }),
   ConstraintDecl: (name, body, span) => node('ConstraintDecl', span, { name, body }),
@@ -31,6 +33,8 @@ const Ast = {
   Binary: (op, lhs, rhs, span) => node('Binary', span, { op, lhs, rhs }),
   Unary: (op, expr, span) => node('Unary', span, { op, expr }),
   Call: (name, args, span) => node('Call', span, { name, args }),
+  // R5-2（0.4）：保留字 VIEWER（可见性谓词内的请求者标量，仅 VISIBLE WHEN 内合法）。
+  Actor: (span) => node('Actor', span, {}),
   Star: (span) => node('Star', span, {}),
   Column: (table, name, span) => node('Column', span, { table, name }),
   ScalarSubquery: (query, span) => node('ScalarSubquery', span, { query }),

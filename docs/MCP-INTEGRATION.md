@@ -38,10 +38,13 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 | `CHALK_MCP_MAX_EVAL_LIMIT` | `200000` | 求值步数上限（超出请求的 `evalLimit` 被钳制） |
 | `CHALK_MCP_STATE_SECRET` | 进程内随机 | `requestState` HMAC 密钥（仅测试/运维需要固定时设置） |
 | `CHALK_SAVE_DIR` / `CHALK_MIGRATIONS` / `CHALK_SCHEMA_VERSION` | Host 默认 | 存档目录 / 迁移规格路径 / 目标 schema 版本（透传 Host） |
-| `CHALK_VISIBILITY` | 未设置 | R5 可见性策略 JSON 路径（相对 `CHALK_ROOT`；`{ "tables": { "表名": "归属列" } }`）；必须与 `CHALK_VIEWER` 同时设置 |
-| `CHALK_VIEWER` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；进程级固定视角；必须与 `CHALK_VISIBILITY` 同时设置 |
+| `CHALK_LANG` | 未设置（默认 `0.1`） | 语言版本（`0.1` / `0.2` / `0.3` / `0.4`，透传 Host `lang`）；`0.4` 启用 `VISIBLE WHEN` / `VIEWER` 语言可见性谓词（R5-2/RM-55） |
+| `CHALK_VISIBILITY` | 未设置 | R5 可见性策略 JSON 路径（相对 `CHALK_ROOT`；`{ "tables": { "表名": "归属列" } }`）；非 0.4 必须与 `CHALK_VIEWER` 同时设置；`CHALK_LANG=0.4` 时可只设 `CHALK_VIEWER`（按策略）或单独作 actor |
+| `CHALK_VIEWER` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；进程级固定视角；非 0.4 必须与 `CHALK_VISIBILITY` 同时设置；`CHALK_LANG=0.4` 时可单独设置（作为 `VISIBLE WHEN` 谓词的 `VIEWER`/actor） |
 
-**R5 可见性（固定视角）**：`CHALK_VISIBILITY` 与 `CHALK_VIEWER` 必须成对设置；缺一或只给一个 → stderr 报 `CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置` 并以非 0 退出码启动失败；策略文件不可读或非 JSON → `Host 初始化失败` 非 0。启用后 Host 以固定视角构造，全部受约束读工具（`chalk_open` 拿到工作区后的 `chalk_read_table` / `chalk_query` / `chalk_describe_object` 等）按视角过滤；**工具 schema 不暴露 `viewer` 字段**，模型在 `tools/call` 参数里自行传 `viewer` 会被 `additionalProperties:false` 拒为 `-32602`（不可自选/绕过视角）。存档/重放仍全量（`save.save` 写全量、`save.replay` 不注册）；详见 [HOST-API-V1 §3.5](HOST-API-V1.md) 与 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)。未设置这两个变量时行为与 R4 完全一致。
+**R5 可见性（固定视角）**：`CHALK_VISIBILITY` 与 `CHALK_VIEWER` 必须成对设置；缺一或只给一个 → stderr 报 `CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置` 并以非 0 退出码启动失败（`CHALK_LANG=0.4` 时允许只设 `CHALK_VIEWER`，见下）；策略文件不可读或非 JSON → `Host 初始化失败` 非 0。启用后 Host 以固定视角构造，全部受约束读工具（`chalk_open` 拿到工作区后的 `chalk_read_table` / `chalk_query` / `chalk_describe_object` 等）按视角过滤；**工具 schema 不暴露 `viewer` 字段**，模型在 `tools/call` 参数里自行传 `viewer` 会被 `additionalProperties:false` 拒为 `-32602`（不可自选/绕过视角）。存档/重放仍全量（`save.save` 写全量、`save.replay` 不注册）；详见 [HOST-API-V1 §3.5](HOST-API-V1.md) 与 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)。未设置这两个变量时行为与 R4 完全一致。
+
+**R5-2 H2 语言可见性谓词（`CHALK_LANG=0.4`，RM-55）**：`CHALK_LANG=0.4` 经 Host `lang` 启用 0.4 edition；此时 `CHALK_VIEWER` 可单独设置（不配 `CHALK_VISIBILITY`），作为只读求值（actor 模式）的 `VIEWER` 标量透传到 Host 固定视角；模型表声明了 `VISIBLE WHEN` 而读工具未获得视角（未设 `CHALK_VIEWER`）→ 受约束读工具返回 `E_ARG_MISSING`；与 `CHALK_VISIBILITY` 同时设置时两层过滤叠加（AND）。**工具 schema 仍不暴露 `viewer`**（模型不可自选/绕过），写/重放/存档仍为系统模式（全量）。未设置 `CHALK_LANG` 或非 `0.4` 时，仅设 `CHALK_VIEWER` 仍按旧口径要求与 `CHALK_VISIBILITY` 成对。详见 [HOST-API-V1 §3.6](HOST-API-V1.md)、[17 号设计书](0.2/17-R5-VISIBILITY-LANG.md) 与 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（S-09）。
 
 启动日志（stderr）：
 

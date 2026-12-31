@@ -1,0 +1,201 @@
+{
+  "schema": "chalk-rm55-evidence/1",
+  "stage": "R5-2",
+  "date": "2026-12-31",
+  "task": "RM-55",
+  "decision": "DEC-19 option B via DEC-24 -> H2 language visibility predicate (0.4 edition, ADR-0028 Accepted)",
+  "scope": "Table-level VISIBLE WHEN <Bool predicate> + reserved word VIEWER in new 0.4 edition; actor mode (query phase only) vs system mode (writes/constraints/save/replay/verify full); AND-composed with H1 host policy; Host viewer doubles as actor forwarded to read-only Runtime; CLI/MCP/Workbench lang 0.4 adapters",
+  "cases": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "ids": [
+      "T-52-01",
+      "T-52-02",
+      "T-52-03",
+      "T-52-04",
+      "T-52-05",
+      "T-52-06",
+      "T-52-07",
+      "T-52-08",
+      "T-52-09",
+      "T-52-10",
+      "T-52-11",
+      "T-52-12"
+    ]
+  },
+  "suite": {
+    "runner": "tests-r5/run.js",
+    "tests": "tests-r5/t52-visibility-lang.js",
+    "harness": "tests-r5/lib/harness.js",
+    "fixtures": [
+      "tests-r5/fixtures/visibility/hidden.chalk",
+      "tests-r5/fixtures/visibility/hidden04.chalk",
+      "tests-r5/fixtures/visibility/content.chalkc",
+      "tests-r5/fixtures/visibility/policy.json"
+    ],
+    "command": "node tests-r5/run.js",
+    "output": "docs/0.2/data/r5/rm55-suite.txt",
+    "result": "r5 SUITE suites=2 total=27 passed=27 failed=0"
+  },
+  "design": {
+    "doc": "docs/0.2/17-R5-VISIBILITY-LANG.md",
+    "adr": "docs/adr/0028-r5-visibility-lang-predicate.md",
+    "spec": "docs/spec/CHALK-SPEC-v0.4.md",
+    "releaseNotes": "docs/RELEASE-NOTES-v0.4.md",
+    "hostApi": "docs/HOST-API-V1.md#36-r5-2-语言可见性谓词h20-4-editionrm-55",
+    "languageVersion": "0.4",
+    "syntax": "TABLE / SAVE TABLE body: VISIBLE WHEN <Bool predicate> (at most once); reserved word VIEWER -> AST Actor",
+    "predicateRules": {
+      "bareColumn": "binds to this table's column",
+      "qualifiedOrUnknownColumn": "E_SEM_UNDEFINED",
+      "viewerOutsidePredicate": "E_SEM_UNDEFINED",
+      "subquery": "E_SEM_SUBQUERY",
+      "nonBool": "E_TYPE_MISMATCH",
+      "random": "E_RANDOM_POSITION",
+      "duplicateVisibleWhen": "E_SEM_DUPLICATE",
+      "templateBody": "E_PARSE_UNEXPECTED",
+      "below04": "E_PARSE_EXPECTED (requires 0.4)",
+      "comparison": "Actor comparable with any scalar; runtime strict equality (different type not equal)"
+    },
+    "modes": {
+      "actor": "phase:'query' only: table.read / query.run / analyze.prove / save.inspect / save.load counts; VIEWER bound to viewer; referee '*' sees all",
+      "system": "command.dryRun/execute, constraint checks, save.save, save.load runtime, save.replay, save.verify integrity: full archive, predicate ignored",
+      "composition": "H1 host column policy AND H2 language row predicate"
+    },
+    "snapshot": "readRelation filters visible rows and caches per ctx (visRows); filterVisibleRows exported for host counts"
+  },
+  "exits": {
+    "constrainedReadRequireViewer": [
+      "table.read",
+      "query.run",
+      "analyze.prove",
+      "objects.describe",
+      "save.inspect",
+      "save.verify",
+      "save.load"
+    ],
+    "noViewerRequired": [
+      "workspace.validate",
+      "workspace.open",
+      "workspace.close",
+      "workspace.list",
+      "objects.list",
+      "command.dryRun",
+      "command.execute",
+      "analyze.explainUnavailable",
+      "analyze.impact",
+      "save.save",
+      "save.replay",
+      "workspace.source",
+      "save.list",
+      "save.migrate"
+    ],
+    "gate": "visibility policy configured OR model declares visibleWhen -> missing viewer on 7 constrained read exits => E_ARG_MISSING"
+  },
+  "adapters": {
+    "cli": {
+      "flags": [
+        "--lang <0.1|0.2|0.3|0.4> (or CHALK_LANG)",
+        "--viewer <v> (standalone allowed when lang 0.4 => actor; below 0.4 still requires --visibility)",
+        "--visibility <file>"
+      ],
+      "viewerParsing": "JSON scalar (number/boolean/non-empty string) else raw string; \"*\" is referee"
+    },
+    "mcp": {
+      "env": [
+        "CHALK_LANG",
+        "CHALK_VIEWER",
+        "CHALK_VISIBILITY"
+      ],
+      "pairing": "CHALK_LANG=0.4 allows CHALK_VIEWER alone as fixed actor; below 0.4 still requires CHALK_VISIBILITY together",
+      "schema": "unchanged; no viewer field; caller-supplied viewer rejected -32602"
+    },
+    "workbench": {
+      "options": "createWorkbenchServer({ lang, viewer, visibility }) / CLI --lang --viewer --visibility",
+      "pairing": "lang 0.4 allows viewer alone as fixed actor; below 0.4 still requires visibility together (CLI exits 2); per-request viewer override rejected by Host"
+    }
+  },
+  "changes": {
+    "files": 11,
+    "insertions": 259,
+    "deletions": 54,
+    "perFile": {
+      "src/core/lang.js": {
+        "insertions": 12,
+        "deletions": 7
+      },
+      "src/core/ast.js": {
+        "insertions": 5,
+        "deletions": 1
+      },
+      "src/core/parser.js": {
+        "insertions": 22,
+        "deletions": 3
+      },
+      "src/sema/analyzer.js": {
+        "insertions": 46,
+        "deletions": 0
+      },
+      "src/interp/eval.js": {
+        "insertions": 39,
+        "deletions": 1
+      },
+      "src/interp/prove.js": {
+        "insertions": 1,
+        "deletions": 0
+      },
+      "src/runtime/runtime.js": {
+        "insertions": 9,
+        "deletions": 4
+      },
+      "src/host/api.js": {
+        "insertions": 55,
+        "deletions": 23
+      },
+      "src/cli.js": {
+        "insertions": 13,
+        "deletions": 7
+      },
+      "src/mcp/server.js": {
+        "insertions": 13,
+        "deletions": 2
+      },
+      "workbench/server.js": {
+        "insertions": 44,
+        "deletions": 6
+      }
+    },
+    "tests": [
+      "tests-r5/t52-visibility-lang.js (new, T-52-01..12)",
+      "tests-r5/fixtures/visibility/hidden04.chalk (new)",
+      "tests-r5/run.js + tests-r5/lib/harness.js (T-52 wiring)",
+      "tests-v0.3/t40-fieldblock.js + tests-v0.3/t41-release.js (0.4 edition assertions)"
+    ]
+  },
+  "invariants": {
+    "newErrorCodes": 0,
+    "errorCodeRows": 104,
+    "newHostMethods": 0,
+    "hostMethods": 21,
+    "apiVersion": "1.0",
+    "envelopeFields": 13,
+    "archiveTrimmed": false,
+    "replayTrimmed": false,
+    "languageVersionDefault": "0.1",
+    "productVersion": "0.2 internal (0.3 and 0.4 spec closures not released)",
+    "edition": "0.4 (0.4 superset of 0.3; 0.1-0.3 reject new syntax)"
+  },
+  "regression": {
+    "r5": "27/27 = T-51 15 + T-52 12 (docs/0.2/data/r5/rm55-suite.txt)",
+    "v03": "18/18",
+    "v02": "78/78",
+    "v01": "20/20 (node scripts/run-all.js --with-verify)"
+  },
+  "followUps": [
+    "0.4 not released (spec closure only; no 0.4 package/examples/Rider syntax support)",
+    "RM-52 J3 version migration tool",
+    "RM-53/RM-54 per roadmap §7",
+    "save.migrate not extended for visibility predicates"
+  ]
+}

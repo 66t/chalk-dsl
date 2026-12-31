@@ -3,7 +3,7 @@
 const { ChalkError } = require('../core/diagnostics');
 const { canonicalStringify } = require('../core/canonical');
 const {
-  makeCtx, evaluateRules, checkConstraints, solveGoals, evalExpr, evalQuery, compareRow,
+  makeCtx, evaluateRules, checkConstraints, solveGoals, evalExpr, evalQuery, readRelation, compareRow,
 } = require('../interp/eval');
 const { Rng } = require('./rng');
 const {
@@ -32,6 +32,7 @@ function exprText(e) {
   if (!e) return '';
   switch (e.kind) {
     case 'Var': return e.name;
+    case 'Actor': return 'VIEWER';
     case 'Lit': return typeof e.value === 'string' ? JSON.stringify(e.value) : String(e.value);
     case 'EnumLit': return '@' + e.name;
     case 'Column': return e.table ? `${e.table}.${e.name}` : e.name;
@@ -133,6 +134,8 @@ class Runtime {
     this.revision = options.revision == null ? 0 : options.revision;
     this.actionLog = options.actionLog ? deepClone(options.actionLog) : [];
     this.idempotent = new Map();
+    // R5-2（0.4）：actor 视角（仅 query 相位生效；undefined = 系统/裁判模式，不裁剪；写/约束/存档永不使用）
+    this.actor = (options.actor === undefined || options.actor === null || options.actor === '*') ? undefined : options.actor;
   }
 
   _ctx(phase, saveTablesOverride) {
@@ -142,6 +145,7 @@ class Runtime {
       saveTables: saveTablesOverride || this.saveTables,
       phase,
       limit: this.evalLimit,
+      actor: phase === 'query' ? this.actor : undefined,
     });
   }
 
@@ -612,17 +616,18 @@ class Runtime {
       if (hasOwn(this.model.tables, name)) {
         const t = this.model.tables[name];
         columns = t.columns.map(c => ({ name: c.name, type: c.type }));
-        rows = (t.storage === 'save' ? this.saveTables[name] : this.staticTables[name]) || [];
+        // R5-2：统一经 readRelation 读取（actor 模式下应用语言可见性谓词）；无谓词/系统模式与原行为一致
+        rows = readRelation(name, ctx);
         kind = t.storage === 'save' ? 'save-table' : 'table';
       } else if (hasOwn(this.model.views || {}, name)) {
         const v = this.model.views[name];
         columns = v.columns.map(c => ({ name: c.name, type: c.type }));
-        rows = (ctx.views && ctx.views[name]) || [];
+        rows = readRelation(name, ctx);
         kind = 'view';
       } else {
         const rel = this.model.relations[name];
         columns = rel.columns.map(c => ({ name: c.name, type: c.type }));
-        rows = ctx.derived[name] || [];
+        rows = readRelation(name, ctx);
         kind = 'relation';
       }
       const sorted = rows.slice().sort(compareRow);

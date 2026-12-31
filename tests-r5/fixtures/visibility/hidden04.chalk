@@ -1,0 +1,34 @@
+# T-52 可见性样本（R5-2 / H2 语言可见性谓词，0.4 edition：VISIBLE WHEN + VIEWER）
+TABLE Player { id Int PRIMARY KEY, name String }
+
+TABLE Deck {
+    slot Int PRIMARY KEY
+    card Int
+    holder Int
+    VISIBLE WHEN holder = VIEWER OR holder = 0
+}
+
+SAVE TABLE Hand {
+    owner Int
+    card  Int
+    KEY (owner, card)
+    VISIBLE WHEN owner = VIEWER
+}
+
+VIEW AllHands AS SELECT h.owner AS owner, h.card AS card FROM Hand AS h
+
+RULE Owned(owner, card) {
+    Hand(owner, card)
+}
+
+OPERATION Play(owner: Int, card: Int) {
+    REQUIRES {
+        Player(owner, _)
+        Hand(owner, card)
+    }
+    EFFECTS {
+        del Hand(owner, card)
+    }
+}
+
+COMMAND play(owner: Int, card: Int) -> Play(owner, card)

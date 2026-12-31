@@ -5,13 +5,15 @@
 // 用法：node tests-r5/run.js
 // 退出码：0 = 全部通过；1 = 有失败。
 //
-// 套件清单（编号与 docs/0.2/16-R5-VISIBILITY-HOST.md §7 测试互查对应；编号定稿不改号）：
+// 套件清单（编号与 docs/0.2/16-R5-VISIBILITY-HOST.md §7 / 17-R5-VISIBILITY-LANG.md §7 测试互查对应；编号定稿不改号）：
 //   T-51 宿主层可见性读时过滤（R5-1，RM-51）—— T-51-01…15
+//   T-52 语言可见性谓词（R5-2，RM-55；0.4 edition）—— T-52-01…11
 // 0.1 套件（tests/）由 `node scripts/run-all.js --with-verify` 跑；
 // 0.2 套件（tests-v0.2/）由 `node tests-v0.2/run.js` 跑；0.3 套件（tests-v0.3/）由 `node tests-v0.3/run.js` 跑（三者均不在此入口）。
 
 const SUITES = [
   { id: 'T-51', title: '宿主层可见性读时过滤（R5-1，RM-51）', file: './t51-visibility.js' },
+  { id: 'T-52', title: '语言可见性谓词（R5-2，RM-55；0.4 edition）', file: './t52-visibility-lang.js' },
 ];
 
 async function main() {

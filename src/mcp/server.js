@@ -1381,11 +1381,18 @@ function main() {
     stateSecret: env.CHALK_MCP_STATE_SECRET || undefined,
   };
 
-  // R5/RM-51：可见性策略与固定视角（进程级；工具 schema 不暴露 viewer，调用方/模型无法自选或省略）
+  // R5/RM-51 + R5-2/RM-55：可见性策略与固定视角（进程级；工具 schema 不暴露 viewer，调用方/模型无法自选或省略）
+  // 非 0.4：CHALK_VISIBILITY 与 CHALK_VIEWER 必须成对；0.4：CHALK_VIEWER 可单独作 VISIBLE WHEN 的 VIEWER actor
+  const langEnv = env.CHALK_LANG && env.CHALK_LANG.trim() ? env.CHALK_LANG.trim() : null;
   const visPath = env.CHALK_VISIBILITY && env.CHALK_VISIBILITY.trim() ? env.CHALK_VISIBILITY.trim() : null;
   const viewerRaw = env.CHALK_VIEWER && env.CHALK_VIEWER.trim() ? env.CHALK_VIEWER.trim() : null;
-  if ((visPath && !viewerRaw) || (!visPath && viewerRaw)) {
+  if (visPath && !viewerRaw) {
     log('[chalk-mcp] fatal: CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置（CHALK_VIEWER="*" 表示裁判视角）');
+    process.exitCode = 1;
+    return;
+  }
+  if (!visPath && viewerRaw && langEnv !== '0.4') {
+    log('[chalk-mcp] fatal: CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置（CHALK_VIEWER="*" 表示裁判视角；0.4 下 CHALK_VIEWER 可单独作 VIEWER）');
     process.exitCode = 1;
     return;
   }
@@ -1395,6 +1402,7 @@ function main() {
     // 只读模式：Host 以 allowWrite:false 构造（写方法一律 E_PERMISSION_DENIED，与「不注册写工具」双保险）
     // 写模式：--enable-write / CHALK_MCP_ENABLE_WRITE=1 时构造 allowWrite:true（Host 写方法仍校验确认流程）
     const hostOpts = { rootDir, allowWrite: enableWrite };
+    if (langEnv) hostOpts.lang = langEnv;
     // 可选运维配置（R4 实现基线）：存档目录 / 契约版本 / 迁移规格路径（缺省沿用 Host 默认）
     if (env.CHALK_SAVE_DIR && env.CHALK_SAVE_DIR.trim()) hostOpts.saveDir = env.CHALK_SAVE_DIR.trim();
     if (env.CHALK_MIGRATIONS && env.CHALK_MIGRATIONS.trim()) hostOpts.migrationsPath = env.CHALK_MIGRATIONS.trim();
@@ -1409,6 +1417,9 @@ function main() {
         throw new Error(`CHALK_VISIBILITY ${e.message}`);
       }
       hostOpts.visibility = policy;
+      hostOpts.viewer = parseViewerValue(viewerRaw);
+    } else if (viewerRaw) {
+      // 0.4 且无策略：固定视角作为 actor（VISIBLE WHEN 的 VIEWER）
       hostOpts.viewer = parseViewerValue(viewerRaw);
     }
     host = createHost(hostOpts);

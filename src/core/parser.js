@@ -3,14 +3,14 @@
 const { tokenize } = require('./lexer');
 const { Ast, spanOf } = require('./ast');
 const { ChalkError } = require('./diagnostics');
-const { is03 } = require('./lang');
+const { is03, is04 } = require('./lang');
 
 const COMPARE_OPS = new Set(['=', '<>', '<', '<=', '>', '>=']);
 // 嵌套深度上限（§7 实现护栏）：解析期计数括号/一元运算/子查询每层 +1；解析后再按 AST 深度（左结合长链逐项 +1）复核。
 // 两道计数口径与表达式所处上下文（查询 WHERE、规则目标、约束、操作表达式）无关，边界一致，超限一律 E_PARSE_UNEXPECTED。
 const MAX_NESTING = 200;
 // 表达式节点种类：表达式子树深度从表达式根（父节点非表达式）起算为 1；结构节点（System/RuleDecl/SelectItem/Query 等）不计深度。
-const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef']);
+const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef', 'Actor']);
 
 // 0.2 条件糖（S-06）：比较操作符的语法层取反（不是运行期 NOT 求值）。
 function negateOp(op) {
@@ -366,9 +366,23 @@ class Parser {
     this.expectPunct('{');
     const columns = [];
     const keys = [];
+    let visibleWhen = null;
     while (!this.isPunct('}')) {
       this.skipSeps();
       if (this.isPunct('}')) break;
+      // R5-2（0.4）S-09：表体 VISIBLE WHEN <Bool 谓词>（至多一处；0.1–0.3 拒绝；TEMPLATE 体内不支持）
+      if (this.peek().type === 'ident' && this.peek().value === 'VISIBLE'
+          && this.peek(1).type === 'ident' && this.peek(1).value === 'WHEN') {
+        const vk = this.peek();
+        if (!is04()) this.error('E_PARSE_EXPECTED', 'VISIBLE WHEN 需要语言版本 0.4（当前版本不支持）', vk);
+        if (this.inTemplate) this.error('E_PARSE_UNEXPECTED', 'VISIBLE WHEN 不允许出现在 TEMPLATE 体内', vk);
+        if (visibleWhen) this.error('E_SEM_DUPLICATE', `表 ${typeof name === 'string' ? name : ''} 重复声明 VISIBLE WHEN`, vk);
+        this.next();
+        this.next();
+        visibleWhen = this.parseExpr('var');
+        this.skipSeps();
+        continue;
+      }
       if (this.isKw('KEY')) {
         const kk = this.next();
         this.expectPunct('(');
@@ -406,7 +420,7 @@ class Parser {
     }
     this.expectPunct('}');
     this.skipSemi();
-    return Ast.TableDecl(storage, name, columns, keys, spanOf(k));
+    return Ast.TableDecl(storage, name, columns, keys, spanOf(k), visibleWhen);
   }
 
   parseRuleDecl() {
@@ -934,6 +948,11 @@ class Parser {
     if (t.type === 'int' || t.type === 'float' || t.type === 'string' || t.type === 'enum' ||
         (t.type === 'kw' && (t.value === 'true' || t.value === 'false'))) {
       return this.parseLiteral();
+    }
+    if (t.type === 'kw' && t.value === 'VIEWER') {
+      // 0.4 保留字：仅作 VISIBLE WHEN 谓词内的请求者标量（analysis 在其他上下文报 E_SEM_UNDEFINED）
+      this.next();
+      return Ast.Actor(spanOf(t));
     }
     if (t.type === 'ident') {
       const nameTok = this.next();

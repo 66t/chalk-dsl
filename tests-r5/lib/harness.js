@@ -43,7 +43,7 @@ function removeTmpDir(tmp) {
 /** 复制夹具到临时根目录（CLI/MCP 子进程以 --root / CHALK_ROOT 指向它）。 */
 function copyVisibilityFixtures(tmpAbs) {
   const src = path.join(ROOT, 'tests-r5', 'fixtures', 'visibility');
-  for (const name of ['hidden.chalk', 'content.chalkc', 'policy.json']) {
+  for (const name of ['hidden.chalk', 'hidden04.chalk', 'content.chalkc', 'policy.json']) {
     fs.copyFileSync(path.join(src, name), path.join(tmpAbs, name));
   }
 }

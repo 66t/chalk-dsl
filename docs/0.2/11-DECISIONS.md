@@ -1,6 +1,6 @@
 # 11 设计决策清单（0.2 收口 · 已决议）
 
-> 编号：11（阶段五交付物）｜状态：**已决议（2026-12-31，DEC-01…23 全部按研究建议采纳；负责人授权自行处理，逐项可追认）**｜版本：v1.5（2026-12-31 加 R4-5 规范收口注记）
+> 编号：11（阶段五交付物）｜状态：**已决议（2026-12-31，DEC-01…23 全部按研究建议采纳；负责人授权自行处理，逐项可追认）**｜版本：v1.6（2026-12-31 加 R5-1/R5-2 落地注记与 DEC-24 H2 立项）
 > 上游：[GOALS](../CHALK-0.2-GOALS.md) §9（DEC-01…10 初版）、§3/§4/§5；[01 方向校正](01-DIRECTION-CORRECTION.md) §7.4（E-4a…d）、§8（R-02/R-04）；[02 共通结构](02-COMMON-STRUCTURE.md)；[03 核心原语](03-CORE-PRIMITIVES.md) §5.2（NB-01…16）、§6（27 候选）、§8（U6）；[04 分层](04-LAYERING.md) RES-04-18（不定案项）；[05 五游戏](05-FIVE-GAMES.md) §9；[06 条件模型](06-IF-ELSE-MODEL.md) §8；[07 HP 与边界语义](07-HP-BOUNDARY-SEMANTICS.md) §7；[08 架构影响报告](08-ARCHITECTURE-IMPACT.md) §7/§8；[09 表达成本](09-EXPRESSION-COST.md) §8；[10 路线图](10-ROADMAP.md)
 > 性质：清单列出决策问题、选项、建议与影响；"决议"是 2026-12-31 收口时按建议采纳的结果——负责人授权本轮自行处理（"期间问题自行处理"），故全部标"可追认"：任一项若与负责人判断不同，直接在对应 DEC 改回并记 §5，不影响其余项。每项"建议"仍是研究结论的倾向，不因已决议而升级为"已证事实"。
 > 状态取值：`待负责人确认` / `已按默认执行（可追认）` / `已决议（按建议采纳；可追认）` / `已决（历史结论，无需重开）` / `待输入（依赖外部信息）`。
@@ -29,13 +29,16 @@
 | **DEC-16** | 版本兼容承诺等级（08 RES-08-10：J1/J3/J2） | 最小成本 J1（新版本拒旧档）+ J3 离线重标工具；语义变化档无迁移 op 需说明；J2 不建议 | 存档/版本 | 已决议（按建议；可追认） |
 | **DEC-17** | 批量写形态（08 RES-08-05：E1 受限 vs E2 放开 vs E3 宿主循环） | 若做：E1（仅 `add/del` 逐解，`set` 仍唯一解）；E2 否（保护失效）；E3 现状 | runtime/规范 | 已决议（按建议；可追认） |
 | **DEC-18** | 规则内/规则头聚合（08 RES-08-06：F1 否证局部放开） | 0.2 不做规则内聚合；保持 F3 两段式；若做需按核心假设立项（分组派生语义） | eval/analyzer/规范 | 已决议（按建议；可追认） |
-| **DEC-19** | 可见性归属与宿主过滤（08 RES-08-08：H1/H2/H3） | 归宿主层读时过滤（H1 候选，需覆盖全部只读出口）；不选 H3（泄露已被证伪）；H2 若要做须核心成本 | Host API/MCP/Workbench | 已决议（按建议；可追认）；**R5-1 已落地（RM-51，2026-12-31）：H1 读时过滤 7 出口 + 三端固定视角，`tests-r5/` T-51 15/15** |
+| **DEC-19** | 可见性归属与宿主过滤（08 RES-08-08：H1/H2/H3） | 归宿主层读时过滤（H1 候选，需覆盖全部只读出口）；不选 H3（泄露已被证伪）；H2 若要做须核心成本 | Host API/MCP/Workbench | 已决议（按建议；可追认）；**R5-1 已落地（RM-51，2026-12-31）：H1 读时过滤 7 出口 + 三端固定视角，`tests-r5/` T-51 15/15**；**H2 已于 R5-2 由 DEC-24 单独立项并落地（RM-55，0.4 edition）** |
 | **DEC-20** | 封顶口径（W5 单座累计）与 P-02-10 聚合交叉 | 05 W5 单座累计已修补保留；全桌最大注/总注封顶需聚合（P-02-10，0.2 不做）；参数守卫（`amount>0`、`chips>=amount`）手写保留 | 05 样本/规范 | 已决议（按建议；可追认） |
 | **DEC-21** | 条件效果（P-02-26）是否进 0.2 首批 | 首批不做（06 方案 B 只做规则体条件）；阶段五原型评估 E-A；E-B/E-C 现状替代 | runtime/规范 | 已决议（按建议；可追认） |
 | **DEC-22** | `comparison` harness 是否永久作废（E-4d） | 维持作废；05 已按非真人对照完成；不重开真人对照 | 旧资产 | 已决议（按建议；可追认） |
 | **DEC-23** | `template.js` 保留/裁剪（E-4c） | 不裁剪；保留为元编程基线（08 EXP-09：消融 10/20 套件失败；不能承载条件糖） | M 机制/分层 | 已决议（按建议；可追认） |
+| **DEC-24** | 可见性 H2 单独立项（R5-2，RM-55）：语言可见性谓词 `VISIBLE WHEN` / `VIEWER` | 做；新开 0.4 edition（`languageVersion: "0.4"`，0.4 ⊇ 0.3，默认仍 0.1，0.1–0.3 拒绝）；行级 Bool 谓词 + actor 模式（仅 `phase:'query'`）与系统模式（写/约束/存档/重放/完整性全量）分离；与 H1 叠加取 AND；0 新错误码/0 新 Host 方法/信封不变 | 语言层（lang/ast/parser/analyzer/eval/runtime/prove）+ Host actor 透传 + 三端 | 已立项并落地 R5-2（2026-12-31，依 DEC-19 选项 B；`tests-r5/` T-52-01…12 = 12/12） |
 
-> 说明：DEC-01…10 对应 GOALS §9 初版表；DEC-11…23 是 03/04/05/06/07/08/09 在执行中浮现、需负责人确认的补充项。**建议列是研究倾向，不等于已决策。**
+> 说明：DEC-01…10 对应 GOALS §9 初版表；DEC-11…23 是 03/04/05/06/07/08/09 在执行中浮现、需负责人确认的补充项；**DEC-24** 为 R5-2（H2）立项（DEC-19 选项 B 的后续单独立项）。**建议列是研究倾向，不等于已决策。**
+>
+> 注：DEC-20（封顶口径与 P-02-10 聚合交叉）保持 2026-12-31 原决议不变；R5-2/H2 的立项不占用 DEC-20，另记 **DEC-24**（R5-1 落地记于 DEC-19/DEC-07）。
 
 ---
 
@@ -138,7 +141,7 @@
 
 ---
 
-## 2. 补充决策项（DEC-11…23）
+## 2. 补充决策项（DEC-11…24）
 
 ### DEC-11 MOD-08 措辞与实测不一致 + 命名空间隔离
 
@@ -221,7 +224,8 @@
 - **影响**：Host API/MCP/Workbench/CLI；重放/存档不裁剪（说明文档）。
 - **决议**（2026-12-31）：**采纳 A（H1）**：可见性归宿主层读时过滤，覆盖全部出口（Host API 4 只读 + save 3 出口 + MCP 透传；CLI/MCP/Workbench 适配）；存档/重放不裁剪；H2/H3 不选。
 - **落地（R5-1，2026-12-31）**：**RM-51 完成**——Host `visibility`/`viewer`（`"*"` 裁判视角）读时过滤 7 个受约束出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`，缺视角 `E_ARG_MISSING`）；`save.save` 写全量、`save.replay` 全量、`save.load` 幂等指纹含 `viewer`、`save.verify` 诊断按视角脱敏；CLI `--visibility`/`--viewer`、MCP `CHALK_VISIBILITY`/`CHALK_VIEWER`（工具 schema 不暴露 viewer）、Workbench `createWorkbenchServer({ visibility, viewer })`/旗标固定视角；0 新错误码/0 新 Host 方法/信封不变/语言层零改动；套件 `tests-r5/` **T-51-01…15 = 15/15**；见 [16 号设计书](16-R5-VISIBILITY-HOST.md)、[ADR-0027](../adr/0027-r5-visibility-host-read-filter.md)（Accepted）、`data/r5/`。
-- **状态**：已决议并落地 R5-1（2026-12-31）。
+- **落地（R5-2，2026-12-31，选项 B 单独立项）**：**RM-55 完成**——依本项「B 若要做须单独立项」另立 **DEC-24**（见本节 DEC-24 条目）并落地：表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`，新开 **0.4 edition**；actor 模式（仅 `phase:'query'`）与系统模式（写/约束/存档/重放/完整性全量）分离；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime；0 新错误码/0 新 Host 方法/信封不变；套件 `tests-r5/` **T-52-01…12 = 12/12**（R5 合计 **27/27**）；见 [17 号设计书](17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted）、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)（S-09）、`data/r5/`。
+- **状态**：已决议并落地 R5-1 / R5-2（2026-12-31；H3 维持不选）。
 
 ### DEC-20 封顶口径（W5 单座累计）与 P-02-10 聚合交叉
 
@@ -259,6 +263,19 @@
 - **决议**（2026-12-31）：**采纳 A**：`template.js` 不裁剪，保留为元编程基线；扩展性按 DEC-14 决议。
 - **状态**：已决议（2026-12-31，按建议采纳；负责人授权自行处理，可追认）。
 
+### DEC-24 可见性 H2 单独立项（R5-2，RM-55）：语言可见性谓词 `VISIBLE WHEN` / `VIEWER`
+
+- **问题**：DEC-19 已采纳 H1（宿主层读时过滤）并明确「B（H2 语言可见性谓词）若要做须单独立项（核心/边界不清）」；是否现在单独立项 H2、语义边界如何定？
+- **选项**：
+  - A **单独立项 H2 并收口为可实施的最小自洽语义**：新开 0.4 edition，表体 `VISIBLE WHEN <Bool 谓词>`（至多一处；`VIEWER` 为保留字表示请求者标量），行级可见性由语言求值器在**读时（actor 模式）**执行；与 H1 宿主过滤叠加取 AND；写命令/约束检查/`save.save`/`save.replay`/`save.load` 运行时/`save.verify` 完整性判定一律**系统模式（全量）**；Host `viewer` 兼作 actor 透传只读 Runtime；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变。
+  - B 只把可见性接通 Host 到语言（不新增语法）：不可行——H1 已覆盖宿主层读时过滤，B 退化为 0 增量。
+  - C 不做 H2，维持「不选」：可行但不解决「表声明自带行可见性」的语义归属问题（08 EXP-08 仍挂账）。
+- **建议**：**A**。依据：DEC-19 已要求单独立项；08 EXP-08/03 U6 指出 H2 触 AST/analyzer/eval/runtime/prove/canonical/save 面，需明确「读 actor vs 写系统」边界；语言层落地后可与 H1 叠加（宿主策略管列归属、语言谓词管行口径），且不破坏 0.1–0.3 冻结面。
+- **影响**：`src/core/lang.js`（0.4 edition + 保留字 `VIEWER` + `is04()`）、`src/core/ast.js`（`TableDecl.visibleWhen`、`Actor`）、`src/core/parser.js`（`VISIBLE WHEN` 语法与门控）、`src/sema/analyzer.js`（谓词校验与可比较性扩展）、`src/interp/eval.js`（`makeCtx.actor`/`readRelation`/`filterVisibleRows`）、`src/runtime/runtime.js`（仅 query 相位传 actor）、`src/interp/prove.js`（actor 透传）、`src/host/api.js`（`modelHasVisibility`/`_resolveViewer`/`actorSurface`/`objects.describe.visibleWhen`）、三端（CLI/MCP/Workbench `lang`/`lang 0.4` + 可仅 `viewer`）；规范 `CHALK-SPEC-v0.4.md`（S-09）；测试 `tests-r5/t52-visibility-lang.js` T-52-01…12。
+- **决议**（2026-12-31，依 DEC-19 选项 B）：**采纳 A**——立项 R5-2（RM-55）：**新开 0.4 edition**（`languageVersion: "0.4"`，0.4 ⊇ 0.3，默认仍 0.1，0.1–0.3 同写法 `E_PARSE_EXPECTED`）；`VISIBLE WHEN` 每表至多一处（重复 `E_SEM_DUPLICATE`、TEMPLATE 体内 `E_PARSE_UNEXPECTED`）；谓词为行级 Bool（裸列名绑定该表列；表限定列/未知列/谓词外 `VIEWER` → `E_SEM_UNDEFINED`；子查询 `E_SEM_SUBQUERY`；非 Bool `E_TYPE_MISMATCH`；`RANDOM` `E_RANDOM_POSITION`）；`VIEWER` 与任意标量严格相等比较；**actor 模式仅 `phase:'query'`**（读出口 `table.read`/`query.run`/`analyze.prove`/`save.inspect`/`save.load` 计数），**系统模式**（`command.dryRun/execute`、约束检查、`save.save`/`save.replay`/`save.load` 运行时、`save.verify` 完整性）全量；与 H1 叠加 AND；裁判 `"*"` 全见；模型含 `VISIBLE WHEN` 时 7 受约束出口缺 viewer → `E_ARG_MISSING`；`objects.describe` 附 `visibleWhen` 文本；三端 `--lang`/`CHALK_LANG`/`lang` 支持 0.4 且可仅 `viewer`；**0 新错误码/0 新 Host 方法/信封不变**。
+- **落地（R5-2，2026-12-31）**：**RM-55 完成**——[17 号设计书](17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted）、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)（S-09）、[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md）、`tests-r5/` **T-52-01…12 = 12/12**（R5 合计 **27/27**）、证据 `docs/0.2/data/r5/`；回归基线 0.1 全量 20/20、0.2 78/78、0.3 18/18；0.1/0.2/0.3 冻结面零改动。
+- **状态**：已立项并落地 R5-2（2026-12-31）。
+
 ---
 
 ## 3. 决策依赖与建议回复顺序
@@ -270,7 +287,7 @@ DEC-01（新版本）
   ├─ DEC-16（版本兼容）─ DEC-04（0.1 冻结/迁移）
   └─ DEC-11/12/13/14/23（元编程/规范修订）
 DEC-05（层模型）─ DEC-06（验收边界）
-DEC-07 ── DEC-19（可见性）
+DEC-07 ── DEC-19（可见性）── DEC-24（H2 单独立项，R5-2/RM-55）
 DEC-08/09/15/22（已执行/维持项追认）
 DEC-17（批量写）/ DEC-18（聚合）/ DEC-20（封顶口径）
 ```
@@ -284,6 +301,8 @@ DEC-17（批量写）/ DEC-18（聚合）/ DEC-20（封顶口径）
 - **R4-3 完成（2026-12-31）**：正式套件 `tests-v0.3/`（`run.js` + `t40-fieldblock.js` T-40-01…12 + `fixtures/t40/`）**12/12**（`data/r4/rm42-v03-suite.txt`）；落点映射 `data/r4/rm42-landing-map.md`；15 升 v1.1（T-40-02/07/10 措辞与实现事实对齐）；0.2 套件复跑 78/78；下一步 R4-4 RM-45 → R4-5 规范收口。
 - **R4-4 完成（2026-12-31）**：RM-45 三臂表达成本对照（手写多表 104 / 多整表模板 113 / 字段块模板 **31** 有效行；C −70.2% vs A、−72.6% vs B；行为副本 4→1；改一处 4/4 vs 1/4；新增实体表 +1 vs +23/+26；共享字段 4/4/4 持平；行为等价 sha256 一致）；[09 §12](09-EXPRESSION-COST.md) 新增 RES-09-07…10；`data/r4/rm45-cost.{js,json,md}` + `cost/` 三臂样本；08 风格改动面统计 4 文件 +130/−15、核心锚点 0 改动；下一步 R4-5 规范收口。
 - **R4-5 规范收口 / Gate R4 达成（2026-12-31）**：`docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08-01…06 + 卷 B v0.2 全文逐字内嵌，逐字比对相等）+ `docs/RELEASE-NOTES-v0.3.md`（内部版本、未对外发布）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/t41-release.js` T-41-01…06（0.3 套件 **18/18**）；版本口径与状态同步；**Gate R4 达成**（14 §8.4 / 10 §6）。
+- **R5-1 落地（2026-12-31）**：DEC-19 选项 A（H1 宿主层读时过滤）→ RM-51 完成（7 受约束出口 + 三端固定视角；`tests-r5/` T-51-01…15 = 15/15；语言层零改动；见 [16 号设计书](16-R5-VISIBILITY-HOST.md)/[ADR-0027](../adr/0027-r5-visibility-host-read-filter.md)）。
+- **R5-2 立项与落地（2026-12-31）**：DEC-19 选项 B 单独立项 → **DEC-24**（H2 语言可见性谓词，0.4 edition）→ RM-55 完成（`VISIBLE WHEN`/`VIEWER`、actor/系统模式分离、与 H1 叠加 AND、三端 `--lang 0.4`；`tests-r5/` T-52-01…12 = 12/12，R5 合计 **27/27**；0 新错误码/0 新 Host 方法/信封不变；0.1–0.3 冻结面零改动；见 [17 号设计书](17-R5-VISIBILITY-LANG.md)/[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)/[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)）。
 
 ---
 
@@ -293,6 +312,7 @@ DEC-17（批量写）/ DEC-18（聚合）/ DEC-20（封顶口径）
 - [x] 每项有选项/建议/影响/依据/状态；未把建议写成已定；已执行项标"可追认/已按默认执行"
 - [x] **2026-12-31 收口**：DEC-01…23 全部写入 `- **决议**` 行并按建议采纳（标注"负责人授权自行处理、可追认"）；一页纸总表状态列同步 23/23；13 §9.1 六条评审问题结案
 - [x] 与 01–10 文档证据一致；未改 0.1 冻结面；链接与扫描校验通过
+- [x] **R5 落地**：DEC-19 选项 A（H1，R5-1/RM-51，T-51 15/15）与选项 B 单独立项（H2，DEC-24/R5-2/RM-55，0.4 edition，T-52 12/12）均已记录；DEC-20 封顶口径未受影响
 
 ---
 
@@ -307,3 +327,4 @@ DEC-17（批量写）/ DEC-18（聚合）/ DEC-20（封顶口径）
 | 2026-12-31 | R4-3 正式套件 | `tests-v0.3/` T-40-01…12 **12/12**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md`；15 v1.1（T-40-02/07/10 措辞对齐实现）；DEC-10/DEC-14 加 R4-3 落实行；0.2 套件复跑 78/78；下一步 R4-4/R4-5 |
 | 2026-12-31 | R4-4 RM-45 成本对照 | 09 §12 新增（RES-09-07…10）+ `data/r4/rm45-cost.{js,json,md}` + `cost/` 三臂样本；字段块模板 31 有效行 vs 104/113；改一处 4/4 vs 1/4；新增实体表 +1 vs +23/+26；共享字段 4/4/4；行为等价 sha256 一致；08 风格改动面统计 4 文件 +130/−15；08 变更记录回填；下一步 R4-5 规范收口 |
 | 2026-12-31 | R4-5 规范收口 / Gate R4 达成 | `docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08 + 卷 B v0.2 逐字内嵌）+ `docs/RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/t41-release.js` T-41-01…06（0.3 套件 **18/18**）；15 v1.3（示例修正 + 收口注记）；DEC-10/DEC-14 加 R4-5 落实行；**Gate R4 达成**；0.3 规范内部收口、默认仍 0.1、产品版本仍 0.2 内部发布 |
+| 2026-12-31 | R5-1/R5-2 落地与 DEC-24 立项（v1.6） | DEC-19 加 R5-1（H1，RM-51，T-51 15/15）与 R5-2（H2 选项 B 单独立项）落地行；新增 **DEC-24**（可见性 H2 单独立项：0.4 edition 语言可见性谓词 `VISIBLE WHEN`/`VIEWER`，RM-55，T-52-01…12 = 12/12，R5 合计 27/27；0 新错误码/0 新 Host 方法/信封不变）；一页纸总表增 DEC-24 行；§3 加 R5 落地条；DEC-20 显式注明不受影响 |

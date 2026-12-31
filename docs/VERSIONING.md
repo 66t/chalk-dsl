@@ -1,14 +1,14 @@
 # 版本口径（Versioning）
 
 > 适用：CHALK 仓库内所有文档、交付物与对外表述。
-> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）；**2026-12-31 更新：0.2 内部发布（R3 收口，见 §4）**；**2026-12-31 补记：R4（R4-1…R4-5 已落 0.3 edition + 字段块实参实现 + 规范内部收口，未对外发布，见 §5）**。
+> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）；**2026-12-31 更新：0.2 内部发布（R3 收口，见 §4）**；**2026-12-31 补记：R4（R4-1…R4-5 已落 0.3 edition + 字段块实参实现 + 规范内部收口，未对外发布，见 §5）**；**2026-12-31 补记：R5-1 可见性 H1（宿主读时过滤，语言版本不变，见 §6）**；**2026-12-31 补记：R5-2 可见性 H2（0.4 edition 语言可见性谓词，规范内部收口、未对外发布，见 §7）**。
 
 ## 1. 版本线
 
 | 对象 | 当前值 | 说明 |
 |---|---|---|
 | **产品版本（CHALK 语言与实现）** | **0.2**（0.2 内部发布，R3 收口，2026-12-31） | 0.1 为冻结基线、0.2 为当前内部发布版本；**内部发布 / 内部开发版本，不是 1.0，不是正式发布**。默认语言版本仍为 0.1（`languageVersion: "0.9-r1"`），0.2（`languageVersion: "0.2"`）经 `--lang 0.2` / `CHALK_LANG=0.2` / `createHost({lang})` 显式启用；发布说明 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md)、路线图 [0.2/10-ROADMAP.md](0.2/10-ROADMAP.md) |
-| 语言规范 | `SPEC-VERSION: 0.2`（[spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)：**单文件**，卷 A 0.2 增补条款 + 卷 B v0.1 全文逐字内嵌，0.2 内部发布 2026-12-31）；`SPEC-VERSION: 0.3`（[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)：**单文件**，卷 A 0.3 增补条款 S-08 + 卷 B v0.2 规范全文逐字内嵌，R4-5 规范内部收口 2026-12-31，**未对外发布**，不是产品版本；说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)）；基线 `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)，FROZEN 2026-12-27，逐字不改） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12；v0.1 文本冻结不改（DEC-04）；0.2 增量原件 [0.2/13-SPEC-0.2-DRAFT.md](0.2/13-SPEC-0.2-DRAFT.md) v1.0 与 0.3 增量原件 [0.2/15-SPEC-0.3-S08-DRAFT.md](0.2/15-SPEC-0.3-S08-DRAFT.md) v1.3 保留为工作稿 |
+| 语言规范 | `SPEC-VERSION: 0.2`（[spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)：**单文件**，卷 A 0.2 增补条款 + 卷 B v0.1 全文逐字内嵌，0.2 内部发布 2026-12-31）；`SPEC-VERSION: 0.3`（[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)：**单文件**，卷 A 0.3 增补条款 S-08 + 卷 B v0.2 规范全文逐字内嵌，R4-5 规范内部收口 2026-12-31，**未对外发布**，不是产品版本；说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)）；`SPEC-VERSION: 0.4`（[spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)：**单文件**，卷 A 0.4 增补条款 S-09 语言可见性谓词 + 卷 B v0.3 规范全文逐字内嵌，R5-2 规范内部收口 2026-12-31，**未对外发布**，不是产品版本；说明 [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)）；基线 `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)，FROZEN 2026-12-27，逐字不改） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12；v0.1 文本冻结不改（DEC-04）；0.2 增量原件 [0.2/13-SPEC-0.2-DRAFT.md](0.2/13-SPEC-0.2-DRAFT.md) v1.0、0.3 增量原件 [0.2/15-SPEC-0.3-S08-DRAFT.md](0.2/15-SPEC-0.3-S08-DRAFT.md) v1.3 与 0.4 增量设计书 [0.2/17-R5-VISIBILITY-LANG.md](0.2/17-R5-VISIBILITY-LANG.md) 保留为工作稿 |
 | 历史语义草案 | `v0.1-draft`（[spec/CHALK-SPEC-v0.1-draft.md](archive/spec/CHALK-SPEC-v0.1-draft.md)，原 `CHALK-SPEC-v0.9.md`） | R0–R2 期间的设计草案（`v0.1-draft3`…`draft9`）；非规范、非发布版本 |
 | Host API 契约 | **v1**（`API_VERSION = '1.0'`，[HOST-API-V1.md](HOST-API-V1.md)） | 接口契约版本，**独立于产品版本**；0.1 / 0.2 均保持不变，21 个方法 |
 | MCP 协议 | `2026-07-28` 无状态协议 | 跟随 MCP 官方协议版本（勘误 E-11 / ADR-0019） |
@@ -55,3 +55,9 @@
 
 - **R5-1 / RM-51 完成**：依 DEC-07 / DEC-19 采纳 H1（宿主层读时过滤）并落地——Host 构造 `visibility`（`{ tables: { 表名: 归属列 } }`）+ `viewer`（`"*"` 为裁判视角），配置策略后 7 个受约束读出口（`table.read` / `query.run` / `analyze.prove` / `objects.describe` / `save.inspect` / `save.verify` / `save.load`）缺视角报 `E_ARG_MISSING`；CLI `--visibility`/`--viewer`、MCP `CHALK_VISIBILITY`/`CHALK_VIEWER`、Workbench `createWorkbenchServer({ visibility, viewer })` / `--visibility` / `--viewer` 固定视角；设计书 [0.2/16-R5-VISIBILITY-HOST.md](0.2/16-R5-VISIBILITY-HOST.md)、[ADR-0027](adr/0027-r5-visibility-host-read-filter.md)（Accepted）、套件 `tests-r5/` T-51-01…15 = 15/15、证据 `docs/0.2/data/r5/`。
 - **版本口径不变（可见性不新增语言版本）**：0 新关键字 / 0 新语义 / 0 新错误码（104 行）/ 0 新 Host 方法（21）/ 信封 13 字段不变；默认语言版本仍 0.1，产品版本仍记 0.2 内部发布（0.3 规范内部收口、未对外发布）；0.1 / 0.2 / 0.3 冻结面零改动，语言层（parser/analyzer/eval/runtime/prove/canonical/save）零改动；存档/重放保持全量（读时过滤）。
+
+## 7. 2026-12-31 补记：R5-2 可见性 H2（0.4 edition 语言可见性谓词，规范内部收口、未对外发布）
+
+- **R5-2 / RM-55 完成**：依 DEC-19 选项 B 由 **DEC-24** 单独立项（[17 号设计书](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md) Accepted）落地**语言可见性谓词**：表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`；**新开 0.4 edition**（`languageVersion: "0.4"`，0.4 ⊇ 0.3，默认仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({lang:'0.4'})`；0.1–0.3 同写法 `E_PARSE_EXPECTED`）；**actor 模式（仅 `phase:'query'`）与系统模式（写命令/约束/`save.save`/`save.replay`/`save.load` 运行时/`save.verify` 完整性判定全量）分离**；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime；CLI `--lang`、MCP `CHALK_LANG`、Workbench `lang`/`--lang` 支持 0.4 且可仅给 `viewer` 作 actor。
+- **规范内部收口**：[CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 单文件（`SPEC-VERSION: 0.4`；卷 A S-09 语言可见性谓词 + 卷 B v0.3 规范全文逐字内嵌）+ [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)（**0.4 规范内部收口、未对外发布**；无 0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持）。
+- **版本口径**：**0 新错误码（104 行）/ 0 新 Host 方法（21）/ 信封 13 字段不变**；默认语言版本仍 0.1，产品版本仍记 0.2 内部发布（0.3 与 0.4 规范均内部收口、未对外发布）；0.1 / 0.2 / 0.3 冻结面零改动；套件 `tests-r5/` T-52-01…12 = 12/12（R5 合计 27/27），回归基线 0.1 全量 20/20、0.2 78/78、0.3 18/18；证据 `docs/0.2/data/r5/`。

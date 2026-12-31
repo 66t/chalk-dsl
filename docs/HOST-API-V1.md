@@ -182,6 +182,32 @@
 
 **错误口径**：全部复用既有错误码——`E_ARG_MISSING`（缺视角）、`E_ARG_TYPE`（非法策略/非法视角/未配策略传视角/固定视角被覆盖/策略列不存在/策略指向非表对象）、`E_HOST_DUPLICATE_REQUEST`（`save.load` 跨视角复用 `requestId`）、`E_HOST_STALE_CURSOR`（游标不变）。错误码表仍 104 行。
 
+### 3.6 R5-2 语言可见性谓词（H2，0.4 edition，RM-55）
+
+> 语言版本 0.4 edition 增量（非新 Host 方法），对应 [17 号设计书](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)、规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 卷 A S-09。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变。
+
+**语言表面（0.4）**
+
+- 表体（静态表 / 存档表）至多一处 `VISIBLE WHEN <Bool 谓词>`（0.1 / 0.2 / 0.3 仍 `E_PARSE_EXPECTED`；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；重复 `E_SEM_DUPLICATE`）；`VIEWER` 为 0.4 保留字（AST `Actor`，谓词内的请求者标量），谓词外使用 `E_SEM_UNDEFINED`。
+- 谓词为行级 Bool 表达式，裸列名绑定本表列；`Actor` 与任意标量可比较（运行时严格相等，不同型即不等）；表限定列/未知列/模板参数 → `E_SEM_UNDEFINED`；子查询 → `E_SEM_SUBQUERY`；非 Bool → `E_TYPE_MISMATCH`；`RANDOM` → `E_RANDOM_POSITION`。
+- `objects.describe` 对声明了谓词的 `table` / `save-table` 附加 `visibleWhen: <表达式文本>`（如 `"(owner = VIEWER)"`）；无谓词表不带该字段；元数据不含行数据、视角间一致。
+
+**求值边界：actor 模式 vs 系统模式**
+
+- **actor 模式（仅 `phase:'query'` 读路径）**：宿主把有效 `viewer` 作为 `actor` 透传给只读 `Runtime`（并在 `analyze.prove` 透传 `proveTuple`）；`table.read` / `query.run` / `analyze.prove` 及视图、规则、JOIN、聚合、`COUNT(*)` 均在谓词过滤后的可见行上求值；隐藏元组 `proven:false`、`proof:null`、`nodes:0`。
+- **系统模式（全量，不裁剪）**：`command.dryRun` / `command.execute`（约束检查与写）、`save.save`（写全量存档，不记录策略/视角）、`save.load`（运行时全量载入，仅 `summary.tables` 计数按视角）、`save.replay`（全量重放，输出无行数据且各视角一致）、`save.verify`（完整性在完整存档上判定，非裁判视角脱敏 `diagnostics[].message`）。裁判视角 `'*'` 跳过谓词与策略（全见）。
+- 与 H1 叠加：宿主 `visibility` 列过滤与语言谓词同时生效（AND）；`save.inspect` / `save.load` 的 `tables` 计数经 `filterVisibleRows` 叠加语言谓词。
+
+**门槛与三端**
+
+- 宿主配置 `visibility` **或** 模型任一表声明了 `visibleWhen`（`VISIBLE WHEN`）→ 7 个受约束读出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`）缺 `viewer` → `E_ARG_MISSING`（模型谓词时消息为「模型声明了可见性谓词（VISIBLE WHEN），缺少 viewer（"*" 表示裁判视角）」）；固定视角不可被逐调用覆盖（`E_ARG_TYPE`）。
+- `viewer` 同时作为宿主视角与谓词 `VIEWER`；0.4 下无策略/无谓词时 `viewer` 可单独作 `actor`（可传可不传；`createHost({ lang: '0.4', viewer })` 亦允许）；`< 0.4` 无策略仍拒 `E_ARG_TYPE`。
+- CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`（非 0.4 仅 `--viewer` 仍报 `--viewer 需要同时提供 --visibility <策略文件>`）；`--visibility` 仍须配 `--viewer`。
+- MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 `actor`）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`（模型传 `viewer` 仍被 `-32602` 拒）。
+- Workbench：`createWorkbenchServer({ lang: '0.4', viewer })` 或 CLI `--lang 0.4 --viewer <v>` 可只给 `viewer`；非 0.4 仍须 `visibility` 与 `viewer` 成对（CLI 退出 2）；未知 `lang` 拒绝。
+
+**不变量**：21 方法口径不变；错误码表 104 行不变（全部复用）；读出口过滤不改 `revision`；存档始终全量；既有 0.1/0.2/0.3 行为不变。套件：`tests-r5/` T-52-01…12（与 T-51 合计 27/27）。
+
 ## 4. 对象与表数据形状
 
 ### 4.1 `objects.list` 条目

@@ -245,7 +245,18 @@ function createWorkbenchServer(options = {}) {
     }
     hostOpts.schemaVersion = options.schemaVersion;
   }
-  // R5/RM-51：可见性策略 + 固定视角（进程级锁定；逐请求不可覆盖，Host 侧拒绝不同 viewer）
+  // R5-2/RM-55：语言版本（0.1 默认 / 0.2 / 0.3 / 0.4；显式 lang > 环境变量 CHALK_LANG > 0.1）
+  if (options.lang != null) {
+    const langId = String(options.lang);
+    if (!SUPPORTED_LANGS.includes(langId)) {
+      return Promise.reject(new Error(`不支持的语言版本: ${langId}（可选 ${SUPPORTED_LANGS.join(' / ')}）`));
+    }
+    hostOpts.lang = langId;
+  }
+  const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.1';
+  const effectiveLang = options.lang != null ? String(options.lang) : envLang;
+  // R5/RM-51 + R5-2/RM-55：可见性策略 + 固定视角（进程级锁定；逐请求不可覆盖，Host 侧拒绝不同 viewer）
+  // 非 0.4：visibility 与 viewer 必须成对；0.4：viewer 可单独作 VISIBLE WHEN 的 VIEWER actor
   if (options.visibility != null) {
     if (options.viewer == null) {
       return Promise.reject(new Error('visibility 需要同时提供 viewer（"*" 表示裁判视角）'));
@@ -261,7 +272,10 @@ function createWorkbenchServer(options = {}) {
     hostOpts.visibility = policy;
     hostOpts.viewer = options.viewer;
   } else if (options.viewer != null) {
-    return Promise.reject(new Error('viewer 需要同时提供 visibility 策略'));
+    if (effectiveLang !== '0.4') {
+      return Promise.reject(new Error('viewer 需要同时提供 visibility 策略（或使用 lang 0.4 将 viewer 作 VISIBLE WHEN 的 VIEWER）'));
+    }
+    hostOpts.viewer = options.viewer;
   }
   // 第二道防线：只读模式 Host 以 allowWrite:false 构造（写方法在 Host 侧也会被 E_PERMISSION_DENIED 拒绝）
   let host;
@@ -453,15 +467,18 @@ function createWorkbenchServer(options = {}) {
 
 // ---------------------------------------------------------------- CLI
 
+const SUPPORTED_LANGS = ['0.1', '0.2', '0.3', '0.4'];
 const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write] [--schema-version <n>]
-                       [--visibility <file> --viewer <v>]
+                       [--lang <0.1|0.2|0.3|0.4>] [--visibility <file> --viewer <v>]
   --root <dir>          Host 工作区沙箱根目录（缺省为当前目录）
   --port <n>            监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
   --enable-write        开启写模式：放行 command.execute/save.save/save.load/save.migrate，
                         每次调用须在 input 中带 confirm:true（缺省只读）
   --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
+  --lang <id>           语言版本（0.1 / 0.2 / 0.3 / 0.4；缺省 0.1，亦可设环境变量 CHALK_LANG；R5-2/RM-55）
   --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析；R5/RM-51）
-  --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；须与 --visibility 同时给出）
+  --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
+                        0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER）
 仅监听 ${HOST_BIND}；缺省只读模式。
 `;
 
@@ -493,7 +510,7 @@ function parsePortArg(value) {
 }
 
 function parseArgv(argv) {
-  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null, visibility: null, viewer: null };
+  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null, lang: null, visibility: null, viewer: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') {
@@ -512,6 +529,16 @@ function parseArgv(argv) {
       out.schemaVersion = parseSchemaVersionArg(argv[++i]);
     } else if (a.startsWith('--schema-version=')) {
       out.schemaVersion = parseSchemaVersionArg(a.slice('--schema-version='.length));
+    } else if (a === '--lang') {
+      const v = argv[++i];
+      if (v == null || v === '') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');
+      if (!SUPPORTED_LANGS.includes(v)) throw new Error(`--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）: ${v}`);
+      out.lang = v;
+    } else if (a.startsWith('--lang=')) {
+      const v = a.slice('--lang='.length);
+      if (!v) throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');
+      if (!SUPPORTED_LANGS.includes(v)) throw new Error(`--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）: ${v}`);
+      out.lang = v;
     } else if (a === '--visibility') {
       const v = argv[++i];
       if (v == null || v === '') throw new Error('--visibility 需要策略文件路径');
@@ -534,8 +561,15 @@ function parseArgv(argv) {
       throw new Error(`未知参数: ${a}`);
     }
   }
-  if ((out.visibility != null) !== (out.viewer != null)) {
+  if (out.visibility != null && out.viewer == null) {
     throw new Error('--visibility 与 --viewer 必须同时提供（--viewer "*" 表示裁判视角）');
+  }
+  if (out.visibility == null && out.viewer != null) {
+    const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.1';
+    const effectiveLang = out.lang != null ? out.lang : envLang;
+    if (effectiveLang !== '0.4') {
+      throw new Error('--visibility 与 --viewer 必须同时提供（--viewer "*" 表示裁判视角；0.4 下 --viewer 可单独作 VISIBLE WHEN 的 VIEWER）');
+    }
   }
   return out;
 }
@@ -554,8 +588,11 @@ if (require.main === module) {
   }
   const bootOpts = { root: args.root, port: args.port, enableWrite: args.enableWrite };
   if (args.schemaVersion != null) bootOpts.schemaVersion = args.schemaVersion;
+  if (args.lang != null) bootOpts.lang = args.lang;
   if (args.visibility != null) {
     bootOpts.visibility = args.visibility;
+    bootOpts.viewer = args.viewer;
+  } else if (args.viewer != null) {
     bootOpts.viewer = args.viewer;
   }
   createWorkbenchServer(bootOpts).then((wb) => {
@@ -564,6 +601,7 @@ if (require.main === module) {
       : `CHALK Workbench 只读服务已启动: ${wb.url}\n`);
     process.stdout.write(`工作区根目录: ${wb.root}\n`);
     if (args.schemaVersion != null) process.stdout.write(`系统契约版本: ${args.schemaVersion}\n`);
+    if (args.lang != null) process.stdout.write(`语言版本: ${args.lang}\n`);
     const shutdown = () => {
       wb.close().then(() => process.exit(0), () => process.exit(1));
     };

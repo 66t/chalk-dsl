@@ -34,10 +34,42 @@ function sameType(a, b) {
   if (isUnknown(a) || isUnknown(b)) return true;
   return a === b;
 }
+function isScalarType(t) { return t === 'Int' || t === 'Float' || t === 'String' || t === 'Bool'; }
 function isComparable(a, b) {
   if (isUnknown(a) || isUnknown(b)) return true;
   if (a === b) return true;
+  // R5-2（0.4）：VIEWER（Actor）可与任意标量列/字面量比较（运行时严格相等，不同型即不等）
+  if (a === 'Actor' || b === 'Actor') {
+    const other = a === 'Actor' ? b : a;
+    return other === 'Actor' || isScalarType(other);
+  }
   return isNumeric(a) && isNumeric(b);
+}
+
+/** R5-2（0.4）：VISIBLE WHEN 谓词的结构预检（不支持表限定列名/子查询/模板参数；未知列报 E_SEM_UNDEFINED）。 */
+function checkVisibilityPredicate(node, tableName, colNames) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const n of node) checkVisibilityPredicate(n, tableName, colNames);
+    return;
+  }
+  if (node.kind === 'Column') {
+    err('E_SEM_UNDEFINED', `可见性谓词不支持表限定列名，请直接使用列名: ${node.table ? node.table + '.' : ''}${node.name}`, node);
+  }
+  if (node.kind === 'ScalarSubquery' || node.kind === 'Exists' || (node.kind === 'In' && node.query)) {
+    err('E_SEM_SUBQUERY', '可见性谓词不支持子查询', node);
+  }
+  if (node.kind === 'ParamRef') {
+    err('E_SEM_UNDEFINED', '可见性谓词不支持模板参数', node);
+  }
+  if (node.kind === 'Var' && node.name !== '_' && !colNames.has(node.name)) {
+    err('E_SEM_UNDEFINED', `表 ${tableName} 的可见性谓词引用了未知列: ${node.name}`, node);
+  }
+  for (const k of Object.keys(node)) {
+    if (k === 'span' || k === 'kind') continue;
+    const v = node[k];
+    if (v && typeof v === 'object') checkVisibilityPredicate(v, tableName, colNames);
+  }
 }
 
 const AGG_FUNCS = new Set(['COUNT', 'SUM', 'MIN', 'MAX', 'PRODUCT']);
@@ -98,6 +130,10 @@ function inferExpr(expr, ctx, model) {
         for (const sub of ctx.st.subStack) sub.__refLevels.add(r.level.id);
       }
       return r.type;
+    }
+    case 'Actor': {
+      if (!ctx.allowActor) err('E_SEM_UNDEFINED', 'VIEWER 只能用于 VISIBLE WHEN 谓词', expr);
+      return 'Actor';
     }
     case 'Star':
       err('E_SEM_ARITY', '* 只能用于 COUNT(*)', expr);
@@ -635,6 +671,16 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
       keyIndex,
       span: d.span,
     };
+    // R5-2（0.4）S-09：表级可见性谓词（仅 0.4 语法可产生；0.1–0.3 AST 无此字段）
+    if (d.visibleWhen) {
+      checkVisibilityPredicate(d.visibleWhen, d.name, colNames);
+      const vBound = new Map(columns.map(c => [c.name, c.type]));
+      const vt = inferExpr(d.visibleWhen, { bound: vBound, allowRandom: false, allowActor: true }, model);
+      if (!isUnknown(vt) && vt !== 'Bool') {
+        err('E_TYPE_MISMATCH', `表 ${d.name} 的 VISIBLE WHEN 谓词必须为 Bool，实际 ${vt}`, d.visibleWhen);
+      }
+      table.visibleWhen = d.visibleWhen;
+    }
     model.tables[d.name] = table;
     model.relations[d.name] = table;
   }

@@ -330,6 +330,7 @@ function proveTuple(options) {
     saveTables: options.saveTables || {},
     phase: 'query',
     limit: options.evalLimit == null ? 200000 : options.evalLimit,
+    actor: options.actor,
   });
   evaluateRules(ctx);
   const rows = readRelation(relation, ctx);
