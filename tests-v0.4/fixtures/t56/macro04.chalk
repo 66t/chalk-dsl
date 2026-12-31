@@ -1,0 +1,6 @@
+TABLE Unit { id Int PRIMARY KEY, hp Int, cost Int };
+TABLE Store { id Int PRIMARY KEY, price Int };
+MACRO InRange($v, $lo, $hi) = { $v >= $lo, $v <= $hi };
+MACRO Positive($x) = { $x > 0 };
+MACRO Cheap($v) = { InRange($v, 1, 5), Positive($v) };
+RULE Affordable(u) { Unit(u, hp, cost), Store(s, price), Cheap(price), cost >= price };

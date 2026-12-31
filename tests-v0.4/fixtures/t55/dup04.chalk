@@ -1,0 +1,5 @@
+MODULE dup04app
+IMPORT "dup03-lib.chalk" AS lib;
+TEMPLATE Dup($t) BEGIN TABLE $t { id Int PRIMARY KEY, b Int }; END
+APPLY Dup(OwnT);
+APPLY lib.Dup(LibT);

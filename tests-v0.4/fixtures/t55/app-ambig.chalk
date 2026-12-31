@@ -1,0 +1,4 @@
+MODULE app
+IMPORT "lib.chalk" AS lib;
+IMPORT "extra.chalk" AS ex;
+APPLY Shared(LogA);

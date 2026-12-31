@@ -1,0 +1,3 @@
+MODULE extra
+EXPORT Shared;
+TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, extra Int }; END

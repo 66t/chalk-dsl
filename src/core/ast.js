@@ -61,6 +61,10 @@ const Ast = {
   ExportDecl: (names, span) => node('ExportDecl', span, { names }),
   // ---- R4（0.3）：结构化字段块实参（S-08）；items = ColumnDecl 与 KeyClause 条目 ----
   FieldBlock: (items, span) => node('FieldBlock', span, { items }),
+  // ---- 0.4 S-11（RM-61）：限定模板名 别名.模板名（仅 0.4 可解析，见 src/sema/template.js） ----
+  QualifiedName: (alias, name, span) => node('QualifiedName', span, { alias, name }),
+  // ---- 0.4 S-12（RM-61）：目标宏声明（模块内局部；装载期 AST 结构化替换，不进全局声明表） ----
+  MacroDecl: (name, params, body, span) => node('MacroDecl', span, { name, params, body }),
 };
 
 module.exports = { Ast, spanOf, node };

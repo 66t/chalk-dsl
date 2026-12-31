@@ -1,0 +1,4 @@
+MODULE app
+IMPORT "lib.chalk" AS lib;
+TEMPLATE Helper($t) BEGIN TABLE $t { id Int PRIMARY KEY, mine Int }; END
+APPLY Helper(MineT);

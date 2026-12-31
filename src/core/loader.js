@@ -5,6 +5,7 @@ const { Ast } = require('./ast');
 const { analyzeSystem } = require('../sema/analyzer');
 const { loadModules } = require('../sema/modules');
 const { expandModules } = require('../sema/template');
+const { expandMacros } = require('../sema/macro');
 
 /** 装载模型：只产生内存对象，不写任何产物文件。R3：支持多模块 IMPORT/EXPORT 与装载期模板展开。 */
 function loadModel(options) {
@@ -15,6 +16,8 @@ function loadModel(options) {
     resolver: options.resolver,
   });
   const expansion = expandModules(graph);
+  // 0.4 S-12（RM-61）：目标宏展开（模板展开之后；按声明归属模块解析宏表；0.1–0.3 无宏声明）
+  expandMacros(expansion.decls, expansion.macros);
   const sysAst = Ast.System(expansion.decls, sysFile, {});
   let contentAst = null;
   if (options.contentSource != null) {

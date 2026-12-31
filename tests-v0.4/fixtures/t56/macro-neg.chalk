@@ -1,0 +1,3 @@
+TABLE T { id Int PRIMARY KEY, x Int };
+MACRO M($x) = { $x > 0 };
+RULE R(i) { T(i, x), NOT M(x) };

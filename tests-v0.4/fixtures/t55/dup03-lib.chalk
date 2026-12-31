@@ -1,0 +1,3 @@
+MODULE dup03lib
+EXPORT Dup;
+TEMPLATE Dup($t) BEGIN TABLE $t { id Int PRIMARY KEY, a Int }; END

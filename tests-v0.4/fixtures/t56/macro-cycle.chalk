@@ -1,0 +1,4 @@
+TABLE T { id Int PRIMARY KEY, x Int };
+MACRO A($x) = { B($x) };
+MACRO B($x) = { A($x) };
+RULE R(i) { T(i, x), A(x) };

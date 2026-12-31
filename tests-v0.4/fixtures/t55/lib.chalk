@@ -1,0 +1,5 @@
+MODULE lib
+EXPORT Helper, Shared;
+TEMPLATE Helper($t) BEGIN TABLE $t { id Int PRIMARY KEY, hp Int }; END
+TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, tag String }; END
+TEMPLATE Private($t) BEGIN TABLE $t { id Int PRIMARY KEY }; END

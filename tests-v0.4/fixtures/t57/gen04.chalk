@@ -1,0 +1,13 @@
+TABLE Base { id Int PRIMARY KEY, v Int };
+TEMPLATE Gen($flag, $n, $ty) BEGIN
+  IF $flag {
+    FOR $p IN { Alpha, Beta } {
+      TABLE $p { id Int PRIMARY KEY, n $ty }
+    }
+  } ELSE {
+    IF $n >= 3 { TABLE Big { id Int PRIMARY KEY, n $ty } } ELSE { TABLE Small { id Int PRIMARY KEY, n $ty } }
+  }
+END
+APPLY Gen(true, 1, Int);
+APPLY Gen(false, 5, Int);
+APPLY Gen(false, 2, Int);

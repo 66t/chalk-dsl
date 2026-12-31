@@ -92,7 +92,7 @@ function loadModules(opts) {
           const chain = stackRels.slice(idx).concat(targetRel).join(' -> ');
           throw modErr('E_MODULE_CYCLE', `模块导入环: ${chain}`, imp.span, related);
         }
-        if (cache.has(targetRel)) continue;
+        if (cache.has(targetRel)) { imp.resolvedRel = targetRel; continue; }
         if (!resolver) {
           throw modErr('E_MODULE_IMPORT', `IMPORT 需要宿主提供模块解析器: ${imp.path}`, imp.span);
         }
@@ -113,8 +113,9 @@ function loadModules(opts) {
           const chain = stackRels.slice(idx).concat(resolvedRel).join(' -> ');
           throw modErr('E_MODULE_CYCLE', `模块导入环: ${chain}`, imp.span, related);
         }
-        if (cache.has(resolvedRel)) continue;
+        if (cache.has(resolvedRel)) { imp.resolvedRel = resolvedRel; continue; }
         load(resolvedRel, res.source, false, { span: imp.span });
+        imp.resolvedRel = resolvedRel; // 0.4 S-11：IMPORT ... AS 别名绑定的目标模块（expandModules 用）
       }
       const mod = {
         rel, file: rel, name: moduleName, source, ast,

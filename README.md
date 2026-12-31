@@ -79,7 +79,7 @@ node docs/archive/superseded/2026-12-30/research/comparison/run.js    # ⛔已�
 CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/archive/superseded/2026-12-30/research/comparison/execution/probe.js # ⛔已作废：旧 F-5 执行 harness 自测（仅历史记录）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准
-node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=27 hits=0
+node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=28 hits=0
 node scripts/demo-three-cases.js        # 三案例演示：48 步 / 291 断言（seed=20261227）
 node tests/book/verify-book.js          # 《CHALK 语言之书》示例校验：BOOK-VERIFY pass=22 fail=0
 node scripts/check-doc-links.js         # 文档链接检查：DOC-LINKS PASS（0 断链）

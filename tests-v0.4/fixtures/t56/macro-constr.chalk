@@ -1,0 +1,16 @@
+SAVE TABLE Wallet { id Int PRIMARY KEY, gold Int };
+MACRO Negative($x) = { $x < 0 };
+MACRO Enough($a, $b) = { $b >= $a };
+CONSTRAINT NoDebt { Wallet(w, g), Negative(g) };
+OPERATION Pay(p: Int, amount: Int) {
+    REQUIRES {
+        Wallet(p, g)
+        Enough(amount, g)
+    }
+    WHERE {
+        left = g - amount
+    }
+    EFFECTS {
+        set Wallet(p) { gold = left }
+    }
+}

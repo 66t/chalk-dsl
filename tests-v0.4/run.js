@@ -7,9 +7,15 @@
 //
 // 套件清单：
 //   T-54 模板生成枚举值源名可见（DEC-12 / 0.4 S-10）—— T-54-01…04
+//   T-55 模板命名空间与限定名（0.4 S-11 / DEC-25 / RM-61 LIM-05）—— T-55-01…05
+//   T-56 目标宏 MACRO（0.4 S-12 / DEC-26 / RM-61）—— T-56-01…04
+//   T-57 编译期 IF / FOR（0.4 S-13 / DEC-27 / RM-61）—— T-57-01…04
 
 const SUITES = [
   { id: 'T-54', title: '模板生成枚举值源名可见（DEC-12 / 0.4 S-10）', file: './t54-enum-source.js' },
+  { id: 'T-55', title: '模板命名空间与限定名（0.4 S-11 / DEC-25 / RM-61 LIM-05）', file: './t55-namespace.js' },
+  { id: 'T-56', title: '目标宏 MACRO（0.4 S-12 / DEC-26 / RM-61）', file: './t56-macro.js' },
+  { id: 'T-57', title: '编译期 IF / FOR（0.4 S-13 / DEC-27 / RM-61）', file: './t57-compilegen.js' },
 ];
 
 function main() {

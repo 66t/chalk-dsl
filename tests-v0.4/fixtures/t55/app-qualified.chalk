@@ -1,0 +1,6 @@
+MODULE app
+IMPORT "lib.chalk" AS lib;
+IMPORT "extra.chalk" AS ex;
+APPLY lib.Helper(Device);
+APPLY lib.Shared(LogA);
+APPLY ex.Shared(LogB);

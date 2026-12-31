@@ -39,6 +39,7 @@ class Parser {
     this.pos = 0;
     this.exprDepth = 0;
     this.inTemplate = false;
+    this.inMacro = false; // 0.4 S-12：MACRO 声明体解析（$p 形参上下文，与 TEMPLATE 同口径但互不嵌套）
   }
 
   enterNesting() {
@@ -120,7 +121,7 @@ class Parser {
     const t = this.peek();
     if (t.type === 'ident') { this.next(); return t.value; }
     if (t.type === 'param') {
-      if (!this.inTemplate) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
+      if (!this.inTemplate && !this.inMacro) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
       this.next();
       return Ast.ParamRef(t.value, spanOf(t), 'name');
     }
@@ -145,6 +146,13 @@ class Parser {
     this.skipSemi();
     while (!this.isEof()) {
       const t = this.peek();
+      // 0.4 S-12（RM-61）：上下文关键字 MACRO（顶层 标识符 'MACRO' 后跟宏名与 '('；0.1–0.3 不识别）
+      if (is04() && t.type === 'ident' && t.value === 'MACRO' && this.peek(1).type === 'ident' && this.isPunct('(', 2)) {
+        headerDone = true;
+        decls.push(this.parseMacroDecl());
+        this.skipSemi();
+        continue;
+      }
       if (t.type !== 'kw') this.error('E_PARSE_UNEXPECTED', `顶层期望声明关键字，实际 ${this.describe(t)}`);
       switch (t.value) {
         case 'MODULE': {
@@ -235,27 +243,7 @@ class Parser {
       this.skipSemi();
       while (!this.isKw('END')) {
         if (this.isEof()) this.error('E_PARSE_EXPECTED', '模板体缺少 END', k);
-        const t = this.peek();
-        if (t.type !== 'kw') this.error('E_PARSE_UNEXPECTED', `模板体期望声明关键字，实际 ${this.describe(t)}`);
-        switch (t.value) {
-          case 'TYPE': body.push(this.parseTypeDecl()); break;
-          case 'ENUM': body.push(this.parseEnumDecl()); break;
-          case 'TABLE': body.push(this.parseTableDecl('static')); break;
-          case 'SAVE': {
-            const sk = this.next();
-            this.expectKw('TABLE');
-            body.push(this.parseTableDecl('save', sk));
-            break;
-          }
-          case 'RULE': body.push(...this.parseRuleDecl()); break;
-          case 'VIEW': body.push(this.parseViewDecl()); break;
-          case 'CONSTRAINT': body.push(this.parseConstraintDecl()); break;
-          case 'OPERATION': body.push(this.parseOperationDecl()); break;
-          case 'COMMAND': body.push(this.parseCommandDecl()); break;
-          case 'APPLY': body.push(this.parseApplyDecl()); break;
-          case 'TEMPLATE': this.error('E_PARSE_UNEXPECTED', '模板体内不允许嵌套 TEMPLATE', t); break;
-          default: this.error('E_PARSE_UNEXPECTED', `模板体不支持的语句 ${t.value}`, t);
-        }
+        this.parseTemplateStmtInto(body);
         this.skipSemi();
       }
       this.expectKw('END');
@@ -266,12 +254,110 @@ class Parser {
     return Ast.TemplateDecl(nameTok.value, params, body, spanOf(k));
   }
 
+  /** 模板体单条语句解析（顶层 BEGIN…END 体与 0.4 编译期 IF/FOR 的 { … } 块共用）。 */
+  parseTemplateStmtInto(body) {
+    const t = this.peek();
+    // 0.4 S-13（RM-61）：编译期迭代 FOR $x IN { 项, ... } { 语句* } —— FOR 为上下文关键字（后跟 $x 才识别）
+    if (is04() && t.type === 'ident' && t.value === 'FOR' && this.peek(1).type === 'param') {
+      body.push(this.parseCompileFor());
+      return;
+    }
+    if (t.type !== 'kw') this.error('E_PARSE_UNEXPECTED', `模板体期望声明关键字，实际 ${this.describe(t)}`);
+    switch (t.value) {
+      case 'TYPE': body.push(this.parseTypeDecl()); break;
+      case 'ENUM': body.push(this.parseEnumDecl()); break;
+      case 'TABLE': body.push(this.parseTableDecl('static')); break;
+      case 'SAVE': {
+        const sk = this.next();
+        this.expectKw('TABLE');
+        body.push(this.parseTableDecl('save', sk));
+        break;
+      }
+      case 'RULE': body.push(...this.parseRuleDecl()); break;
+      case 'VIEW': body.push(this.parseViewDecl()); break;
+      case 'CONSTRAINT': body.push(this.parseConstraintDecl()); break;
+      case 'OPERATION': body.push(this.parseOperationDecl()); break;
+      case 'COMMAND': body.push(this.parseCommandDecl()); break;
+      case 'APPLY': body.push(this.parseApplyDecl()); break;
+      case 'IF':
+        // 0.4 S-13：模板体内编译期条件（IF/ELSE 为 0.2 起保留字；0.1 下 IF 是标识符走上方非关键字分支）
+        if (!is04()) this.error('E_PARSE_UNEXPECTED', '模板体不支持的语句 IF', t);
+        body.push(this.parseCompileIf());
+        break;
+      case 'TEMPLATE': this.error('E_PARSE_UNEXPECTED', '模板体内不允许嵌套 TEMPLATE', t); break;
+      default: this.error('E_PARSE_UNEXPECTED', `模板体不支持的语句 ${t.value}`, t);
+    }
+  }
+
+  /** 0.4 S-13：模板体 { 语句* } 块（编译期 IF/FOR 的体）。 */
+  parseTemplateStmtBlock() {
+    this.expectPunct('{');
+    const out = [];
+    this.skipSemi();
+    while (!this.isPunct('}')) {
+      if (this.isEof()) this.error('E_PARSE_EXPECTED', '模板体语句块缺少 }');
+      this.parseTemplateStmtInto(out);
+      this.skipSemi();
+    }
+    this.expectPunct('}');
+    return out;
+  }
+
+  /** 0.4 S-13：模板体内编译期条件  IF <静态条件> { 语句* } [ELSE { 语句* }]。 */
+  parseCompileIf() {
+    const k = this.next(); // IF
+    const cond = this.parseExpr('var');
+    const thenBody = this.parseTemplateStmtBlock();
+    let elseBody = null;
+    if (this.matchKw('ELSE')) elseBody = this.parseTemplateStmtBlock();
+    return { kind: 'IfStmt', cond, thenBody, elseBody, span: spanOf(k) };
+  }
+
+  /** 0.4 S-13：模板体内编译期迭代  FOR $x IN { 项, ... } { 语句* }（项 = 标识符 / 字面量 / 外层 $p）。 */
+  parseCompileFor() {
+    const k = this.next(); // 上下文关键字 FOR
+    const v = this.peek();
+    if (v.type !== 'param') this.error('E_PARSE_EXPECTED', `FOR 后需要循环变量 $x，实际 ${this.describe(v)}`);
+    this.next();
+    const varName = v.value;
+    this.expectKw('IN');
+    this.expectPunct('{');
+    const items = [];
+    if (this.isPunct('}')) this.error('E_PARSE_EXPECTED', 'FOR 列表不能为空');
+    while (!this.isPunct('}')) {
+      const it = this.peek();
+      if (it.type === 'ident') { this.next(); items.push(Ast.IdentArg(it.value, spanOf(it))); }
+      else if (it.type === 'param') { this.next(); items.push(Ast.ParamRef(it.value, spanOf(it), 'arg')); }
+      else if (it.type === 'enum') { this.next(); items.push(Ast.EnumLit(it.value, spanOf(it))); }
+      else if ((it.type === 'kw' && (it.value === 'true' || it.value === 'false')) || it.type === 'int' ||
+               it.type === 'float' || it.type === 'string' || (it.type === 'op' && it.value === '-')) {
+        items.push(this.parseLiteral());
+      } else {
+        this.error('E_PARSE_EXPECTED', `FOR 列表项只允许标识符或字面量，实际 ${this.describe(it)}`);
+      }
+      if (!this.matchPunct(',')) break;
+    }
+    this.expectPunct('}');
+    const body = this.parseTemplateStmtBlock();
+    return { kind: 'ForStmt', varName, items, body, span: spanOf(k) };
+  }
+
   parseApplyDecl() {
     const k = this.next(); // APPLY
     const target = this.peek();
     let template;
-    if (target.type === 'ident') { this.next(); template = target.value; }
-    else if (target.type === 'param') {
+    if (target.type === 'ident') {
+      this.next();
+      if (this.isPunct('.')) {
+        // 0.4 S-11（RM-61）：限定模板名 别名.模板名（0.1–0.3 不识别，给出版本提示）
+        if (!is04()) this.error('E_PARSE_EXPECTED', versionHint('0.4', '限定模板名（别名.模板名）'), this.peek());
+        this.next(); // '.'
+        const nameTok = this.expectIdent('模板名');
+        template = Ast.QualifiedName(target.value, nameTok.value, spanOf(target));
+      } else {
+        template = target.value;
+      }
+    } else if (target.type === 'param') {
       if (!this.inTemplate) this.error('E_PARSE_UNEXPECTED', `模板参数 $${target.value} 只能出现在 TEMPLATE 体内`, target);
       this.next();
       template = Ast.ParamRef(target.value, spanOf(target), 'name');
@@ -287,6 +373,37 @@ class Parser {
     this.expectPunct(')');
     this.skipSemi();
     return Ast.ApplyDecl(template, args, spanOf(k));
+  }
+
+  // ---------- 0.4 S-12（RM-61）：目标宏 MACRO（模块内局部；装载期 AST 结构化替换） ----------
+  // MACRO Name($p1, ...) = { 目标, ... }  —— 'MACRO' 为上下文关键字（不在 KEYWORDS/保留字表，0.1–0.3 不识别）
+  parseMacroDecl() {
+    const k = this.next(); // 上下文关键字 MACRO
+    const nameTok = this.expectIdent('宏名');
+    this.expectPunct('(');
+    const params = [];
+    const seen = new Set();
+    while (!this.isPunct(')')) {
+      const pt = this.peek();
+      if (pt.type !== 'param') this.error('E_PARSE_EXPECTED', `宏形参必须是 $name，实际 ${this.describe(pt)}`);
+      this.next();
+      if (seen.has(pt.value)) this.error('E_SEM_DUPLICATE', `宏 ${nameTok.value} 形参重复: $${pt.value}`, pt);
+      seen.add(pt.value);
+      params.push(pt.value);
+      if (!this.matchPunct(',')) break;
+    }
+    this.expectPunct(')');
+    this.expectOp('=');
+    const prev = this.inMacro;
+    this.inMacro = true;
+    let body;
+    try {
+      body = this.parseGoalBlock();
+    } finally {
+      this.inMacro = prev;
+    }
+    this.skipSemi();
+    return Ast.MacroDecl(nameTok.value, params, body, spanOf(k));
   }
 
   parseApplyArg() {
@@ -680,7 +797,7 @@ class Parser {
     }
     if (t.type === 'ident') { this.next(); return Ast.Var(t.value, spanOf(t)); }
     if (t.type === 'param') {
-      if (!this.inTemplate) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
+      if (!this.inTemplate && !this.inMacro) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
       this.next();
       return Ast.ParamRef(t.value, spanOf(t), 'var');
     }
@@ -691,7 +808,7 @@ class Parser {
   parseLiteral() {
     const t = this.peek();
     // §2.2：$name 出现在模板体外（如内容包数据行）→ E_PARSE_UNEXPECTED
-    if (t.type === 'param' && !this.inTemplate) {
+    if (t.type === 'param' && !this.inTemplate && !this.inMacro) {
       this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
     }
     if (t.type === 'int') { this.next(); return Ast.Lit('Int', t.value, spanOf(t)); }
@@ -995,7 +1112,7 @@ class Parser {
       return Ast.Var(nameTok.value, spanOf(nameTok));
     }
     if (t.type === 'param') {
-      if (!this.inTemplate) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
+      if (!this.inTemplate && !this.inMacro) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
       this.next();
       return Ast.ParamRef(t.value, spanOf(t), mode === 'column' ? 'column' : 'var');
     }

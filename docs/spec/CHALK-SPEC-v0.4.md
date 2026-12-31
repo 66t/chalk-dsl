@@ -4,13 +4,13 @@ SPEC-VERSION: 0.4
 RELEASED: 2026-12-31（R5-2 规范收口）
 LANGUAGE-VERSION: "0.4"
 BASE: docs/spec/CHALK-SPEC-v0.3.md（0.3 规范内部收口 2026-12-31；卷 B 逐字内嵌）
-INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0.2/11 DEC-12（S-10 模板生成枚举值源名可见，2026-12-31 补落）
+INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0.2/11 DEC-12（S-10 模板生成枚举值源名可见，2026-12-31 补落）+ 0.2/11 DEC-25/26/27（S-11 模板命名空间与限定名、S-12 目标宏 `MACRO`、S-13 编译期 `IF`/`FOR`；RM-61 补齐，2026-12-31）
 
 > 状态：**v0.4 规范版本（R5-2 收口，2026-12-31；R4 后续卷 B 重建与逐字校验）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本记 **0.3 内部发布**；0.4 为已实现的下一语言版本、**未对外发布**，默认语言版本仍为 0.1）。
 > 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：0.4 套件 `node tests-v0.4/run.js`（T-54-01…04，**4/4**）；R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12 + T-53-01…07，**34/34**）；0.3 套件 `node tests-v0.3/run.js`（**26/26**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）；S-10 来源 [11 决策清单](../0.2/11-DECISIONS.md) DEC-12（2026-12-31 补落）。
+> 机器校验：0.4 套件 `node tests-v0.4/run.js`（T-54-01…04 + T-55-01…05 + T-56-01…04 + T-57-01…04，**17/17**）；R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12 + T-53-01…07，**34/34**）；0.3 套件 `node tests-v0.3/run.js`（**26/26**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
+> 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）；S-10 来源 [11 决策清单](../0.2/11-DECISIONS.md) DEC-12（2026-12-31 补落）；S-11/S-12/S-13 来源 [11 决策清单](../0.2/11-DECISIONS.md) DEC-25/26/27（2026-12-31，RM-61 补齐）。
 
 ---
 
@@ -18,7 +18,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 
 | 卷 | 章节 | 内容 | 性质 |
 |---|---|---|---|
-| 卷 A | A.1–A.10 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12） | **规范性**；与卷 B 冲突处以卷 A 为准 |
+| 卷 A | A.1–A.13 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12）、模板命名空间与限定名（S-11-01…03，DEC-25）、目标宏 `MACRO`（S-12-01…02，DEC-26）、编译期 `IF` / `FOR`（S-13-01…03，DEC-27） | **规范性**；与卷 B 冲突处以卷 A 为准 |
 | 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，0.3 内部发布 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（块与 `docs/spec/CHALK-SPEC-v0.3.md` 全文逐字相等；`BEGIN`/`END` 标记各恰 1 处，T-52-12 校验），不改 |
 
 ---
@@ -35,10 +35,13 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 2. **请求者标量保留字 `VIEWER`（S-09）**：仅在 `VISIBLE WHEN` 谓词内合法的标量表达式（AST `Actor`），表示本次读取请求的视角/操作者标量；
 3. 对应的**求值边界**（读路径 actor 模式 / 写、约束、存档、重放系统模式）、**宿主门槛与三端配置**、**版本与存档**条款；
 4. **模板生成枚举值源名可见（S-10，DEC-12）**：模板展开生成枚举时**枚举类型名**仍卫生改名、**枚举值保留源名**，内容包/查询用源名（仅 0.4 生效；0.1–0.3 保持 TPL-08 旧行为）。
+5. **模板命名空间与限定名（S-11，DEC-25 / RM-61 LIM-05）**：每模块独立模板命名空间（跨模块同名模板允许）；`APPLY <别名>.<模板名>(...)` 限定引用（别名由 `IMPORT "<path>" AS <alias>` 绑定）；非限定引用先查书写模块自身命名空间，再查全图唯一已导出模板；嵌套 `APPLY` 按书写模板所属模块解析。
+6. **目标宏 `MACRO`（S-12，DEC-26）**：顶层上下文关键字 `MACRO <Name>($p, ...) = { 目标, ... };`；模块内局部、不导出、不进顶层命名空间；`RULE` 体 / `CONSTRAINT` 体 / `OPERATION` `REQUIRES` 体内 `<宏名>(项, ...)` 于装载期结构化替换展开（可嵌套）；有界（宏体 ≤ 200 目标、展开链深度 ≤ 16、单声明展开生成目标总数 ≤ 2000、循环 `E_TEMPLATE_CYCLE`）。
+7. **编译期 `IF` / `FOR`（S-13，DEC-27）**：`TEMPLATE` 体内 `IF <静态条件> { 语句* } [ELSE { 语句* }]` 与 `FOR $x IN { 项, ... } { 语句* }`；静态条件只看字面量实参与字面量（算术/比较/枚举 `=`/`<>`/逻辑/一元负号）；`FOR` 每迭代独立卫生改名；有界（项数 ≤ 64、嵌套深度 ≤ 16、模板体语句总数（递归计分支）≤ 200、生成声明 ≤ 2000）。
 
-**0.4 是 0.3 的超集**：0.3 语言面（字段块实参）与 0.2 语言面（条件糖、标量边界函数、版本策略）在 0.4 下全部保留并同样生效；0.4 保留字为 `IF` / `ELSE` / `VIEWER`（`VISIBLE` / `WHEN` 不是关键字；0.1 / 0.2 / 0.3 中 `VIEWER` 仍是普通标识符）。
+**0.4 是 0.3 的超集**：0.3 语言面（字段块实参）与 0.2 语言面（条件糖、标量边界函数、版本策略）在 0.4 下全部保留并同样生效；0.4 保留字为 `IF` / `ELSE` / `VIEWER`（`VISIBLE` / `WHEN` 不是关键字；`MACRO` / `FOR` 为**上下文关键字**，不进入保留字表；0.1 / 0.2 / 0.3 中 `VIEWER` 仍是普通标识符）。
 
-**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（已由 R5-3 / RM-52 另行提供）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持。
+**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（已由 R5-3 / RM-52 另行提供）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持；跨模块宏导出或宏模板化、编译期条件/迭代读取运行时数据（变量/列/函数/查询/运行时状态）或图灵完备展开；宏与编译期语句的形式化类型系统 / 递归生成。
 
 **协议面不变**：Host API v1（21 方法）、MCP 工具面（只读 9 + 写 4，schema 不暴露 `viewer`）、Workbench 路由与权限、错误码集合（104 码）在 0.4 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、信封 13 字段不变。
 
@@ -55,6 +58,14 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 | **S-10-01** | 模板生成枚举值保留源名（DEC-12） | 模板生成枚举值随类型一起卫生改名（`On__Gen_1`） | 0.4 下枚举类型名仍按 TPL-08 改名（`Mode__Gen_1`），**枚举值不参与卫生改名**，保留源名（`On`/`Off`）；模板体内枚举字面量同样不改名；0.1–0.3 保持旧行为 | `template.js`（`is04()` 门控） |
 | **S-10-02** | 内容包/查询用源名 | 内容包必须写 `@On__Gen_1`，查询返回 `"On__Gen_1"` | 0.4 内容包写 `@On`/`@Off`，查询/规则结果返回 `"On"`/`"Off"`；`enumValueType` 按源名登记；0.1–0.3 不变 | `template.js` / `analyzer.js`（既有链路） |
 | **S-10-03** | 全局唯一性与边界 | 枚举值改名后互不冲突 | 枚举值全局唯一（TYP-06）：0.4 源名占用全局值名，重复（同模板多次 APPLY / 调用方同名）→ 既有 `E_SEM_DUPLICATE`；不提供内部唯一后缀映射；0 新错误码 | `analyzer.js`（既有校验） |
+| **S-11-01** | 模板命名空间按模块隔离（DEC-25 / LIM-05） | 模板名全装载图唯一，跨模块同名 → `E_SEM_DUPLICATE` | 0.4 起各模块独立模板命名空间，跨模块同名模板允许；循环判定键为 `ownerRel::name`；同模块重名仍 `E_SEM_DUPLICATE`；0.1–0.3 保持全局唯一 | `template.js` / `modules.js` |
+| **S-11-02** | 限定名 `别名.模板名` 与别名绑定 | 无（`APPLY T(...)` 仅非限定名） | 0.4 支持 `APPLY <alias>.<Tpl>(...)`（别名由 `IMPORT "..." AS <alias>` 绑定；同模块别名重复 `E_SEM_DUPLICATE`；目标须导出）；0.1–0.3 同写法 `E_PARSE_EXPECTED` + 版本提示 | `parser.js` / `ast.js`（`QualifiedName`）/ `template.js` |
+| **S-11-03** | 模板名解析顺序与可见性 | 0.1–0.3：全图唯一导出查找 | 非限定：先本模块命名空间，再全图已导出（须唯一，多导出 `E_SEM_DUPLICATE` 提示限定；未导出/无命中 `E_TEMPLATE_UNDEFINED`）；限定：须已绑定别名、目标模块存在该模板且导出（否则 `E_TEMPLATE_UNDEFINED`）；嵌套 `APPLY` 按书写模板所属模块（`ownerMod`）解析与查别名 | `template.js` |
+| **S-12-01** | 目标宏声明 `MACRO`（DEC-26） | 无（`MACRO` 为普通标识符；顶层出现 → `E_PARSE_UNEXPECTED`） | 0.4 顶层上下文关键字 `MACRO Name($p, ...) = { 目标, ... };`；模块内局部、不导出、不进顶层命名空间；形参重复 / 宏名重复 / 与同模块顶层声明重名 `E_SEM_DUPLICATE`；宏体目标数 ≤ 200（`MAX_MACRO_BODY`） | `parser.js` / `ast.js`（`MacroDecl`）/ `macro.js` |
+| **S-12-02** | 宏调用装载期展开 | 无 | `RULE` 体 / `CONSTRAINT` 体 / `OPERATION` `REQUIRES` 体内 `Name(项, ...)` 装载期结构化替换展开（可嵌套）；实参个数 `E_TEMPLATE_ARITY`；未声明形参 / 取反调用 `E_TEMPLATE_ARG`；循环 `E_TEMPLATE_CYCLE`；深度 > 16 `E_TEMPLATE_DEPTH`；单声明展开生成目标 > 2000 `E_TEMPLATE_LIMIT`；0 新错误码 | `macro.js` / `loader.js` |
+| **S-13-01** | 编译期 `IF` / `ELSE`（DEC-27） | 0.2/0.3 保留字但不属模板体允许语句；0.1 非关键字 | 0.4 模板体 `IF <静态条件> { 语句* } [ELSE { 语句* }]`；条件只看字面量实参与字面量（算术/比较/枚举 `=`/`<>`/逻辑/一元负号），结果须 Bool；非字面量实参 / 非布尔 / 除零 / 运行时要素 `E_TEMPLATE_ARG`；0.2/0.3 `E_PARSE_UNEXPECTED`（`模板体不支持的语句 IF`）；0.1 模板体期望声明关键字 | `parser.js` / `template.js` |
+| **S-13-02** | 编译期 `FOR` | 无（`FOR` 为普通标识符） | 0.4 模板体 `FOR $x IN { 项, ... } { 语句* }`（上下文关键字，后跟 `$x` 才识别）；项为标识符/字面量/枚举字面量/`$p` 转发（空列表 `E_PARSE_EXPECTED`）；每迭代独立卫生改名（`<名>__<模板名>_<序号>`）；项数 ≤ 64（`MAX_FOR_ITEMS`，超出 `E_TEMPLATE_LIMIT`）；0.1–0.3 模板体期望声明关键字 | `parser.js` / `template.js` |
+| **S-13-03** | 编译期有界性 | 模板体语句 ≤ 200、生成声明 ≤ 2000（既有） | IF/FOR 嵌套 ≤ 16（`E_TEMPLATE_DEPTH`）；模板体语句总数（含分支体内递归计入）≤ 200（`E_TEMPLATE_LIMIT`）；展开生成顶层声明 ≤ 2000（既有）；0 新错误码 / 0 新保留字 | `template.js` |
 
 ---
 
@@ -151,7 +162,7 @@ SAVE TABLE Hand {
 | 0.1 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `"0.9-r1"` | 冻结基线 |
 | 0.2 | `CHALK-SPEC-v0.2.md`（内部发布） | `"0.2"` | 条件糖 / 边界函数 |
 | 0.3 | `CHALK-SPEC-v0.3.md`（0.3 内部发布） | `"0.3"` | 结构化字段块实参 |
-| **0.4** | **本文件**（`SPEC-VERSION: 0.4`；卷 A S-09 + S-10 + 卷 B v0.3 全文逐字内嵌） | `"0.4"` | 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`）+ 模板生成枚举值源名可见（S-10，DEC-12）；默认语言版本仍 0.1 |
+| **0.4** | **本文件**（`SPEC-VERSION: 0.4`；卷 A S-09 + S-10 + S-11 + S-12 + S-13 + 卷 B v0.3 全文逐字内嵌） | `"0.4"` | 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`）+ 模板生成枚举值源名可见（S-10，DEC-12）+ 模板命名空间与限定名（S-11，DEC-25）+ 目标宏 `MACRO`（S-12，DEC-26）+ 编译期 `IF` / `FOR`（S-13，DEC-27）；默认语言版本仍 0.1 |
 
 - 0.1 / 0.2 / 0.3 规范文本不动（DEC-04）；默认语言版本仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })` 显式启用；一个进程单语言版本（DEC-16）。
 
@@ -163,8 +174,9 @@ SAVE TABLE Hand {
 ### A.6.3 版本纪律
 
 - 0.4 规范内部收口、**未对外发布**；产品当前版本记 **0.3 内部发布**（0.3 发布包已完成）；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持为后续任务。
-- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 26/26、R5 34/34 保持通过；0.4 套件 `tests-v0.4/` T-54 4/4。
+- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 26/26、R5 34/34 保持通过；0.4 套件 `tests-v0.4/` T-54 + T-55 + T-56 + T-57 **17/17**。
 - S-10 版本边界：模板生成枚举值源名可见**仅 0.4 生效**；0.1 / 0.2 / 0.3 维持 TPL-08 卫生改名（DEC-12 原定随 0.2 落地但 R2 漏做，0.2/0.3 已发布冻结不原地改；0.4 为未对外发布版本，补落于此并在 11 DEC-12 记录对账）。
+- S-11 / S-12 / S-13 版本边界：模板命名空间与限定名、目标宏 `MACRO`、编译期 `IF` / `FOR` **仅 0.4 生效**（DEC-25/26/27，RM-61 补齐）；0.1 / 0.2 / 0.3 保持旧行为（跨模块同名模板仍全局唯一、`MACRO` / `FOR` 为普通标识符、模板体不接受 `IF` / `FOR`），冻结不改；S-11 的 `ownerRel::name` 循环判定在 0.1–0.3 全局唯一口径下与旧行为等价。
 
 ---
 
@@ -188,6 +200,19 @@ SAVE TABLE Hand {
 | **T-54-02** | 版本边界：0.1/0.2/0.3 保持改名（内容包须写 `@On__Gen_1`，`@On` → `E_CONTENT_TYPE`）；0.4 相反；默认仍 0.1 | S-10-01，TPL-08 | 已建 |
 | **T-54-03** | 0.4 源名占用全局值名：同模板两次 APPLY → `E_SEM_DUPLICATE`；0.1–0.3 仍可并存；枚举类型名仍卫生改名 | S-10-03 | 已建 |
 | **T-54-04** | 不变量（0 新关键字/104 错误码/21 Host 方法）与记录同步（DEC-12、S-10、RELEASE-NOTES-v0.4、ROADMAP、tests-v0.4 README）；0.4 卷 B 仍与 v0.3 逐字相等 | 全部 | 已建 |
+| **T-55-01** | 0.4 正例：限定名 `别名.模板名`（`lib.Helper` / `lib.Shared` / `ex.Shared`）通过，跨模块同名模板共存，生成表/列正确 | S-11-01/02 | 已建（`tests-v0.4/t55-namespace.js`） |
+| **T-55-02** | 版本边界：0.1/0.2/0.3 限定名 `E_PARSE_EXPECTED`（含版本提示）、跨模块同名 `E_SEM_DUPLICATE`；0.4 dup03 / dup04 通过；默认仍 0.1 | S-11-01/02 | 已建 |
+| **T-55-03** | 错误路径：多模块导出同名未限定 `E_SEM_DUPLICATE`；未导出 / 未绑定别名 / 模块内无此模板 `E_TEMPLATE_UNDEFINED`；IMPORT 别名重复 `E_SEM_DUPLICATE` | S-11-02/03 | 已建 |
+| **T-55-04** | 解析优先与嵌套可见性：本模块模板优先（遮蔽导入导出）；全图唯一导出可非限定引用；嵌套 `APPLY` 按书写模板所属模块解析 | S-11-03 | 已建 |
+| **T-55-05** | 不变量与记录同步（0 新关键字/104 错误码/21 Host 方法；S-11、DEC-25、发布说明、ROADMAP、README）；0.4 卷 B 逐字相等 | 全部 | 已建 |
+| **T-56-01** | 0.4 正例：`RULE` / `CONSTRAINT` / `OPERATION REQUIRES` 宏展开（嵌套宏 `Cheap → InRange/Positive`）；查询 `Affordable` 命中；宏不进顶层命名空间 | S-12-01/02 | 已建（`tests-v0.4/t56-macro.js`） |
+| **T-56-02** | 版本边界：0.1/0.2/0.3 顶层 `MACRO` → `E_PARSE_UNEXPECTED`（`ident "MACRO"`）；`MACRO` 作表名 0.1/0.4 均可用；默认仍 0.1 | S-12-01 | 已建 |
+| **T-56-03** | 错误与上限：实参个数 `E_TEMPLATE_ARITY`；未声明形参 / 取反调用 `E_TEMPLATE_ARG`；宏名 / 形参 / 顶层声明重名 `E_SEM_DUPLICATE`；循环 `E_TEMPLATE_CYCLE`；体 200 / 深度 16 / 总数 2000 上限 | S-12-01/02 | 已建 |
+| **T-56-04** | 不变量与记录同步（S-12、DEC-26、发布说明、ROADMAP、README）；0.4 卷 B 逐字相等 | 全部 | 已建 |
+| **T-57-01** | 0.4 正例：`IF`/`ELSE` 按字面量实参静态选支、`FOR` 迭代生成声明（gen04）；静态逻辑算术与枚举条件；每迭代独立卫生改名；查询 `Alpha` 命中 | S-13-01/02 | 已建（`tests-v0.4/t57-compilegen.js`） |
+| **T-57-02** | 版本边界：0.1 `IF` 非关键字；0.2/0.3 `模板体不支持的语句 IF`；0.1–0.3 `FOR` → 模板体期望声明关键字（`ident "FOR"`）；默认仍 0.1 | S-13-01/02 | 已建 |
+| **T-57-03** | 错误与上限：IF 非字面量实参 / 非布尔 / 标识符 / 除零 `E_TEMPLATE_ARG`；FOR 65 项 `E_TEMPLATE_LIMIT`；嵌套 16 通过、17 `E_TEMPLATE_DEPTH`；体语句 201 `E_TEMPLATE_LIMIT` | S-13-01/02/03 | 已建 |
+| **T-57-04** | 不变量与记录同步（S-13、DEC-27、发布说明、ROADMAP、README）；0.4 卷 B 逐字相等 | 全部 | 已建 |
 
 ---
 
@@ -199,7 +224,8 @@ SAVE TABLE Hand {
 - `save.migrate` 的视角门槛；`workspace.source` 的源码级可见性；
 - 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持；
 - 条件效果、批量写、聚合、J2 双版本并存（DEC-16）、J3 离线重标工具（已由 R5-3 / RM-52 另行提供）；
-- 生成枚举值的「源名 + 内部唯一后缀映射」（S-10 取 DEC-12 选项 A 的「不经卫生改名」子形态；0.4 下同名源值按既有 TYP-06 报 `E_SEM_DUPLICATE`）；0.1–0.3 的枚举值改名行为不改。
+- 生成枚举值的「源名 + 内部唯一后缀映射」（S-10 取 DEC-12 选项 A 的「不经卫生改名」子形态；0.4 下同名源值按既有 TYP-06 报 `E_SEM_DUPLICATE`）；0.1–0.3 的枚举值改名行为不改；
+- 跨模块宏导出 / 宏模板化 / 宏类型参数；编译期 `IF` / `FOR` 读取变量、列、函数、查询或运行时状态；无界展开或递归生成（宏与编译期语句均为有界静态展开）。
 
 ---
 
@@ -209,6 +235,7 @@ SAVE TABLE Hand {
 |---|---|---|
 | 2026-12-31 | **R5-2 0.4 规范收口（RM-55）** | 本文件建立：卷 A 承载 S-09-01…06（语法 / 语义与校验 / actor 与系统模式 / 宿主门槛与三端 / 版本与存档 / 测试互查）；卷 B 逐字内嵌 v0.3 规范全文（含其 v0.2 / v0.1 基线）；`RELEASE-NOTES-v0.4.md`；`17-R5-VISIBILITY-LANG.md`；`ADR-0028`（Accepted）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；`tests-r5/` 增 T-52-01…12（R5 套件 27/27）；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变 |
 | 2026-12-31 | **DEC-12 补落：S-10 模板生成枚举值源名可见（0.4 生效）** | 复核发现 DEC-12「随 0.2/R2 修复」在 R2 漏做（0.1–0.4 仍走 `env.renames` 外泄 `On__Gen_1`）；0.2/0.3 已发布冻结不原地改，于未对外发布的 0.4 以卷 A S-10-01…03 补落（枚举类型名仍卫生改名、枚举值保留源名；0.1–0.3 保持旧行为；重复源值按 TYP-06 `E_SEM_DUPLICATE`）；`src/sema/template.js` `is04()` 门控；新增 `tests-v0.4/` T-54-01…04 = 4/4；`RELEASE-NOTES-v0.4.md` / 11 DEC-12 / 10 RM-61 / VERSIONING / 审计索引同步；卷 B 未动；0 新错误码/关键字/Host 方法 |
+| 2026-12-31 | **RM-61 补齐：S-11 模板命名空间与限定名 + S-12 目标宏 + S-13 编译期 IF/FOR（0.4 生效）** | 补全 RM-61 其余三项（LIM-05 命名空间隔离、`MODULE` 语义完善、宏/编译期生成），均仅 0.4 生效：卷 A 新增 A.11（S-11-01…03，DEC-25）、A.12（S-12-01…02，DEC-26）、A.13（S-13-01…03，DEC-27）；`src/core/ast.js`（`QualifiedName`、`MacroDecl`）、`parser.js`（限定模板名、`MACRO` / `FOR` 上下文关键字、模板体 `IF`/`FOR`、`inMacro`）、`src/sema/modules.js`（`imp.resolvedRel`）、`template.js`（模块级模板命名空间与解析、静态条件与编译期迭代、宏声明收集）、新增 `src/sema/macro.js`、`loader.js` 接宏展开；新增 `tests-v0.4/` T-55-01…05 + T-56-01…04 + T-57-01…04（0.4 套件 **17/17**）；卷 B 未动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变 |
 | 2026-12-31 | **卷 B 重建与逐字校验（R4 后续同步）** | 卷 B 由当前 `CHALK-SPEC-v0.3.md` 全文严格重建：卷 B 起止标记注释（`<!-- BEGIN SPEC-V0.3 … -->` / `<!-- END SPEC-V0.3 … -->`）各恰 1 处，块内文本与 v0.3 全文逐字相等；清除内嵌块中的 2 份重复 v0.4 前置块（头部 + 卷 A + 卷 B 标题 + 标记）与 2 处断句（LEX-09 / LEX-11）；同步 0.3 内部发布状态与回归数字（0.3 套件 26/26、R5 34/34、0.1 20/20、0.2 78/78）；`tests-r5/t52-visibility-lang.js` T-52-12 增卷 B 逐字断言；0 条款变更 |
 
 ## A.10 S-10：模板生成枚举值源名可见（DEC-12；0.4 生效）
@@ -238,6 +265,121 @@ APPLY Gen(Device, Mode);
 ### A.10.3 测试
 
 `tests-v0.4/run.js`（`t54-enum-source.js`）T-54-01…04 = **4/4**：正例（模型/校验/查询/规则）、版本边界（0.1–0.3 旧行为 / 0.4 新行为 / 默认 0.1）、重复值 `E_SEM_DUPLICATE` 与枚举类型名仍改名、不变量与文档记录同步（含卷 B 逐字校验）。
+
+## A.11 S-11：模板命名空间与限定名（DEC-25 / RM-61 LIM-05；0.4 生效）
+
+### A.11.1 规则
+
+1. **S-11-01（每模块独立模板命名空间）**：0.4 起每个模块拥有**独立的模板命名空间**：同一模板名可在不同模块各自定义与使用（不再按全装载图全局唯一）。同一模块内模板重名仍为既有 `E_SEM_DUPLICATE`（`模块 X 模板名重复`）。模板展开的循环判定键为 `ownerRel::name`（所属模块相对路径 + 模板名），跨模块同名模板不再互相判环；0.1–0.3 下 `ownerRel::name` 与旧的按名判行等价。**0.1 / 0.2 / 0.3 保持全装载图唯一**：跨模块同名模板 → `E_SEM_DUPLICATE`（`模板名跨模块重复: <name>`）。
+2. **S-11-02（别名绑定与限定引用）**：`IMPORT "<path>" AS <alias>;` 的 `alias` 绑定目标模块（每条 IMPORT 记录解析后的目标模块 rel）；同模块内 IMPORT 别名重复 → `E_SEM_DUPLICATE`（`模块 X 的 IMPORT 别名重复: <alias>`）。`APPLY <alias>.<Tpl>(...)` 为仅 0.4 合法的新形态（AST `QualifiedName`），解析到别名目标模块中名为 `<Tpl>` 且已 `EXPORT` 的模板。0.1 / 0.2 / 0.3 写 `alias.Tpl(...)` → `E_PARSE_EXPECTED`（消息含「限定模板名（别名.模板名）需要语言版本 0.4（当前 X）」与 `--lang 0.4` / `CHALK_LANG=0.4` 提示）。
+3. **S-11-03（解析顺序与可见性）**：
+   - **非限定 `APPLY Tpl(...)`（0.4）**：先查书写该 `APPLY` 的模块**自身**模板命名空间（本模块模板优先，无论是否 `EXPORT`；本模块模板遮蔽导入导出的同名模板）→ 未命中则查全装载图所有**已导出**模板：恰一处命中则使用；多处命中（导出同名歧义）→ `E_SEM_DUPLICATE`（消息列出候选模块并提示用 `别名.模板名` 限定引用）；唯一命中但未导出（即仅存在于别的模块且未导出）→ `E_TEMPLATE_UNDEFINED`（`模板 X 未导出，不能从模块 Y 使用`）；无命中 → `E_TEMPLATE_UNDEFINED`（`未找到模板: X`）。
+   - **限定 `APPLY alias.Tpl(...)`（0.4）**：别名须由书写该 `APPLY` 的模块经 `IMPORT ... AS alias` 绑定（否则 `E_TEMPLATE_UNDEFINED`：`模块 X 未绑定别名 alias…`）；目标模块须存在该模板（否则 `E_TEMPLATE_UNDEFINED`：`模块 Z 没有模板 Tpl`）；且该模板须从目标模块 `EXPORT`（否则 `E_TEMPLATE_UNDEFINED`：`模板 Tpl 未从模块 Z 导出，不能从模块 X 使用`）。
+   - **嵌套 `APPLY`**（模板体内 `APPLY`）的解析与别名查找以**书写该模板的模块**（`ownerMod`）为上下文，而非调用方模块：被调用模板体内的非限定引用在 `ownerMod` 的模板命名空间与导出集中解析，`alias.Tpl` 使用 `ownerMod` 的别名绑定。模板体仍不可引用另一个模板的外部私有模板（按 `ownerMod` 可见性判定）。
+4. **版本边界**：S-11 仅 0.4 生效；0.1 / 0.2 / 0.3 语义与诊断不变（全局唯一 + 非限定查找，`legacyFind`）。`MODULE` / `EXPORT` / `IMPORT ... AS` 语法本身 0.1 起已有，不变。
+5. **0 新错误码**：复用 `E_PARSE_EXPECTED` / `E_SEM_DUPLICATE` / `E_TEMPLATE_UNDEFINED`；**0 新关键字**（复用 `.` 与既有别名绑定语法）。
+6. **实现**：`src/sema/modules.js` 为每条 `ImportDecl` 记录 `resolvedRel`（别名 → 目标模块 rel）；`src/sema/template.js` 建立按模块模板表（`tplByOwner`：模块 rel → 模板名 → 模板）、`aliasMap`（模块 rel → 别名 → 目标 rel）与 `exportedByName`；`legacyFind`（0.1–0.3 原逻辑）与 `resolveUnqualified` / `resolveQualified`（0.4）分派；`expandApply` 框架记录 `tplKey` 并把 `ownerMod` 写入模板体展开环境。
+
+### A.11.2 示例
+
+```chalk
+(* lib.chalk *)
+MODULE lib
+EXPORT Shared;
+TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, tag String } END
+TEMPLATE Private($t) BEGIN TABLE $t { id Int PRIMARY KEY } END
+```
+
+```chalk
+(* extra.chalk *)
+MODULE extra
+EXPORT Shared;
+TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, extra Int } END
+```
+
+```chalk
+(* app.chalk *)
+MODULE app
+IMPORT "lib.chalk" AS lib;
+IMPORT "extra.chalk" AS ex;
+APPLY lib.Shared(LogA);
+APPLY ex.Shared(LogB);
+APPLY Helper(Device);        (* 非限定：本模块无 Helper 时回退全图唯一导出 *)
+```
+
+- **0.4**：`LogA` 列 `id` / `tag String`，`LogB` 列 `id` / `extra Int`（跨模块同名模板各按自身实现生成）；若 `app` 写 `APPLY Shared(...)` 非限定 → 因 `lib.Shared` 与 `extra.Shared` 均导出 → `E_SEM_DUPLICATE`（提示 `别名.模板名`）；若 `app` 自己声明 `TEMPLATE Shared` → 非限定 `APPLY Shared` 命中本模块，`APPLY lib.Shared` 仍命中 `lib` 导出。
+- **0.1–0.3**：`lib.Shared` 写法 → `E_PARSE_EXPECTED`（需要语言版本 0.4）；`lib.Shared` 与 `extra.Shared` 同时存在 → 跨模块同名 `E_SEM_DUPLICATE`。
+
+### A.11.3 测试
+
+`tests-v0.4/run.js`（`t55-namespace.js`）T-55-01…05 = **5/5**：0.4 限定名正例（三表生成与列）、版本边界（0.1–0.3 限定名版本提示、跨模块同名保留全局唯一、0.4 dup03/dup04 通过、默认 0.1）、错误路径（歧义 / 未导出 / 未绑定别名 / 无此模板 / 别名重复）、解析优先与嵌套可见性（本模块优先、唯一导出回退、嵌套 APPLY 按书写模板所属模块解析）、不变量与文档记录同步（含卷 B 逐字校验）。
+
+---
+
+## A.12 S-12：目标宏 `MACRO`（DEC-26 / RM-61；0.4 生效）
+
+### A.12.1 规则
+
+1. **S-12-01（声明形态与作用域）**：顶层声明 `MACRO <Name>($p1, $p2, ...) = { <目标>, ... };`。`MACRO` 为**上下文关键字**（不在关键字 / 保留字表；仅当 0.4 顶层出现 `MACRO <标识符> (` 时识别），**0.1–0.3 不识别**（`MACRO` 仍为普通标识符，顶层 `MACRO ...` 报 `E_PARSE_UNEXPECTED`：`顶层期望声明关键字，实际 ident "MACRO"`）。宏是**模块内局部定义**：不导出、不进入全局 / 顶层命名空间（宏名不占用表 / 规则 / 类型等顶层名称，也不生成任何模型对象，不进生成声明计数）。同一模块内宏名重复、宏名与该模块顶层声明重名、宏形参重复（`$名`，重复 → `E_SEM_DUPLICATE` `宏 X 形参重复`）均为 `E_SEM_DUPLICATE`。宏体是规则体同形的目标列表（原子、比较、否定等）；宏体目标数 ≤ **200**（`MAX_MACRO_BODY`，超出 → `E_TEMPLATE_LIMIT`）。宏体内 `$形参` 合法（参数上下文），未声明形参 → `E_TEMPLATE_ARG`。
+2. **S-12-02（调用与装载期展开）**：在 `RULE` 体、`CONSTRAINT` 体、`OPERATION` 的 `REQUIRES` 体中，目标位置出现 `<宏名>(实参, ...)` 即视为宏调用，在装载期（模板展开之后，`expandMacros`）按 AST 结构化替换展开为宏体目标的实参代入副本（形参 `$p` 按位置替换为调用实参，宏体内其余部分深拷贝）。宏体可再含宏调用（嵌套展开，实参经替换后继续展开）。宏调用**不得取反**（`NOT <宏名>(...)`）→ `E_TEMPLATE_ARG`。实参个数不符 → `E_TEMPLATE_ARITY`；递归 / 循环展开 → `E_TEMPLATE_CYCLE`（消息含调用链，如 `A -> B -> A`）；展开链深度 > **16**（`MAX_MACRO_DEPTH`）→ `E_TEMPLATE_DEPTH`；单条规则 / 约束 / 操作体展开生成的目标总数 > **2000**（`MAX_MACRO_GOALS`）→ `E_TEMPLATE_LIMIT`。
+3. **版本边界**：宏仅在 0.4 识别与展开；0.1 / 0.2 / 0.3 下 `MACRO` 是普通标识符（顶层 `MACRO` 为 `E_PARSE_UNEXPECTED`），也可继续作表名 / 列名等（上下文关键字不占保留字）。
+4. **0 新错误码 / 0 新保留字**：复用 `E_TEMPLATE_ARG` / `E_TEMPLATE_ARITY` / `E_TEMPLATE_CYCLE` / `E_TEMPLATE_DEPTH` / `E_TEMPLATE_LIMIT` / `E_SEM_DUPLICATE` / `E_PARSE_UNEXPECTED`；`MACRO` 为上下文关键字，`lang.reserved()` 不变（`IF` / `ELSE` / `VIEWER`）。
+5. **实现**：`src/core/parser.js` 的 `parseMacroDecl`（顶层 `MACRO <标识符> (` 识别）与 `inMacro` 参数上下文；`src/core/ast.js` 新增 `MacroDecl`；`src/sema/template.js` 把 `MacroDecl` 从顶层声明循环折入 `macros` 列表（不进 `allDecls`）；新增 `src/sema/macro.js` 的 `expandMacros`（按模块分组宏表、重名与顶层重名校验、结构化替换、展开与上限）；`src/core/loader.js` 在模板展开后调用。
+
+### A.12.2 示例
+
+```chalk
+TABLE Unit { id Int PRIMARY KEY, hp Int, cost Int };
+TABLE Store { id Int PRIMARY KEY, price Int };
+MACRO InRange($v, $lo, $hi) = { $v >= $lo, $v <= $hi };
+MACRO Positive($x) = { $x > 0 };
+MACRO Cheap($v) = { InRange($v, 1, 5), Positive($v) };
+RULE Affordable(u) { Unit(u, hp, cost), Store(s, price), Cheap(price), cost >= price };
+```
+
+- **0.4**：`Cheap(price)` 装载期展开为 `price >= 1, price <= 5, price > 0`；`Affordable` 规则体为 2 原子 + 4 比较；内容包 `Unit: (1,10,7), (2,20,3); Store: (1,4), (2,20);` 下 `SELECT * FROM Affordable` 返回 `[[1]]`。宏亦可用于 `CONSTRAINT` 体（如 `CONSTRAINT NoDebt { Wallet(w, g), Negative(g) };`）与 `OPERATION ... REQUIRES`（如 `Enough(amount, g)`）。
+- **0.1–0.3**：顶层 `MACRO` → `E_PARSE_UNEXPECTED`（`顶层期望声明关键字，实际 ident "MACRO"`），`MACRO` 可作普通表名。
+
+### A.12.3 测试
+
+`tests-v0.4/run.js`（`t56-macro.js`）T-56-01…04 = **4/4**：0.4 正例（`RULE` / `CONSTRAINT` / `OPERATION REQUIRES` 展开、嵌套宏、查询命中、宏不进顶层命名空间）、版本边界（0.1–0.3 不识别、`MACRO` 作表名、默认 0.1）、错误与上限（`E_TEMPLATE_ARITY` / `E_TEMPLATE_ARG` / `E_SEM_DUPLICATE` / `E_TEMPLATE_CYCLE` / 体 200 / 深度 16 / 总数 2000）、不变量与文档记录同步（含卷 B 逐字校验）。
+
+---
+
+## A.13 S-13：编译期 `IF` / `FOR`（DEC-27 / RM-61；0.4 生效）
+
+### A.13.1 规则
+
+1. **S-13-01（编译期 `IF` / `ELSE`）**：`TEMPLATE` 体内新增 `IF <静态条件> { 语句* } [ELSE { 语句* }]`（嵌套任意层）。`IF` / `ELSE` 为 0.2 起既有保留字（`IF` 属模板体允许语句仅在 0.4 放开；0.4 不新增保留字）：0.1 下 `IF` 非关键字（模板体按标识符报 `E_PARSE_UNEXPECTED`：`模板体期望声明关键字，实际 ident "IF"`）；0.2 / 0.3 下 `IF` 是保留字但不属模板体允许语句 → `E_PARSE_UNEXPECTED`（`模板体不支持的语句 IF`）；0.4 起合法。**静态条件**只由**字面量实参**（形参 `$p` 的调用实参为字面量或枚举字面量）与字面量构成，支持：数值算术（`+ - * / %` 与一元负号）、数值比较（`< <= > >=`）、通用相等（`=` / `<>`；两端皆枚举字面量时按枚举值名比较）、逻辑 `AND` / `OR`（短路）/ `NOT`；不读取变量、列、函数、查询或运行时状态。条件求值结果必须为 Bool（否则 `E_TEMPLATE_ARG`：`模板 X 的编译期 IF 条件结果不是布尔值`）；引用非字面量实参 → `E_TEMPLATE_ARG`（`编译期 IF 条件只看字面量实参`）；出现标识符等运行时要素 → `E_TEMPLATE_ARG`（`只能由字面量实参与字面量构成`）；除零 / 除数为零 / 非有限数 → `E_TEMPLATE_ARG`。求值为真展开 then 分支，为假展开 else 分支（无 else 则跳过）；分支体内的声明仍参与模板级卫生改名（`collectTemplateDeclaredNames` 递归收集 `IfStmt` 分支）。
+2. **S-13-02（编译期 `FOR`）**：`FOR $x IN { <项>, ... } { 语句* }`。`FOR` 为**上下文关键字**（不在关键字 / 保留字表；仅当模板体内出现 `FOR` 后跟参数 `$x` 时识别）；0.1–0.3 不识别（模板体报 `E_PARSE_UNEXPECTED`：`模板体期望声明关键字，实际 ident "FOR"`）。`$x` 为迭代变量（须 `$` 前缀，否则 `E_PARSE_EXPECTED`）；项列表非空（空列表 `E_PARSE_EXPECTED`：`FOR 列表不能为空`），项可为标识符、字面量、枚举字面量或 `$参数` 转发。每次迭代把 `$x` 绑定到该项并在循环体声明 / 目标中替换；**每次迭代使用独立的卫生改名后缀**（`<原声明名>__<模板名>_<展开序号>`，序号展开期递增），故循环体内声明的同名对象在各迭代互不冲突（如 `FOR $p IN { 1, 2 }` 内声明表 `Log` → `Log__H_2`、`Log__H_3`）；循环项数 ≤ **64**（`MAX_FOR_ITEMS`，超出 → `E_TEMPLATE_LIMIT`：`FOR 列表项数 N 超过上限 64`）。
+3. **S-13-03（有界性与计数）**：编译期 `IF` / `FOR` 嵌套深度 ≤ **16**（`MAX_TEMPLATE_DEPTH`，超出 → `E_TEMPLATE_DEPTH`：`编译期 IF/FOR 嵌套深度超过上限 16`）；模板体语句总数**含 IF / FOR 分支体内递归计入** ≤ **200**（`MAX_TEMPLATE_BODY`，超出 → `E_TEMPLATE_LIMIT`：`模板 X 体语句数 N 超过上限 200`）；展开生成顶层声明总数 ≤ **2000**（`MAX_GENERATED_DECLS`，既有）；**0 新错误码**（复用 `E_TEMPLATE_ARG` / `E_TEMPLATE_DEPTH` / `E_TEMPLATE_LIMIT` / `E_PARSE_EXPECTED` / `E_PARSE_UNEXPECTED`）。
+4. **版本边界**：S-13 仅 0.4 生效；0.1 / 0.2 / 0.3 模板体内 `IF` / `FOR` 按上文拒绝（0.1 的 `IF` 与 0.1–0.3 的 `FOR` 走标识符路径），默认语言版本仍 0.1。
+5. **实现**：`src/core/parser.js`（`parseTemplateStmtInto` 分派、`parseCompileIf` / `parseCompileFor` / `parseTemplateStmtBlock`；`IfStmt` / `ForStmt` 为展开期临时节点，不进持久 AST / 规范化 / analyzer）；`src/sema/template.js`（`collectTemplateDeclaredNames` 对 `IfStmt` 递归 / `ForStmt` 跳过、`collectLoopBodyNames`、`countTemplateStatements` 递归计数、`staticVal` / `toBool` / `staticCond`、`expandTemplateItems` 递归展开）。
+
+### A.13.2 示例
+
+```chalk
+TABLE Base { id Int PRIMARY KEY, v Int };
+TEMPLATE Gen($flag, $n, $ty) BEGIN
+  IF $flag {
+    FOR $p IN { Alpha, Beta } {
+      TABLE $p { id Int PRIMARY KEY, n $ty }
+    }
+  } ELSE {
+    IF $n >= 3 { TABLE Big { id Int PRIMARY KEY, n $ty } } ELSE { TABLE Small { id Int PRIMARY KEY, n $ty } }
+  }
+END
+APPLY Gen(true, 1, Int);
+APPLY Gen(false, 5, Int);
+APPLY Gen(false, 2, Int);
+```
+
+- **0.4**：生成 `Base`、`Alpha`、`Beta`（FOR 迭代生成，列 `id:Int, n:Int`）与模板级声明 `Big__Gen_4`、`Small__Gen_5`（`IF $n >= 3` 选支）；`Alpha: (1, 10), (2, 20);` 可校验并查询返回 `[[1,10],[2,20]]`。
+- **0.2 / 0.3**：`E_PARSE_UNEXPECTED`（`模板体不支持的语句 IF`）；**0.1**：`模板体期望声明关键字，实际 ident "IF"`；仅含 `FOR` 的模板在 0.1–0.3 为 `模板体期望声明关键字，实际 ident "FOR"`。
+
+### A.13.3 测试
+
+`tests-v0.4/run.js`（`t57-compilegen.js`）T-57-01…04 = **4/4**：0.4 正例（`gen04` 五表与列、查询 `Alpha`；FOR 迭代变量作表名与独立卫生改名；静态算术/比较/逻辑与枚举条件）、版本边界（0.1 / 0.2 / 0.3 的 `IF` 与 `FOR` 拒绝消息、默认 0.1）、错误与上限（IF 非字面量实参 / 非布尔 / 标识符 / 除零；FOR 64 通过、65 拒绝；嵌套 16 通过、17 拒绝；体语句 201 拒绝）、不变量与文档记录同步（含卷 B 逐字校验）。
 
 ---
 ---
