@@ -8,7 +8,9 @@
 #   PlayerCharacter  存档角色状态（SAVE TABLE，可被操作修改并写入存档）
 #   BattleState      存档战斗状态（SAVE TABLE）
 # 【语义依据】docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §2
-# 【语法】CHALK 0.1 冻结子集；`#` 之后到行尾都是注释，可写在任意语句的行尾。
+# 【语法】CHALK 0.2（本示例已按 0.2 迁移：条件分支 IF/ELSE 糖 + HP 溢出 CLAMP 截断，不再用「HP 为负」回滚约束；
+#        见 docs/0.2/13-SPEC-0.2-DRAFT.md §3/§4 与 examples-v0.2/battle/system.chalk）。
+#        0.1 冻结原文见 examples/battle/system.chalk；`#` 之后到行尾都是注释，可写在任意语句的行尾。
 # ============================================================================
 
 # 角色主表（静态表，只读常量数据）：记录每个角色模板的基础属性。
@@ -73,46 +75,32 @@ RULE CanUseSkill(battle, actor, target, skill) {                       # 规则�
     actor_mp >= mp_cost                                              # 前提4d：蓝量足够施放该技能
 }
 
-# 约束 HpNonNegative：任何角色血量不得为负（底线不变量；命中即为违规）。
-CONSTRAINT HpNonNegative {                                             # 约束头：不满足即视为违规
-    PlayerCharacter(_, _, _, hp, _), hp < 0   # 触发条件：存在某角色血量 hp < 0（逗号分隔两个目标，需同时成立）
-}
-
-# 规则 Damage（分支一）：原始伤害 > 0 时，实际伤害 = 攻击 + 威力 - 防御。
+# 规则 Damage：实际伤害 = max(原始伤害, 1)（0.2 写法：单一规则 + IF/ELSE 条件分支）。
+#   - 0.1 旧写法是两条同名互补规则（raw > 0 / raw <= 0）各写一遍公式；0.2 用一个 IF/ELSE 把公式写 1 次。
 RULE Damage(actor, target, skill, dmg) {                               # 规则头：入参=攻击者/目标/技能/伤害
     Character(actor, _, _, _, atk, _, _)      # 取攻击者的攻击力 atk（_ 忽略 id/name/max_hp/max_mp/def/speed）
     Character(target, _, _, _, _, def, _)     # 取目标的防御力 def（_ 忽略其余列）
     Skill(skill, _, _, power, _)              # 取技能威力 power（_ 忽略 id/name/mp_cost/kind）
     raw = atk + power - def                   # 计算原始伤害 raw（规则体内引入的中间变量）
-    raw > 0                                   # 前提：仅当原始伤害为正时…
-    dmg = raw                                 # 结论：…实际伤害 dmg 取原始伤害
+    IF raw > 0 {                              # 条件分支：原始伤害为正时…
+        dmg = raw                             #   结论：实际伤害 dmg 取原始伤害
+    } ELSE {                                  # 否则（原始伤害 <= 0）…
+        dmg = 1                               #   结论：实际伤害保底为 1
+    }
 }
 
-# 规则 Damage（分支二）：原始伤害 <= 0 时，伤害保底为 1。
-RULE Damage(actor, target, skill, dmg) {                               # 同名第二分支：与分支一按条件互斥合并
-    Character(actor, _, _, _, atk, _, _)      # 取攻击者的攻击力 atk
-    Character(target, _, _, _, _, def, _)     # 取目标的防御力 def
-    Skill(skill, _, _, power, _)              # 取技能威力 power
-    raw = atk + power - def                   # 计算原始伤害 raw
-    raw <= 0                                  # 前提：当原始伤害不为正时…
-    dmg = 1                                   # 结论：…实际伤害保底为 1
-}
-
-# 规则 NextTurn（分支一）：当前行动者阵亡后，若下一行动者存活，则直接轮到下一个。
+# 规则 NextTurn：当前行动者阵亡后，沿轮转表找下一位存活者（0.2 写法：单一规则 + IF/ELSE 分支）。
 RULE NextTurn(battle, actor, next_actor, next_side) {                  # 规则头：入参=战斗/当前行动者/下一位/下一方
-    TurnNext(battle, actor, next_actor)                         # 按轮转表取 actor 的直接下一位 next_actor
-    PlayerCharacter(battle, next_actor, next_side, next_hp, _)  # 取下一位的阵营与血量
-    next_hp > 0                                                 # 前提：下一位还活着
-}
-
-# 规则 NextTurn（分支二）：下一行动者也已阵亡时，沿轮转表继续找，直到找到存活者。
-RULE NextTurn(battle, actor, next_actor, next_side) {                  # 同名第二分支：处理“下一位已死”的情况
-    TurnNext(battle, actor, skipped)                            # 先取 actor 的直接下一位 skipped
-    PlayerCharacter(battle, skipped, _, skipped_hp, _)          # 取 skipped 的血量
-    skipped_hp <= 0                                             # 前提：skipped 已阵亡，需要跳过
-    TurnNext(battle, skipped, next_actor)                       # 再从 skipped 往下找，得到 next_actor
-    PlayerCharacter(battle, next_actor, next_side, next_hp, _)  # 取最终 next_actor 的阵营与血量
-    next_hp > 0                                                 # 前提：最终 next_actor 存活
+    TurnNext(battle, actor, candidate)                          # 按轮转表取 actor 的直接下一位 candidate
+    PlayerCharacter(battle, candidate, candidate_side, candidate_hp, _)  # 取 candidate 的阵营与血量
+    IF candidate_hp > 0 {                                       # 前提：下一位还活着…
+        next_actor = candidate                                  #   直接轮到 candidate
+        next_side = candidate_side
+    } ELSE {                                                    # 下一位已阵亡：继续沿轮转表找
+        TurnNext(battle, candidate, next_actor)                 #   再从 candidate 往下找，得到 next_actor
+        PlayerCharacter(battle, next_actor, next_side, next_hp, _)  # 取最终 next_actor 的阵营与血量
+        next_hp > 0                                             #   前提：最终 next_actor 存活
+    }
 }
 
 # 目标死亡后的状态更新说明（由 BattleState 数据列表达，不设内置 PHASE）：
@@ -139,13 +127,14 @@ OPERATION UseSkill(battle: Int, actor: Int, target: Int, skill: Int) {  # 操作
         BattleState(battle, turn, _, _, _)            # 读取当前回合数 turn
         PlayerCharacter(battle, actor, _, _, actor_mp)   # 读取行动者蓝量 actor_mp
         PlayerCharacter(battle, target, _, target_hp, _) # 读取目标血量 target_hp
+        Character(target, _, target_max_hp, _, _, _, _) # 读取目标血量上限 target_max_hp（CLAMP 上界）
         Skill(skill, _, mp_cost, _, _)               # 读取技能耗蓝 mp_cost
         Damage(actor, target, skill, damage)          # 通过 Damage 规则算出本次伤害 damage
         NextTurn(battle, actor, next_actor, next_side)   # 通过 NextTurn 规则算出下一位行动者/方
     }
     WHERE {                                           # 计算中间量块（仅本事务内使用）
         new_mp = actor_mp - mp_cost                   # 行动者扣蓝后的新蓝量 new_mp
-        new_hp = target_hp - damage                   # 目标扣血后的新血量 new_hp
+        new_hp = CLAMP(target_hp - damage, 0, target_max_hp)  # 目标扣血后截断到 [0, max_hp]（溢出伤害钳 0 后提交，不再回滚）
     }
     EFFECTS {                                         # 写回块：把变化写回存档表（按书写顺序应用）
         set PlayerCharacter(battle, actor) { mp = new_mp }   # 更新行动者蓝量

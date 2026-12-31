@@ -9,6 +9,13 @@
  *   双跑（新工作区同种子同命令序列）存档字节一致。
  * - 运行：node scripts/demo-three-cases.js（任意 cwd；脚本按自身位置定位仓库根）。
  * - 退出码：0 = 全部断言通过；1 = 断言失败（打印失败步骤并清理临时存档）。
+ *
+ * 【0.2 版本注记（RM-33）】本脚本是 0.1 冻结基线的三案例演示（默认语言版本 0.1，跑 examples/）：
+ *   - battle 的「溢出伤害 → HpNonNegative 回滚」与 quest 的「负奖励 → NonNegativeInventory 回滚」
+ *     在 0.1 下都成立。0.2 的三分模型（计算 / 截断 / 不变量）下：HP 溢出是 `MAX/MIN/CLAMP` 截断后提交，
+ *     只有内容非法这类真不变量才回滚。
+ *   - 0.2 新写法演示见 scripts/demo-boundary-02.js（`lang: '0.2'` + examples-v0.2/）；
+ *     本脚本保持 0.1 行为与步数/断言数不变（0.1 套件可复跑，DEC-04）。
  */
 
 const fs = require('fs');
@@ -296,7 +303,9 @@ function demoBattle() {
   step(`execute use_skill(1,1,2,1) @rev0（Hero 施放 Fireball：mp_cost=10，dmg=43）→ committed rev 0→1；Hero.mp 30→20、Slime.hp 50→7、BattleState turn 1→2 / active_side 1 / active_actor 2`);
   closeWs(wsM);
 
-  // ---- 回滚分支：溢出伤害触发 HpNonNegative ----
+  // ---- 回滚分支：溢出伤害触发 HpNonNegative（0.1 冻结语义；0.2 起改为 CLAMP 截断提交） ----
+  line('');
+  line('注（0.2 版本注记）：本分支是 0.1 冻结语言的行为——溢出伤害触发 HpNonNegative 回滚；0.2 下 HP 溢出是 CLAMP 钳 0 后提交，见 scripts/demo-boundary-02.js');
   const wsRb = openWs('battle').workspaceId;
   const rb = expectError(exec(wsRb, 'use_skill', { battle: 1, actor: 1, target: 2, skill: 1 }, 0, 'demo-b-rollback'), 'E_INVARIANT', '溢出伤害');
   eq(rb.data.constraint, 'HpNonNegative', '溢出伤害约束名');
@@ -494,6 +503,7 @@ function demoQuest() {
   // ---- 回滚分支：奖励数量 -1 触发 NonNegativeInventory ----
   line('');
   line(`回滚夹具 examples/quest/content-bad-reward.chalkc（Quest 1 reward_qty = -1，演示 CONSTRAINT 兜底回滚）`);
+  line('注（0.2 版本注记）：负奖励是内容包非法（真不变量），0.2 仍按 E_INVARIANT 整事务回滚；与 HP 溢出的截断边界不同，见 scripts/demo-boundary-02.js 案例三');
 
   const wsB = openWs('quest', 'content-bad-reward.chalkc').workspaceId;
   must(exec(wsB, 'accept_quest', { player: 1, quest: 1 }, 0, 'demo-q-b1').ok === true, 'bad-reward accept');

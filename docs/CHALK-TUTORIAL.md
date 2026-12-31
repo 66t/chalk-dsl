@@ -1,9 +1,10 @@
 # CHALK 语言入门教程
 
-> **⚠ 0.2 方向校正注记（2026-12-30）**
-> 本教程描述的是 0.1 冻结语言，随附示例保持 0.1 可复跑行为。但其中两处写法已被项目负责人 2026-12-30 的反馈（[提示词2](requirements/提示词2.txt)、[提示词3](requirements/提示词3.txt)）判定为**错误设计**，0.2 将修正：
-> 1. **§10/§11/§13 的 HP 负数语义**：教程教「`hp < 0` 约束兜底 → 整事务回滚」。正确语义应为 `HP = MAX(0, HP − Damage)`（超额伤害截断到 0，不回滚）。约束只拦截真正非法的提交状态。
-> 2. **§8 的多条同名规则 + `NOT` 兜底写法**：普通 IF/ELSE 不应被迫拆成两条 RULE；0.2 将引入自然的条件表达。
+> **⚠ 0.2 方向校正注记（2026-12-30；0.2 已实现，2026-12-31 更新）**
+> 本教程描述的是 0.1 冻结语言，随附示例保持 0.1 可复跑行为；**本教程正文不再改写**（DEC-04）。但其中两处写法已被项目负责人 2026-12-30 的反馈（[提示词2](requirements/提示词2.txt)、[提示词3](requirements/提示词3.txt)）判定为**错误设计**，0.2 已修正并落地：
+> 1. **§10/§11/§13 的 HP 负数语义**：教程教「`hp < 0` 约束兜底 → 整事务回滚」。0.2 的正确语义是边界截断 `new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`（或 `MAX(0, …)`，超额伤害截断到 0 后**提交**，不回滚）；`CONSTRAINT` 只拦截真正非法的提交状态。见 [0.2 示例 battle](../examples-v0.2/battle/system.chalk) 与手册 §4 边界函数。
+> 2. **§8 的多条同名规则 + `NOT` 兜底写法**：0.2 已引入 `IF / ELSE IF / ELSE` 条件糖，普通条件分支不再拆成两条 RULE。见 [0.2 规范版本文件](spec/CHALK-SPEC-v0.2.md) 与 [13 号规范草案 §3/§4](0.2/13-SPEC-0.2-DRAFT.md)。
+> 配套示例 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 已按 0.2 迁移（`IF/ELSE` + `CLAMP`，删除 `HpNonNegative`）；教程代码片段保留 0.1 原文用于对照，0.1 冻结原文见 [`examples/battle/system.chalk`](../examples/battle/system.chalk)。
 > 详见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md) 与 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。
 
 > **面向读者**：第一次接触 CHALK、会一点编程（熟悉 SQL 更佳）的读者。
@@ -543,6 +544,8 @@ CONSTRAINT HpNonNegative {
 }
 ```
 
+> **0.2 版本注记（§10 示例）**：`HpNonNegative` 是 0.1 教学示例，用来演示「约束 = 违规则回滚」。0.2 起 HP 下限不再交给约束：HP 溢出是正常业务边界，用 `new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`（或 `MAX(0, …)`）截断后提交；`CONSTRAINT` 只用于真不变量（如 `ManaNonNegative`、内容包 `reward_qty = -1`）。0.2 对照见 [`examples-v0.2/battle/system.chalk`](../examples-v0.2/battle/system.chalk) 与 [13 号规范草案 §4](0.2/13-SPEC-0.2-DRAFT.md)。
+
 ### 10.1 语义要点
 
 - **约束体的语义是「存在这样一组值，使得所有目标成立 → 即违规」**（`CON-01`）。所以上面写的是「存在一个 `hp < 0` 的角色」→ 违规。
@@ -552,6 +555,8 @@ CONSTRAINT HpNonNegative {
 ### 10.2 为什么要有它
 
 约束是「兜底的安全网」。比如战斗扣血时，如果计算有 bug 导致血量变负，约束会在提交前拦下并回滚，保证状态永远合法。
+
+> **0.2 版本注记（§10.2）**：0.2 三分模型把「计算 / 截断 / 不变量」分开写——边界（扣血到 0）由 `CLAMP`/`MAX`/`MIN` 在 `WHERE` 里截断，命中即提交；约束只留作真不变量（数据被非法写入才触发回滚）。本例的「兜底安全网」在 0.2 下对应的是真不变量，不是 HP 扣减。
 
 ### 10.3 小结
 
@@ -767,6 +772,8 @@ RULE CanUseSkill(battle, actor, target, skill) {
     → 重新推导规则、检查所有约束（含 HpNonNegative）
     → 全部通过 → 提交（revision +1），否则整体回滚
 ```
+
+> **0.2 版本注记（§13.2）**：0.2 的 `UseSkill` 在 `WHERE` 写 `new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`，并删除 `HpNonNegative`（约束数 1→0）：溢出伤害钳 0 后直接提交（`hp 40→0`、`revision +1`），不再回滚。`Damage`/`NextTurn` 的分支也写成 `IF/ELSE` 单规则。见 [`examples-v0.2/battle/system.chalk`](../examples-v0.2/battle/system.chalk)。
 
 ### 13.3 自己动手跑一遍
 

@@ -524,6 +524,10 @@ pre.plain{white-space:pre}
         <p><strong>关于本教程。</strong>本文件面向 CHALK 语言的使用者，按“先跑起来 → 语言核心 → 查询与元语言 → 运行与工具 → 完整实战”的顺序讲解 v0.1 的用法。文中概念与边界均以规范为准；规范性定义见 <a href="../spec/CHALK-SPEC-v0.1.md">《CHALK 语言规范 v0.1》</a>（164 条条款 + 勘误 E-01…E-13，2026-12-27 冻结）与 <a href="../spec/CHALK-R4-SUBSET.md">R4 子集</a>。</p>
         <p>示例取自仓库 <code>examples/</code> 与 <a href="../CHALK-BOOK.md">《CHALK 语言之书》</a>，可用仓库自带的 <code>src/cli.js</code> 直接复跑。文中的命令除特别说明外均在仓库根目录执行。</p>
       </div>
+      <div class="callout warn">
+        <span class="label">0.2 版本注记（2026-12-31）</span>
+        <p>本手册描述 <strong>0.1 冻结语言</strong>，正文不改写（DEC-04）。其中「HP 为负 → <code>CONSTRAINT</code> 兜底回滚」与「普通 IF/ELSE 拆成多条同名 <code>RULE</code> + <code>NOT</code>」两处写作已被 2026-12-30 反馈判定为错误设计，<strong>0.2 已修正并落地</strong>：HP 溢出等边界用 <code>MAX/MIN/CLAMP</code> 截断后提交（如 <code>new_hp = CLAMP(target_hp - damage, 0, target_max_hp)</code>），<code>CONSTRAINT</code> 只留真不变量；条件分支用 <code>IF / ELSE IF / ELSE</code> 糖。见 <a href="../spec/CHALK-SPEC-v0.2.md">0.2 规范版本文件</a>、<a href="../0.2/13-SPEC-0.2-DRAFT.md">13 号规范草案 §3/§4</a> 与 <a href="../../examples-v0.2/README.md">0.2 示例</a>。本手册涉及 HP 的段落另加「0.2 版本注记」。</p>
+      </div>
       <div class="path-grid" aria-label="阅读路径">
         <a class="path-card" href="#s1">
           <span class="path-step">01 / 入门</span>
@@ -1012,6 +1016,10 @@ CONSTRAINT TurnsPositive {
       </div>
       <p>真实输出形如：</p>
       <pre data-file="输出" data-lang="text"><code>E_INVARIANT  error  约束违反: HpNonNegative</code></pre>
+      <div class="callout">
+        <span class="label">0.2 版本注记</span>
+        <p>上面是 0.1 的输出示例。0.2 三分模型下 HP 溢出是边界：用 <code>CLAMP</code>/<code>MAX</code> 截断后<strong>提交</strong>，不再触发 <code>HpNonNegative</code>（0.2 示例 battle 已删除该约束，约束数 1→0）；<code>E_INVARIANT</code> 只留给真不变量（如内容包 <code>reward_qty = -1</code> 触发 <code>NonNegativeInventory</code>）。见 <a href="../../examples-v0.2/battle/system.chalk">examples-v0.2/battle/system.chalk</a> 与 <a href="../0.2/13-SPEC-0.2-DRAFT.md">13 号草案 §4</a>。</p>
+      </div>
       <p>约束检查发生在效果写入草稿、规则与视图重新派生之后——所以即使约束引用的是派生关系（如 <code>RULE Derived …</code>），也能拦住间接违规。</p>
 
       <h3 id="s6-3"><span class="subnum">6.3</span>规则、约束与 REQUIRES</h3>
@@ -1810,6 +1818,10 @@ Bounty: (1, "Slime Hunt", 10, @easy, 1), (2, "Dragon Slayer", 100, @hard, 3);
 Hero: (1, 1, 20, 5), (2, 3, 30, 0);
 Contract: ;</code></pre>
       <p>两个英雄：1 号是 1 级、20 血、5 金；2 号是 3 级、30 血、0 金。两个悬赏：1 号是 1 级可接的简单悬赏（奖励 10）；2 号是 3 级才能接的困难悬赏（奖励 100）。初始没有合同（<code>Contract: ;</code> 是空表）。</p>
+      <div class="callout">
+        <span class="label">0.2 版本注记</span>
+        <p>上面代码是 0.1 原文。0.2 下酒馆不设 <code>HpNonNegative</code>：扣血处写成 <code>MAX(0, hp - damage)</code> 截断后提交，真不变量保留 <code>GoldNonNegative</code>/<code>TurnsPositive</code>。对照见 <a href="../0.2/data/r3/rm32-landing-map.md">0.2 golden 落点映射</a>。</p>
+      </div>
 
       <h3 id="s13-3"><span class="subnum">13.3</span>逐段讲解</h3>
       <div class="table-wrap">
@@ -1826,6 +1838,10 @@ Contract: ;</code></pre>
         </table>
       </div>
       <p>注意 <code>Contract</code> 的 <code>set</code>/<code>del</code> 只给键列：<code>del Contract(hero, bounty)</code> 按联合键删除一行；<code>set Hero(hero) { gold = gold + loot }</code> 按主键更新，键列不能改。</p>
+      <div class="callout">
+        <span class="label">0.2 版本注记</span>
+        <p>「三条约束」是 0.1 写法。0.2 只保留其中两条真不变量（<code>GoldNonNegative</code>、<code>TurnsPositive</code>），血量下限改由扣血处的 <code>MAX(0, …)</code> 截断承担。</p>
+      </div>
 
       <h3 id="s13-4"><span class="subnum">13.4</span>实跑会话</h3>
       <p>以下命令在仓库根目录执行。把上面两个文件放到仓库根目录即可直接复跑；也可以放在子目录，把 <code>--system</code> / <code>--content</code> 指向实际路径，并把存档输出路径相应调整。</p>

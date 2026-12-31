@@ -1,7 +1,8 @@
 # CHALK 语言之书
 
-> **⚠ 0.2 方向校正注记（2026-12-30）**
-> 本书描述 0.1 冻结语言。书中涉及的 **HP 负数→约束回滚** 与 **普通 IF/ELSE 拆成多条同名 RULE + `NOT` 兜底** 两类写法，已被 2026-12-30 反馈判定为错误设计：正确语义是 `HP = MAX(0, HP − Damage)`（截断到 0，不回滚）；条件分支应有自然表达。0.2 将修正并同步修订相关章节。详见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md) 与 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。
+> **⚠ 0.2 方向校正注记（2026-12-30；0.2 已实现，2026-12-31 更新）**
+> 本书描述 0.1 冻结语言，**正文不再改写**（DEC-04）。书中涉及的 **HP 负数→约束回滚** 与 **普通 IF/ELSE 拆成多条同名 RULE + `NOT` 兜底** 两类写法，已被 2026-12-30 反馈判定为错误设计；0.2 已修正并落地：正确语义是边界截断 `new_hp = CLAMP(target_hp - damage, 0, target_max_hp)` / `MAX(0, …)`（截断到 0 后提交，不回滚），条件分支用 `IF / ELSE IF / ELSE` 糖。见 [0.2 规范版本文件](spec/CHALK-SPEC-v0.2.md)、[13 号规范草案 §3/§4](0.2/13-SPEC-0.2-DRAFT.md) 与 [0.2 示例](../examples-v0.2/README.md)。本书涉及的少量 HP 段落另加「0.2 版本注记」；配套示例 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 已按 0.2 迁移。
+> 详见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md) 与 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。
 
 > **从第一张表到可重放的规则世界**
 > 适用规范：CHALK v0.1（`docs/spec/CHALK-SPEC-v0.1.md`，2026-12-27 冻结）
@@ -880,6 +881,8 @@ E_INVARIANT  error  约束违反: HpNonNegative
 ```
 
 （在第 15 章你还会亲手触发一次 `TurnsPositive` 或 `HpNonNegative`，并看到 `revision` 没有前进。）
+
+> **0.2 版本注记（§6.2 输出示例）**：`E_INVARIANT 约束违反: HpNonNegative` 是 0.1 的行为。0.2 三分模型下 HP 溢出用 `CLAMP`/`MAX` 截断后**提交**，不再触发该约束（`examples-v0.2/battle` 删除 `HpNonNegative`，约束数 1→0）；`E_INVARIANT` 只留作真不变量（如内容包 `reward_qty = -1` 触发 `NonNegativeInventory`）。见 [0.2 示例 battle](../examples-v0.2/battle/system.chalk) 与 [13 号规范草案 §4](0.2/13-SPEC-0.2-DRAFT.md)。第 15 章酒馆的 `HpNonNegative` 同理——0.2 下改为扣血处 `MAX(0, …)`，该约束不再是 HP 边界手段。
 
 ## 6.3 约束里不能做什么
 
@@ -2471,6 +2474,8 @@ Contract: ;
 ```
 
 两个英雄：1 号是 1 级、20 血、5 金；2 号是 3 级、30 血、0 金。两个悬赏：1 号是 1 级可接的简单悬赏（奖励 10）；2 号是 3 级才能接的困难悬赏（奖励 100）。初始没有合同（`Contract: ;` 是空表）。
+
+> **0.2 版本注记（第 15 章约束）**：上面代码是 0.1 原文，原样保留。0.2 下酒馆不设 `HpNonNegative`：扣血处写成 `MAX(0, hp - damage)` 截断（真不变量保留 `GoldNonNegative`/`TurnsPositive`）。0.2 约束迁移的实测对照见 [0.2 golden 落点映射](0.2/data/r3/rm32-landing-map.md) 与 [13 号规范草案 §4](0.2/13-SPEC-0.2-DRAFT.md)。
 
 ## 15.4 逐段讲解
 

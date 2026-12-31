@@ -1,6 +1,6 @@
 # R3 迁移证据（docs/0.2/data/r3）
 
-对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）；后续 RM-33…35 证据也归本目录。
+对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）、R3/RM-33（文档/演示/插件样本同步）；后续 RM-34/35 证据也归本目录。
 
 | 文件 | 内容 | 复跑命令 |
 |---|---|---|
@@ -12,6 +12,10 @@
 | `rm32-golden-v02.txt` | 0.2 golden 全量输出 **13/13**（127 步，双跑字节一致） | `node tests-v0.2/golden/run.js` |
 | `rm32-v02-suite.txt` | 0.2 套件 **63/63**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8） | `node tests-v0.2/run.js` |
 | `rm32-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`） | `node scripts/run-all.js --with-verify` |
+| `rm33-landing-map.md` | 01 §5.1「文档/演示/插件样本」落点（文档 13 记数、复核 16 点 + 演示 2 + 插件 3）→ 0.2 同步处置（0.1 原文保留 + 版本注记 / 插件样本迁移 / 0.2 边界演示） | 对照阅读 |
+| `rm33-summary.json` | 文档/演示/插件同步的结构化证据（注记数、插件样本 0.2 valid / 0.1 门控、0.2 边界演示 7 步 47 断言、0.1 演示 48 步 291 断言、套件 70/70、0.1 全量 20/20） | `node tests-v0.2/run.js`（T-33 同源） |
+| `rm33-v02-suite.txt` | 0.2 套件 **70/70**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7） | `node tests-v0.2/run.js` |
+| `rm33-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`，elapsedMs=194298；R5-1 演示 48 步 / 291 断言） | `node scripts/run-all.js --with-verify` |
 
 ## 关键结论（E1，RM-31）
 
@@ -29,8 +33,14 @@
 - **0.1 归档保留**：`tests/golden/expected/` 10 文件与 0.1 测试 13 处落点原样未改（`battle-rollback` 仍为 `E_INVARIANT`/`HpNonNegative`）。
 - **测试**：`tests-v0.2/t32-golden.js` T-32-01…08 **8/8**；0.2 套件 **63/63**；0.1 全量 **20/20**。
 
-## 未完成（RM-33 起）
+## 关键结论（E1，RM-33）
 
-- 文档 13 / 演示 2 / 插件 3 处同步（RM-33）；
-- Rider 插件关键字与函数支持（RM-34）；
+- **0.1 文档不改原文**：教程 / 书 / 手册正文与代码片段保留 0.1 原文（`HpNonNegative` 仍在）；顶部注记更新为「0.2 已实现」并给出 `CLAMP(target_hp - damage, 0, target_max_hp)`、`IF/ELSE`、`examples-v0.2` 与 13 §3/§4 链接；教程 3 / 书 2 / 手册 4 处「0.2 版本注记」（手册补首注）。v0.1 规范冻结未动（`HpNonNeg` / `CON-01` 保留）。
+- **插件样本迁移**：`chalk-demo/battle/system.chalk` 删除 `HpNonNegative`（约束 1→0），`Damage`/`NextTurn` 改 `IF/ELSE`，`new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`（`REQUIRES` 增绑 `target_max_hp`）；0.2 validate valid（rules 7 / constraints 0 / operations 3 / commands 3），0.1 被拒 `E_PARSE_EXPECTED`。
+- **演示**：新增 `scripts/demo-boundary-02.js`（`lang='0.2'` + `examples-v0.2/`，7 步 / 47 断言：battle `hp 40→0`、card `enemy_hp 5→0` 钳 0 提交且 `EnemyDown=[1]`、quest 真不变量 `E_INVARIANT`/`NonNegativeInventory` 回滚）；`scripts/demo-three-cases.js` 保留 0.1 基线（48 步 / 291 断言不变）并在两处回滚分支加版本注记。
+- **测试**：`tests-v0.2/t33-docs.js` T-33-01…07 **7/7**；0.2 套件 **70/70**；0.1 全量 **20/20**；链接 180 文件 / 883 链接 / 0 断链，扫描 26 文件 / 0 命中。
+
+## 未完成（RM-34 起）
+
+- Rider 插件 `IF/ELSE`、`MAX/MIN/CLAMP` 高亮/补全/校验（RM-34，含历史待办：扩展注册/运行配置/结构视图/平台测试/可安装 zip）；
 - 0.2 发布包与说明（RM-35）。

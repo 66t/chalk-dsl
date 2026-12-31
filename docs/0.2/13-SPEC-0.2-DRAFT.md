@@ -231,7 +231,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 内容包 | 无新语法；`.chalkc` 无版本字段，0.1 内容包在 0.2 引擎按 0.2 语言可读（PKG-01） | 08 EXP-10；§5.2 |
 | 0.1 存档 | **不迁移**：J1 拒绝（`E_SAVE_FORMAT`）；语义未变档可用 J3 离线重标（R5/RM-52）；语义已变档明示不自动迁移、重建后新建档 | §5.2/§5.3；DEC-16 |
 
-> 执行状态（2026-12-31，R3/RM-31 + RM-32）：示例行已落地——`examples-v0.2/`（battle/card/pokemon/dnd 条件分支 `IF/ELSE` + HP 溢出 `CLAMP`/`MAX`，删除 4 条 HP 回滚约束；quest/buy-item/mud 原样兼容并保留不变量；另含 `tictactoe/` 新游戏）；测试/golden 行已落地——`tests-v0.2/golden/`（13 用例 / 127 步，按钳制语义生成期望，`HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative` 与溢出 `E_INVARIANT` 不再出现）+ `tests-v0.2/t32-golden.js` T-32-01…08；0.1 `examples/`、`tests/`、golden 原样归档保留（DEC-04）；落点映射见 `data/r3/rm32-landing-map.md`。
+> 执行状态（2026-12-31，R3/RM-31 + RM-32 + RM-33）：示例行已落地——`examples-v0.2/`（battle/card/pokemon/dnd 条件分支 `IF/ELSE` + HP 溢出 `CLAMP`/`MAX`，删除 4 条 HP 回滚约束；quest/buy-item/mud 原样兼容并保留不变量；另含 `tictactoe/` 新游戏）；测试/golden 行已落地——`tests-v0.2/golden/`（13 用例 / 127 步，按钳制语义生成期望，`HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative` 与溢出 `E_INVARIANT` 不再出现）+ `tests-v0.2/t32-golden.js` T-32-01…08；文档/教程/手册/演示/插件样本行已落地——0.1 文档不改原文，教程/书/手册加「0.2 版本注记」（16 点，规范 4 冻结不改）、插件样本 `chalk-demo/battle/system.chalk` 迁移 0.2 写法、新增 `scripts/demo-boundary-02.js`（0.2 边界演示）+ 0.1 基线演示保留并加注记、`tests-v0.2/t33-docs.js` T-33-01…07；0.1 `examples/`、`tests/`、golden、v0.1 规范原样归档保留（DEC-04）；落点映射见 `data/r3/rm32-landing-map.md` 与 `data/r3/rm33-landing-map.md`。
 
 ---
 
@@ -246,7 +246,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | **G-0.1** | `node scripts/run-all.js --with-verify` 保持 **20/20**（0.1 套件与冻结面不动；DEC-04） | 已满足（20/20） |
 | **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足 |
 | **G-0.3** | conformance 514/514（含 `M-AGG-N3/N6/N7`、`EC-E_SEM_AGG_POSITION-POS`）、r4 225/225 | 原型已通过（C4/S5） |
-| **G-0.4** | 0.2 新版本套件：下列 T-06 / T-07 / T-14 全过（R3 增 T-31/T-32） | 已满足（R2：T-14/T-06/T-07 46/46；R3：+T-31 9/9、+T-32 8/8 = 63/63） |
+| **G-0.4** | 0.2 新版本套件：下列 T-06 / T-07 / T-14 全过（R3 增 T-31/T-32/T-33） | 已满足（R2：T-14/T-06/T-07 46/46；R3：+T-31 9/9、+T-32 8/8、+T-33 7/7 = 70/70） |
 
 ### 7.2 S-06 条件糖（T-06）
 
@@ -304,7 +304,8 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 - **R2/RM-26（2026-12-31）**：新版本全量回归与 09 回填。0.2 套件 `node tests-v0.2/run.js` **46/46**（T-14 18 / T-06 12 / T-07 16，套件 3 项，elapsedMs=8379）；0.1 全量 `run-all --with-verify` **20/20**（elapsedMs=182604；conformance 514/514、r4 225/225、workbench-e2e 37/37、consistency 18/18）；09 三组双实现样本在主干 0.2 复跑 **5 用例 19/19 步** + 封顶 **2 用例 6/6 步**，旧写法在 0.1 下 **2 用例 8/8 步**，输出逐项一致；版本门控实测：新写法在默认 0.1 上报 `E_PARSE_EXPECTED`（`IF`）/`E_SEM_UNDEFINED`（`CLAMP`），仅在 0.2 被接受。证据 `data/r2/`；09 已回填主干实测并修正总行口径（每文件 −1，有效行/规则数不变）。偶发 `tests/mcp` 夹具残留记 OBS-26-01（与 0.2 改动无关，见 `data/r2/README.md`）。**Gate R2 达成，R2 收口。**
 - **R3/RM-31（2026-12-31）**：示例迁移落地 `examples-v0.2/`（7 套：battle/card/pokemon/dnd 条件分支改 `IF/ELSE`、HP 溢出改 `CLAMP`/`MAX` 钳 0 并删除 `HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative`；quest/buy-item/mud 原样兼容，数值约束保留为不变量；另有 `tictactoe/` 新游戏接入）；`tests-v0.2/t31-examples.js` **T-31-01…09 9/9**（§6 迁移要求在示例层的回归）；0.2 套件 **55/55**（T-14 18 / T-06 12 / T-07 16 / T-31 9）；0.1 全量 `run-all --with-verify` **20/20**；0.1 `examples/` 与 golden 未改动（DEC-04）。
 - **R3/RM-32（2026-12-31）**：golden/测试更新（HP 回滚 → 钳制）。新建 `tests-v0.2/golden/`（`cases.json` 13 用例 / 127 步：7 套迁移示例 + battle/card/pokemon 三个溢出钳 0 对照 + 井字棋新游戏；`run.js` 以 `lang="0.2"` 双跑并比对固定期望；`expected/` 13 份、`languageVersion="0.2"`）；0.2 期望中 `HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative` 与溢出 `E_INVARIANT` 清零（仅 `quest-bad-reward` 内容不变量仍 `E_INVARIANT`/`NonNegativeInventory`）；battle-overflow 40→0、card-overflow 5→0（mana 3→0）、pokemon-overflow 80→2→0（PP 14→13，随后 `award_exp` 可发）均 committed；0.1↔0.2 同名 9 用例逐步骤等价（差异仅版本/约束清单/路径/requestId）；0.1 golden 10 文件与 0.1 测试 13 处落点原样保留；`tests-v0.2/t32-golden.js` **T-32-01…08 8/8**；0.2 套件 **63/63**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8，elapsedMs=10092）；0.1 全量 `run-all --with-verify` **20/20**；证据 `data/r3/`（`rm32-landing-map.md`、`rm32-summary.json`、`rm32-golden-v02.txt`、`rm32-v02-suite.txt`、`rm32-v01-full-reg.txt`）。
-- 仍待：T-14-02（J3 离线重标）归 R5/RM-52；RM-33（文档/演示/插件）、RM-34（Rider 插件）、RM-35（0.2 发布包）未开始。
+- **R3/RM-33（2026-12-31）**：文档/演示/插件样本同步。0.1 文档不改原文（DEC-04）：教程/书顶部注记更新为「0.2 已实现」并给 `CLAMP(target_hp - damage, 0, target_max_hp)` 与 `IF/ELSE` 新写法、`examples-v0.2` 链接，教程 ≥3 / 书 ≥2 / 手册 4 处「0.2 版本注记」（手册此前缺顶部注记，已补）；16 点落点映射 `data/r3/rm33-landing-map.md`；插件样本 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 迁移 0.2（删 `HpNonNegative`、`Damage`/`NextTurn` 改 `IF/ELSE`、`new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`；0.2 validate valid：rules 7 / constraints 0 / operations 3 / commands 3；0.1 被拒 `E_PARSE_EXPECTED`）；演示：新增 `scripts/demo-boundary-02.js`（`lang='0.2'` + `examples-v0.2/`，7 步 / 47 断言：battle `hp 40→0`、card `enemy_hp 5→0` 钳 0 提交且可重放，quest 真不变量 `E_INVARIANT`/`NonNegativeInventory` 回滚），`scripts/demo-three-cases.js` 保留 0.1 基线（48 步 / 291 断言不变）并在两处回滚分支加版本注记；`tests-v0.2/t33-docs.js` **T-33-01…07 7/7**；0.2 套件 **70/70**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7）；0.1 全量 `run-all --with-verify` **20/20**；`src/`、v0.1 规范、`examples/`、`tests/`、golden 未改。
+- 仍待：T-14-02（J3 离线重标）归 R5/RM-52；RM-34（Rider 插件 `IF/ELSE`、`MAX/MIN/CLAMP` 高亮/补全/校验，含历史待办）、RM-35（0.2 发布包）未开始。
 
 ### 7.6 golden 期望迁移（T-32；R3/RM-32 建立）
 
@@ -320,6 +321,20 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | **T-32-06** | 行为等价：0.1 与 0.2 golden 同名 9 用例剥掉 `lang`/`inputs`/`id`/`languageVersion`/`constraints`/约束对象/`requestId`/`sha256`/`bytes`/`checksum` 后逐步骤深度相等 | R3/RM-32 已建 |
 | **T-32-07** | 0.1 归档保留：`tests/golden/expected/` 10 文件仍在且 `battle-rollback` 仍为 `E_INVARIANT`/`HpNonNegative`，其余 4 个旧约束名仍在（DEC-04） | R3/RM-32 已建 |
 | **T-32-08** | 新游戏 golden：`tictactoe-place` 空盘无胜者 → 5 步落子 `Win(X)` → 第 6 步已占格 `UNAVAILABLE(NOT Filled(x, y))`；约束 0 | R3/RM-32 已建 |
+
+### 7.7 文档/演示/插件样本同步（T-33；R3/RM-33 建立）
+
+> 条款↔测试：13 §6「文档/教程/手册/演示/插件样本」迁移行（01 §5.1 文档 13 / 演示 2 / 插件 3）；套件文件 `tests-v0.2/t33-docs.js`。落点映射见 `data/r3/rm33-landing-map.md`。
+
+| 编号 | 断言要点 | 证据/归属 |
+|---|---|---|
+| **T-33-01** | 0.1 文档版本注记：教程/书/手册顶部注记写明「0.2 已实现」并给出 `CLAMP(target_hp - damage, 0, target_max_hp)`、`examples-v0.2`、v0.2 规范 / 13 §3/§4 链接；「0.2 版本注记」教程 ≥3 / 书 ≥2 / 手册 ≥4 处 | R3/RM-33 已建 |
+| **T-33-02** | 0.1 原文保留：三份文档仍含 `HpNonNegative` 旧写法；`CHALK-SPEC-v0.1.md` 仍含 `HpNonNeg` 与 `CON-01`（冻结未动） | R3/RM-33 已建 |
+| **T-33-03** | 插件样本迁移：`chalk-demo/battle/system.chalk` 无 `HpNonNegative`、含 `IF raw > 0 {` / `IF candidate_hp > 0 {` 与 `CLAMP(target_hp - damage, 0, target_max_hp)`；0.2 validate valid（rules 7 / constraints 0 / operations 3 / commands 3） | R3/RM-33 已建 |
+| **T-33-04** | 版本门控：同一份插件样本在默认 0.1 下 validate 失败（诊断含 `E_PARSE_EXPECTED` @ `IF`） | R3/RM-33 已建 |
+| **T-33-05** | 0.2 边界演示：`scripts/demo-boundary-02.js` 退出 0，`DEMO PASS：0.2 边界演示 7 步，47 项断言全部通过`；battle `hp 40→0` 提交、card `DuelState=[[1,0,0,1]]` 且 `EnemyDown=[[1]]`、quest `E_INVARIANT constraint=NonNegativeInventory`；输出无 `HpNonNegative` | R3/RM-33 已建 |
+| **T-33-06** | 0.1 基线演示保留：`scripts/demo-three-cases.js` 退出 0 且仍为 `48 步，291 项断言`，输出含 `0.2 版本注记`、`demo-boundary-02.js`、`constraint=HpNonNegative` | R3/RM-33 已建 |
+| **T-33-07** | 落点映射完整：`data/r3/rm33-landing-map.md` 覆盖 13/2/3 三类计数与各落点路径 | R3/RM-33 已建 |
 
 ---
 
@@ -395,3 +410,4 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 2026-12-31 | R2/RM-26 回填级修订 | 仅回填证据，不改条款：§7.5 记 0.2 套件 46/46、0.1 全量 20/20、09 主干 2 复跑与版本门控实测；附录/条款文本未动 |
 | 2026-12-31 | R3/RM-31 迁移落地 | `examples-v0.2/` 7 套迁移 + `tictactoe/` 新游戏（条件分支 IF/ELSE、HP 溢出 CLAMP/MAX、删除 HP 回滚约束；3 套原样兼容）；`tests-v0.2/t31-examples.js` T-31-01…09 9/9；0.2 套件 55/55、0.1 全量 20/20；§6 迁移要求示例层关闭 |
 | 2026-12-31 | R3/RM-32 golden/测试更新 | `tests-v0.2/golden/`（13 用例 / 127 步，`lang="0.2"`，钳制语义期望）；`t32-golden.js` T-32-01…08 8/8；0.2 套件 63/63、0.1 全量 20/20；§6 迁移要求测试/golden 行关闭；§7 增 §7.6 T-32 表 |
+| 2026-12-31 | R3/RM-33 文档/演示/插件同步 | 0.1 文档不改原文，教程/书/手册加「0.2 版本注记」（手册补顶部注记）；插件样本 `chalk-demo/battle/system.chalk` 迁移 0.2（IF/ELSE + CLAMP、删 `HpNonNegative`）；新增 `scripts/demo-boundary-02.js`，`demo-three-cases.js` 保留并加注记；`t33-docs.js` T-33-01…07 7/7；0.2 套件 70/70、0.1 全量 20/20；§6 迁移要求文档/演示/插件行关闭；§7 增 §7.7 T-33 表 |
