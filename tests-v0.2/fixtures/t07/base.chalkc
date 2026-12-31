@@ -1,0 +1,4 @@
+CONTENT PACK "t07-base" VERSION 1;
+
+Hero: (1, 6, 5), (2, 3, 4), (3, 5, 5);
+HeroState: (1, 0), (2, 0), (3, 0);

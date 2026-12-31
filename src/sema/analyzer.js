@@ -1,6 +1,7 @@
 'use strict';
 
 const { ChalkError } = require('../core/diagnostics');
+const { languageVersion, is02 } = require('../core/lang');
 
 const BUILTIN_TYPES = ['Int', 'Float', 'Bool', 'String'];
 
@@ -141,7 +142,11 @@ function inferExpr(expr, ctx, model) {
       break;
     }
     case 'Call': {
-      if (AGG_FUNCS.has(expr.name)) {
+      // 0.2 标量边界函数（S-07，DEC-03 C4）：MAX/MIN 2 参、CLAMP 3 参；仅 0.2 生效，0.1 契约不变。
+      const boundaryScalar = is02() && (
+        ((expr.name === 'MAX' || expr.name === 'MIN') && expr.args.length === 2) ||
+        (expr.name === 'CLAMP' && expr.args.length === 3));
+      if (AGG_FUNCS.has(expr.name) && !boundaryScalar) {
         if (!ctx.agg || !ctx.agg.allowed || ctx.agg.inAgg) {
           err('E_SEM_AGG_POSITION', `聚合 ${expr.name} 只能出现在查询的 SELECT/HAVING/ORDER BY，且不得嵌套`, expr);
         }
@@ -162,6 +167,21 @@ function inferExpr(expr, ctx, model) {
         if (expr.name === 'COUNT') return 'Int';
         if (t != null && !isNumeric(t)) err('E_TYPE_MISMATCH', `聚合 ${expr.name} 需要数值实参，实际 ${t}`, expr);
         return t;
+      }
+      // 0.2 标量边界函数类型推导：实参须为数值，返回 Int/Float（Float 优先）。
+      if (boundaryScalar) {
+        let out = null;
+        for (const a of expr.args) {
+          const at = inferExpr(a, ctx, model);
+          if (at != null && !isUnknown(at) && !isNumeric(at)) err('E_TYPE_MISMATCH', `${expr.name} 参数必须为数值`, expr);
+          if (at === 'Float') out = 'Float';
+          else if (out !== 'Float' && at === 'Int') out = 'Int';
+        }
+        return out || 'Int';
+      }
+      // 0.2 CLAMP 非 3 参 → E_SEM_ARITY（DEC-03 定案）；0.1 无 CLAMP，落到未知函数。
+      if (is02() && expr.name === 'CLAMP') {
+        err('E_SEM_ARITY', `CLAMP 需要 3 个参数 (x, lo, hi)，实际 ${expr.args.length}`, expr);
       }
       if (expr.name === 'RANDOM' || expr.name === 'ROLL') {
         if (!ctx.allowRandom) err('E_RANDOM_POSITION', `${expr.name} 只能出现在 OPERATION.WHERE`, expr);
@@ -533,7 +553,7 @@ function buildEvalPlan(model, combined, strataMap, maxStratum) {
 
 function analyzeSystem(sysAst, contentAst, options = {}) {
   const model = {
-    languageVersion: '0.9-r1',
+    languageVersion: languageVersion(),
     systemVersion: options.systemVersion || '1.0',
     types: {},
     enumValueType: {},

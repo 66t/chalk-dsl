@@ -1,6 +1,7 @@
 'use strict';
 
 const { ChalkError } = require('../core/diagnostics');
+const { is02 } = require('../core/lang');
 
 const DEFAULT_LIMIT = 200000;
 const MAX_QUERY_ROWS = 100000;
@@ -269,8 +270,20 @@ function evalExpr(expr, bindings, ctx) {
       break;
     }
     case 'Call': {
-      if (expr.isAggregate || AGG_FUNCS.has(expr.name)) {
+      if (expr.isAggregate || (!is02() && AGG_FUNCS.has(expr.name))) {
         return evalAggregateCall(expr, bindings, ctx);
+      }
+      // 0.2 标量边界函数（S-07）：MAX/MIN(2 参)、CLAMP(3 参)，严格求值、纯函数。
+      if (is02() && (expr.name === 'MAX' || expr.name === 'MIN' || expr.name === 'CLAMP')) {
+        const vs = expr.args.map(a => evalExpr(a, bindings, ctx));
+        if (vs.some(v => typeof v !== 'number' || !Number.isFinite(v))) {
+          evalErr('E_EVAL_TYPE', `${expr.name} 参数必须为数值`, expr, ctx);
+        }
+        if (expr.name === 'CLAMP' && vs.length === 3) return Math.min(Math.max(vs[0], vs[1]), vs[2]);
+        if ((expr.name === 'MAX' || expr.name === 'MIN') && vs.length === 2) {
+          return expr.name === 'MAX' ? Math.max(vs[0], vs[1]) : Math.min(vs[0], vs[1]);
+        }
+        evalErr('E_EVAL_TYPE', `${expr.name} 参数个数非法`, expr, ctx);
       }
       if (expr.name === 'RANDOM') {
         if (!ctx.rng) evalErr('E_EVAL_RANDOM', '此位置不可使用随机', expr, ctx);

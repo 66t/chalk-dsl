@@ -6,6 +6,7 @@
 > 基线：0.1 规范 `docs/spec/CHALK-SPEC-v0.1.md` **冻结不动**（DEC-04）。本定稿是 **R2/R3 实现的唯一规范依据**；R2 实现期间只接受勘误级修订（带 §10 变更记录）；0.2 正式规范文件 `docs/spec/CHALK-SPEC-v0.2.md` 在 R2/R3 收口时合并新建，不改 v0.1。
 > 证据：阶段五组合原型（沙箱 `.chalk-tmp/stage5/proto`，评估用、不进入主干）：`data/stage5/S5-exp09.json` 19/19、`S5-combo.json` 3/3、`S5-reg.txt` 回归 20/20、`S5-diag.json` 负例诊断 5/5。
 > 状态标注：`定稿条款` / `原型已验证（v1.1）` / `R2 实现` / `R2 补测`。**本定稿是 0.2 规范版本草案的定稿，不是已发布规范；对外不得引作发布规范**（0.x 期间口径见 [VERSIONING](../VERSIONING.md) §3）。
+> **R2 实现期（2026-12-31 起）**：0.2 版本文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md) 已建；`languageVersion = "0.2"` 已落地（RM-21）；0.2 测试套件 `tests-v0.2/` 已建（T-14 18/18）。
 
 ---
 
@@ -193,6 +194,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 产品版本 | 0.1 | 0.2（实现落地后按 [VERSIONING](../VERSIONING.md) §3 同步 README/README-NOTES/包版本等） | 0.x 期间不得称 1.0/正式版 |
 
 **实现接触点（R2/RM-21；R1 不改 `src/`）**：`src/persist/save.js:9,40,79,192,309`（`LANGUAGE_VERSION` 常量、新写档写入、两处严格比对、导出）、`src/sema/analyzer.js:536`（模型 `languageVersion`）、`src/core/loader.js:34`、`src/host/api.js:524,856`（存档回显 / `save.inspect` / 摘要 `system.languageVersion`）。T-14-04 须核对全部回显一致。
+> **R2/RM-21 已落地（2026-12-31）**：版本单一来源为 `src/core/lang.js`（`0.1 → "0.9-r1"`，`0.2 → "0.2"`；`save.js` 写入/两处比对、`analyzer.js` 模型字段、`loader.js` 摘要、`host` 回显均读它）；选择入口 CLI `--lang`、环境变量 `CHALK_LANG`、`createHost({ lang })`，默认 0.1；版本文件 `docs/spec/CHALK-SPEC-v0.2.md` 已建；套件 `tests-v0.2/`（T-14 18/18）。
 
 ### 5.2 兼容策略（A：J1 + J3）
 
@@ -233,7 +235,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 
 ## 7. 测试骨架（条款↔测试互查，R1 定稿）
 
-> 本节是 0.2 新版本测试套件的**骨架**（R1 定稿）：给出门槛、条款组↔测试编号↔断言↔证据/归属。**测试目录与运行器在 R2/RM-21 建立**（独立于 `tests/`，0.1 套件与冻结面不动）；测试编号一经定稿不改号，新增用例用递增号。证据列中"原型已验证"指阶段五组合原型 v1.1（`data/stage5/`）或 08 评估臂的实测，其余标 `R2 实现` / `R2 补测`。
+> 本节是 0.2 新版本测试套件的**骨架**（R1 定稿）：给出门槛、条款组↔测试编号↔断言↔证据/归属。**测试目录与运行器已由 R2/RM-21 建立**：`tests-v0.2/`（入口 `node tests-v0.2/run.js`；独立于 `tests/`，0.1 套件与冻结面不动）；测试编号一经定稿不改号，新增用例用递增号。证据列中"原型已验证"指阶段五组合原型 v1.1（`data/stage5/`）或 08 评估臂的实测，其余标 `R2 实现` / `R2 补测`。
 
 ### 7.1 门槛（每条 R2 任务出口都须满足）
 
@@ -282,18 +284,23 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 
 | 编号 | 断言要点 | 证据/归属 |
 |---|---|---|
-| **T-14-01** | **J1**：0.2 引擎 `load`/`replay` 0.1 档（`"0.9-r1"`）→ `E_SAVE_FORMAT`，先于契约/校验和（SAVE-02 顺序不变） | 原型已验证（EXP-10/J1：`s8`、`s8-rng` 各 0/2）；R2/RM-21 |
+| **T-14-01** | **J1**：0.2 引擎 `load`/`replay` 0.1 档（`"0.9-r1"`）→ `E_SAVE_FORMAT`，先于契约/校验和（SAVE-02 顺序不变） | 原型已验证（EXP-10/J1）；**R2/RM-21 已建**（`tests-v0.2/t14-version.js`：load/replay/顺序 3 用例） |
 | **T-14-02** | **J3**：语义未变 0.1 档重标 `"0.2"` + `checksumOf` 重算 → `load`/`replay` 通过（`verified.rng=true`、`actionLog=true`） | 原型已验证（EXP-10/J3）；R5/RM-52 |
-| **T-14-03** | 语义已变档不自动迁移：明示迁移说明；按 0.2 规则重建后新写档为 `"0.2"` | R2/RM-21（文档 + 用例） |
-| **T-14-04** | 0.2 新写档 `languageVersion === "0.2"`；模型摘要 / `save.inspect` / 存档回显一致 | R2/RM-21 |
-| **T-14-05** | 反向格：0.1 引擎读 0.2 档 → `E_SAVE_FORMAT`（按严格比对推导，未实跑） | 待测；R2/RM-21 |
+| **T-14-03** | 语义已变档不自动迁移：明示迁移说明；按 0.2 规则重建后新写档为 `"0.2"` | **R2/RM-21 已建**（`tests-v0.2/t14-version.js`：0.2 对 0.1 档 `save.migrate` 拒绝 + 重建新写档 `"0.2"`） |
+| **T-14-04** | 0.2 新写档 `languageVersion === "0.2"`；模型摘要 / `save.inspect` / 存档回显一致 | **R2/RM-21 已建**（`tests-v0.2/t14-version.js`：save/validate/inspect/load/open/v01-save 6 用例） |
+| **T-14-05** | 反向格：0.1 引擎读 0.2 档 → `E_SAVE_FORMAT`（按严格比对推导，未实跑） | **R2/RM-21 已建**（`tests-v0.2/t14-version.js`：load/replay 均 `E_SAVE_FORMAT`） |
+| **T-14-06** | 版本选择入口（R2/RM-21 增补）：`--lang 0.2` ≡ `CHALK_LANG=0.2`；默认 0.1；未知版本 → `E_ARG_TYPE` 拒绝 | **R2/RM-21 已建**（`tests-v0.2/t14-version.js` 5 用例） |
 
 ### 7.5 证据现状（R1 定稿时）
 
 - 阶段五组合原型 v1.1（沙箱 `.chalk-tmp/stage5/proto`）：`S5-exp09` 19/19、`S5-combo` 3/3、`S5-reg` 20/20（elapsedMs=209992）、`S5-diag` 5/5；补丁 `ARM-s5.patch` +124 −7（仅 4 文件）。
 - 08 评估臂：EXP-01/A1、EXP-02/B1、EXP-03/C4（conformance 514/514、r4 225/225、全量 20/20）、EXP-10/J1、J3。
 - 0.1 冻结面与 20 项回归在本定稿时复跑仍 20/20；`conformance` 514/514、`r4` 225/225（原型时）。
-- 仍待 R2 实作并由新套件固化：T-06-05/06/07/09、T-07-01（补全）/02（补全）/03（补全）/07/08/09/11、T-14-03/04/05。
+- **R2/RM-21（2026-12-31）**：`tests-v0.2/` 已建，T-14-01/03/04/05（+ 增补 T-14-06）**18/18 通过**；`languageVersion = "0.2"` 落地（`src/core/lang.js`）；0.1 套件 20/20 保持。
+- **R2/RM-22（2026-12-31）**：条件糖 parser 脱糖落地（`src/core/parser.js` 新增 parseRuleGoalBlock/parseIfGoal/expandRuleBranches，产物为既有 `Ast.RuleDecl`；`IF/ELSE` 仅 0.2 生效，0.1 不变）；`tests-v0.2/t06-cond.js` **T-06-01…11 11/11**（T-06-12 组合样本依赖 S-07，归 RM-23）；0.1 全量 `run-all --with-verify` **20/20**（conformance 514/514、r4 225/225）。
+- **R2/RM-23（2026-12-31）**：边界函数落地（`src/sema/analyzer.js` + `src/interp/eval.js`：标量 `MAX/MIN` 2 参、`CLAMP` 3 参分派与求值；类型/元数按 §4.4；仅 0.2 生效，0.1 契约不变）；`tests-v0.2/t07-boundary.js` **T-07-01…11 16/16**；T-06-12 组合样本并入 t06（12/12）；conformance 514/514、r4 225/225、0.1 全量 `run-all --with-verify` 20/20。
+- **R2/RM-26（2026-12-31）**：新版本全量回归与 09 回填。0.2 套件 `node tests-v0.2/run.js` **46/46**（T-14 18 / T-06 12 / T-07 16，套件 3 项，elapsedMs=8379）；0.1 全量 `run-all --with-verify` **20/20**（elapsedMs=182604；conformance 514/514、r4 225/225、workbench-e2e 37/37、consistency 18/18）；09 三组双实现样本在主干 0.2 复跑 **5 用例 19/19 步** + 封顶 **2 用例 6/6 步**，旧写法在 0.1 下 **2 用例 8/8 步**，输出逐项一致；版本门控实测：新写法在默认 0.1 上报 `E_PARSE_EXPECTED`（`IF`）/`E_SEM_UNDEFINED`（`CLAMP`），仅在 0.2 被接受。证据 `data/r2/`；09 已回填主干实测并修正总行口径（每文件 −1，有效行/规则数不变）。偶发 `tests/mcp` 夹具残留记 OBS-26-01（与 0.2 改动无关，见 `data/r2/README.md`）。**Gate R2 达成，R2 收口。**
+- 仍待：T-14-02（J3 离线重标）归 R5/RM-52。
 
 ---
 
@@ -364,3 +371,6 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 2026-12-31 | draft-0.2 | 条件糖 S-06 + 边界函数 S-07 + 三分说明 + 版本/兼容占位 + 迁移/测试/未纳入项；引用阶段五组合原型 20/20、19/19、3/3 与 3 条原型待修诊断 |
 | 2026-12-31 | draft-0.2（v1.1） | §9 六问结案（§9.1）；§4.4/§4.5 与原型 v1.1 对齐（`CLAMP` 错元数 → `E_SEM_ARITY` 已修；`bad-if` 带位置已修；`MAX(a,b,c)` 定案沿用 `E_SEM_AGG_POSITION`）；§5 版本兼容定案 A（J1+J3）；§3.7/§3.8/§8 按 DEC-02/21 决议更新 |
 | 2026-12-31 | **v1.0（R1 定稿）** | 评审稿 v1.1 → **定稿（R1 冻结）**：`languageVersion = "0.2"` 定值（§1/§5.1）；§5 重写为版本策略附录（取值、实现接触点、J1+J3、反向兼容格、纪律）；§3/§4 消解全部 `待决策`/`待规范`/`待研究` 占位（`IF`/`ELSE` 保留字与 0.1 无冲突、分支出口由 `E_SEM_UNBOUND` 兜底、K6 已验证、`lo>hi` 定案）；§2/§4.4/§6/§8 按定稿更新；§7 升级为**测试骨架**（G-0.1…0.4、T-06-01…12、T-07-01…12、T-14-01…05）；§9.3 定稿结论 |
+| 2026-12-31 | R2/RM-21 勘误级修订 | §5.1 实现接触点落地为 `src/core/lang.js`（版本单一来源 + `--lang`/`CHALK_LANG`/`createHost({lang})`，默认 0.1）；§7 增补 T-14-06（版本选择入口）；§7.4 证据列回填 R2/RM-21 已建（T-14 18/18）；§7.5 证据现状更新；版本文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md) 与 `tests-v0.2/` 建立 |
+| 2026-12-31 | R2/RM-23 勘误级修订 | 边界函数（S-07）落 `src/sema/analyzer.js` + `src/interp/eval.js`（标量 MAX/MIN 2 参、CLAMP 3 参；类型/元数按 §4.4；仅 0.2 生效、0.1 契约不变）；§7.5 回填 T-07-01…11 16/16、T-06-12 12/12；conformance 514/514、r4 225/225、0.1 全量 20/20 |
+| 2026-12-31 | R2/RM-26 回填级修订 | 仅回填证据，不改条款：§7.5 记 0.2 套件 46/46、0.1 全量 20/20、09 主干 2 复跑与版本门控实测；附录/条款文本未动 |

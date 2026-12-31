@@ -18,6 +18,7 @@ node_modules/
 tests/shots/*.json
 # 测试临时目录（各套件结束即清理；此处兜底，避免异常中断后污染工作区）
 tests/.tmp-*/
+tests-v0.2/.tmp-*/
 tests/conformance/.tmp-*/
 tests/r4/.tmp-*/
 tests/book/.tmp-*/

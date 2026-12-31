@@ -1,0 +1,17 @@
+# T-06-09：IF 出现在 EFFECTS 内（非 RULE 体顶层）→ 解析期 E_PARSE_UNEXPECTED（带位置）
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+OPERATION Op(id: Int) {
+    REQUIRES {
+        Hero(id, _, _)
+        HeroState(id, _)
+    }
+    EFFECTS {
+        IF id >= 1 {
+            set HeroState(id).total = 1
+        }
+    }
+}
+
+COMMAND op(id: Int) -> Op(id)

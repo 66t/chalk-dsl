@@ -1,0 +1,9 @@
+# T-07-09：护盾吸收——sh = MAX(0, sh0-dmg) ; hp = MAX(0, hp0 - MAX(0, dmg-sh0))
+# U (1,5,10,8) -> sh0 hp7 ; (2,5,10,3) -> sh2 hp10 ; (3,0,10,8) -> sh0 hp2
+TABLE U { id Int PRIMARY KEY, sh0 Int, hp0 Int, dmg Int }
+
+RULE Abs(id, sh, hp) {
+    U(id, sh0, hp0, dmg)
+    sh = MAX(0, sh0 - dmg)
+    hp = MAX(0, hp0 - MAX(0, dmg - sh0))
+}

@@ -1,0 +1,32 @@
+# T-07-10：金币守卫 + 负值不变量
+# buy qty2：25>=20 committed gold5 ; buy qty3：25>=30 false -> UNAVAILABLE ; gamble：造负 -> E_INVARIANT 回滚
+TABLE Item { id Int PRIMARY KEY, price Int }
+SAVE TABLE Wallet { id Int PRIMARY KEY, gold Int }
+
+CONSTRAINT GoldNonNeg {
+    Wallet(id, g)
+    g < 0
+}
+
+OPERATION Buy(id: Int, qty: Int) {
+    REQUIRES {
+        Wallet(id, gold)
+        Item(id, price)
+        gold >= price * qty
+    }
+    EFFECTS {
+        set Wallet(id).gold = gold - price * qty
+    }
+}
+
+OPERATION Gamble(id: Int) {
+    REQUIRES {
+        Wallet(id, gold)
+    }
+    EFFECTS {
+        set Wallet(id).gold = gold - 9999
+    }
+}
+
+COMMAND buy(id: Int, qty: Int) -> Buy(id, qty)
+COMMAND gamble(id: Int) -> Gamble(id)

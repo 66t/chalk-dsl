@@ -1,0 +1,4 @@
+CONTENT PACK "t07-buy" VERSION 1;
+
+Item: (1, 10);
+Wallet: (1, 25);

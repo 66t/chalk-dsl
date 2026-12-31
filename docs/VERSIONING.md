@@ -7,12 +7,12 @@
 
 | 对象 | 当前值 | 说明 |
 |---|---|---|
-| **产品版本（CHALK 语言与实现）** | **0.1** | 首个可运行基线；**内部开发版本**，不是 1.0，不是正式发布。下一版本为 **0.2**（规划见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)） |
-| 语言规范 | `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12 |
+| **产品版本（CHALK 语言与实现）** | **0.1**（0.2 实现期，R2 自 2026-12-31 起） | 首个可运行基线；**内部开发版本**，不是 1.0，不是正式发布。0.2 已进入 R2 实现（`languageVersion = "0.2"` 经 `src/core/lang.js` 落地，默认仍 0.1；未发布；规划见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)、路线图 [0.2/10-ROADMAP.md](0.2/10-ROADMAP.md)） |
+| 语言规范 | `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)）；0.2 实现期版本文件 [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（`SPEC-VERSION: 0.2`，= v0.1 全文 + [13 增量](0.2/13-SPEC-0.2-DRAFT.md) v1.0，未发布） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12；v0.1 文本冻结不改 |
 | 历史语义草案 | `v0.1-draft`（[spec/CHALK-SPEC-v0.1-draft.md](archive/spec/CHALK-SPEC-v0.1-draft.md)，原 `CHALK-SPEC-v0.9.md`） | R0–R2 期间的设计草案（`v0.1-draft3`…`draft9`）；非规范、非发布版本 |
 | Host API 契约 | **v1**（`API_VERSION = '1.0'`，[HOST-API-V1.md](HOST-API-V1.md)） | 接口契约版本，**独立于产品版本**；0.1 内保持不变，21 个方法 |
 | MCP 协议 | `2026-07-28` 无状态协议 | 跟随 MCP 官方协议版本（勘误 E-11 / ADR-0019） |
-| 内容包 / 存档字段 | `languageVersion`、`systemVersion`、`schemaVersion`、`formatVersion` | 内容与存档的契约字段（如 `languageVersion: 0.9-r1`、`systemVersion: 1.0`、`formatVersion: 1`、`schemaVersion: 1`），由模型/迁移自行声明，**不是产品版本**，本轮不改 |
+| 内容包 / 存档字段 | `languageVersion`、`systemVersion`、`schemaVersion`、`formatVersion` | 内容与存档的契约字段（如 `languageVersion: 0.9-r1`、`systemVersion: 1.0`、`formatVersion: 1`、`schemaVersion: 1`），由模型/迁移自行声明，**不是产品版本**。**R2/RM-21（2026-12-31）**：0.2 语言版本写 `languageVersion: "0.2"`（0.1 仍 `"0.9-r1"`，二者严格相等比对、互不读）；`systemVersion`/`formatVersion`/`schemaVersion` 不变 |
 
 **判读**：看到 `apiVersion: "1.0"` 或 `systemVersion: "1.0"` 指的是契约字段，不代表 CHALK 产品是 1.0；产品版本以本表第一行为准。
 
@@ -33,6 +33,6 @@
 
 1. 0.x 期间任何对外口径必须写 **0.1 / 0.2**，不得称「1.0」「正式版」「已发布」；0.1 的能力边界必须与 [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md) 一致。
 2. 0.1 是冻结基线：`src/`、`workbench/`、`src/mcp/` 的语言/查询/存档/Host API/MCP/Workbench 语义只接受勘误级澄清（记录于规范勘误表与 ADR）；已冻结的规范与 conformance 证据可复跑。
-3. 任何新语义、新语法、新 API 方法进入 **0.2+**：须先有证据（基准/对照）与 Accepted ADR，再写规范草案与实现；未立项前不得在 `src/` 落地（见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)）。
+3. 任何新语义、新语法、新 API 方法进入 **0.2+**：须先有证据（基准/对照）与 Accepted ADR，再写规范草案与实现；未立项前不得在 `src/` 落地（见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)）。**R2（2026-12-31 起）已立项落地**：0.2 版本门控实现（默认 0.1 不变，0.1 套件 20/20；0.2 经 `--lang 0.2` / `CHALK_LANG=0.2` / `createHost({lang})` 启用），规范依据 [0.2/13](0.2/13-SPEC-0.2-DRAFT.md) v1.0。
 4. 版本号变更须同步：`README.md`、`docs/README.md`、规范头部 `SPEC-VERSION`、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、`scripts/package-workbench.js` 的 `PACKAGE_VERSION`、`src/mcp/server.js` 的 `SERVER_INFO.version`，并更新 `scripts/verify/verify-r5.mjs` 中对应断言。
 5. 0.1 的冻结日期为 2026-12-27；0.1 校正与整改日期为 2026-12-28。

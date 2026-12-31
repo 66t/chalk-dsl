@@ -1,0 +1,25 @@
+# T-07-06：HP 下限——h = CLAMP(hp - dmg, 0, max_hp)；超额伤害钳到 0 且不触发 E_INVARIANT
+TABLE Unit { id Int PRIMARY KEY, max_hp Int }
+TABLE Hit { id Int PRIMARY KEY, dmg Int }
+SAVE TABLE State { id Int PRIMARY KEY, hp Int }
+
+RULE NewHp(id, dmg, h) {
+    State(id, hp)
+    Unit(id, max_hp)
+    Hit(id, dmg)
+    h = CLAMP(hp - dmg, 0, max_hp)
+}
+
+OPERATION Damage(id: Int) {
+    REQUIRES {
+        State(id, _)
+        Unit(id, max_hp)
+        Hit(id, dmg)
+        NewHp(id, dmg, nh)
+    }
+    EFFECTS {
+        set State(id).hp = nh
+    }
+}
+
+COMMAND dmg(id: Int) -> Damage(id)

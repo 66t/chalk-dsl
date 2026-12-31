@@ -1,0 +1,12 @@
+# T-06-08 K6：IF 条件非比较表达式 → E_PARSE_EXPECTED 且带 line/col
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+RULE Bad(id, t) {
+    Hero(id, base, mod)
+    IF base + mod {
+        t = 1
+    } ELSE {
+        t = 2
+    }
+}

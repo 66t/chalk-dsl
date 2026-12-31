@@ -1,0 +1,25 @@
+# T-07-07：HP 上限——h = CLAMP(hp + amt, 0, max_hp)；治疗超额钳到 max_hp
+TABLE Unit { id Int PRIMARY KEY, max_hp Int }
+TABLE Heal { id Int PRIMARY KEY, amt Int }
+SAVE TABLE State { id Int PRIMARY KEY, hp Int }
+
+RULE NewHp(id, amt, h) {
+    State(id, hp)
+    Unit(id, max_hp)
+    Heal(id, amt)
+    h = CLAMP(hp + amt, 0, max_hp)
+}
+
+OPERATION HealOp(id: Int) {
+    REQUIRES {
+        State(id, _)
+        Unit(id, max_hp)
+        Heal(id, amt)
+        NewHp(id, amt, nh)
+    }
+    EFFECTS {
+        set State(id).hp = nh
+    }
+}
+
+COMMAND heal(id: Int) -> HealOp(id)

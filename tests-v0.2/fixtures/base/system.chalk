@@ -1,0 +1,26 @@
+# 0.2 版本套件夹具（T-14 版本策略用例）：最小可执行模型（0.1 语法子集，0.1/0.2 引擎均可装载）
+TABLE Slot {
+  id     Int PRIMARY KEY
+  weight Int
+}
+
+SAVE TABLE Bag {
+  id    Int PRIMARY KEY
+  count Int
+}
+
+CONSTRAINT NonNegativeCount {
+  Bag(s, c), c < 0
+}
+
+OPERATION Take(s: Int) {
+  REQUIRES {
+    Bag(s, count)
+    count > 0
+  }
+  EFFECTS {
+    set Bag(s).count = count - 1
+  }
+}
+
+COMMAND take(s: Int) -> Take(s)

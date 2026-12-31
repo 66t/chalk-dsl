@@ -1,0 +1,84 @@
+CHALK 全量回归（v0.1 冻结）  套件 20 项（含阶段自验脚本）
+[ 1/20] PASS  R1 核心套件  (3352ms)  SUMMARY total=58 passed=58 failed=0 skipped=0
+[ 2/20] PASS  R5-2 跨类型示例  (1179ms)  EXAMPLES-TESTS total=12 passed=12 failed=0
+[ 3/20] PASS  R5-4 黄金集  (946ms)  GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical
+[ 4/20] PASS  0.2 WP1 规则组合基准（10 类 12 例）  (123ms)  COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
+[ 5/20] PASS  R2–R5 一致性总入口（含 spec-v0.1 22 / 错误码 212）  (3747ms)  CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0
+[ 6/20] PASS  R3 语言层（模板/模块/诊断/上限）  (537ms)  R3-TESTS total=49 passed=49 failed=0
+[ 7/20] PASS  R4 内核（存档/迁移/重放/并发/证明/影响）  (880ms)  R4: 225/225 passed
+[ 8/20] FAIL  R4 MCP（只读 + 受控写）  (3970ms)  - MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移（schemaVersion 1→2）: assertEq
+        --- tests/mcp/run.js 输出尾部 ---
+        ok 2 - MCP-02 tools/list 恰含 9 个只读工具且无任何写工具
+        ok 3 - MCP-03 tools/call chalk_open 打开夹具工作区（Host 信封 + tool）
+        ok 4 - MCP-04 tools/call chalk_query 只读查询 Item（内容包数据）
+        ok 5 - MCP-05 chalk_list_objects 含模板生成物 Stash/StashView 及全部对象
+        ok 6 - MCP-06 chalk_describe_object 描述 Item 表（列/键/来源）
+        ok 7 - MCP-07 chalk_read_table 以结构化排序读取 Item 分页
+        ok 8 - MCP-08 chalk_validate 校验夹具源码（valid:true）
+        ok 9 - MCP-09 chalk_dry_run 预演 COMMAND Up（不改状态、不消耗 RNG）
+        ok 10 - MCP-10 chalk_impact 返回 Score 的下游规则/视图/操作/命令
+        ok 11 - MCP-11 chalk_workspace_list 返回已打开工作区（模块后序 + summary）
+        ok 12 - MCP-12 Host 业务错误是正常 tool result（isError:false / ok:false / code）
+        ok 13 - MCP-13 未知工具 → JSON-RPC -32602 E_MCP_UNKNOWN_TOOL（message/ tool 字段）
+        ok 14 - MCP-14 写/会话工具未注册：command.execute / save.* / workspace.close 不可调用
+        ok 15 - MCP-15 resources/list 暴露 summary/objects/object/source 资源
+        ok 16 - MCP-16 resources/read summary/objects/object/source 返回标准 contents
+        ok 17 - MCP-17 非法/未知资源 URI → JSON-RPC -32602（E_MCP_UNKNOWN_RESOURCE / E_MCP_RESOURCE_NOT_FOUND）
+        ok 18 - MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-32601) / 未知方法 / 坏 JSON(-32700)
+        ok 19 - MCP-19 stdout 只含合法 JSON-RPC 帧（逐行可解析、id 保留、无多余输出）
+        ok 20 - MCP-20 只读性：revision 未增长、夹具哈希不变、目录无写产物
+        ok 21 - MCP-23 tools/call 按 inputSchema 校验：多余字段/缺必填/类型不符/非字符串 name 均 -32602 E_MCP_INVALID_PARAMS
+        ok 22 - MCP-21 stdin EOF → 退出码 0（干净关闭）
+        ok 23 - MCP-22 非法 CHALK_ROOT → 非 0 退出码且 stdout 无输出
+        ok 24 - MCP-W01 写工具默认不注册；--enable-write / CHALK_MCP_ENABLE_WRITE=1 追加 4 个写工具（共 13）
+        FAIL 25 - MCP-W02 写模式：缺 elicitation 能力 → E_APPROVAL_REQUIRED(client_capability_missing)，不执行
+            Error: assertEq
+              actual:   24
+              expected: 1
+                at assertEq (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:48:22)
+                at Object.fn (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:1041:3)
+                at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        FAIL 26 - MCP-W03 首调返回 input_required（elicitation 形状 + HMAC requestState 载荷），不改状态
+            Error: assertEq
+              actual:   25
+              expected: 2
+                at assertEq (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:48:22)
+                at Object.fn (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:1097:3)
+                at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        ok 27 - MCP-W04 确认接受：原子执行 revision 0→1、diff/rngDraws 正确、approvalId 贯通、审计 executed、nonce 一次性
+        ok 28 - MCP-W05 拒绝/篡改/缺失响应/参数不一致/过期/stale 预检均不执行；declined 消费 nonce，mismatch 不消费
+        FAIL 29 - MCP-W06 save_snapshot 写档（含覆盖提示）与 load_save 重载（实例替换）；参数/文件缺失校验
+            Error: Confirm write: SAVE SNAPSHOT to saves/snap1.json at revision 2 (overwrite=yes, existing file will be replaced). The save file is written atomically after approval.
+                at assert (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:44:47)
+                at Object.fn (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:1325:3)
+                at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+                at async runAll (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:1674:9)
+        FAIL 30 - MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移（schemaVersion 1→2）
+            Error: assertEq
+              actual:   4
+              expected: 2
+                at assertEq (E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:48:22)
+                at E:\秘契资料\研究课题\[引擎]DRPG\tests\mcp\run.js:1469:5
+                at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        ok 31 - MCP-W08 审计不可写 → E_MCP_AUDIT_FAILED 拒绝写；CHALK_MCP_AUDIT 越界启动失败
+        ok 32 - MCP-W09 限额与注入：行长/调用数/结果大小/evalLimit 钳制/源码截断/注入警告
+        ok 33 - MCP-W99 写会话收尾：stdin EOF → 退出码 0，审计 JSONL 每行 15 字段
+        MCP-TESTS total=33 passed=29 failed=4
+          - MCP-W02 写模式：缺 elicitation 能力 → E_APPROVAL_REQUIRED(client_capability_missing)，不执行: assertEq
+          - MCP-W03 首调返回 input_required（elicitation 形状 + HMAC requestState 载荷），不改状态: assertEq
+          - MCP-W06 save_snapshot 写档（含覆盖提示）与 load_save 重载（实例替换）；参数/文件缺失校验: Confirm write: SAVE SNAPSHOT to saves/snap1.json at revision 2 (overwrite=yes, existing file will be replaced). The save file is written atomically after approval.
+          - MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移（schemaVersion 1→2）: assertEq
+[ 9/20] PASS  R4 Workbench E2E（只读 + 写模式七步旅程）  (1167ms)  WORKBENCH-E2E total=37 passed=37 failed=0
+[10/20] PASS  R4 三端一致性（CLI/Workbench/MCP/Host）  (6023ms)  CONSISTENCY total=18 passed=18 failed=0
+[11/20] PASS  R2 查询原型 E2E  (134ms)  共 20 项：通过 20，失败 0
+[12/20] PASS  R4 性能基准  (11640ms)  PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7 scales=4
+[13/20] PASS  静态扫描（无游戏术语/引擎边界）  (64ms)  SCAN PASS files=26 hits=0
+[14/20] PASS  静态扫描自测  (58ms)  SCAN-SELF-TEST total=16 failed=0
+[15/20] PASS  R5-1 三案例完整版演示  (867ms)  DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）
+[16/20] PASS  R1 阶段自验脚本  (2942ms)  R1 SELF-CHECK: 52 passed, 0 failed
+[17/20] PASS  R2 阶段自验脚本  (4726ms)  R2 SELF-CHECK: 27 passed, 0 failed
+[18/20] PASS  R3 阶段自验脚本  (16550ms)  R3 SELF-CHECK: 49 passed, 0 failed
+[19/20] PASS  R4 阶段自验脚本  (52775ms)  R4 SELF-CHECK: 73 passed, 0 failed
+[20/20] PASS  R5 阶段自验脚本  (83000ms)  R5 SELF-CHECK: 64 passed, 0 failed
+FULL-REGRESSION FAIL suites=20 passed=19 failed=1 elapsedMs=194686
+  - R4 MCP（只读 + 受控写） (tests/mcp/run.js) status=1

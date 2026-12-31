@@ -1,0 +1,17 @@
+# T-07-08：MP 守卫——mp < cost → UNAVAILABLE（REQUIRES 拒绝，非 E_INVARIANT）；mp >= cost 正常扣
+TABLE Unit { id Int PRIMARY KEY, mpmax Int }
+TABLE Skill { id Int PRIMARY KEY, cost Int }
+SAVE TABLE State { id Int PRIMARY KEY, mp Int }
+
+OPERATION Cast(id: Int) {
+    REQUIRES {
+        State(id, mp)
+        Skill(id, cost)
+        mp >= cost
+    }
+    EFFECTS {
+        set State(id).mp = mp - cost
+    }
+}
+
+COMMAND cast(id: Int) -> Cast(id)

@@ -1,0 +1,22 @@
+CHALK 全量回归（v0.1 冻结）  套件 20 项（含阶段自验脚本）
+[ 1/20] PASS  R1 核心套件  (3487ms)  SUMMARY total=58 passed=58 failed=0 skipped=0
+[ 2/20] PASS  R5-2 跨类型示例  (1075ms)  EXAMPLES-TESTS total=12 passed=12 failed=0
+[ 3/20] PASS  R5-4 黄金集  (977ms)  GOLDEN cases=10 steps=106 passed=10 failed=0 doubleRun=byte-identical
+[ 4/20] PASS  0.2 WP1 规则组合基准（10 类 12 例）  (124ms)  COMPOSITION-BENCH PASS cases=12 passed=12 failed=0 categories=11 seed=20261228
+[ 5/20] PASS  R2–R5 一致性总入口（含 spec-v0.1 22 / 错误码 212）  (3083ms)  CONFORMANCE total=514 passed=514 failed=0 coverageFailures=0
+[ 6/20] PASS  R3 语言层（模板/模块/诊断/上限）  (505ms)  R3-TESTS total=49 passed=49 failed=0
+[ 7/20] PASS  R4 内核（存档/迁移/重放/并发/证明/影响）  (680ms)  R4: 225/225 passed
+[ 8/20] PASS  R4 MCP（只读 + 受控写）  (2525ms)  MCP-TESTS total=33 passed=33 failed=0
+[ 9/20] PASS  R4 Workbench E2E（只读 + 写模式七步旅程）  (1002ms)  WORKBENCH-E2E total=37 passed=37 failed=0
+[10/20] PASS  R4 三端一致性（CLI/Workbench/MCP/Host）  (5754ms)  CONSISTENCY total=18 passed=18 failed=0
+[11/20] PASS  R2 查询原型 E2E  (126ms)  共 20 项：通过 20，失败 0
+[12/20] PASS  R4 性能基准  (11185ms)  PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7 scales=4
+[13/20] PASS  静态扫描（无游戏术语/引擎边界）  (62ms)  SCAN PASS files=26 hits=0
+[14/20] PASS  静态扫描自测  (54ms)  SCAN-SELF-TEST total=16 failed=0
+[15/20] PASS  R5-1 三案例完整版演示  (816ms)  DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）
+[16/20] PASS  R1 阶段自验脚本  (2797ms)  R1 SELF-CHECK: 52 passed, 0 failed
+[17/20] PASS  R2 阶段自验脚本  (4423ms)  R2 SELF-CHECK: 27 passed, 0 failed
+[18/20] PASS  R3 阶段自验脚本  (15692ms)  R3 SELF-CHECK: 49 passed, 0 failed
+[19/20] PASS  R4 阶段自验脚本  (49989ms)  R4 SELF-CHECK: 73 passed, 0 failed
+[20/20] PASS  R5 阶段自验脚本  (78245ms)  R5 SELF-CHECK: 64 passed, 0 failed
+FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=182604

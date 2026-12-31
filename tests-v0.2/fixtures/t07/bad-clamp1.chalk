@@ -1,0 +1,8 @@
+# T-07-04：CLAMP 1 参 → E_SEM_ARITY（DEC-03）
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+RULE Bad(id, x) {
+    Hero(id, base, mod)
+    x = CLAMP(base)
+}

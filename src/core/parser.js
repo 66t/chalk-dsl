@@ -11,6 +11,19 @@ const MAX_NESTING = 200;
 // 表达式节点种类：表达式子树深度从表达式根（父节点非表达式）起算为 1；结构节点（System/RuleDecl/SelectItem/Query 等）不计深度。
 const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef']);
 
+// 0.2 条件糖（S-06）：比较操作符的语法层取反（不是运行期 NOT 求值）。
+function negateOp(op) {
+  switch (op) {
+    case '=': return '<>';
+    case '<>': return '=';
+    case '<': return '>=';
+    case '<=': return '>';
+    case '>': return '<=';
+    case '>=': return '<';
+    default: return op;
+  }
+}
+
 class Parser {
   constructor(tokens, file, src) {
     this.tokens = tokens;
@@ -176,7 +189,7 @@ class Parser {
           decls.push(this.parseTableDecl('save', sk));
           break;
         }
-        case 'RULE': headerDone = true; decls.push(this.parseRuleDecl()); break;
+        case 'RULE': headerDone = true; decls.push(...this.parseRuleDecl()); break;
         case 'VIEW': headerDone = true; decls.push(this.parseViewDecl()); break;
         case 'CONSTRAINT': headerDone = true; decls.push(this.parseConstraintDecl()); break;
         case 'OPERATION': headerDone = true; decls.push(this.parseOperationDecl()); break;
@@ -227,7 +240,7 @@ class Parser {
             body.push(this.parseTableDecl('save', sk));
             break;
           }
-          case 'RULE': body.push(this.parseRuleDecl()); break;
+          case 'RULE': body.push(...this.parseRuleDecl()); break;
           case 'VIEW': body.push(this.parseViewDecl()); break;
           case 'CONSTRAINT': body.push(this.parseConstraintDecl()); break;
           case 'OPERATION': body.push(this.parseOperationDecl()); break;
@@ -355,9 +368,86 @@ class Parser {
       if (!this.matchPunct(',')) break;
     }
     this.expectPunct(')');
-    const body = this.parseGoalBlock();
+    const body = this.parseRuleGoalBlock();
     this.skipSemi();
-    return Ast.RuleDecl(name, headArgs, body, spanOf(k));
+    return this.expandRuleBranches(name, headArgs, body, k);
+  }
+
+  // ---------- 0.2 条件糖（S-06，R2/RM-22）：规则体 IF / ELSE IF / ELSE 目标块 ----------
+  // 仅在 0.2 语言版本下生效：0.1 下 IF/ELSE 不是关键字（src/core/lang.js reserved 为空），
+  // parseRuleGoalBlock 与 parseGoalBlock 完全等价，因此 0.1 行为不变。
+  // 脱糖在解析期（装载期）完成，产物为既有 Ast.RuleDecl + 既有目标种类（Ast.Compare）；
+  // 不新增持久 AST 节点，canonical/analyzer/eval/prove 不识别 IfGoal。
+  parseRuleGoalBlock() {
+    this.expectPunct('{');
+    const goals = [];
+    while (!this.isPunct('}')) {
+      this.skipSeps();
+      if (this.isPunct('}')) break;
+      goals.push(this.isKw('IF') ? this.parseIfGoal() : this.parseGoal());
+      this.skipSeps();
+    }
+    this.expectPunct('}');
+    return goals;
+  }
+
+  parseIfGoal() {
+    const k = this.next(); // IF
+    this.enterNesting();
+    try {
+      const cond = this.parseExpr('var');
+      const thenGoals = this.parseRuleGoalBlock();
+      let elseGoals = null;
+      let elseIf = null;
+      if (this.matchKw('ELSE')) {
+        if (this.isKw('IF')) elseIf = this.parseIfGoal();
+        else elseGoals = this.parseRuleGoalBlock();
+      }
+      return { kind: 'IfGoal', cond, thenGoals, elseGoals, elseIf, span: spanOf(k) };
+    } finally {
+      this.exprDepth--;
+    }
+  }
+
+  // 把 IF 条件（表达式层比较，得到 Binary(op)）转成规则目标（Ast.Compare）；
+  // negate=true 时做语法层取反（翻转比较操作符）。一期只放开比较型条件（13 §3.2）。
+  conditionToGoal(cond, negate) {
+    const span = (cond && cond.span) || spanOf(this.peek());
+    if (cond && cond.kind === 'Binary' && COMPARE_OPS.has(cond.op)) {
+      return Ast.Compare(negate ? negateOp(cond.op) : cond.op, cond.lhs, cond.rhs, cond.span);
+    }
+    if (cond && cond.kind === 'Binary' && (cond.op === 'AND' || cond.op === 'OR')) {
+      this.error('E_PARSE_EXPECTED', 'IF 条件不支持复合布尔表达式（AND/OR），请改用嵌套 IF', span);
+    }
+    this.error('E_PARSE_EXPECTED', 'IF 条件必须是单个比较表达式 a op b（一期只支持比较型条件）', span);
+  }
+
+  // 条件糖脱糖（13 §3.3）：P IF c1 {B1} ELSE IF c2 {B2} … ELSE {Bn} S
+  //   ⇒ RULE R { P c1 B1 S }, RULE R { P ¬c1 c2 B2 S }, …, RULE R { P ¬c1…¬c(n-1) Bn S }
+  // 无 ELSE 时最后一条不带补集条件。分支体内若仍含 IfGoal（嵌套），递归展开。
+  expandRuleBranches(name, headArgs, body, k) {
+    const idx = body.findIndex(g => g && g.kind === 'IfGoal');
+    if (idx < 0) return [Ast.RuleDecl(name, headArgs, body, spanOf(k))];
+    const before = body.slice(0, idx);
+    const after = body.slice(idx + 1);
+    const branches = [];
+    const walk = (node, prevNeg) => {
+      branches.push({ extra: prevNeg.concat([this.conditionToGoal(node.cond, false)]), goals: node.thenGoals });
+      const negGoal = this.conditionToGoal(node.cond, true);
+      if (node.elseIf) walk(node.elseIf, prevNeg.concat([negGoal]));
+      else if (node.elseGoals) branches.push({ extra: prevNeg.concat([negGoal]), goals: node.elseGoals });
+    };
+    walk(body[idx], []);
+    const out = [];
+    for (const br of branches) {
+      const full = before.concat(br.extra, br.goals, after);
+      if (full.some(g => g && g.kind === 'IfGoal')) {
+        out.push(...this.expandRuleBranches(name, headArgs, full, k));
+      } else {
+        out.push(Ast.RuleDecl(name, headArgs, full, spanOf(k)));
+      }
+    }
+    return out;
   }
 
   parseViewDecl() {

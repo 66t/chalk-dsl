@@ -1,0 +1,11 @@
+# T-06-05：无 ELSE = 该绑定无解（不默认值、不报错）
+# Hero (1,6,5)sum11>=10 有解 ; (2,3,4)sum7<10 无解 ; (3,5,5)sum10>=10 有解
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+RULE Above(id, t) {
+    Hero(id, base, mod)
+    IF base + mod >= 10 {
+        t = base + mod
+    }
+}

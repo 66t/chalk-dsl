@@ -1,0 +1,3 @@
+# T-07-05 / T-07-03 / T-07-11：纯表（无 0.2 语法），0.1/0.2 均可装载，用于验证聚合分派与查询标量位置
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }

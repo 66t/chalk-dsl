@@ -1,6 +1,7 @@
 'use strict';
 
 const { ChalkError } = require('./diagnostics');
+const lang = require('./lang');
 
 const KEYWORDS = new Set([
   'TABLE', 'SAVE', 'TYPE', 'ENUM', 'KEY', 'PRIMARY', 'RULE', 'CONSTRAINT',
@@ -19,6 +20,13 @@ const ONE_CHAR = new Set([
   '+', '-', '*', '/', '%', '<', '>', '=',
 ]);
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
+
+// 关键字 = 0.1 关键字表（KEYWORDS）+ 当前语言版本保留字（0.2：IF/ELSE；见 src/core/lang.js 与 13 §3.1）。
+function isKeyword(word) {
+  if (KEYWORDS.has(word)) return true;
+  const reserved = lang.reserved();
+  return reserved.length > 0 && reserved.includes(word);
+}
 
 /**
  * 词法分析：注释、字符串、安全整数、浮点、@枚举字面量、行列位置。
@@ -112,7 +120,7 @@ function tokenize(src, file = '<input>') {
       while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
       const word = src.slice(i, j);
       adv(j - i);
-      if (KEYWORDS.has(word)) push('kw', word, l, c);
+      if (isKeyword(word)) push('kw', word, l, c);
       else push('ident', word, l, c);
       continue;
     }

@@ -1,0 +1,27 @@
+# T-06 条件糖样本（3 分支 IF/ELSE IF/ELSE；与 hand.chalk 手写三规则等价）
+TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
+SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
+
+RULE Total(id, t) {
+    Hero(id, base, mod)
+    IF base + mod >= 20 {
+        t = (base + mod) * 3
+    } ELSE IF base + mod >= 10 {
+        t = (base + mod) * 2
+    } ELSE {
+        t = base + mod + 1
+    }
+}
+
+OPERATION Calc(id: Int) {
+    REQUIRES {
+        Hero(id, _, _)
+        Total(id, t)
+        HeroState(id, _)
+    }
+    EFFECTS {
+        set HeroState(id).total = t
+    }
+}
+
+COMMAND calc(id: Int) -> Calc(id)

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { ChalkError } = require('../core/diagnostics');
+const lang = require('../core/lang');
 const { canonicalStringify, checksumOf } = require('../core/canonical');
 const { parseQuery } = require('../core/parser');
 const { analyzeQuery } = require('../sema/analyzer');
@@ -319,6 +320,8 @@ function computeImpact(model, target, inputQueries) {
 
 class Host {
   constructor(options = {}) {
+    // 语言版本（R2/RM-21）：显式选项 > 环境变量 CHALK_LANG > 默认 0.1；进程级单一来源（src/core/lang.js）。
+    if (options.lang != null) lang.set(options.lang);
     this.rootDir = path.resolve(options.rootDir || process.cwd());
     this.allowWrite = options.allowWrite !== false;
     this.maxLimit = options.maxLimit || 1000;

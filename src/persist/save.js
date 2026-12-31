@@ -5,8 +5,9 @@ const { canonicalStringify, checksumOf } = require('../core/canonical');
 const { Runtime, valueMatchesType, deepClone } = require('../runtime/runtime');
 const { sortRowsByKey, cloneSaveTables } = require('../runtime/diff');
 const { makeCtx, evaluateRules, checkConstraints } = require('../interp/eval');
+const { languageVersion } = require('../core/lang');
 
-const LANGUAGE_VERSION = '0.9-r1';
+// 存档 languageVersion 随当前语言版本（0.1 → "0.9-r1"；0.2 → "0.2"），见 src/core/lang.js 与 13 §5.1。
 const FORMAT = 'chalk-save';
 const FORMAT_VERSION = 1;
 const TOP_KEYS = new Set([
@@ -37,7 +38,7 @@ function buildSave(model, runtime) {
     format: FORMAT,
     formatVersion: FORMAT_VERSION,
     schemaVersion: runtime.schemaVersion == null ? DEFAULT_SCHEMA_VERSION : runtime.schemaVersion,
-    languageVersion: LANGUAGE_VERSION,
+    languageVersion: languageVersion(),
     systemVersion: runtime.systemVersion || model.systemVersion || '1.0',
     contentPack: {
       name: model.contentPack ? model.contentPack.name : null,
@@ -76,7 +77,7 @@ function validateSaveEnvelope(save) {
   }
   if (save.format !== FORMAT) throw saveErr('E_SAVE_FORMAT', `存档 format 必须为 ${FORMAT}`);
   if (save.formatVersion !== FORMAT_VERSION) throw saveErr('E_SAVE_FORMAT', `不支持的 formatVersion: ${save.formatVersion}`);
-  if (save.languageVersion !== LANGUAGE_VERSION) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
+  if (save.languageVersion !== languageVersion()) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
   if (typeof save.systemVersion !== 'string' || !save.systemVersion) throw saveErr('E_SAVE_FORMAT', 'systemVersion 缺失或非法');
   if (!save.contentPack || typeof save.contentPack !== 'object' || Array.isArray(save.contentPack)) {
     throw saveErr('E_SAVE_FORMAT', 'contentPack 缺失或非法');
@@ -189,7 +190,7 @@ function validateSave(model, save, options = {}) {
   }
   if (save.format !== FORMAT) throw saveErr('E_SAVE_FORMAT', `存档 format 必须为 ${FORMAT}`);
   if (save.formatVersion !== FORMAT_VERSION) throw saveErr('E_SAVE_FORMAT', `不支持的 formatVersion: ${save.formatVersion}`);
-  if (save.languageVersion !== LANGUAGE_VERSION) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
+  if (save.languageVersion !== languageVersion()) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
   if (typeof save.systemVersion !== 'string' || !save.systemVersion) throw saveErr('E_SAVE_FORMAT', 'systemVersion 缺失或非法');
   if (!save.contentPack || typeof save.contentPack !== 'object' || Array.isArray(save.contentPack)) {
     throw saveErr('E_SAVE_FORMAT', 'contentPack 缺失或非法');
@@ -306,7 +307,7 @@ function makeRuntimeFromSave(model, save, options = {}) {
 }
 
 module.exports = {
-  LANGUAGE_VERSION,
+  get LANGUAGE_VERSION() { return languageVersion(); },
   FORMAT,
   FORMAT_VERSION,
   DEFAULT_SCHEMA_VERSION,
