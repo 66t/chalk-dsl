@@ -1,0 +1,134 @@
+{
+  "schema": "chalk-rel04-evidence/1",
+  "task": "R6 后续 · 0.4 发布包（0.4 内部发布）",
+  "date": "2026-12-31",
+  "releaseStatus": "internal-release",
+  "package": {
+    "name": "chalk",
+    "version": "0.4.0",
+    "releaseVersion": "0.4",
+    "releaseStatus": "internal-release",
+    "files": 1078,
+    "bytes": 12160102,
+    "zipEntries": 1079,
+    "zipBytes": 5563528,
+    "filesDigest": "f2c83ea52af658aa210404bfb48aef532a1a4870e4a3e00cbac22b2f45209546",
+    "manifestSchema": "chalk-release-package/1",
+    "selfContained": {
+      "docs": "docs/ 全量（不含过程审计 docs/audit）",
+      "testsR5": "tests-r5/",
+      "testsV04": "tests-v0.4/",
+      "prototypes": "prototypes/",
+      "lib": "lib/（S-16 标准库四主题 + README）",
+      "examplesV04": "examples-v0.4/（minesweeper + tictactoe）",
+      "examplesV03": "examples-v0.3/（library + tictactoe）",
+      "manualHtml": "docs/manual/workbench.html",
+      "excluded": [
+        "docs/audit/",
+        "构建产物（build/dist/.gradle 等）",
+        ".tmp-*"
+      ]
+    },
+    "languageVersions": {
+      "default": "0.1",
+      "available": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4"
+      ],
+      "sourceEditions": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4"
+      ],
+      "saveField": {
+        "0.1": "0.9-r1",
+        "0.2": "0.2",
+        "0.3": "0.3",
+        "0.4": "0.4"
+      }
+    }
+  },
+  "packageSelfCheck": {
+    "unpackedSmokeSteps": 14,
+    "smokeLine": "PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok",
+    "v04CoreInPackage": "29/29",
+    "v04SuiteInPackage": "37/37",
+    "v03SuiteInPackage": "26/26",
+    "v02SuiteInPackage": "78/78",
+    "r5SuiteInPackage": "34/34",
+    "v01FullRegInPackage": "20/20",
+    "docLinksInPackage": "broken=0",
+    "manualHtml": true
+  },
+  "tests": {
+    "v04Suite": {
+      "suites": 8,
+      "total": 37,
+      "passed": 37,
+      "failed": 0,
+      "breakdown": {
+        "T-54": 4,
+        "T-55": 5,
+        "T-56": 4,
+        "T-57": 4,
+        "T-58": 4,
+        "T-59": 3,
+        "T-60": 5,
+        "T-61": 8
+      }
+    },
+    "v03Suite": {
+      "suites": 3,
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "breakdown": {
+        "T-40": 12,
+        "T-41": 6,
+        "T-42": 8
+      }
+    },
+    "v02Suite": {
+      "suites": 7,
+      "total": 78,
+      "passed": 78,
+      "failed": 0
+    },
+    "v01FullReg": {
+      "suites": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    "r5Suite": {
+      "suites": 3,
+      "total": 34,
+      "passed": 34,
+      "failed": 0
+    }
+  },
+  "r6": {
+    "status": "六项全部关闭（RM-61…65）；0.4 发布包（R6 后续）补齐后 0.4 内部发布"
+  },
+  "scope": {
+    "inScope": [
+      "0.4 发布包脚本 scripts/package-release-04.js（dist/chalk-0.4.0/ + dist/chalk-0.4.0.zip + MANIFEST.json；包自包含 docs 全量 + tests-r5 + tests-v0.4 + prototypes + lib + examples-v0.4 + examples-v0.3 + 手册页；zip 解压副本冒烟 14 步）",
+      "0.4 发布校验 tests-v0.4/t61-package04.js（T-61-01…08）；0.4 套件 37/37（核心 29/29 + T-61 8）",
+      "RELEASE-NOTES-v0.4.md 内部发布口径",
+      "文档同步：CHALK-SPEC-v0.4 卷 A、VERSIONING §13、README、docs README、0.2 README、ROADMAP §7.3、GOALS、tests-v0.4 README、CLI --help 文案（0.4 当前内部发布 / 0.3 已内部发布）与 T-41 断言同步",
+      "解压副本独立自验 rel04-self-in-package.txt（tests-v0.4 37/37、tests-v0.3 26/26、tests-v0.2 78/78、tests-r5 34/34、run-all --with-verify 20/20、check-doc-links 0 断链）"
+    ],
+    "outOfScope": [
+      "对外发布（公开表态与发布签字）",
+      "0.1 冻结面、0.2 / 0.3 发布物料（保持原样可复建）"
+    ]
+  },
+  "notes": [
+    "默认语言版本仍 0.1；0.4 为 0.4 内部发布（internal-release），不是 1.0、不是正式发布、未对外发布。",
+    "0 新错误码（错误码表 104 行）；0 新保留字（0.4 仍 IF/ELSE/VIEWER）；0 新 Host 方法（21）；信封 13 字段不变。",
+    "dist/ 不入库，发布包可由 scripts/package-release-04.js 复建；包内冒烟 14 步全部 ok。",
+    "证据文件自身位于包内（docs 全量进包），filesDigest 记录的是生成证据时点的包摘要；证据文本更新后重建会得到新摘要，复建核对以 MANIFEST.json 与实际文件为准。"
+  ]
+}

@@ -3,7 +3,7 @@
 > **一个入口，三档即可**：① 现在做什么（方向）→ ② 按什么干（规范 / 契约 / 决策）→ ③ 怎么用与历史（手册 / 验收 / 归档）。
 > 制度：**现行权威少而集中；同一事实只写一处；作废或挂起的东西物理移入 `docs/archive/superseded/` 或根 `archive/`，不再留在现行目录里干扰判断。**
 
-## 0. 先看哪里（当前：0.3 内部发布，0.4 规范内部收口、未对外发布；R6 工具链/示例/lib 已落 0.4）
+## 0. 先看哪里（当前：0.4 内部发布；0.3 / 0.2 为既有内部发布版本可复跑）
 
 **当前入口**：
 
@@ -13,7 +13,7 @@
 | [../examples-v0.3/README.md](../examples-v0.3/README.md) · [../examples-v0.3/library/](../examples-v0.3/library/system.chalk) | 0.3 最小可运行闭环（字段块模板 + 存档表 + 规则/视图/约束/操作/命令） |
 | [CHALK-TUTORIAL.md](CHALK-TUTORIAL.md) | 语言入门（0.1 主体；§14.6 汇总 0.2/0.3/0.4 增量） |
 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) · [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) | 当前内部发布版本（0.3）的规范与发布说明 |
-| [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) · [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) | 0.4 规范（内部收口，未对外发布） |
+| [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) · [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) | 0.4 规范与发布说明（**0.4 内部发布**，2026-12-31；发布包 `node scripts/package-release-04.js` → `dist/chalk-0.4.0/` + `.zip`，证据 [data/release-0.4/](0.2/data/release-0.4/README.md)） |
 
 **0.2 方向三篇（2026-12-30 生效，R1–R3 已按其收口；作为历史方向记录保留，不再是「现行三篇」）**：
 
@@ -25,11 +25,11 @@
 
 > **正确方向一句话（rev.2）**：把 CHALK 做成**面向游戏规则的元编程语言**——同一门语言里元编程（用语言定义表/类型/操作/规则结构、规则模板、类型模板、宏、编译期展开、模块复用，产物被查询与规则直接识别，不改解释器源码）+ 声明式规则 + 关系查询三门一体；核心小、可组合、不加游戏专用关键字；用俄罗斯方块、中国象棋、国际象棋、斗地主、炸金花五类可执行规则在**零改解释器**下验证通用性。**HP 边界语义（07）与 IF/ELSE（06）只是语言表面专项，不是 0.2 的方向，也不排第一。**旧方向（Rule 五元组 / 规则组合代数 / 属性修饰切片 / "0.2 不新增语言语法"）已作废。
 
-## 1. 状态速查（2026-12-31；当前版本 0.3 内部发布、0.4 规范内部收口未对外发布）
+## 1. 状态速查（2026-12-31；当前版本 0.4 内部发布）
 
 | 项 | 状态 | 位置 |
 |---|---|---|
-| **当前版本** | **0.3 内部发布**（`languageVersion: "0.3"`，默认仍 0.1；不是 1.0、不是正式发布、未对外发布）；**0.4 规范内部收口**（未对外发布、无发布包）；0.2 为前一内部发布版本 | [../README.md](../README.md)、[VERSIONING.md](VERSIONING.md)、[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)、[spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) |
+| **当前版本** | **0.4 内部发布**（`languageVersion: "0.4"`，默认仍 0.1；不是 1.0、不是正式发布、未对外发布）；**0.3 内部发布**（`languageVersion: "0.3"`）与 0.2 为前一内部发布版本 | [../README.md](../README.md)、[VERSIONING.md](VERSIONING.md)、[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)、[spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)、[data/release-0.4/](0.2/data/release-0.4/README.md) |
 | **面向使用者材料** | 0.3 最小示例 [../examples-v0.3/](../examples-v0.3/README.md)（library：字段块模板 + 存档表 + 规则/视图/约束/操作/命令）；教程 [CHALK-TUTORIAL.md](CHALK-TUTORIAL.md)；0.3 发布说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) | `examples-v0.3/`、`docs/` |
 | 0.1 冻结基线（规范 / 实现 / 测试 / 验收） | **保留不动**；`run-all --with-verify` 20/20 | `docs/spec/`、`docs/ACCEPTANCE.md`、`src/`、`tests/` |
 | 0.2 方向校正 | **已完成** | 本目录三篇 0.2 文档 |
@@ -40,6 +40,7 @@
 | R5-2 可见性 H2（2026-12-31，RM-55，0.4 edition） | **已完成 RM-55**：依 DEC-19 选项 B 单独立项（DEC-24）实现语言可见性谓词 `VISIBLE WHEN <Bool 谓词>` + `VIEWER`（0.4 edition，4 层：表体谓词/DEC 立项/actor vs 系统模式/与 H1 叠加 AND）；0 新错误码/0 新 Host 方法/信封不变；0.1–0.3 拒绝新语法；0.1/0.2/0.3 冻结面零改动；`tests-r5/` **T-52-01…12 = 12/12**（R5 合计 27/27）；证据 `docs/0.2/data/r5/` | [17-R5-VISIBILITY-LANG.md](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)（Accepted）、[CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)、[RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) |
 | R5-3 J3 离线重标（2026-12-31，RM-52） | **已完成 RM-52**：J3 离线重标工具 `scripts/save-relabel.js`（`src/persist/relabel.js` + 独立离线脚本，不经 Host、不读模型）：仅语义未变升档 0.2→0.3、0.2→0.4、0.3→0.4，只改 `languageVersion`+`checksum`；0.1→0.2+ 与降级 `E_MIGRATION_OP`；0 新错误码/0 新 Host 方法/信封不变；`tests-r5/` **T-53-01…07 = 7/7**（R5 合计 34/34）；**Gate R5 达成**；证据 `docs/0.2/data/r5/` | [18-R5-SAVE-RELABEL.md](0.2/18-R5-SAVE-RELABEL.md)、[tests-r5/](../tests-r5/README.md) |
 | 0.3 发布包（R4 后续，2026-12-31） | **已完成（0.3 内部发布）**：发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions`）+ `dist/chalk-0.3.0.zip`（包自包含（docs 全量 + `tests-r5` + `prototypes` + `examples-v0.3` + 手册页；不含 `docs/audit` 过程审计）；打包后在 zip 解压副本上冒烟 10 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 + 包内文档链接 0 断链 + Workbench 手册页在位）；[RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) 改为内部发布口径（内部版本，未对外发布）；`tests-v0.3/` 增 T-42 发布包校验（8）→ **26/26**（T-40 12 + T-41 6 + T-42 8）；J3 离线重标由 R5-3/RM-52 提供（`scripts/save-relabel.js`）；0.1 全量 20/20、0.2 78/78、R5 34/34；默认语言版本仍 0.1；0.4 发布包未做；证据 [data/release-0.3/](0.2/data/release-0.3/README.md) | [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)、[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)、[tests-v0.3/](../tests-v0.3/README.md) |
+| 0.4 发布包（R6 后续，2026-12-31） | **已完成（0.4 内部发布）**：发布包 `node scripts/package-release-04.js` → `dist/chalk-0.4.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions` 0.1–0.4）+ `dist/chalk-0.4.0.zip`（包自包含：docs 全量 + `tests-r5` + `tests-v0.4` + `prototypes` + `lib` + `examples-v0.4` + `examples-v0.3` + 手册页；不含 `docs/audit` 过程审计；zip 解压副本冒烟 14 步）；`RELEASE-NOTES-v0.4.md` 内部发布口径；`tests-v0.4/` 增 T-61 发布包校验（8）→ **37/37**（核心 29/29 + T-61 8）；0.1 全量 20/20、0.2 78/78、0.3 26/26、R5 34/34；默认语言版本仍 0.1；证据 [data/release-0.4/](0.2/data/release-0.4/README.md) | [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)、[spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)、[tests-v0.4/](../tests-v0.4/README.md) |
 
 **已作废（禁止作为开发依据）**
 
@@ -67,11 +68,11 @@
 | [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) | **0.1 唯一规范性总纲**：164 条款、勘误 E-01…E-14、LIM-01…LIM-12、19 个逐字示例块、条款↔测试互查表。⚠ §20.4 的 HP 约束示例属旧语义，由 0.2 新规范版本修正（不原地改冻结文本，见清理台账 §4） |
 | [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md) | **0.2 规范（0.2 内部发布 2026-12-31）**：单文件，卷 A 0.2 增补条款 + 卷 B v0.1 冻结基线全文逐字内嵌；`languageVersion = "0.2"`、J1+J3、迁移与测试骨架；发布说明 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md) |
 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) | **0.3 规范（0.3 内部发布 2026-12-31）**：单文件，卷 A 0.3 增补条款 S-08 结构化字段块实参 + 卷 B v0.2 规范全文逐字内嵌；`languageVersion = "0.3"`（0.3 ⊇ 0.2，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)、发布包 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip`）、证据 [data/release-0.3/](0.2/data/release-0.3/README.md) |
-| [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) | **0.4 规范（0.4 规范内部收口 2026-12-31，未对外发布）**：单文件，卷 A 0.4 增补条款 S-09 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`，R5-2/RM-55）、S-10 模板生成枚举值源名（DEC-12）、S-11 模板命名空间/限定名、S-12 目标宏 `MACRO`、S-13 编译期 `IF`/`FOR`（RM-61）、S-14 规则体析取 `OR` / S-15 受限批量写 E1（RM-63/DEC-28）、S-16 L2 标准库约定（RM-62/DEC-29）+ 卷 B v0.3 规范全文逐字内嵌；`languageVersion = "0.4"`（0.4 ⊇ 0.3，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) |
+| [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) | **0.4 规范（0.4 内部发布 2026-12-31）**：单文件，卷 A 0.4 增补条款 S-09 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`，R5-2/RM-55）、S-10 模板生成枚举值源名（DEC-12）、S-11 模板命名空间/限定名、S-12 目标宏 `MACRO`、S-13 编译期 `IF`/`FOR`（RM-61）、S-14 规则体析取 `OR` / S-15 受限批量写 E1（RM-63/DEC-28）、S-16 L2 标准库约定（RM-62/DEC-29）+ 卷 B v0.3 规范全文逐字内嵌；`languageVersion = "0.4"`（0.4 ⊇ 0.3，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)、发布包 `scripts/package-release-04.js`（`dist/chalk-0.4.0/` + `.zip`）、证据 [data/release-0.4/](0.2/data/release-0.4/README.md) |
 | [spec/CHALK-R1-SUBSET.md](spec/CHALK-R1-SUBSET.md) · [R2](spec/CHALK-R2-SUBSET.md) · [R3](spec/CHALK-R3-SUBSET.md) · [R4](spec/CHALK-R4-SUBSET.md) | 各阶段冻结子集（增量覆盖，被规范总纲与一致性测试引用） |
 | [HOST-API-V1.md](HOST-API-V1.md) | Host API v1 契约：21 方法、13 字段信封、诊断、游标、写约束、幂等 |
 | [ERROR-CODES.md](ERROR-CODES.md) | 错误码全集 104 码矩阵（由 `tests/conformance/error-codes.js --write-doc` 生成） |
-| [VERSIONING.md](VERSIONING.md) | 版本口径：产品 0.1 / 0.2 / 0.3（0.3 内部发布；0.2 此前内部发布；0.4 规范内部收口、未对外发布）、规范 `SPEC-VERSION: 0.1 / 0.2 / 0.3 / 0.4`、Host API v1（`API_VERSION='1.0'`）、契约字段、版本纪律 |
+| [VERSIONING.md](VERSIONING.md) | 版本口径：产品 0.1 / 0.2 / 0.3 / 0.4（0.4 当前内部发布；0.3 / 0.2 此前内部发布）、规范 `SPEC-VERSION: 0.1 / 0.2 / 0.3 / 0.4`、Host API v1（`API_VERSION='1.0'`）、契约字段、版本纪律 |
 
 ## 3. 理念与决策
 

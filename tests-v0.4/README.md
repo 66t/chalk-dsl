@@ -1,16 +1,16 @@
-# tests-v0.4 — CHALK 0.4 版本套件（S-10 枚举值源名 · S-11 模板命名空间 · S-12 目标宏 · S-13 编译期 IF/FOR · S-14 规则体析取 · S-15 受限批量写 · S-16 标准库 · RM-64/65 工具链与样本）
+# tests-v0.4 — CHALK 0.4 版本套件（S-10 枚举值源名 · S-11 模板命名空间 · S-12 目标宏 · S-13 编译期 IF/FOR · S-14 规则体析取 · S-15 受限批量写 · S-16 标准库 · RM-64/65 工具链与样本）；T-61 为 0.4 发布包与发布校验（0.4 内部发布，`docs/0.2/data/release-0.4/`）
 
 独立于 0.1 `tests/`、0.2 `tests-v0.2/`、0.3 `tests-v0.3/` 与 R5 `tests-r5/`（既有套件不动）；本目录为 0.4 语言面建立的独立套件：T-54 对应 [0.2/11 DEC-12](../docs/0.2/11-DECISIONS.md#dec-12-模板生成枚举值卫生改名外泄-ongen_1-ongen_1) 与卷 A S-10（A.10），T-55/T-56/T-57 对应 [11 DEC-25/26/27](../docs/0.2/11-DECISIONS.md) 与卷 A S-11/S-12/S-13（A.11/A.12/A.13），T-58 对应 DEC-28 与卷 A S-14/S-15（A.14/A.15），T-59 对应 DEC-29 与卷 A S-16（A.16），T-60 对应 DEC-30（RM-64/65 工具链与第六样本），见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md)。
 
 ## 运行
 
 ```bash
-node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4) + T-59(3) + T-60(5) = 29 用例；退出码 0 = 全过；1 = 有失败
+node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4) + T-59(3) + T-60(5) + T-61(8) = 37 用例；退出码 0 = 全过；1 = 有失败
 ```
 
-期望输出末行：`v0.4 SUITE suites=7 total=29 passed=29 failed=0 elapsedMs=…`。
+期望输出末行：`v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=…`（核心 T-54…T-60 = 29/29，发布校验 T-61 = 8/8）。
 
-其余套件不变：0.1 `node scripts/run-all.js --with-verify`（20/20）；0.2 `node tests-v0.2/run.js`（78/78）；0.3 `node tests-v0.3/run.js`（26/26）；R5 `node tests-r5/run.js`（34/34）。
+其余套件不变：0.1 `node scripts/run-all.js --with-verify`（20/20）；0.2 `node tests-v0.2/run.js`（78/78）；0.3 `node tests-v0.3/run.js`（26/26）；R5 `node tests-r5/run.js`（34/34）。0.4 发布包 `node scripts/package-release-04.js` → `dist/chalk-0.4.0/` + `dist/chalk-0.4.0.zip`，证据 [docs/0.2/data/release-0.4/](../docs/0.2/data/release-0.4/README.md)（`release-0.4`）。
 
 ## 套件清单
 
@@ -77,6 +77,19 @@ node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4
 | T-60-03/tictactoe-04 | 0.4 `OR` + `MACRO` 样本 | `examples-v0.4/tictactoe` 0.4 validate：`static 1` / `save 1`、`rules 9`（`Filled` 1 + `Win` 8 个 `OR` 备选脱糖）、`operations 1`、`commands 1`；`Win` → `[["X"]]`、`Win WHERE m = "O"` → `[]`；`place(2,1,"O")` diff `Cell added [[2,1,"O"]]`（revision 1）；`place(0,0,"O")` unavailable 且 `failedGoal` 为宏展开后的 `NOT Filled(x, y)`；0.3 → `E_PARSE_UNEXPECTED`（`MACRO`） |
 | T-60-04/tictactoe-03 | 0.3 字段块样本 | `examples-v0.3/tictactoe` 0.3 validate：`static 1` / `save 1`、`rules 9`、`operations 1`、`commands 1`、`contentPack {name:'tictactoe-0.3',version:1}`；`Win` → `[["X"]]`；`place(2,1,"O")` diff `Cell added [[2,1,"O"]]`；0.2 → `E_PARSE_EXPECTED`（`需要语言版本 0.3`） |
 | T-60-05/toolchain-docs | 插件与记录同步 | 不变量（API 1.0 / 21 方法 / 104 错误码 / 保留字 `IF,ELSE,VIEWER`）；`build.gradle.kts` `0.4.0`；`Syntax040Test.kt` 8 个 `fun test…`；`ChalkTokenTypes.kt` `"VIEWER"`；`ChalkParser.kt` `parseMacroDecl` / `parseCompileIf` / `parseCompileFor` / `parseVisibleWhenClause` / `parseApplyFieldBlock`；补全含 `"MACRO"` 与 `"IF", "FOR"`；`ChalkResolve.kt` `isMacroDeclared`；插件 README `0.4.0` / `30/30` / `Syntax040Test`；规范 A.14–A.16 与 S-14/S-15/S-16；DECISIONS DEC-28/29/30；RELEASE-NOTES（`RM-62…65`、`T-58…60`、`examples-v0.4/minesweeper`、`0.4.0`、`Syntax040Test`、`prove`、`29/29`、`30/30`、`规则体析取`、`受限批量写`、`标准库`）；ROADMAP（`R6 关闭`）；`examples-v0.4/README.md`、`examples-v0.3/README.md`、本 README；卷 B 逐字相等 |
+
+### T-61 0.4 发布包与发布校验（R6 后续 · 0.4 内部发布）— 8 用例
+
+| 用例 | 覆盖 | 关键断言 |
+|---|---|---|
+| T-61-01/release-notes | 发布说明 | `RELEASE-NOTES-v0.4.md` 内部发布口径（不是 1.0 / 不是正式发布 / 内部发布 / 内部版本 / 未对外发布 / `RELEASE-NOTES-v0.3.md`）、六章节、关键词（S-09-01 / S-10…S-16 / `VISIBLE WHEN` / `VIEWER` / `MACRO` / `FOR` / `E_SAVE_FORMAT` / RM-55 / RM-61…65 / `CHALK-SPEC-v0.4` / `tests-v0.4/run.js` / `run-all --with-verify` / `package-release-04.js` / `chalk-0.4.0` / 78/78 / 20/20 / 37/37 / 29/29 / 26/26 / 34/34 / `--lang 0.4` / `save-relabel.js` / `lib/geo.chalk` / `examples-v0.4/minesweeper` / `prove` / 30/30 / 完整 `PACK SMOKE` 行）、子节 3.1–3.4、链接目标在位 |
+| T-61-02/package-build | 打包与 MANIFEST | `--out <tmp> --no-smoke --json`：退出 0、zip 条目 = 文件数 + 1、`smoke === null`；MANIFEST（`chalk-release-package/1`：`version 0.4.0` / `releaseVersion 0.4` / `available 0.1–0.4` / `layout` / `verify` / 必含文件清单 / 排除 `docs/audit` 与构建产物与 `.tmp-` / 逐文件 sha256 与 `filesDigest` 重算 / zip 前缀 `chalk-0.4.0/` 与 MANIFEST 在包内 / 含 v0.4 规范·说明·`lib/geo.chalk`） |
+| T-61-03/package-smoke | 包内冒烟 | 0.1 / 0.2（battle rules 7 constraints 0）/ 0.3（base-block 汇总）/ 0.3 `execute take` / 0.4 validate minesweeper（汇总断言）/ 0.4 `place` diff / 0.4 `prove` 文本证据树 / `demo-boundary-02`（`DEMO PASS`）/ 包内 `check-doc-links` 0 断链 / 手册页在位 / 包内 0.4 核心套件（T-54…T-60）29/29 |
+| T-61-04/pack-cli | 打包脚本 CLI | `--help` 含 `package-release-04.js`；带冒烟实跑 `PACK PASS` 与 14 步 `PACK SMOKE` 全 ok；MANIFEST `version 0.4.0` / `releaseVersion 0.4`；拒绝覆盖非本脚本产物（退出 1、stderr「拒绝覆盖」、原内容保留） |
+| T-61-05/version-sync | 版本口径与状态同步 | VERSIONING §13 / README / docs README / 0.2 README / 10-ROADMAP / GOALS / 规范卷 A / 本 README / CLI `--help`（0.4 当前内部发布、0.3 已内部发布）；默认仍 0.1（`languageVersion=0.9-r1`） |
+| T-61-06/frozen-surfaces | 冻结面保持 | v0.1 164 条款与 FROZEN；v0.2 卷 B 与 v0.1 逐字相等；v0.3 `SPEC-VERSION: 0.3` / `RELEASED` / `S-08-01`；v0.4 卷 B 与 v0.3 逐字相等；`RELEASE-NOTES-v0.2`·`v0.3` 口径未改；`package-release.js` 不含 0.3/0.4 物料；`package-release-03.js` 仍为 0.3.0；错误码 104 行 / `API_VERSION=1.0` / Host 21 方法 / 0.4 保留字 `IF,ELSE,VIEWER` |
+| T-61-07/prev-packages-rebuild | 旧物料可复建 | `package-release.js` 仍产出 `chalk-0.2.0`（available 0.1/0.2，含 v0.2 规范·说明，不含 v0.3/0.4，zip 前缀 `chalk-0.2.0/`）；`package-release-03.js` 仍产出 `chalk-0.3.0`（available 0.1/0.2/0.3，含 `lib/geo.chalk` 与 `examples-v0.4/minesweeper/system.chalk`，zip 前缀 `chalk-0.3.0/`） |
+| T-61-08/evidence-release | 证据与发布收口 | `docs/0.2/data/release-0.4/` 九文件在位有内容；`rel04-summary.json`（schema `chalk-rel04-evidence/1`）：包元信息与 `filesDigest`（64 hex）、`packageSelfCheck`（14 步冒烟 / 包内 37/37、26/26、78/78、34/34、20/20、0 断链、手册页）、0.4 套件 37/37（分项 4/5/4/4/4/3/5/8）、0.3 26/26、0.2 78/78、0.1 全量 20/20、R5 34/34、R6 关闭；各套件与打包摘要行匹配 |
 
 ## 夹具
 

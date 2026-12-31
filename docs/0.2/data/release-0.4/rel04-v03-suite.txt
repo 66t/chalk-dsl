@@ -1,0 +1,31 @@
+CHALK 0.3 测试套件（tests-v0.3，独立于 0.1 tests/ 与 0.2 tests-v0.2/）  套件 3 项
+ok   T-40-01/syntax - 字段块生成表：列序 id,hp,atk、键 id；validate valid + 摘要计数 + SELECT 可读（0.3）
+ok   T-40-02/key-entries - 块内 KEY(a,b) 与 PRIMARY KEY；与表体字面列混写的列序/键；两个功能键仍由既有 R1 规则拒绝
+ok   T-40-03/save-table - SAVE TABLE $t { $f } 生成存档表；CLI 执行-存档-加载-重放与宿主打开存档一致
+ok   T-40-04/multi-apply - 同模板两次 APPLY 不同块（卫生序号独立）；ident + block + 字面量混用；$c $ty 形态保留
+ok   T-40-05/nested - 嵌套 APPLY Inner($t,$f) 转发；外层/内层卫生改名独立；AST 仅一处 FieldBlock（解析一次）
+ok   T-40-06/structured-whitebox - AST FieldBlock（ColumnDecl/KeyClause）；模板体 $f 为块形参；无字符串拼接/二次解析；块传名称·表达式·LIMIT 位 → E_TEMPLATE_ARG
+ok   T-40-07/param-shape - ident/lit 传字段位、块传名称位、表体两处块条目、空块；消息含参数名，span/related 符合 TPL-10
+ok   T-40-08/limits - 块 64 通过/65 → E_TEMPLATE_LIMIT（未使用块也查）；体 200/201、生成 2000/2001、深度 16/17、环保持原码
+ok   T-40-09/semantic-errors - 块内重复列/未知类型/无键/未声明键列/键列重复 → 既有语义错误码；span 指向块内条目、related 含 expansion+template-decl
+ok   T-40-10/version-gate - 同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED，消息含 --lang 0.3 与当前版本）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本
+ok   T-40-11/unified-recognition - I1–I5：规则/否定分层/视图/约束回滚/操作命令改表/宿主信封/prove/对象与摘要计数
+ok   T-40-12/determinism-equivalence - 两次装载 canonical 一致；生成表/规则与手写同字段表逐项一致（去 span/expandedFrom）；CLI validate 两次字节一致
+[T-40] 结构化字段块实参（S-08，0.3）: total=12 passed=12 failed=0
+ok   T-41-01/spec-single-file - v0.3 规范为单文件：头部标记 + 卷 A/卷 B + 卷 B 与 v0.2 全文逐字相等
+ok   T-41-02/volume-a-clauses - 卷 A 含 A.1–A.9、S-08-01…06、EBNF、FieldBlock、64、0 新错误码、J1/J3、T-40/T-41 互查
+ok   T-41-03/release-notes - RELEASE-NOTES-v0.3：内部版本口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
+ok   T-41-04/version-sync - 版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1；CLI 三快修（explain 文本、未知旗标拒绝、--lang 提示）
+ok   T-41-05/frozen-surfaces - 冻结面保持：v0.1 164 条款、v0.2 卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、examples/tests 在位
+ok   T-41-06/evidence-gate-r4 - Gate R4 证据：summary.gateR4 全达成 + 14 §8.1 全勾 + 路线图达成判定 + 证据文件在位
+[T-41] 规范收口与发布校验（0.3，R4-5）: total=6 passed=6 failed=0
+ok   T-42-01/release-notes - RELEASE-NOTES-v0.3：内部发布口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
+ok   T-42-02/package-build - 发布包：MANIFEST 校验/语言版本/逐文件 sha256/filesDigest 重算/必含与排除/zip 条目
+ok   T-42-03/package-smoke - 发布包冒烟：0.1 validate / 0.2 validate（battle rules 7）/ 0.3 validate+execute（字段块）/ demo-boundary-02 通过
+ok   T-42-04/pack-cli - 打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 10 步 ok；拒绝覆盖非本脚本产物目录
+ok   T-42-05/version-sync - 版本口径与状态同步（VERSIONING §9 / README / docs README / 0.2 README / ROADMAP / GOALS / RELEASE-NOTES-v0.4 / 测试 README）；默认仍 0.1
+ok   T-42-06/frozen-surfaces - 冻结面保持：v0.1 规范 164 条款、v0.2 卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、package-release.js 仍不含 0.3 物料、0 新错误码
+ok   T-42-07/v02-package-rebuild - 0.2 发布物料可复建：package-release.js 仍产出 chalk-0.2.0（available 0.1/0.2，不含 v0.3 规范/说明，zip = 文件数 + 1）
+ok   T-42-08/evidence-release - 证据在位有内容：rel03-summary.json / rel03-pack.txt / rel03-v01-full-reg.txt / rel03-v02-suite.txt / rel03-landing-map.md / README；数字与发布一致
+[T-42] 0.3 发布包与发布校验（R4 后续：0.3 内部发布）: total=8 passed=8 failed=0
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=45276

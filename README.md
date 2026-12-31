@@ -1,10 +1,10 @@
-# CHALK — 面向游戏规则的声明式语言（0.3 内部发布）
+# CHALK — 面向游戏规则的声明式语言（0.4 内部发布）
 
 **CHALK 是描述「游戏规则」的声明式语言**：人把游戏规则写成规则声明，唯一的解释器把它变成确定的数据结构与计算过程；再由统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。类比 SQL：`CREATE TABLE` 建出的是表，CHALK 的规则声明建出的是游戏规则——语义唯一，给定输入与种子行为确定可复现。
 
 > 立项理念与术语口径见 **[docs/CHARTER.md](docs/CHARTER.md)**（⚠ 其中 §4/§8 已按 2026-12-30 方向修订挂起）；**先看哪里**：新读者 → [docs/CHALK-TUTORIAL.md](docs/CHALK-TUTORIAL.md)（0.1 入门 + §14.6 版本增量）与 [examples-v0.3/README.md](examples-v0.3/README.md)（0.3 最小闭环）；查当前版本 → 下方版本段与 [docs/README.md](docs/README.md)「状态速查」；[docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md) 是 2026-12-30 的 0.2 方向校正记录（R1–R3 已按其收口），不再作为现行版本口径；完整文档地图见 [docs/README.md](docs/README.md)（旧方向文档已物理归档到 `docs/archive/superseded/2026-12-30/`，历史评审/快照移到根 `archive/`）。
 
-> **当前版本：0.3（内部发布，R4-5 规范收口 + R4 后续 0.3 发布包，2026-12-31；不是 1.0、不是正式发布、未对外发布）** — 0.1 为冻结基线（2026-12-27，`languageVersion: "0.9-r1"`）原样保留可复跑，0.2 为前一内部发布版本（R3 收口）；默认语言版本仍为 0.1，0.2（`languageVersion: "0.2"`）与 0.3（`languageVersion: "0.3"`）分别经 `--lang 0.2` / `--lang 0.3`（或 `CHALK_LANG`）启用（版本口径见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
+> **当前版本：0.4（内部发布，R5-2 规范收口 + R6 元编程/生态补齐 + R6 后续 0.4 发布包，2026-12-31；不是 1.0、不是正式发布、未对外发布）** — 0.1 为冻结基线（2026-12-27，`languageVersion: "0.9-r1"`）原样保留可复跑，0.2、0.3 为前一内部发布版本（0.3 内部发布见下）；默认语言版本仍为 0.1，0.2（`languageVersion: "0.2"`）、0.3（`languageVersion: "0.3"`）与 0.4（`languageVersion: "0.4"`）分别经 `--lang 0.2` / `--lang 0.3` / `--lang 0.4`（或 `CHALK_LANG`）启用（版本口径见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
 >
 > **0.2 方向校正（2026-12-30）**：旧 0.2 计划（「规则数据模型 + 规则组合」为主轴）与 ADR-0024（「0.2 不新增语言语法」）**已作废**，不再作为依据。现行 **0.2 目标**：把 CHALK 校准为贴合游戏设计思维的**游戏规则元语言**——修正 HP/边界语义（`MAX(0, HP−Damage)`，不回滚）、解决 IF/ELSE 条件表达繁琐、以俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花五类游戏验证通用性，并完成核心最小化与架构评估。
 > 入口：[反馈分析](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md) · [0.2 目标](docs/CHALK-0.2-GOALS.md) · [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)
@@ -17,7 +17,9 @@
 >
 > **R5-2 可见性 H2（2026-12-31，RM-55 完成，0.4 edition）**：依 DEC-19 选项 B 单独立项（DEC-24）实现**语言可见性谓词**——表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`（请求者标量）；新开 **0.4 edition**（`languageVersion: "0.4"`，0.4 ⊇ 0.3，默认仍 0.1；0.1–0.3 同写法 `E_PARSE_EXPECTED`）；`VIEWER` 仅在 `phase:'query'`（actor 模式）生效，写命令/约束/`save.save`/`save.replay`/`save.load` 运行时/`save.verify` 完整性判定为**系统模式（全量）**；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime，模型含谓词时 7 受约束出口缺视角 `E_ARG_MISSING`；`objects.describe` 附 `visibleWhen` 文本；CLI `--lang`/`--viewer`、MCP `CHALK_LANG`/`CHALK_VIEWER`、Workbench `lang`/`--lang` 适配（0.4 下可仅给 viewer 作 actor）。**0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变**；0.1 / 0.2 / 0.3 冻结面零改动；正式套件 [tests-r5/](tests-r5/README.md) **T-52-01…12 = 12/12**（R5 合计 **27/27**）、0.1 全量 20/20、0.2 78/78、0.3 18/18；设计书 [docs/0.2/17-R5-VISIBILITY-LANG.md](docs/0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](docs/adr/0028-r5-visibility-lang-predicate.md)（**Accepted**）、规范 [docs/spec/CHALK-SPEC-v0.4.md](docs/spec/CHALK-SPEC-v0.4.md)（S-09）、[RELEASE-NOTES-v0.4.md](docs/RELEASE-NOTES-v0.4.md)（0.4 规范内部收口、未对外发布）、证据 `docs/0.2/data/r5/`。
 >
-> **R6 其余关闭（2026-12-31；RM-61 补齐已先行落 0.4 S-11/S-12/S-13）：0.4 再落 S-14 规则体析取 `OR` + S-15 受限批量写 E1（RM-63 / DEC-28）、S-16 L2 标准库 `lib/`（RM-62 / DEC-29），并完成 RM-64 工具链（Rider 插件 0.4.0 + CLI `prove` 文本证明树）与 RM-65 第六游戏样本（DEC-30）**：`lib/<topic>.chalk` 四主题（`geo`/`grid`/`stage`/`resources`）+ `lib/README.md`；`examples-v0.4/minesweeper`（第六游戏样本）+ `examples-v0.4/tictactoe` + `examples-v0.3/tictactoe`；`tests-v0.4/` 增 T-58/T-59/T-60 → **29/29**（T-54 4 + T-55 5 + T-56 4 + T-57 4 + T-58 4 + T-59 3 + T-60 5）；0 新错误码（104 行）/ 0 新保留字（0.4 仍 `IF`/`ELSE`/`VIEWER`）/ 0 新 Host 方法（21）/ 信封 13 字段不变；0.1–0.3 冻结面与 0.4 卷 B 逐字内嵌零改动；既有套件保持 0.1 20/20、0.2 78/78、0.3 26/26、R5 34/34。聚合（P-02-10）与排序连续段（P-02-12）按 DEC-28 关闭不做；0.4 发布包仍为后续任务（[ROADMAP §8](docs/0.2/10-ROADMAP.md)、[DECISIONS](docs/0.2/11-DECISIONS.md)）。
+> **R6 其余关闭（2026-12-31；RM-61 补齐已先行落 0.4 S-11/S-12/S-13）：0.4 再落 S-14 规则体析取 `OR` + S-15 受限批量写 E1（RM-63 / DEC-28）、S-16 L2 标准库 `lib/`（RM-62 / DEC-29），并完成 RM-64 工具链（Rider 插件 0.4.0 + CLI `prove` 文本证明树）与 RM-65 第六游戏样本（DEC-30）**：`lib/<topic>.chalk` 四主题（`geo`/`grid`/`stage`/`resources`）+ `lib/README.md`；`examples-v0.4/minesweeper`（第六游戏样本）+ `examples-v0.4/tictactoe` + `examples-v0.3/tictactoe`；`tests-v0.4/` 增 T-58/T-59/T-60 → **29/29**（T-54 4 + T-55 5 + T-56 4 + T-57 4 + T-58 4 + T-59 3 + T-60 5）；0 新错误码（104 行）/ 0 新保留字（0.4 仍 `IF`/`ELSE`/`VIEWER`）/ 0 新 Host 方法（21）/ 信封 13 字段不变；0.1–0.3 冻结面与 0.4 卷 B 逐字内嵌零改动；既有套件保持 0.1 20/20、0.2 78/78、0.3 26/26、R5 34/34。聚合（P-02-10）与排序连续段（P-02-12）按 DEC-28 关闭不做（[ROADMAP §8](docs/0.2/10-ROADMAP.md)、[DECISIONS](docs/0.2/11-DECISIONS.md)）。
+>
+> **0.4 内部发布（2026-12-31，R6 后续）**：0.4 发布包 `node scripts/package-release-04.js` → `dist/chalk-0.4.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions` 0.1–0.4）+ `dist/chalk-0.4.0.zip`（包自包含：`docs` 全量（不含 `docs/audit` 过程审计）+ `tests-r5` + `tests-v0.4` + `prototypes` + `lib` + `examples-v0.4` + `examples-v0.3` + 手册页）；打包后在 zip 解压副本上冒烟 14 步（0.1 / 0.2 / 0.3 / 0.4 validate + 0.3 字段块命令执行 + 0.4 命令执行 + 0.4 `prove` 证明树 + `demo-boundary-02` + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 + 包内 0.4 核心套件 29/29 + 包内文档链接 0 断链 + 手册页在位）；0.4 套件 `node tests-v0.4/run.js` **37/37**（核心 29/29 = T-54…T-60 + 发布校验 T-61 8）；规范 [CHALK-SPEC-v0.4.md](docs/spec/CHALK-SPEC-v0.4.md)、版本说明 [RELEASE-NOTES-v0.4.md](docs/RELEASE-NOTES-v0.4.md)（内部发布口径）、标准库 [lib/README.md](lib/README.md)、样本 [examples-v0.4/README.md](examples-v0.4/README.md)、测试 [tests-v0.4/README.md](tests-v0.4/README.md)、证据 [docs/0.2/data/release-0.4/](docs/0.2/data/release-0.4/README.md)。默认语言版本仍 0.1，0.4 经 `--lang 0.4` 显式启用；0.2 / 0.3 发布物料保持原样可复建。
 
 
 
@@ -50,6 +52,8 @@ node scripts/run-all.js --with-verify
 node tests-v0.2/run.js
 # 0.3 套件（独立于 0.1 tests/ 与 0.2 tests-v0.2/）→ v0.3 SUITE suites=3 total=26 passed=26 failed=0
 node tests-v0.3/run.js
+# 0.4 套件（独立于 0.1/0.2/0.3/R5 套件）→ v0.4 SUITE suites=8 total=37 passed=37 failed=0
+node tests-v0.4/run.js
 # R5 宿主层可见性套件（独立于 0.1/0.2/0.3 套件）→ r5 SUITE suites=3 total=34 passed=34 failed=0
 node tests-r5/run.js
 # 0.3 最小示例（字段块模板 + 存档表 + 规则/视图/约束/操作/命令）
@@ -59,6 +63,8 @@ node src/cli.js query --lang 0.3 --system examples-v0.3/library/system.chalk --c
 node scripts/demo-boundary-02.js
 node scripts/package-release.js
 node scripts/package-release-03.js
+# 0.4 发布包（0.4 内部发布）：dist/chalk-0.4.0/ + dist/chalk-0.4.0.zip + zip 解压副本冒烟 14 步
+node scripts/package-release-04.js
 
 # 分项入口
 node tests/run.js                       # R1 核心：58/58

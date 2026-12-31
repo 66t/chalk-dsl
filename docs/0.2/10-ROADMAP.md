@@ -154,15 +154,25 @@
 - **发布说明**：[RELEASE-NOTES-v0.3.md](../RELEASE-NOTES-v0.3.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
 - **正式套件**：`tests-v0.3/t42-package.js` T-42-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2 物料可复建 / 证据）；0.3 套件 **26/26**（T-40 12 + T-41 6 + T-42 8）；回归 0.1 全量 20/20、0.2 78/78、R5 34/34。
 - **规范同步**：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A 头部 / A.1.1 / A.6 / A.7.1 / A.7.4 / 新增 A.7.5 / A.8 / A.9（卷 B v0.2 逐字内嵌不动）；版本口径 `VERSIONING.md` §9；证据 [data/release-0.3/](data/release-0.3/README.md)。
-- **余项**：0.4 发布包 / 0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样可复建。
+- **余项**：0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务；0.4 发布包见 §7.3（R6 后续 · 0.4 内部发布）；0.2 发布物料保持原样可复建。
 
+
+### 7.3 R6 后续：0.4 发布包（2026-12-31，0.4 内部发布）
+
+- **0.4 发布包完成**（R5-2 规范收口 + R6 元编程/生态补齐后的 0.4 发布物料）：`scripts/package-release-04.js`（独立于 0.2 的 `scripts/package-release.js` 与 0.3 的 `scripts/package-release-03.js`）→ `dist/chalk-0.4.0/`（`MANIFEST.json`：`schema: chalk-release-package/1`、逐文件 SHA-256、`filesDigest`、`languageVersions`（默认 0.1；可用 0.1/0.2/0.3/0.4；源 edition 0.1–0.4）、`layout`、`verify`）+ `dist/chalk-0.4.0.zip`（zip 条目 = 文件数 + MANIFEST）；包自包含（`docs` 全量（不含 `docs/audit` 过程审计）+ `tests-r5` + `tests-v0.4` + `prototypes` + `lib` + `examples-v0.4` + `examples-v0.3` + 手册页）；打包后在 zip 解压副本上冒烟 14 步 `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok`。
+- **发布说明**：[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
+- **正式套件**：`tests-v0.4/t61-package04.js` T-61-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2·0.3 物料可复建 / 证据）；0.4 套件 **37/37**（核心 T-54…T-60 = 29/29 + T-61 8；分项 4+5+4+4+4+3+5+8）；回归 0.1 全量 20/20、0.2 78/78、0.3 26/26、R5 34/34。
+- **规范同步**：`docs/spec/CHALK-SPEC-v0.4.md` 卷 A 头部 / A.6 / A.8 / A.9（卷 B v0.3 逐字内嵌不动）；版本口径 `VERSIONING.md` §13；证据 [data/release-0.4/](data/release-0.4/README.md)。
+- **余项**：对外发布前置（公开表态与发布签字）；0.2 / 0.3 发布物料保持原样可复建。
+
+---
 ---
 
 ## 8. R6：长期（0.3 候选）
 
 > **R6 前置补落（2026-12-31）**：RM-61 的「模板生成枚举值卫生改名外泄」（DEC-12）已单独补落于 0.4 卷 A S-10（`tests-v0.4/` T-54 4/4；0.1–0.3 冻结不改）；**RM-61 其余三项（命名空间隔离 LIM-05、`MODULE` 语义完善、宏/编译期生成）已作为 0.4 补齐落地**：S-11 模板命名空间与限定名（DEC-25，T-55 5/5）、S-12 目标宏 `MACRO`（DEC-26，T-56 4/4）、S-13 编译期 `IF`/`FOR`（DEC-27，T-57 4/4），0.4 套件合计 **17/17**、0.1–0.3 冻结面零改动；见 [11 DEC-12/25/26/27](11-DECISIONS.md) 与 [CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) §A.10–A.13。
 >
-> **R6 其余收口（2026-12-31，R6 关闭）**：**RM-62** → 0.4 S-16 L2 标准库约定 + `lib/` 四主题（`lib/geo.chalk` 走法与历史日志、`lib/grid.chalk` 网格与邻接、`lib/stage.chalk` 阶段机、`lib/resources.chalk` 资源结算）+ `lib/README.md`；显式 `IMPORT ... AS` + 限定 APPLY + vendored；T-59 3/3（DEC-29）。**RM-63** → 0.4 S-14 规则体析取 `OR`（DNF 脱糖为同名多条规则）+ S-15 受限批量写 E1（全 `add`/`del` 操作 `REQUIRES` 多解逐解叠加为一次提交、一条 diff、幂等、整批回滚）；聚合（P-02-10）与排序连续段（P-02-12）复核关闭；T-58 4/4（DEC-28）。**RM-64** → Rider / IDEA 插件 0.4.0（0.3 字段块 + 0.4 `VISIBLE WHEN`/`VIEWER`/限定模板名/`MACRO`/编译期 `IF`/`FOR`，JUnit 30/30）+ CLI `prove` 文本证明树。**RM-65** → 第六游戏样本 `examples-v0.4/minesweeper` + `examples-v0.4/tictactoe` + `examples-v0.3/tictactoe`；T-60 5/5（DEC-30）。`tests-v0.4/` 合计 **29/29**；0.1–0.3 冻结面零改动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变。
+> **R6 其余收口（2026-12-31，R6 关闭）**：**RM-62** → 0.4 S-16 L2 标准库约定 + `lib/` 四主题（`lib/geo.chalk` 走法与历史日志、`lib/grid.chalk` 网格与邻接、`lib/stage.chalk` 阶段机、`lib/resources.chalk` 资源结算）+ `lib/README.md`；显式 `IMPORT ... AS` + 限定 APPLY + vendored；T-59 3/3（DEC-29）。**RM-63** → 0.4 S-14 规则体析取 `OR`（DNF 脱糖为同名多条规则）+ S-15 受限批量写 E1（全 `add`/`del` 操作 `REQUIRES` 多解逐解叠加为一次提交、一条 diff、幂等、整批回滚）；聚合（P-02-10）与排序连续段（P-02-12）复核关闭；T-58 4/4（DEC-28）。**RM-64** → Rider / IDEA 插件 0.4.0（0.3 字段块 + 0.4 `VISIBLE WHEN`/`VIEWER`/限定模板名/`MACRO`/编译期 `IF`/`FOR`，JUnit 30/30）+ CLI `prove` 文本证明树。**RM-65** → 第六游戏样本 `examples-v0.4/minesweeper` + `examples-v0.4/tictactoe` + `examples-v0.3/tictactoe`；T-60 5/5（DEC-30）。`tests-v0.4/` 合计 **29/29**；0.1–0.3 冻结面零改动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变。 **R6 后续（2026-12-31）**：0.4 发布包完成 → **0.4 内部发布**（见 §7.3）。
 
 | 编号 | 任务 | 说明 | 前置 |
 |---|---|---|---|
@@ -260,3 +270,4 @@
 | 2026-12-31 | R4 后续：发布包自包含（独立审计 P0 修复） | 0.3 发布包补齐 `docs` 全量（不含 `docs/audit`）/ `tests-r5` / `prototypes` / 少量归档与 CI 文件；冒烟改为在 zip 解压副本上跑 10 步（5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + Workbench 手册页在位）；`MANIFEST` `layout` 增 `testsR5` / `docs` / `prototypes`，`verify` 增 `suiteR5` / `docLinks`；T-42-02/03/04/08 断言同步（自包含、10 步冒烟、`packageSelfCheck`）；解压后 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链（证据 `rel03-self-in-package.txt`）；审计 P0-1 / P0-2 / P1-1 / P1-2 / P1-3 关闭；0.1/0.2 冻结面与 0.2 物料不变 |
 | 2026-12-31 | RM-61 补齐（0.4 S-11/S-12/S-13） | 补齐 RM-61 其余三项：模板命名空间与限定名（S-11，DEC-25，LIM-05）`tests-v0.4/` T-55 5/5；目标宏 `MACRO`（S-12，DEC-26）T-56 4/4；编译期 `IF`/`FOR`（S-13，DEC-27）T-57 4/4；0.4 套件合计 **17/17**（含 T-54 4/4）；规范 `CHALK-SPEC-v0.4.md` 卷 A A.11–A.13；0.1/0.2/0.3 冻结面零改动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变 |
 | 2026-12-31 | R6 其余收口：RM-62/63/64/65（0.4 S-14/S-15/S-16；工具链；第六样本） | **RM-62**：0.4 S-16 L2 标准库约定 + `lib/` 四主题（`geo`/`grid`/`stage`/`resources`）+ `lib/README.md`，T-59 3/3（DEC-29）；**RM-63**：0.4 S-14 规则体析取 `OR` + S-15 受限批量写 E1，聚合（P-02-10）与排序连续段（P-02-12）关闭，T-58 4/4（DEC-28）；**RM-64**：Rider 插件 0.4.0（JUnit 30/30）+ CLI `prove` 文本证明树；**RM-65**：`examples-v0.4/minesweeper`（第六游戏样本）+ `examples-v0.4/tictactoe` + `examples-v0.3/tictactoe`，T-60 5/5（DEC-30）；`tests-v0.4/` **29/29**；0.1–0.3 冻结面零改动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变；**R6 关闭** |
+| 2026-12-31 | R6 后续：0.4 发布包完成（**0.4 内部发布**） | `scripts/package-release-04.js` → `dist/chalk-0.4.0/` + `dist/chalk-0.4.0.zip` + `MANIFEST.json`（`PACK PASS` + `PACK SMOKE` 14 步：0.1 / 0.2 / 0.3 / 0.4 validate + 0.3 字段块命令执行 + 0.4 命令执行 + 0.4 `prove` 证明树 + 0.2 边界演示 + 包内 0.2 78/78 + 包内 R5 34/34 + 包内 0.3 核心 18/18 + 包内 0.4 核心 29/29 + 文档链接 0 断链 + 手册页在位；包自包含 docs 全量 + `tests-r5` + `tests-v0.4` + `prototypes` + `lib` + `examples-v0.4` + `examples-v0.3`）；[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md) 改为内部发布口径（内部版本，未对外发布）；`tests-v0.4/t61-package04.js` T-61-01…08 **8/8**（0.4 套件 **37/37** = 核心 29/29 + T-61 8）；规范卷 A 同步（A.6 / A.8 / A.9，卷 B 不动）；`VERSIONING.md` §13；0.1 全量 20/20、0.2 78/78、0.3 26/26、R5 34/34；0.1/0.2 冻结面与 0.2/0.3 发布物料不变；证据 `docs/0.2/data/release-0.4/` |

@@ -28,7 +28,7 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1；0.3 当前内部发布，0.4 未对外发布；亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1；0.3 已内部发布，0.4 当前内部发布；亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
           --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析；R5/RM-51）；
           --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；

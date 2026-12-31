@@ -1,0 +1,47 @@
+CHALK 0.4 版本套件（tests-v0.4，独立于 0.1/0.2/0.3/R5 套件）  套件 8 项
+ok   T-54-01/source-names - 0.4：生成枚举类型名仍改名（Tone__Gen_1）、枚举值保留源名（On/Off）；内容包用 @On/@Off；查询与规则返回源名
+ok   T-54-02/version-boundary - 0.1/0.2/0.3 保持旧行为（值改名、内容包写 @On__Gen_1）；0.4 用源名（@On）；默认仍 0.1
+ok   T-54-03/duplicates-hygiene - 0.4 源名枚举值占用全局值名：同模板两次 APPLY → E_SEM_DUPLICATE；0.1–0.3 仍可并存；枚举类型名仍卫生改名
+ok   T-54-04/invariants-docs - 不变量与记录同步：0 新关键字/错误码 104 行/Host 21 方法；DEC-12、0.4 规范 S-10、发布说明、ROADMAP、README 在位；0.4 卷 B 逐字内嵌 v0.3
+[T-54] 模板生成枚举值源名可见（DEC-12 / 0.4 S-10）: total=4 passed=4 failed=0
+ok   T-55-01/qualified-names - 0.4：别名.模板名限定引用通过（lib.Helper / lib.Shared / ex.Shared），跨模块同名模板可并存，生成表/列正确
+ok   T-55-02/version-boundary - 0.1/0.2/0.3 限定名 → E_PARSE_EXPECTED（含版本提示）；0.1–0.3 跨模块同名仍 E_SEM_DUPLICATE；0.4 dup03/dup04 通过；默认仍 0.1
+ok   T-55-03/errors - 0.4：多模块导出同名未限定 → E_SEM_DUPLICATE；未导出/未绑定别名/无此模板 → E_TEMPLATE_UNDEFINED；IMPORT 别名重复 → E_SEM_DUPLICATE
+ok   T-55-04/precedence-nested - 0.4：本模块模板优先于导入导出；全图唯一导出可非限定引用；嵌套 APPLY 按书写模板所属模块解析
+ok   T-55-05/invariants-docs - 不变量与记录同步：0 新关键字/错误码 104 行/Host 21 方法；0.4 规范 S-11、DEC-25、发布说明、ROADMAP、README 在位；0.4 卷 B 逐字内嵌 v0.3
+[T-55] 模板命名空间与限定名（0.4 S-11 / DEC-25 / RM-61 LIM-05）: total=5 passed=5 failed=0
+ok   T-56-01/expansion - 0.4：宏在 RULE / CONSTRAINT / OPERATION REQUIRES 内装载期展开；嵌套宏展开为多个目标；查询 Affordable 命中；宏不进顶层命名空间
+ok   T-56-02/version-boundary - 0.1/0.2/0.3 不识别 MACRO（顶层 ident "MACRO" → E_PARSE_UNEXPECTED）；MACRO 作普通表名在 0.1 与 0.4 均可用；默认仍 0.1
+ok   T-56-03/errors-limits - 宏：实参个数 E_TEMPLATE_ARITY；未声明形参 / 取反调用 E_TEMPLATE_ARG；重名类 E_SEM_DUPLICATE；循环 E_TEMPLATE_CYCLE；体 200 / 深度 16 / 总数 2000 上限
+ok   T-56-04/invariants-docs - 不变量与记录同步：0 新关键字/错误码 104 行/Host 21 方法；0.4 规范 S-12、DEC-26、发布说明、ROADMAP、README 在位；0.4 卷 B 逐字内嵌 v0.3
+[T-56] 目标宏 MACRO（0.4 S-12 / DEC-26 / RM-61）: total=4 passed=4 failed=0
+ok   T-57-01/if-for - 0.4：IF/ELSE 按字面量实参静态选支、FOR 迭代生成声明（gen04）；静态逻辑算术与枚举条件；FOR 迭代独立卫生改名；查询 Alpha 命中
+ok   T-57-02/version-boundary - 0.1 IF 非关键字 → 模板体期望声明关键字；0.2/0.3 IF → 模板体不支持的语句；0.1–0.3 FOR → 模板体期望声明关键字；默认仍 0.1
+ok   T-57-03/errors-limits - IF 条件只看字面量实参 / 非布尔 / 除零 / 标识符 → E_TEMPLATE_ARG；FOR > 64 → E_TEMPLATE_LIMIT；嵌套深度 16 通过、17 → E_TEMPLATE_DEPTH；体语句 > 200 → E_TEMPLATE_LIMIT
+ok   T-57-04/invariants-docs - 不变量与记录同步：0 新关键字/错误码 104 行/Host 21 方法；0.4 规范 S-13、DEC-27、发布说明、ROADMAP、README 在位；0.4 卷 B 逐字内嵌 v0.3
+[T-57] 编译期 IF / FOR（0.4 S-13 / DEC-27 / RM-61）: total=4 passed=4 failed=0
+ok   T-58-01/rule-or - 0.4 正例：规则体 OR 装载期脱糖为同名规则并集，与 IF 条件糖组合正确
+ok   T-58-02/version-boundary - 版本边界：0.1–0.3 规则体 OR 仍 E_PARSE_UNEXPECTED；0.4 空备选 E_PARSE_EXPECTED；默认仍 0.1
+ok   T-58-03/bulk-write - 受限批量写：0.4 纯 add/del 逐解；set 仍唯一；0.1–0.3 保持 E_AMBIGUOUS_BINDING；批内冲突整批回滚
+ok   T-58-04/invariants-docs - 不变量（0 新错误码/保留字/Host 方法）与 0.4 规范/决策/发布/路线图同步；卷 B 逐字相等
+[T-58] 规则体析取 OR + 受限批量写 E1（0.4 S-14/S-15 / DEC-28 / RM-63）: total=4 passed=4 failed=0
+ok   T-59-01/library-geo-grid - 0.4 正例：lib geo/grid 模块经限定 APPLY + 字段块生成偏移表/日志/格子/邻接规则并被查询识别
+ok   T-59-02/settle-boundary - stage/resources：pay 成功写回 amount、不足不可用；0.3 对限定 APPLY 报版本门控
+ok   T-59-03/convention-docs - 标准库约定与记录同步：lib/README、四主题文件、0.4 规范 S-16/A.16、DEC-29、发布说明、RM-62、README；卷 B 逐字相等
+[T-59] L2 标准库 lib/（0.4 S-16 / DEC-29 / RM-62）: total=3 passed=3 failed=0
+ok   T-60-01/prove-tree - CLI prove 文本输出证明树（proven 摘要 + rule/fact 树形节点）；不可证 nodes: 0；--json 信封 13 字段不变
+ok   T-60-02/minesweeper - 第六游戏样本 examples-v0.4/minesweeper：lib grid/geo + 字段块 + MACRO + 枚举源名；查询 / 命令 / 版本门控
+ok   T-60-03/tictactoe-04 - examples-v0.4/tictactoe：单条 OR 规则表达 8 条获胜线 + MACRO Free；查询 / place 提交；0.3 不识别 MACRO
+ok   T-60-04/tictactoe-03 - examples-v0.3/tictactoe：字段块模板 0.3 游戏样本；0.3 查询与 place 提交；0.2 字段块形参版本门控
+ok   T-60-05/toolchain-docs - Rider 插件 0.4.0 与记录同步：Syntax040Test / 0.3-0.4 语法支持点 / README 30/30、SPEC A.14–A.16、DEC-28/29/30、RELEASE-NOTES、ROADMAP、examples README；卷 B 逐字相等
+[T-60] R6 工具链与第六样本（RM-64/65 / DEC-30）: total=5 passed=5 failed=0
+ok   T-61-01/release-notes - RELEASE-NOTES-v0.4：内部发布口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
+ok   T-61-02/package-build - 发布包：MANIFEST 校验/语言版本/逐文件 sha256/filesDigest 重算/必含与排除/zip 条目
+ok   T-61-03/package-smoke - 发布包冒烟：0.1/0.2/0.3/0.4 validate、0.3 execute、0.4 run、0.4 prove 树、demo、文档链接、手册页、0.4 核心套件 29/29
+ok   T-61-04/pack-cli - 打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 14 步 ok；拒绝覆盖非本脚本产物目录
+ok   T-61-05/version-sync - 版本口径与状态同步（VERSIONING §13 / README / docs README / 0.2 README / ROADMAP / GOALS / 规范 / tests README / CLI --help）；默认仍 0.1
+ok   T-61-06/frozen-surfaces - 冻结面保持：v0.1 164 条款、v0.2/v0.3 卷 B 逐字相等、旧发布说明口径、旧打包脚本不含 0.4 物料、0 新错误码/Host 21 方法/保留字不变
+ok   T-61-07/prev-packages-rebuild - 0.2 / 0.3 发布物料可复建：package-release.js 仍产出 chalk-0.2.0、package-release-03.js 仍产出 chalk-0.3.0（version / available / 不含 0.4 包名；zip = 文件数 + 1）
+ok   T-61-08/evidence-release - 证据在位有内容：rel04-summary.json / rel04-pack.txt / rel04-v04-suite.txt / rel04-v03-suite.txt / rel04-v02-suite.txt / rel04-v01-full-reg.txt / rel04-self-in-package.txt / rel04-landing-map.md / README；数字与发布一致
+[T-61] 0.4 发布包与发布校验（0.4 内部发布）: total=8 passed=8 failed=0
+v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=71121

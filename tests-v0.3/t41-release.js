@@ -248,7 +248,7 @@ function run() {
     assert.strictEqual(vText03.status, 0, `examples-v0.3 validate 应退出 0: ${vText03.stdout}${vText03.stderr}`);
     assert.ok(vText03.stdout.includes('valid: true (languageVersion=0.3)'), `validate 文本应带语言版本（0.3）: ${vText03.stdout.split('\n')[0]}`);
     const helpText = runCli(['--help']);
-    assert.ok(helpText.stdout.includes('0.3 当前内部发布，0.4 未对外发布'), '--help 应标明 0.3 当前内部发布 / 0.4 未对外发布');
+    assert.ok(helpText.stdout.includes('0.3 已内部发布，0.4 当前内部发布'), '--help 应标明 0.3 已内部发布 / 0.4 当前内部发布');
 
     // A3-P2-05：原型同名标识符（__proto__ / toString）可作表名并正常查询；A3-P2-06：非法 UTF-8 拒绝而非替换为 U+FFFD
     const tmp = makeTmpDir('t41');

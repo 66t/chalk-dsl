@@ -13,6 +13,7 @@
 //   T-58 规则体析取 OR + 受限批量写 E1（0.4 S-14/S-15 / DEC-28 / RM-63）—— T-58-01…04
 //   T-59 L2 标准库 lib/（0.4 S-16 / DEC-29 / RM-62）—— T-59-01…03
 //   T-60 R6 工具链与第六样本（RM-64/65 / DEC-30）—— T-60-01…05
+//   T-61 0.4 发布包与发布校验（0.4 内部发布）—— T-61-01…08
 
 const SUITES = [
   { id: 'T-54', title: '模板生成枚举值源名可见（DEC-12 / 0.4 S-10）', file: './t54-enum-source.js' },
@@ -22,6 +23,7 @@ const SUITES = [
   { id: 'T-58', title: '规则体析取 OR + 受限批量写 E1（0.4 S-14/S-15 / DEC-28 / RM-63）', file: './t58-rm63.js' },
   { id: 'T-59', title: 'L2 标准库 lib/（0.4 S-16 / DEC-29 / RM-62）', file: './t59-lib.js' },
   { id: 'T-60', title: 'R6 工具链与第六样本（RM-64/65 / DEC-30）', file: './t60-r6.js' },
+  { id: 'T-61', title: '0.4 发布包与发布校验（0.4 内部发布）', file: './t61-package04.js' },
 ];
 
 function main() {
