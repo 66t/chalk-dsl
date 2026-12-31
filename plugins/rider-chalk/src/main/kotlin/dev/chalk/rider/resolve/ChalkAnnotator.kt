@@ -5,6 +5,7 @@ import com.intellij.lang.annotation.Annotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.elementType
+import dev.chalk.rider.highlight.ChalkHighlighting
 import dev.chalk.rider.lexer.ChalkTokenTypes
 import dev.chalk.rider.parser.ChalkElementTypes
 import dev.chalk.rider.psi.ChalkFile
@@ -248,14 +249,68 @@ class ChalkAnnotator : Annotator {
     }
 
     private fun checkCall(element: PsiElement, holder: AnnotationHolder) {
-        val first = element.directChildren().firstOrNull() ?: return
+        val first = element.directChildren()
+            .firstOrNull { it !is com.intellij.psi.PsiWhiteSpace && it !is com.intellij.psi.PsiComment } ?: return
         if (first.node?.elementType == ChalkTokenTypes.PARAM) return
         val name = first.text
-        if (name in ChalkTokenTypes.BUILTIN_FUNCTIONS) return
+        if (name in ChalkTokenTypes.BUILTIN_FUNCTIONS) {
+            // 0.2 内置函数高亮（语法高亮器按 token 上色，函数名仍是 IDENTIFIER，这里补 FUNCTION 色）
+            holder.newSilentAnnotation(HighlightSeverity.INFORMATION)
+                .range(first.textRange)
+                .textAttributes(ChalkHighlighting.FUNCTION)
+                .create()
+            checkBuiltinCall(element, first, name, holder)
+            return
+        }
         val file = element.chalkFile() ?: return
         if (ChalkResolve.findRelation(file, name) == null) {
             error(holder, first, "未声明的表或关系: $name")
         }
+    }
+
+    /**
+     * 0.2 边界函数（S-07）静态校验：客户端仍沿用 0.1 的 104 码（0 新错误码）。
+     * - `CLAMP` 必须 3 参，否则 `E_SEM_ARITY`；
+     * - `MAX/MIN` 2 参为标量；1 参在非查询语境为聚合位置错误 `E_SEM_AGG_POSITION`；3 参及以上同样 `E_SEM_AGG_POSITION`；
+     * - 字面量实参明显非数值（字符串 / 布尔 / 枚举）→ `E_TYPE_MISMATCH`（变量实参留待 CLI 推导）。
+     */
+    private fun checkBuiltinCall(call: PsiElement, nameLeaf: PsiElement, name: String, holder: AnnotationHolder) {
+        if (name !in ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS) return
+        val args = call.directChildOfType(ChalkElementTypes.ARG_LIST) ?: return
+        val actual = argCount(args)
+        when (name) {
+            "CLAMP" -> if (actual != 3) {
+                error(holder, nameLeaf, "E_SEM_ARITY: CLAMP 需要 3 个参数 (x, lo, hi)，实际 $actual")
+            }
+            "MAX", "MIN" -> when {
+                actual == 1 -> {
+                    val inQuery = call.ancestors().any { it.node?.elementType == ChalkElementTypes.QUERY }
+                    if (!inQuery) {
+                        error(holder, nameLeaf, "E_SEM_AGG_POSITION: 规则/表达式不支持 1 参聚合 $name(...)；标量边界函数 $name 需要 2 个参数")
+                    }
+                }
+                actual != 2 -> error(holder, nameLeaf, "E_SEM_AGG_POSITION: $name 只支持 1 参聚合或 2 参标量，实际 $actual")
+            }
+        }
+        for (arg in argElements(args)) {
+            if (isClearlyNonNumericLiteral(arg)) {
+                error(holder, arg, "E_TYPE_MISMATCH: $name 的参数必须为数值，实际 ${arg.text.take(20)}")
+            }
+        }
+    }
+
+    private fun argElements(argList: PsiElement): List<PsiElement> =
+        argList.directChildren().filter { child ->
+            val t = child.node?.elementType
+            child !is com.intellij.psi.PsiWhiteSpace && child !is com.intellij.psi.PsiComment &&
+                t != ChalkTokenTypes.LPAREN && t != ChalkTokenTypes.RPAREN && t != ChalkTokenTypes.COMMA
+        }
+
+    private fun isClearlyNonNumericLiteral(arg: PsiElement): Boolean {
+        if (arg.node?.elementType != ChalkElementTypes.LITERAL) return false
+        val t = arg.text.trim()
+        if (t.startsWith("\"") || t == "true" || t == "false" || t.startsWith("@")) return true
+        return false
     }
 
     private fun checkEnumLiteral(element: PsiElement, holder: AnnotationHolder) {

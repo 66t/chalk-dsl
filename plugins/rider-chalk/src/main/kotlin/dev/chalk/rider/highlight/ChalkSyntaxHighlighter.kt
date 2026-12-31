@@ -22,6 +22,8 @@ object ChalkHighlighting {
         createTextAttributesKey("CHALK_KEYWORD", com.intellij.openapi.editor.DefaultLanguageHighlighterColors.KEYWORD)
     @JvmField val IDENTIFIER: TextAttributesKey =
         createTextAttributesKey("CHALK_IDENTIFIER", com.intellij.openapi.editor.DefaultLanguageHighlighterColors.IDENTIFIER)
+    @JvmField val FUNCTION: TextAttributesKey =
+        createTextAttributesKey("CHALK_FUNCTION", com.intellij.openapi.editor.DefaultLanguageHighlighterColors.FUNCTION_CALL)
     @JvmField val STRING: TextAttributesKey =
         createTextAttributesKey("CHALK_STRING", com.intellij.openapi.editor.DefaultLanguageHighlighterColors.STRING)
     @JvmField val NUMBER: TextAttributesKey =
@@ -92,6 +94,7 @@ class ChalkColorSettingsPage : ColorSettingsPage {
         private val DESCRIPTORS: Array<AttributesDescriptor> = arrayOf(
             AttributesDescriptor("关键字", ChalkHighlighting.KEYWORD),
             AttributesDescriptor("标识符", ChalkHighlighting.IDENTIFIER),
+            AttributesDescriptor("内置函数", ChalkHighlighting.FUNCTION),
             AttributesDescriptor("字符串", ChalkHighlighting.STRING),
             AttributesDescriptor("数值", ChalkHighlighting.NUMBER),
             AttributesDescriptor("注释", ChalkHighlighting.COMMENT),
@@ -107,7 +110,7 @@ class ChalkColorSettingsPage : ColorSettingsPage {
         )
 
         private val DEMO_TEXT: String = """
-            # CHALK 0.1 · 系统模型示例
+            # CHALK 0.2 · 系统模型示例（IF/ELSE 条件糖 + MAX/MIN/CLAMP 边界函数）
             MODULE demo
 
             ENUM Kind { sword, potion }
@@ -129,6 +132,15 @@ class ChalkColorSettingsPage : ColorSettingsPage {
                 Hero(hero, gold, _),
                 Item(item, _, @potion, price),
                 gold >= price
+            }
+
+            RULE AfterHit(hero, hp) {
+                Hero(hero, gold, cur_hp)
+                IF cur_hp > 10 {
+                    hp = MAX(0, cur_hp - 10)
+                } ELSE {
+                    hp = CLAMP(cur_hp, 0, 10)
+                }
             }
 
             OPERATION Buy(hero: Int, item: Int) {

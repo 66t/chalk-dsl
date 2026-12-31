@@ -1,0 +1,187 @@
+xargs: environment is too large for exec
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :initializeIntellijPlatformPlugin
+
+> Task :patchPluginXml
+[org.jetbrains.intellij.platform] Patching plugin.xml: value of 'description[CHALK 语言（0.2：0.1 冻结语法 + S-06 条件糖 IF/ELSE + S-07 边界函数 MAX/MIN/CLAMP）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图，以及 0.2 规则数据模型 L1 标注（annotations.json）的校验/补全/跳转。]' tag will be set to '<p>CHALK 语言（0.2）的编辑器支持：面向游戏规则与规则组合的声明式领域语言。语言面 = 0.1 冻结语法 + 0.2 的 S-06 条件糖（<code>IF / ELSE IF / ELSE</code>）与 S-07 标量边界函数（2 参 <code>MAX/MIN</code>、3 参 <code>CLAMP</code>）。</p>
+<ul>
+  <li>文件类型：<code>.chalk</code>（系统模型）与 <code>.chalkc</code>（内容包）</li>
+  <li>词法与语法高亮（含 0.2 关键字 <code>IF</code>/<code>ELSE</code> 与内置函数着色）、括号匹配、代码折叠、代码格式化、注释</li>
+  <li>0.2 语言面：规则体 <code>IF / ELSE IF / ELSE</code> 条件糖解析与分支补全；<code>MAX/MIN/CLAMP</code> 补全与静态校验（<code>CLAMP</code> 非 3 参 <code>E_SEM_ARITY</code>、<code>MAX/MIN</code> 元数 <code>E_SEM_AGG_POSITION</code>、非数值字面量 <code>E_TYPE_MISMATCH</code>）</li>
+  <li>语法错误与常用语义检查（未声明关系、类型、列、未绑定变量等）</li>
+  <li>符号解析：表、规则、视图、约束、操作、命令、枚举、类型、列、模板</li>
+  <li>跳转声明、查找用法、重命名、代码补全、结构视图</li>
+  <li>0.2 规则数据模型 L1：校验 <code>annotations.json</code> 规则标注（kind / policy / tier / tie_break / stacking / lifecycle 与 SD-01…SD-08、SD-10、SD-12 提案码），提供补全与跳转到 <code>.chalk</code> 规则声明</li>
+  <li>工具菜单：调用 CHALK CLI（<code>src/cli.js validate</code>）校验当前文件并展示诊断</li>
+</ul>'
+
+> Task :processResources
+> Task :generateManifest
+> Task :processTestResources
+
+> Task :compileKotlin
+w: file:///E:/秘契资料/研究课题/%5B引擎%5DDRPG/plugins/rider-chalk/src/main/kotlin/dev/chalk/rider/completion/ChalkCompletionContributor.kt:97:32 Condition is always 'true'.
+w: file:///E:/秘契资料/研究课题/%5B引擎%5DDRPG/plugins/rider-chalk/src/main/kotlin/dev/chalk/rider/completion/ChalkCompletionContributor.kt:790:21 Condition is always 'true'.
+w: file:///E:/秘契资料/研究课题/%5B引擎%5DDRPG/plugins/rider-chalk/src/main/kotlin/dev/chalk/rider/completion/ChalkCompletionContributor.kt:791:21 Condition is always 'true'.
+
+> Task :compileJava NO-SOURCE
+> Task :classes
+> Task :instrumentCode
+> Task :jar
+> Task :instrumentedJar
+> Task :composedJar
+> Task :prepareTestSandbox
+> Task :prepareTest
+> Task :prepareSandbox
+> Task :compileTestKotlin
+
+> Task :buildSearchableOptions
+[0.011s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "com.intellij.util.lang.PathClassLoader"). To use archived non-system classes, this property must not be set
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.intellij.platform.core.nio.fs.CoreBootstrapSecurityManager (file:/C:/Users/pc/.gradle/caches/8.14.3/transforms/4630c540c96a3b20f6cffdc2c1a26dcb/transformed/ideaIC-2024.3.7-win/lib/nio-fs.jar)
+WARNING: Please consider reporting this to the maintainers of com.intellij.platform.core.nio.fs.CoreBootstrapSecurityManager
+WARNING: System::setSecurityManager will be removed in a future release
+2026-12-31 10:37:09,923 [    351]   WARN - c.i.o.u.r.overrides - Conflicting registry key definition for key kotlin.mpp.tests.force.gradle: it was defined by plugin org.jetbrains.kotlin but redefined by plugin org.jetbrains.kotlin. Consider adding overrides="true" for one of the plugins, see the documentation for com.intellij.openapi.util.registry.RegistryKeyBean.overrides for more details.
+2026-12-31 10:37:09,961 [    389]   WARN - com.github.benmanes.caffeine.cache.LocalAsyncCache - Exception thrown during asynchronous load
+java.util.concurrent.CompletionException: java.lang.SecurityException: setContextClassLoader
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:507)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1491)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:2073)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2035)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+Caused by: java.lang.SecurityException: setContextClassLoader
+	at java.base/java.util.concurrent.ForkJoinWorkerThread$InnocuousForkJoinWorkerThread.setContextClassLoader(ForkJoinWorkerThread.java:230)
+	at com.intellij.util.io.HttpRequests.process(HttpRequests.java:510)
+	at com.intellij.util.io.HttpRequests$RequestBuilderImpl.connect(HttpRequests.java:340)
+	at com.intellij.util.io.RequestBuilder.readString(RequestBuilder.java:85)
+	at com.intellij.util.io.RequestBuilder.readString(RequestBuilder.java:89)
+	at com.intellij.ide.RegionUrlMapper.doLoadMappingOrThrow(RegionUrlMapper.java:156)
+	at com.github.benmanes.caffeine.cache.CacheLoader.lambda$asyncLoad$0(CacheLoader.java:103)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 6 more
+2026-12-31 10:37:10,090 [    518]   WARN - #c.i.i.s.p.i.BundledSharedIndexProvider - Bundled shared index is not found at: C:\Users\pc\.gradle\caches\8.14.3\transforms\4630c540c96a3b20f6cffdc2c1a26dcb\transformed\ideaIC-2024.3.7-win\jdk-shared-indexes
+2026-12-31 10:37:13,402 [   3830]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.codeInsight.template.postfix.settings.PostfixTemplatesConfigurable.<init>(PostfixTemplatesConfigurable.java:54)
+2026-12-31 10:37:13,411 [   3839]   WARN - #c.i.o.e.i.EditorImpl - Attempted to set unbounded global scheme to editor 'EditorImpl[null]' (presentationMode=false)
+2026-12-31 10:37:13,426 [   3854]   WARN - #c.i.o.e.i.EditorImpl - Attempted to set unbounded global scheme to editor 'EditorImpl[null]' (presentationMode=false)
+2026-12-31 10:37:13,540 [   3968]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.codeInsight.intention.impl.config.IntentionSettingsPanel.<init>(IntentionSettingsPanel.java:32)
+2026-12-31 10:37:13,555 [   3983]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.codeInsight.template.impl.TemplateListPanel.<init>(TemplateListPanel.java:79)
+2026-12-31 10:37:13,806 [   4234]   WARN - #c.i.i.u.UIThemeBean - Unknown field: CombinedDiff
+2026-12-31 10:37:13,806 [   4234]   WARN - #c.i.i.u.UIThemeBean - Unknown field: BlockBorder
+2026-12-31 10:37:16,499 [   6927]   WARN - com.github.benmanes.caffeine.cache.LocalAsyncCache - Exception thrown during asynchronous load
+java.util.concurrent.CompletionException: java.lang.SecurityException: setContextClassLoader
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:507)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1491)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:2073)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2035)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+Caused by: java.lang.SecurityException: setContextClassLoader
+	at java.base/java.util.concurrent.ForkJoinWorkerThread$InnocuousForkJoinWorkerThread.setContextClassLoader(ForkJoinWorkerThread.java:230)
+	at com.intellij.util.io.HttpRequests.process(HttpRequests.java:510)
+	at com.intellij.util.io.HttpRequests$RequestBuilderImpl.connect(HttpRequests.java:340)
+	at com.intellij.util.io.RequestBuilder.readString(RequestBuilder.java:85)
+	at com.intellij.util.io.RequestBuilder.readString(RequestBuilder.java:89)
+	at com.intellij.ide.RegionUrlMapper.doLoadMappingOrThrow(RegionUrlMapper.java:156)
+	at com.github.benmanes.caffeine.cache.CacheLoader.lambda$asyncLoad$0(CacheLoader.java:103)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 6 more
+2026-12-31 10:37:16,882 [   7310]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:16,905 [   7333]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:16,977 [   7405]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:16,988 [   7416]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,006 [   7434]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,053 [   7481]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,159 [   7587]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,160 [   7588]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,168 [   7596]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,288 [   7716]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,291 [   7719]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,291 [   7719]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,296 [   7724]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,328 [   7756]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,369 [   7797]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,387 [   7815]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,388 [   7816]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,390 [   7818]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,461 [   7889]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,463 [   7891]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,464 [   7892]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.codeStyle.arrangement.component.ArrangementTextFieldUiComponent.<init>(ArrangementTextFieldUiComponent.java:20)
+2026-12-31 10:37:17,466 [   7894]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,482 [   7910]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.application.options.CodeStyleAbstractPanel.<init>(CodeStyleAbstractPanel.java:106)
+2026-12-31 10:37:17,794 [   8222]   WARN - #c.i.u.Alarm - Do not create alarm without coroutineScope: com.intellij.openapi.ui.cellvalidators.CellTooltipManager.<init>(CellTooltipManager.java:36)
+2026-12-31 10:37:18,146 [   8574]   WARN - #c.i.u.j.JBCefApp - JCEF is manually disabled in headless env via 'ide.browser.jcef.headless.enabled=false'
+Found 219 configurables
+save to C:\Users\pc\AppData\Local\Temp\chalk-rider-build\tmp\buildSearchableOptions
+
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses
+> Task :instrumentTestCode
+
+> Task :test
+[0.010s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "com.intellij.util.lang.PathClassLoader"). To use archived non-system classes, this property must not be set
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.intellij.platform.core.nio.fs.CoreBootstrapSecurityManager (file:/C:/Users/pc/.gradle/caches/8.14.3/transforms/4630c540c96a3b20f6cffdc2c1a26dcb/transformed/ideaIC-2024.3.7-win/lib/nio-fs.jar)
+WARNING: Please consider reporting this to the maintainers of com.intellij.platform.core.nio.fs.CoreBootstrapSecurityManager
+WARNING: System::setSecurityManager will be removed in a future release
+
+RuleAnnotationsTest > testRuleChecksPureApiDetectsTierCycle PASSED
+
+RuleAnnotationsTest > testAnnotatorPassesOnBattleSample PASSED
+
+RuleAnnotationsTest > testParserRecognizesAllTopLevelDeclarations PASSED
+
+RuleAnnotationsTest > testRuleModelCatalogMatchesL1 PASSED
+
+RuleAnnotationsTest > testAnnotatorReportsProposalCodes PASSED
+
+RuleAnnotationsTest > testCliValidatorEndToEndOnPatternModel PASSED
+
+RuleAnnotationsTest > testReferenceFromRuleKeyToChalkDeclaration PASSED
+
+RuleAnnotationsTest > testAnnotatorPassesOnRealAttributePattern PASSED
+
+RuleAnnotationsTest > testCompletionContextsAndSuggestions PASSED
+
+RuleAnnotationsTest > testCliValidatorParsesOutputAndBuildsArgs PASSED
+
+SmokeTest > testLexerSmoke PASSED
+
+SmokeTest > testPsiSmoke PASSED
+
+Syntax02Test > testPluginBattleSampleUses02SyntaxWithoutErrors PASSED
+
+Syntax02Test > testLexerRecognizes02KeywordsAndBuiltinSets PASSED
+
+Syntax02Test > testCompletionOffersIfAndBoundaryFunctionsInRule PASSED
+
+Syntax02Test > testAnnotatorReportsBoundaryFunctionErrors PASSED
+
+Syntax02Test > testParserRejectsInvalidIfForms PASSED
+
+Syntax02Test > testParserSupportsNestedIfBlocks PASSED
+
+Syntax02Test > testCompletionOffersBoundaryFunctionsInsideIfBranch PASSED
+
+Syntax02Test > testCompletionInConstraintHasNoIf PASSED
+
+Syntax02Test > testParserBuildsIfElseChain PASSED
+
+Syntax02Test > testAnnotatorAcceptsBoundaryFunctionsInIfBranches PASSED
+
+> Task :prepareJarSearchableOptions
+> Task :jarSearchableOptions
+> Task :buildPlugin
+
+BUILD SUCCESSFUL in 37s
+19 actionable tasks: 19 executed

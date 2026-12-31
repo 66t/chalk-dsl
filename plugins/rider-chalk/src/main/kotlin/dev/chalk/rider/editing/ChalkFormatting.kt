@@ -124,6 +124,8 @@ class ChalkFormattingModelBuilder : FormattingModelBuilder {
             b.between(ChalkTokenTypes.IDENTIFIER, ChalkTokenTypes.KEYWORD).spaces(1)
             b.between(ChalkTokenTypes.STRING, ChalkTokenTypes.KEYWORD).spaces(1)
             b.between(ChalkTokenTypes.RPAREN, ChalkTokenTypes.KEYWORD).spaces(1)
+            // 0.2 条件糖：`} ELSE {` 右侧空格；`ELSE IF` 由 KEYWORD-KEYWORD 规则处理
+            b.between(ChalkTokenTypes.RBRACE, ChalkTokenTypes.KEYWORD).spaces(1)
             b.between(ChalkTokenTypes.ENUM_LITERAL, ChalkTokenTypes.KEYWORD).spaces(1)
             b.between(ChalkTokenTypes.INT_LITERAL, ChalkTokenTypes.KEYWORD).spaces(1)
             b.between(ChalkTokenTypes.STRING, ChalkTokenTypes.STRING).spaces(1)
@@ -157,6 +159,10 @@ class ChalkBlock(
 
     override fun getIndent(): Indent? {
         val parent = node.treeParent ?: return Indent.getNoneIndent()
+        // 0.2 条件糖分支块：`IF cond { … }` 的块体相对 IF/ELSE 行再缩进一级
+        if (parent.elementType == ChalkElementTypes.IF_BLOCK && node.elementType == ChalkElementTypes.GOAL_BLOCK) {
+            return Indent.getNormalIndent()
+        }
         if (parent.elementType in ChalkFormattingModelBuilder.CONTAINER_TYPES) {
             val inner = ChalkFormattingModelBuilder.innerRange(parent)
             if (inner != null && node.startOffset >= inner.startOffset && node.startOffset < inner.endOffset) {
@@ -196,11 +202,16 @@ class ChalkCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
     override fun getCodeSample(settingsType: SettingsType): String = """
         TABLE Hero {
             id Int PRIMARY KEY
-            gold Int
+            hp Int
+            max_hp Int
         }
-        RULE Rich(h) {
-            Hero(h, gold),
-            gold >= 100
+        RULE AfterHit(h, hp) {
+            Hero(h, cur_hp, max_hp)
+            IF cur_hp > 0 {
+                hp = CLAMP(cur_hp - 10, 0, max_hp)
+            } ELSE {
+                hp = 0
+            }
         }
     """.trimIndent()
 

@@ -1,0 +1,98 @@
+{
+  "task": "R3/RM-34 IDE/工具链适配：Rider 插件 0.2 语言面",
+  "date": "2026-12-31",
+  "pluginVersion": "0.2.1",
+  "distributable": {
+    "file": "plugins/rider-chalk/dist/chalk-rider-0.2.1.zip",
+    "bytes": 1842582,
+    "ignoredByGit": true
+  },
+  "changes": {
+    "lexer": [
+      "IF/ELSE 加入 KEYWORDS（0.2 S-06）",
+      "CLAMP 加入 BUILTIN_FUNCTIONS",
+      "新增 SCALAR_BOUNDARY_FUNCTIONS={MAX,MIN,CLAMP}（CLAMP 不进 AGGREGATE_FUNCTIONS）"
+    ],
+    "parser": [
+      "新增 IF_BLOCK/IF_CONDITION 元素类型",
+      "RULE 体顶层解析 IF / ELSE IF / ELSE（可嵌套）",
+      "条件必须为单个比较目标 a op b；ELSE 后必须为 IF 或 {；非法形式报解析错误"
+    ],
+    "annotator": [
+      "CLAMP 非 3 参 → E_SEM_ARITY",
+      "MAX/MIN 元数错误（非查询语境 1 参、3 参及以上）→ E_SEM_AGG_POSITION",
+      "字符串/布尔/枚举字面量实参 → E_TYPE_MISMATCH",
+      "内置函数以 CHALK_FUNCTION 色着色"
+    ],
+    "completion": [
+      "RULE/IF 分支/WHERE/REQUIRES 补全 MAX/MIN/CLAMP 与 IF/ELSE（CONSTRAINT 不给 IF）",
+      "查询标量位置补全 CLAMP"
+    ],
+    "formatting": [
+      "IF 分支块缩进一级",
+      "} ELSE { 空格"
+    ],
+    "docs": [
+      "plugin.xml 描述",
+      "build.gradle.kts 版本 0.2.1/描述/changeNotes",
+      "README 功能表与测试计数"
+    ]
+  },
+  "newFiles": [
+    "plugins/rider-chalk/src/test/kotlin/dev/chalk/rider/Syntax02Test.kt",
+    "docs/0.2/data/r3/rm34-gradle-test.txt",
+    "docs/0.2/data/r3/rm34-v02-suite.txt",
+    "docs/0.2/data/r3/rm34-v01-full-reg.txt"
+  ],
+  "tests": {
+    "junit": {
+      "command": "./gradlew test buildPlugin --rerun-tasks --console=plain",
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "breakdown": {
+        "RuleAnnotationsTest": 10,
+        "SmokeTest": 2,
+        "Syntax02Test": 10
+      },
+      "newCases": [
+        "testLexerRecognizes02KeywordsAndBuiltinSets",
+        "testParserBuildsIfElseChain",
+        "testParserSupportsNestedIfBlocks",
+        "testParserRejectsInvalidIfForms",
+        "testAnnotatorAcceptsBoundaryFunctionsInIfBranches",
+        "testAnnotatorReportsBoundaryFunctionErrors",
+        "testCompletionOffersIfAndBoundaryFunctionsInRule",
+        "testCompletionOffersBoundaryFunctionsInsideIfBranch",
+        "testCompletionInConstraintHasNoIf",
+        "testPluginBattleSampleUses02SyntaxWithoutErrors"
+      ]
+    },
+    "v02Suite": {
+      "command": "node tests-v0.2/run.js",
+      "total": 70,
+      "passed": 70,
+      "failed": 0,
+      "tail": "v0.2 SUITE suites=6 total=70 passed=70 failed=0 elapsedMs=11024"
+    },
+    "v01FullReg": {
+      "command": "node scripts/run-all.js --with-verify",
+      "suites": 20,
+      "passed": 20,
+      "failed": 0,
+      "tail": "FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=180445"
+    },
+    "docChecks": {
+      "docLinks": "180 files / 883 links / 0 broken",
+      "scanNoGameTerms": "26 files / 0 hits"
+    }
+  },
+  "untouched": [
+    "src/",
+    "docs/spec/CHALK-SPEC-v0.1.md",
+    "examples/",
+    "tests/",
+    "tests/golden/",
+    "examples-v0.2/"
+  ]
+}

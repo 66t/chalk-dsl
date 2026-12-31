@@ -2,6 +2,7 @@ package dev.chalk.rider.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.psi.tree.IElementType
+import dev.chalk.rider.lexer.ChalkLexer
 import dev.chalk.rider.lexer.ChalkTokenTypes
 
 /**
@@ -404,7 +405,7 @@ class ChalkParser(private val b: PsiBuilder) {
         advance() // RULE
         expectName("规则名")
         parseRuleHeadArgs()
-        parseGoalBlock()
+        parseRuleGoalBlock()
         m.done(ChalkElementTypes.RULE_DECL)
     }
 
@@ -474,6 +475,105 @@ class ChalkParser(private val b: PsiBuilder) {
         }
         if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
         m.done(ChalkElementTypes.GOAL_BLOCK)
+    }
+
+    /**
+     * 0.2 规则体：`RuleItem ::= Goal | IfBlock`。与 [parseGoalBlock]（CONSTRAINT 用）不同，
+     * 这里允许顶层 `IF / ELSE IF / ELSE` 条件糖（13 §3.2；仅 RULE 体顶层）。
+     */
+    private fun parseRuleGoalBlock() {
+        val m = b.mark()
+        if (!match(ChalkTokenTypes.LBRACE)) {
+            b.error("期望 '{'，实际 ${describeToken()}")
+            m.done(ChalkElementTypes.GOAL_BLOCK)
+            return
+        }
+        while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
+            if (at(ChalkTokenTypes.COMMA) || at(ChalkTokenTypes.SEMICOLON)) {
+                advance()
+                continue
+            }
+            if (atKw("IF")) {
+                parseIfBlock()
+                continue
+            }
+            val before = b.currentOffset
+            val g = b.mark()
+            parseExpression(columnMode = false)
+            if (b.currentOffset > before) {
+                g.done(ChalkElementTypes.GOAL)
+            } else {
+                g.drop()
+                if (!eof() && !at(ChalkTokenTypes.RBRACE)) advance()
+            }
+        }
+        if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
+        m.done(ChalkElementTypes.GOAL_BLOCK)
+    }
+
+    /** `IF Condition { RuleItem* } (ELSE IF Condition { RuleItem* })* [ELSE { RuleItem* }]` */
+    private fun parseIfBlock() {
+        val m = b.mark()
+        advance() // IF
+        parseIfCondition()
+        parseRuleGoalBlock()
+        while (atKw("ELSE")) {
+            advance() // ELSE
+            if (atKw("IF")) {
+                advance()
+                parseIfCondition()
+                parseRuleGoalBlock()
+            } else if (at(ChalkTokenTypes.LBRACE)) {
+                parseRuleGoalBlock()
+                break
+            } else {
+                b.error("ELSE 后需要 IF 或 '{'，实际 ${describeToken()}")
+                break
+            }
+        }
+        m.done(ChalkElementTypes.IF_BLOCK)
+    }
+
+    /**
+     * 0.2 一期条件：单个比较目标 `a op b`（op ∈ {=, <>, <, <=, >, >=}），
+     * 不允许复合布尔表达式（AND/OR/NOT）作条件（13 §3.2）。非法条件在条件起点报错，仍继续解析。
+     */
+    private fun parseIfCondition() {
+        val start = b.currentOffset
+        if (!conditionLooksValid(start)) {
+            b.error("IF 后需要单个比较条件 a op b（0.2 一期不支持 AND/OR/NOT 复合条件），实际 ${describeToken()}")
+        }
+        val m = b.mark()
+        val before = b.currentOffset
+        parseExpression(columnMode = false)
+        if (b.currentOffset > before) {
+            m.done(ChalkElementTypes.IF_CONDITION)
+        } else {
+            m.drop()
+        }
+    }
+
+    private fun conditionLooksValid(startOffset: Int): Boolean {
+        val text = b.originalText
+        if (startOffset >= text.length) return false
+        val tokens = ChalkLexer.tokenize(text, startOffset, text.length)
+        var depth = 0
+        var comparisons = 0
+        var tokensSeen = 0
+        for (t in tokens) {
+            if (t.type == ChalkTokenTypes.WHITESPACE || t.type == ChalkTokenTypes.LINE_COMMENT) continue
+            if (t.type == ChalkTokenTypes.LPAREN) { depth++; tokensSeen++; continue }
+            if (t.type == ChalkTokenTypes.RPAREN) { if (depth > 0) depth--; tokensSeen++; continue }
+            if (depth == 0 && t.type == ChalkTokenTypes.LBRACE) break
+            if (depth == 0 && t.type == ChalkTokenTypes.KEYWORD) {
+                val w = text.substring(t.start, t.end)
+                if (w == "AND" || w == "OR" || w == "NOT") return false
+            }
+            if (depth == 0 && t.type in ChalkTokenTypes.COMPARISON_OPS) comparisons++
+            tokensSeen++
+        }
+        if (tokensSeen == 0) return false
+        return comparisons == 1
     }
 
     private fun parseOperationDecl() {

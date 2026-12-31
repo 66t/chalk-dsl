@@ -59,20 +59,30 @@ object ChalkTokenTypes {
         "GROUP", "HAVING", "UNION", "VIEW",
         "CONTENT", "PACK", "VERSION",
         "MODULE", "IMPORT", "EXPORT", "TEMPLATE", "APPLY", "BEGIN", "END",
-        "add", "del", "set", "true", "false"
+        "add", "del", "set", "true", "false",
+        // 0.2（S-06）：条件糖关键字。0.1 无 IF/ELSE 保留字，0.1 基线也无同名标识符。
+        "IF", "ELSE"
     )
 
-    /** 内置聚合函数与随机函数（不是关键字）。 */
+    /** 内置聚合函数、随机函数与 0.2 标量边界函数（不是关键字）。 */
     @JvmField
-    val BUILTIN_FUNCTIONS: Set<String> = setOf("COUNT", "SUM", "MIN", "MAX", "PRODUCT", "RANDOM", "ROLL")
+    val BUILTIN_FUNCTIONS: Set<String> = setOf(
+        "COUNT", "SUM", "MIN", "MAX", "PRODUCT", "RANDOM", "ROLL",
+        // 0.2（S-07）：标量边界函数；CLAMP 不是聚合函数，不进 AGGREGATE_FUNCTIONS。
+        "CLAMP"
+    )
 
     /** 内置类型。 */
     @JvmField
     val BUILTIN_TYPES: Set<String> = setOf("Int", "Float", "Bool", "String")
 
-    /** 表达式内可用的聚合函数。 */
+    /** 表达式内可用的聚合函数（查询聚合位置）；CLAMP 不在此列。 */
     @JvmField
     val AGGREGATE_FUNCTIONS: Set<String> = setOf("COUNT", "SUM", "MIN", "MAX", "PRODUCT")
+
+    /** 0.2 标量边界函数（S-07）：2 参 MAX/MIN、3 参 CLAMP。 */
+    @JvmField
+    val SCALAR_BOUNDARY_FUNCTIONS: Set<String> = setOf("MAX", "MIN", "CLAMP")
 
     /** 顶层声明起始关键字（错误恢复同步点）。 */
     @JvmField

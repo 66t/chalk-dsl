@@ -1,6 +1,6 @@
 # R3 迁移证据（docs/0.2/data/r3）
 
-对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）、R3/RM-33（文档/演示/插件样本同步）；后续 RM-34/35 证据也归本目录。
+对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）、R3/RM-33（文档/演示/插件样本同步）、R3/RM-34（Rider 插件 0.2 语言面）；后续 RM-35 证据也归本目录。
 
 | 文件 | 内容 | 复跑命令 |
 |---|---|---|
@@ -16,6 +16,9 @@
 | `rm33-summary.json` | 文档/演示/插件同步的结构化证据（注记数、插件样本 0.2 valid / 0.1 门控、0.2 边界演示 7 步 47 断言、0.1 演示 48 步 291 断言、套件 70/70、0.1 全量 20/20） | `node tests-v0.2/run.js`（T-33 同源） |
 | `rm33-v02-suite.txt` | 0.2 套件 **70/70**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7） | `node tests-v0.2/run.js` |
 | `rm33-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`，elapsedMs=194298；R5-1 演示 48 步 / 291 断言） | `node scripts/run-all.js --with-verify` |
+| `rm34-gradle-test.txt` | Rider 插件 `./gradlew test buildPlugin --rerun-tasks --console=plain` 全量：JUnit **22/22**（RuleAnnotationsTest 10 + SmokeTest 2 + Syntax02Test 10），`BUILD SUCCESSFUL` | `cd plugins/rider-chalk && ./gradlew test buildPlugin --rerun-tasks --console=plain` |
+| `rm34-summary.json` | RM-34 结构化证据（改动/新增文件、10 个新用例、插件版本 0.2.1、可安装包 `chalk-rider-0.2.1.zip`、0.2 套件 70/70、0.1 全量、未动面） | 见 summary 各字段 |
+| `rm34-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`） | `node scripts/run-all.js --with-verify` |
 
 ## 关键结论（E1，RM-31）
 
@@ -40,7 +43,14 @@
 - **演示**：新增 `scripts/demo-boundary-02.js`（`lang='0.2'` + `examples-v0.2/`，7 步 / 47 断言：battle `hp 40→0`、card `enemy_hp 5→0` 钳 0 提交且 `EnemyDown=[1]`、quest 真不变量 `E_INVARIANT`/`NonNegativeInventory` 回滚）；`scripts/demo-three-cases.js` 保留 0.1 基线（48 步 / 291 断言不变）并在两处回滚分支加版本注记。
 - **测试**：`tests-v0.2/t33-docs.js` T-33-01…07 **7/7**；0.2 套件 **70/70**；0.1 全量 **20/20**；链接 180 文件 / 883 链接 / 0 断链，扫描 26 文件 / 0 命中。
 
-## 未完成（RM-34 起）
+## 关键结论（E1，RM-34）
 
-- Rider 插件 `IF/ELSE`、`MAX/MIN/CLAMP` 高亮/补全/校验（RM-34，含历史待办：扩展注册/运行配置/结构视图/平台测试/可安装 zip）；
-- 0.2 发布包与说明（RM-35）。
+- **插件 0.2 语言面**：`IF/ELSE` 进入关键字表；规则体 `IF / ELSE IF / ELSE` 解析为 `IF_BLOCK`/`IF_CONDITION`（仅 RULE 体顶层、可嵌套；`ELSE` 后非 IF/`{`、非单个比较条件、复合 AND、游离 `ELSE` 均报解析错误）；`CLAMP` 进入内置函数表与 `SCALAR_BOUNDARY_FUNCTIONS`（不是关键字、不是聚合函数）。
+- **补全与着色**：RULE/IF 分支/WHERE/REQUIRES 补全 `MAX/MIN/CLAMP` 与 `IF/ELSE`（CONSTRAINT 不给 `IF`）；内置函数调用在编辑器内以 `CHALK_FUNCTION` 色显示；`ELSE` 分支缩进与 `} ELSE {` 空格由格式化器处理。
+- **静态校验**：`CLAMP` 非 3 参 → `E_SEM_ARITY`；`MAX/MIN` 元数错误（规则/约束/操作语境 1 参、3 参及以上）→ `E_SEM_AGG_POSITION`；字符串/布尔/枚举字面量作边界函数实参 → `E_TYPE_MISMATCH`；全部沿用 0.1 的 104 码（0 新错误码）。
+- **测试与产物**：新增 `Syntax02Test` 10 用例；`./gradlew test buildPlugin --rerun-tasks --console=plain` **22/22** `BUILD SUCCESSFUL`；插件版本 **0.2.1**，可安装包 `chalk-rider-0.2.1.zip`；迁移后的 `chalk-demo/battle/system.chalk` 0 ERROR。
+- **未动面**：`src/`、`docs/spec/CHALK-SPEC-v0.1.md`、`examples/`、`tests/`、`tests/golden/`、`examples-v0.2/` 均未修改。
+
+## 未完成（RM-35 起）
+
+- 0.2 发布包与发布说明（RM-35）。

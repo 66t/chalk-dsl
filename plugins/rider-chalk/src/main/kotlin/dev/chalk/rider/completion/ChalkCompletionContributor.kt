@@ -168,14 +168,19 @@ internal object ChalkCompletion {
             "WHERE" -> {
                 addLocalNames(position, res, "变量")
                 addFunctions(res, listOf("RANDOM"))
+                addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
             "REQUIRES" -> {
                 addDeclarations(res, relationDecls(file), "关系")
                 addLocalNames(position, res, "变量")
+                addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
-            "RULE", "CONSTRAINT" -> completeGoalScope(file, position, before, ctxToks, prev, res)
+            // RULE 体顶层允许 0.2 条件糖 IF/ELSE IF/ELSE；分支体内同样是规则目标上下文（可嵌套）。
+            "RULE" -> completeGoalScope(file, position, before, ctxToks, prev, res, allowIf = true)
+            "IF_BLOCK" -> completeGoalScope(file, position, before, ctxToks, prev, res, allowIf = true)
+            "CONSTRAINT" -> completeGoalScope(file, position, before, ctxToks, prev, res, allowIf = false)
             "BLOCK" -> completeBlockScope(file, position, before, ctxToks, prev, res)
             "TEMPLATE" -> {
                 if (stmtToks.isEmpty()) {
@@ -211,6 +216,8 @@ internal object ChalkCompletion {
                 ChalkTokenTypes.KEYWORD -> when (w) {
                     "TABLE", "ENUM", "RULE", "CONSTRAINT", "OPERATION" -> { pending = w; pendingName = null }
                     "REQUIRES", "EFFECTS" -> { pending = w; pendingName = null }
+                    // 0.2 条件糖：`IF cond {` / `ELSE IF cond {` / `ELSE {` 的块内仍是规则目标上下文
+                    "IF", "ELSE" -> { pending = "IF_BLOCK"; pendingName = null }
                     "WHERE" -> if (stack.last().kind == "OPERATION") { pending = "WHERE"; pendingName = null }
                     "BEGIN" -> {
                         pending = null; pendingName = null
@@ -492,7 +499,8 @@ internal object ChalkCompletion {
         before: String,
         ctxToks: List<ChalkLexer.Token>,
         prev: ChalkLexer.Token?,
-        res: CompletionResultSet
+        res: CompletionResultSet,
+        allowIf: Boolean
     ) {
         // 关系原子实参位置（`Hero(` / `Hero(a, `）：只建议变量
         if (prev != null && prev.type == ChalkTokenTypes.COMMA && insideCallParen(ctxToks, before)) {
@@ -506,7 +514,9 @@ internal object ChalkCompletion {
         }
         addDeclarations(res, relationDecls(file), "关系")
         addLocalNames(position, res, "变量")
+        addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
         addKeywords(res, listOf("true", "false"), "字面量")
+        if (allowIf) addKeywords(res, listOf("IF", "ELSE"), "关键字")
     }
 
     private fun insideCallParen(ctxToks: List<ChalkLexer.Token>, before: String): Boolean {
@@ -541,11 +551,13 @@ internal object ChalkCompletion {
                 addColumns(table, res, "列")
             } else {
                 addLocalNames(position, res, "变量")
+                addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
             return
         }
         addLocalNames(position, res, "变量")
+        addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
         addKeywords(res, listOf("true", "false"), "字面量")
     }
 
@@ -742,6 +754,7 @@ internal object ChalkCompletion {
             } else {
                 addNames(res, columns, "列")
                 addFunctions(res, ChalkTokenTypes.AGGREGATE_FUNCTIONS)
+                addFunctions(res, listOf("CLAMP"))
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
             return
@@ -756,6 +769,7 @@ internal object ChalkCompletion {
         when (last) {
             "SELECT", "DISTINCT" -> {
                 addFunctions(res, ChalkTokenTypes.AGGREGATE_FUNCTIONS)
+                addFunctions(res, listOf("CLAMP"))
                 addNames(res, columns, "列")
                 if (prev == null || (prev.type == ChalkTokenTypes.KEYWORD && prev.tokenText(before) in setOf("SELECT", "DISTINCT"))
                     || prev.type == ChalkTokenTypes.COMMA
@@ -780,12 +794,14 @@ internal object ChalkCompletion {
             }
             "ON", "WHERE" -> {
                 addNames(res, columns, "列")
+                addFunctions(res, ChalkTokenTypes.SCALAR_BOUNDARY_FUNCTIONS)
                 addKeywords(res, EXPR_KEYWORDS, "关键字")
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
             "HAVING" -> {
                 addNames(res, columns, "列")
                 addFunctions(res, ChalkTokenTypes.AGGREGATE_FUNCTIONS)
+                addFunctions(res, listOf("CLAMP"))
                 addKeywords(res, EXPR_KEYWORDS, "关键字")
                 addKeywords(res, listOf("true", "false"), "字面量")
             }
@@ -794,6 +810,7 @@ internal object ChalkCompletion {
                 "ORDER" -> {
                     addNames(res, columns, "列")
                     addFunctions(res, ChalkTokenTypes.AGGREGATE_FUNCTIONS)
+                    addFunctions(res, listOf("CLAMP"))
                     addKeywords(res, listOf("ASC", "DESC"), "关键字")
                 }
                 "GROUP" -> {

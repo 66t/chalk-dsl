@@ -2,7 +2,7 @@
     <id>dev.chalk.rider</id>
     <name>CHALK Language Support</name>
     <vendor>CHALK</vendor>
-    <description>CHALK 语言（0.2；语言语法保持 0.1 冻结面）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图，以及 0.2 规则数据模型 L1 标注（annotations.json）的校验/补全/跳转。</description>
+    <description>CHALK 语言（0.2：0.1 冻结语法 + S-06 条件糖 IF/ELSE + S-07 边界函数 MAX/MIN/CLAMP）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图，以及 0.2 规则数据模型 L1 标注（annotations.json）的校验/补全/跳转。</description>
 
     <depends>com.intellij.modules.platform</depends>
     <!-- JSON 为 Rider / IntelliJ IDEA 内置插件：用于 0.2 的 annotations.json 规则标注（L1 sidecar） -->

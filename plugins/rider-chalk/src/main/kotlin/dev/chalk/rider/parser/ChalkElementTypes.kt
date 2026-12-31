@@ -30,6 +30,9 @@ object ChalkElementTypes {
     @JvmField val RULE_HEAD_ARGS = ChalkElementType("RULE_HEAD_ARGS")
     @JvmField val GOAL_BLOCK = ChalkElementType("GOAL_BLOCK")
     @JvmField val GOAL = ChalkElementType("GOAL")
+    /** 0.2 条件糖（S-06）：`IF cond { … } ELSE IF cond { … } ELSE { … }` 整链；仅出现在 RULE 体顶层。 */
+    @JvmField val IF_BLOCK = ChalkElementType("IF_BLOCK")
+    @JvmField val IF_CONDITION = ChalkElementType("IF_CONDITION")
     @JvmField val VIEW_DECL = ChalkElementType("VIEW_DECL")
     @JvmField val CONSTRAINT_DECL = ChalkElementType("CONSTRAINT_DECL")
     @JvmField val OPERATION_DECL = ChalkElementType("OPERATION_DECL")
