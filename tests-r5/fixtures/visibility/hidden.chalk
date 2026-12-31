@@ -1,0 +1,28 @@
+# T-51 可见性样本（H1 宿主读时过滤；语言层不含视角概念）
+TABLE Player { id Int PRIMARY KEY, name String }
+
+TABLE Deck { slot Int PRIMARY KEY, card Int, holder Int }
+
+SAVE TABLE Hand {
+    owner Int
+    card  Int
+    KEY (owner, card)
+}
+
+VIEW AllHands AS SELECT h.owner AS owner, h.card AS card FROM Hand AS h
+
+RULE Owned(owner, card) {
+    Hand(owner, card)
+}
+
+OPERATION Play(owner: Int, card: Int) {
+    REQUIRES {
+        Player(owner, _)
+        Hand(owner, card)
+    }
+    EFFECTS {
+        del Hand(owner, card)
+    }
+}
+
+COMMAND play(owner: Int, card: Int) -> Play(owner, card)

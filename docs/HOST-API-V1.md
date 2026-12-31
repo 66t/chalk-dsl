@@ -18,7 +18,7 @@
 
 - `API_VERSION === '1.0'`；每个信封的 `apiVersion` 恒为 `'1.0'`。
 - `model.languageVersion` 与存档里的 `languageVersion` **保持 `'0.9-r1'`**：语言语义版本不随 API 版本变化（R4 迁移链再议）。
-- 构造选项：`rootDir`（路径沙箱根，默认 `process.cwd()`）、`allowWrite`（默认 `true`；`false` 时写方法返回 `E_PERMISSION_DENIED`，只读方法不受影响）、`maxLimit`（分页上限，默认 `1000`）、`hostId`（默认随机 UUID，用于游标绑定）。R4 追加：`schemaVersion`（当前系统契约模式版本，默认 `1`）、`saveDir`（注册存档目录，默认 `saves`）、`migrationsPath`（迁移规格，默认 `migrations/chalk-migrations.json`）。
+- 构造选项：`rootDir`（路径沙箱根，默认 `process.cwd()`）、`allowWrite`（默认 `true`；`false` 时写方法返回 `E_PERMISSION_DENIED`，只读方法不受影响）、`maxLimit`（分页上限，默认 `1000`）、`hostId`（默认随机 UUID，用于游标绑定）。R4 追加：`schemaVersion`（当前系统契约模式版本，默认 `1`）、`saveDir`（注册存档目录，默认 `saves`）、`migrationsPath`（迁移规格，默认 `migrations/chalk-migrations.json`）。R5 追加：`visibility`（可见性策略 `{ tables: { 表名: 归属列 } }`，缺省不启用）、`viewer`（宿主级固定视角；须与 `visibility` 同时给出）——详见 §3.5。
 
 ## 2. 信封（Envelope）
 
@@ -146,6 +146,42 @@
 - `save.migrate` 在 `dryRun:true` 时不写盘、无副作用，但仍校验 `expectedRevision`/`requestId`。
 - R4 新增错误码：`E_MIGRATION_NO_PATH`、`E_MIGRATION_REQUIRED`、`E_MIGRATION_FORMAT`、`E_MIGRATION_OP`、`E_MIGRATION_VERSION`（均由 Host 信封透出）。
 
+### 3.5 R5 可见性（H1 宿主读时过滤，RM-51）
+
+> 宿主层能力（非核心语言），对应 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)、[ADR-0027](adr/0027-r5-visibility-host-read-filter.md)。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变；语言层（parser/analyzer/eval/runtime/prove/canonical/save）零改动。
+
+**策略与视角**
+
+- `visibility`：`{ tables: { <表名>: '<归属列名>' } }`（静态表与存档表均可受控；不得指向视图/规则 → `E_ARG_TYPE`；未知表名忽略；列名不存在 → `E_ARG_TYPE`，fail-closed，成员与裁判视角均报；形状非法/空 `tables`/未知字段 → `E_ARG_TYPE`）。
+- 行可见规则：`row[归属列] === viewer`（严格值相等，`valuesEqual` 语义）。
+- `viewer`：`string`（非空）| 有限 `number` | `boolean`；`'*'` 为**裁判视角**（全见，零拷贝直用真实 runtime）。非法标量 → `E_ARG_TYPE`；未配置 `visibility` 时传 `viewer`（构造选项或逐调用）→ `E_ARG_TYPE`（不静默忽略）。
+- **配置策略后，受约束读出口缺视角 → `E_ARG_MISSING`（`phase:'host'`）**。
+- **宿主固定视角**：构造 `createHost({ visibility, viewer })` 后所有受约束读出口自动使用该视角；逐调用传不同 `viewer` → `E_ARG_TYPE`（“宿主已固定视角（viewer），逐调用不可覆盖”），同值允许。未固定时逐调用 `input.viewer` 选择视角（`'*'` 为裁判）。
+- 实现为派生只读 `Runtime` 快照（仅替换 `staticTables` / `saveTables` 的可见行副本），视图/规则/JOIN/聚合/`COUNT(*)`/过滤/排序/投影/分页全部在快照上求值；不写状态、不推进 `revision`；游标绑定与过期语义不变。
+
+**出口矩阵（配置策略后）**
+
+| 出口 | 要求视角 | 行为 |
+|---|---|---|
+| `table.read` | **是** | 受控表按归属列过滤（静态表 + 存档表）；`rows/rowCount/total` 按视角；分页/`filter`/`orderBy`/`columns` 语义不变 |
+| `query.run` | **是** | 在视角快照上求值（行/聚合/连接/视图/规则/静态表均只基于可见行） |
+| `analyze.prove` | **是** | 在视角快照上证明：隐藏元组 `proven:false`、`proof:null`、`nodes:0`；回显的 `tuple` 为调用方输入；证明载荷不含他人行值 |
+| `objects.describe` | **是** | 元数据不因视角改写（无行数据可裁剪）；`objects.list` 不要求视角 |
+| `save.inspect` | **是** | `tables` 计数按视角过滤；`format/formatVersion/schemaVersion/languageVersion/systemVersion/contentPack/revision/checksum/rng/actionLogCount` 不变 |
+| `save.verify` | **是** | 完整性在**完整存档**上判定（`valid/checksumOk/contractOk/invariantsOk` 与裁判视角一致）；非裁判视角 `diagnostics[].message` 统一替换为“存档校验未通过（细节仅裁判视角可见）”（保留 `code`）；裁判视角 `'*'` 返回原文 |
+| `save.load` | **是** | 运行时全量加载（写语义完整）；`summary.tables` 计数按视角；**幂等指纹含 `viewer`**——同 `requestId` 换视角 → `E_HOST_DUPLICATE_REQUEST`，同视角同指纹幂等返回缓存信封 |
+| `save.save` | 否（可选 `viewer` 仍校验） | **写出口永不裁剪**：存档始终含全量运行时（带 `viewer` 保存也写全量）；存档不记录策略/视角 |
+| `save.replay` | 否 | 全量重放，输出无行数据（`steps/revision/rng/tables` 结构摘要），各视角一致 |
+| 其余方法 | 否 | `workspace.*`、`objects.list`、`command.*`、`analyze.explainUnavailable/impact`、`workspace.source`、`save.list`、`save.save`、`save.replay`、`save.migrate` 不要求视角；未配置策略时全部保持 R4 行为 |
+
+**三端适配（固定视角）**
+
+- CLI：`--visibility <file>`（JSON 策略，按 `--root` 解析）+ `--viewer <v>`（必须同时给出，否则退出 1）；viewer 解析规则：`'*'` 为裁判；可 JSON 解析为 number/boolean/非空 string 者取解析值，否则按原文字符串。
+- MCP：环境变量 `CHALK_VISIBILITY`（相对 `CHALK_ROOT` 的 JSON 路径）+ `CHALK_VIEWER`（必须同时设置，缺一启动失败退出非 0）；进程级固定视角，工具 schema 不暴露 `viewer`（调用方传 `viewer` 字段被 `additionalProperties:false` 拒为 `-32602`）。
+- Workbench：`createWorkbenchServer({ visibility, viewer })`（`visibility` 可为策略对象或相对 `root` 的路径）或 CLI `--visibility` / `--viewer`（必须同时给出，否则退出 2）；`/api/invoke` 透传 Host，逐请求带 `viewer` 覆盖被 Host 拒（`E_ARG_TYPE`）。
+
+**错误口径**：全部复用既有错误码——`E_ARG_MISSING`（缺视角）、`E_ARG_TYPE`（非法策略/非法视角/未配策略传视角/固定视角被覆盖/策略列不存在/策略指向非表对象）、`E_HOST_DUPLICATE_REQUEST`（`save.load` 跨视角复用 `requestId`）、`E_HOST_STALE_CURSOR`（游标不变）。错误码表仍 104 行。
+
 ## 4. 对象与表数据形状
 
 ### 4.1 `objects.list` 条目
@@ -199,3 +235,4 @@
 - 只读模式 `allowWrite:false`：`command.execute`/`save.save`/`save.load` → `E_PERMISSION_DENIED`；只读方法仍可用；
 - 分页游标在 revision 前进后失效 → `E_HOST_STALE_CURSOR`；
 - 模板展开生成物（R3）出现在 `objects.list` 且可 `query.run` / `analyze.impact`。
+- R5 可见性（§3.5）由独立套件 `tests-r5/`（T-51-01…15）校验：策略/视角校验、7 受约束读出口缺视角 `E_ARG_MISSING`、固定视角不可覆盖、存档/重放全量、`save.load` 幂等指纹含 `viewer`、三端适配与不变量（21 方法 / 13 字段 / 104 错误码）。

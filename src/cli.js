@@ -2,7 +2,7 @@
 'use strict';
 
 // CHALK CLI（语言版本 0.1 默认 / 0.2、0.3 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
-const { createHost, API_VERSION } = require('./host/api');
+const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('./host/api');
 
 const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
 
@@ -30,6 +30,8 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 经 --lang 或 CH
 
 公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
+          --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析；R5/RM-51）；
+          --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；与 --visibility 必须同时给出）。
 `;
 
 function parseArgv(argv) {
@@ -123,6 +125,17 @@ function requireModel(flags) {
   if (typeof flags.system !== 'string' || !flags.system) throw new Error('缺少 --system <system.chalk>');
   if (typeof flags.content !== 'string' || !flags.content) throw new Error('缺少 --content <content.chalkc>');
   return { systemPaths: [flags.system], contentPaths: [flags.content] };
+}
+
+/** R5：--viewer 值解析：'*' 裁判；可解析为 JSON 数字/布尔/字符串则用解析值，否则按原文字符串。 */
+function parseViewerValue(raw) {
+  const s = String(raw);
+  if (s === '*') return '*';
+  try {
+    const v = JSON.parse(s);
+    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length > 0)) return v;
+  } catch (_) { /* 非 JSON：按字符串 */ }
+  return s;
 }
 
 function openWorkspace(host, flags, extra = {}) {
@@ -247,6 +260,21 @@ function main(argv) {
       const sv = parseIntFlag(flags['schema-version'], 'schema-version', null);
       if (sv == null || sv < 1) throw new Error(`--schema-version 必须是 >=1 的整数: ${flags['schema-version']}`);
       hostOpts.schemaVersion = sv;
+    }
+    // R5/RM-51：可见性策略与固定视角（必须同时给出；策略按 --root 解析）
+    if (flags.visibility != null) {
+      if (typeof flags.visibility !== 'string' || !flags.visibility) throw new Error('--visibility 需要策略文件路径');
+      if (flags.viewer == null || flags.viewer === true) throw new Error('--visibility 需要同时提供 --viewer <v>（"*" 为裁判视角）');
+      let policy;
+      try {
+        policy = loadVisibilityPolicyFile(root, flags.visibility);
+      } catch (e) {
+        throw new Error(`--visibility ${e.message}`);
+      }
+      hostOpts.visibility = policy;
+      hostOpts.viewer = parseViewerValue(flags.viewer);
+    } else if (flags.viewer != null) {
+      throw new Error('--viewer 需要同时提供 --visibility <策略文件>');
     }
     host = createHost(hostOpts);
     if (cmd === 'validate') {

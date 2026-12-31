@@ -134,10 +134,15 @@
 
 | 编号 | 任务 | 前置 | 交付物 | 验收标准 | 影响面 |
 |---|---|---|---|---|---|
-| **RM-51** | 可见性宿主管道（若 11 选宿主过滤，DEC-07/E-4b） | 11 DEC-07；02 语义边界；08 RES-08-08 | Host API 视角参数/过滤 + CLI/MCP/Workbench 适配 | 覆盖 `table.read`/`query.run`/`analyze.prove`/`objects.describe` + `save.save/inspect/verify` 全部只读出口；MCP 两处透传过滤；重放/存档仍全量；信封/分页/幂等不变 | Host API/MCP/CLI/Workbench（非核心语言） |
+| **RM-51** | 可见性宿主管道（若 11 选宿主过滤，DEC-07/E-4b） | 11 DEC-07；02 语义边界；08 RES-08-08 | Host API 视角参数/过滤 + CLI/MCP/Workbench 适配 | 覆盖 `table.read`/`query.run`/`analyze.prove`/`objects.describe` + `save.save/inspect/verify` 全部只读出口；MCP 两处透传过滤；重放/存档仍全量；信封/分页/幂等不变 | Host API/MCP/CLI/Workbench（非核心语言）**——R5-1 已完成（2026-12-31）：H1 读时过滤 7 出口 + 三端固定视角；`tests-r5/` T-51-01…15 = 15/15；0 新错误码/0 新 Host 方法/语言层零改动；见 [16](16-R5-VISIBILITY-HOST.md)、[ADR-0027](../adr/0027-r5-visibility-host-read-filter.md)、`data/r5/`** |
 | **RM-52** | 版本迁移工具（若 11 选 J3/迁移） | RM-14 | `migrate` 扩展或离线工具 | 语义未变档可重标 + 校验和；语义变化档有明确迁移 op 或拒绝策略；迁移后 load/replay 校验通过 | 存档工具；规范版本说明 |
 | **RM-53** | 双版本并存（仅当 11 选 J2） | RM-14 | 版本分派 | 记录分派点与长期维护面；不污染 0.1 行为 | 解释器/规范（成本高，需 11 明确） |
 | **RM-54** | 批量写（EXP-05 E1 形态）与聚合（EXP-06）复核 | 11 决策；05/06 | 设计/决策记录 | 若做批量写：仅 `add/del` 逐解 + `set` 唯一解守卫（E2 反例为准）；若做聚合：先分组派生语义设计，不以 F1 局部放宽充数 | 解释器 runtime/eval；规范 |
+
+### 7.1 R5 进展（2026-12-31）
+
+- **RM-51 / R5-1 完成（H1 宿主层读时过滤）**：依 DEC-07 / DEC-19 采纳 H1（H2/H3 不选），Host 构造 `visibility` + `viewer`（`"*"` 为裁判视角）在派生只读快照上读时过滤；受约束 7 出口（`table.read` / `query.run` / `analyze.prove` / `objects.describe` / `save.inspect` / `save.verify` / `save.load`）配置策略后缺视角 `E_ARG_MISSING`；`save.save` 写全量、`save.replay` 全量重放、`save.load` 幂等指纹含 `viewer`、`save.verify` 非裁判视角脱敏诊断；CLI `--visibility`/`--viewer`、MCP `CHALK_VISIBILITY`/`CHALK_VIEWER`、Workbench `createWorkbenchServer({ visibility, viewer })`/`--visibility`/`--viewer` 固定视角；**0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；语言层零改动**。设计书 [16-R5-VISIBILITY-HOST.md](16-R5-VISIBILITY-HOST.md)、[ADR-0027](../adr/0027-r5-visibility-host-read-filter.md)（Accepted）、正式套件 [`tests-r5/`](../../tests-r5/README.md) **T-51-01…15 = 15/15**、证据 [data/r5/](data/r5/README.md)；回归基线 0.1 全量 20/20、0.2 78/78、0.3 18/18。
+- **R5 其余任务**：RM-52（J3 版本迁移工具）、RM-53（双版本并存，仅当 11 选 J2）、RM-54（批量写/聚合复核）待排期；不阻塞 R5-1。
 
 ---
 

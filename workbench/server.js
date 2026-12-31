@@ -25,7 +25,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const { createHost, API_VERSION } = require('../src/host/api.js');
+const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('../src/host/api.js');
 
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const MANUAL_ABS = path.resolve(__dirname, '..', 'docs', 'manual', 'workbench.html');
@@ -245,8 +245,31 @@ function createWorkbenchServer(options = {}) {
     }
     hostOpts.schemaVersion = options.schemaVersion;
   }
+  // R5/RM-51：可见性策略 + 固定视角（进程级锁定；逐请求不可覆盖，Host 侧拒绝不同 viewer）
+  if (options.visibility != null) {
+    if (options.viewer == null) {
+      return Promise.reject(new Error('visibility 需要同时提供 viewer（"*" 表示裁判视角）'));
+    }
+    let policy = options.visibility;
+    if (typeof policy === 'string') {
+      try {
+        policy = loadVisibilityPolicyFile(rootDir, policy);
+      } catch (e) {
+        return Promise.reject(new Error(`visibility ${e.message}`));
+      }
+    }
+    hostOpts.visibility = policy;
+    hostOpts.viewer = options.viewer;
+  } else if (options.viewer != null) {
+    return Promise.reject(new Error('viewer 需要同时提供 visibility 策略'));
+  }
   // 第二道防线：只读模式 Host 以 allowWrite:false 构造（写方法在 Host 侧也会被 E_PERMISSION_DENIED 拒绝）
-  const host = createHost(hostOpts);
+  let host;
+  try {
+    host = createHost(hostOpts);
+  } catch (e) {
+    return Promise.reject(e);
+  }
 
   async function handleInvoke(req, res) {
     if (rejectCrossOrigin(req, res)) return;
@@ -431,13 +454,27 @@ function createWorkbenchServer(options = {}) {
 // ---------------------------------------------------------------- CLI
 
 const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write] [--schema-version <n>]
+                       [--visibility <file> --viewer <v>]
   --root <dir>          Host 工作区沙箱根目录（缺省为当前目录）
   --port <n>            监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
   --enable-write        开启写模式：放行 command.execute/save.save/save.load/save.migrate，
                         每次调用须在 input 中带 confirm:true（缺省只读）
   --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
+  --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析；R5/RM-51）
+  --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；须与 --visibility 同时给出）
 仅监听 ${HOST_BIND}；缺省只读模式。
 `;
+
+/** R5：--viewer 值解析：'*' 裁判；可解析为 JSON 数字/布尔/字符串则用解析值，否则按原文字符串。 */
+function parseViewerValue(raw) {
+  const s = String(raw);
+  if (s === '*') return '*';
+  try {
+    const v = JSON.parse(s);
+    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length > 0)) return v;
+  } catch (_) { /* 非 JSON：按字符串 */ }
+  return s;
+}
 
 function parseSchemaVersionArg(value) {
   if (value == null || value === '') throw new Error('--schema-version 需要版本号');
@@ -456,7 +493,7 @@ function parsePortArg(value) {
 }
 
 function parseArgv(argv) {
-  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null };
+  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null, visibility: null, viewer: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') {
@@ -475,11 +512,30 @@ function parseArgv(argv) {
       out.schemaVersion = parseSchemaVersionArg(argv[++i]);
     } else if (a.startsWith('--schema-version=')) {
       out.schemaVersion = parseSchemaVersionArg(a.slice('--schema-version='.length));
+    } else if (a === '--visibility') {
+      const v = argv[++i];
+      if (v == null || v === '') throw new Error('--visibility 需要策略文件路径');
+      out.visibility = v;
+    } else if (a.startsWith('--visibility=')) {
+      const v = a.slice('--visibility='.length);
+      if (!v) throw new Error('--visibility 需要策略文件路径');
+      out.visibility = v;
+    } else if (a === '--viewer') {
+      const v = argv[++i];
+      if (v == null || v === '') throw new Error('--viewer 需要视角值');
+      out.viewer = parseViewerValue(v);
+    } else if (a.startsWith('--viewer=')) {
+      const v = a.slice('--viewer='.length);
+      if (!v) throw new Error('--viewer 需要视角值');
+      out.viewer = parseViewerValue(v);
     } else if (a === '--help' || a === '-h') {
       out.help = true;
     } else {
       throw new Error(`未知参数: ${a}`);
     }
+  }
+  if ((out.visibility != null) !== (out.viewer != null)) {
+    throw new Error('--visibility 与 --viewer 必须同时提供（--viewer "*" 表示裁判视角）');
   }
   return out;
 }
@@ -498,6 +554,10 @@ if (require.main === module) {
   }
   const bootOpts = { root: args.root, port: args.port, enableWrite: args.enableWrite };
   if (args.schemaVersion != null) bootOpts.schemaVersion = args.schemaVersion;
+  if (args.visibility != null) {
+    bootOpts.visibility = args.visibility;
+    bootOpts.viewer = args.viewer;
+  }
   createWorkbenchServer(bootOpts).then((wb) => {
     process.stdout.write(wb.enableWrite
       ? `CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: ${wb.url}\n`

@@ -28,12 +28,23 @@ const readline = require('readline');
 const util = require('util');
 const crypto = require('crypto');
 
-const { createHost, API_VERSION } = require('../host/api.js');
+const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('../host/api.js');
 
 const PROTOCOL_VERSION = '2026-07-28';
 const SERVER_INFO = { name: 'chalk-mcp', version: '0.1.0' };
 
 const WORKSPACE_URI_PREFIX = 'chalk://workspace/';
+
+/** R5：CHALK_VIEWER 值解析：'*' 裁判；可解析为 JSON 数字/布尔/字符串则用解析值，否则按原文字符串。 */
+function parseViewerValue(raw) {
+  const s = String(raw);
+  if (s === '*') return '*';
+  try {
+    const v = JSON.parse(s);
+    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length > 0)) return v;
+  } catch (_) { /* 非 JSON：按字符串 */ }
+  return s;
+}
 
 const DEFAULTS = {
   auditPath: '.chalk-audit/mcp-audit.jsonl',
@@ -1370,6 +1381,15 @@ function main() {
     stateSecret: env.CHALK_MCP_STATE_SECRET || undefined,
   };
 
+  // R5/RM-51：可见性策略与固定视角（进程级；工具 schema 不暴露 viewer，调用方/模型无法自选或省略）
+  const visPath = env.CHALK_VISIBILITY && env.CHALK_VISIBILITY.trim() ? env.CHALK_VISIBILITY.trim() : null;
+  const viewerRaw = env.CHALK_VIEWER && env.CHALK_VIEWER.trim() ? env.CHALK_VIEWER.trim() : null;
+  if ((visPath && !viewerRaw) || (!visPath && viewerRaw)) {
+    log('[chalk-mcp] fatal: CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置（CHALK_VIEWER="*" 表示裁判视角）');
+    process.exitCode = 1;
+    return;
+  }
+
   let host;
   try {
     // 只读模式：Host 以 allowWrite:false 构造（写方法一律 E_PERMISSION_DENIED，与「不注册写工具」双保险）
@@ -1380,6 +1400,16 @@ function main() {
     if (env.CHALK_MIGRATIONS && env.CHALK_MIGRATIONS.trim()) hostOpts.migrationsPath = env.CHALK_MIGRATIONS.trim();
     if (env.CHALK_SCHEMA_VERSION && /^\d+$/.test(env.CHALK_SCHEMA_VERSION.trim())) {
       hostOpts.schemaVersion = Number(env.CHALK_SCHEMA_VERSION.trim());
+    }
+    if (visPath) {
+      let policy;
+      try {
+        policy = loadVisibilityPolicyFile(rootDir, visPath);
+      } catch (e) {
+        throw new Error(`CHALK_VISIBILITY ${e.message}`);
+      }
+      hostOpts.visibility = policy;
+      hostOpts.viewer = parseViewerValue(viewerRaw);
     }
     host = createHost(hostOpts);
   } catch (e) {

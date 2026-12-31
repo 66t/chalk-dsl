@@ -29,7 +29,7 @@
 | **DEC-16** | 版本兼容承诺等级（08 RES-08-10：J1/J3/J2） | 最小成本 J1（新版本拒旧档）+ J3 离线重标工具；语义变化档无迁移 op 需说明；J2 不建议 | 存档/版本 | 已决议（按建议；可追认） |
 | **DEC-17** | 批量写形态（08 RES-08-05：E1 受限 vs E2 放开 vs E3 宿主循环） | 若做：E1（仅 `add/del` 逐解，`set` 仍唯一解）；E2 否（保护失效）；E3 现状 | runtime/规范 | 已决议（按建议；可追认） |
 | **DEC-18** | 规则内/规则头聚合（08 RES-08-06：F1 否证局部放开） | 0.2 不做规则内聚合；保持 F3 两段式；若做需按核心假设立项（分组派生语义） | eval/analyzer/规范 | 已决议（按建议；可追认） |
-| **DEC-19** | 可见性归属与宿主过滤（08 RES-08-08：H1/H2/H3） | 归宿主层读时过滤（H1 候选，需覆盖全部只读出口）；不选 H3（泄露已被证伪）；H2 若要做须核心成本 | Host API/MCP/Workbench | 已决议（按建议；可追认） |
+| **DEC-19** | 可见性归属与宿主过滤（08 RES-08-08：H1/H2/H3） | 归宿主层读时过滤（H1 候选，需覆盖全部只读出口）；不选 H3（泄露已被证伪）；H2 若要做须核心成本 | Host API/MCP/Workbench | 已决议（按建议；可追认）；**R5-1 已落地（RM-51，2026-12-31）：H1 读时过滤 7 出口 + 三端固定视角，`tests-r5/` T-51 15/15** |
 | **DEC-20** | 封顶口径（W5 单座累计）与 P-02-10 聚合交叉 | 05 W5 单座累计已修补保留；全桌最大注/总注封顶需聚合（P-02-10，0.2 不做）；参数守卫（`amount>0`、`chips>=amount`）手写保留 | 05 样本/规范 | 已决议（按建议；可追认） |
 | **DEC-21** | 条件效果（P-02-26）是否进 0.2 首批 | 首批不做（06 方案 B 只做规则体条件）；阶段五原型评估 E-A；E-B/E-C 现状替代 | runtime/规范 | 已决议（按建议；可追认） |
 | **DEC-22** | `comparison` harness 是否永久作废（E-4d） | 维持作废；05 已按非真人对照完成；不重开真人对照 | 旧资产 | 已决议（按建议；可追认） |
@@ -220,7 +220,8 @@
 - **建议**：**A**（DEC-07 同）；**C 不可选**（多条绕过路径已证伪"仅约定"）；B 若要做须单独立项（核心/边界不清）。
 - **影响**：Host API/MCP/Workbench/CLI；重放/存档不裁剪（说明文档）。
 - **决议**（2026-12-31）：**采纳 A（H1）**：可见性归宿主层读时过滤，覆盖全部出口（Host API 4 只读 + save 3 出口 + MCP 透传；CLI/MCP/Workbench 适配）；存档/重放不裁剪；H2/H3 不选。
-- **状态**：已决议（2026-12-31，按建议采纳；负责人授权自行处理，可追认）。
+- **落地（R5-1，2026-12-31）**：**RM-51 完成**——Host `visibility`/`viewer`（`"*"` 裁判视角）读时过滤 7 个受约束出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`，缺视角 `E_ARG_MISSING`）；`save.save` 写全量、`save.replay` 全量、`save.load` 幂等指纹含 `viewer`、`save.verify` 诊断按视角脱敏；CLI `--visibility`/`--viewer`、MCP `CHALK_VISIBILITY`/`CHALK_VIEWER`（工具 schema 不暴露 viewer）、Workbench `createWorkbenchServer({ visibility, viewer })`/旗标固定视角；0 新错误码/0 新 Host 方法/信封不变/语言层零改动；套件 `tests-r5/` **T-51-01…15 = 15/15**；见 [16 号设计书](16-R5-VISIBILITY-HOST.md)、[ADR-0027](../adr/0027-r5-visibility-host-read-filter.md)（Accepted）、`data/r5/`。
+- **状态**：已决议并落地 R5-1（2026-12-31）。
 
 ### DEC-20 封顶口径（W5 单座累计）与 P-02-10 聚合交叉
 

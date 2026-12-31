@@ -1,0 +1,5 @@
+CONTENT PACK "r5-visibility" VERSION 1;
+
+Player: (1, "A"), (2, "B");
+Deck: (1, 901, 1), (2, 902, 2), (3, 903, 0);
+Hand: (1, 101), (1, 102), (2, 201), (2, 202);

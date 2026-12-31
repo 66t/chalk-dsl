@@ -1,0 +1,6 @@
+{
+  "tables": {
+    "Hand": "owner",
+    "Deck": "holder"
+  }
+}
