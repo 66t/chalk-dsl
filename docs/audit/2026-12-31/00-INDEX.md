@@ -1,0 +1,96 @@
+# CHALK 独立审计索引（2026-12-31）
+
+审计日期：2026-12-31　对象：仓库当前 HEAD `3496715`（产品版本 0.3 内部发布；语言版本 0.1 默认 / 0.2 / 0.3 / 0.4）
+方式：4 个独立审计智能体并行，各自只读仓库、在系统临时目录实跑，只写自己的报告：
+
+| 编号 | 角色 | 关注点 | 报告 |
+|---|---|---|---|
+| A1 | 第一次接触 CHALK 的外部使用者 | 只读文档，从零用 0.3 写规则模型并跑通 | `docs/audit/2026-12-31/A1-newcomer.md` |
+| A2 | 规范符合性审计员 | 错误码 / Host API / 信封 / S-08 / S-09 / 逐字内嵌 / 不变量 | `docs/audit/2026-12-31/A2-spec-conformance.md` |
+| A3 | 对抗测试者 | 字段块边界、版本门控、可见性绕过、J3 重标、确定性、健壮性 | `docs/audit/2026-12-31/A3-adversarial.md` |
+| A4 | 发布包与工具链使用者 | 打包 → 解压独立使用 → 包内文档 → J3 → Workbench → MCP | `docs/audit/2026-12-31/A4-toolchain.md` |
+
+## 总评
+
+- **语言内核是稳的**：0.3/0.4 语义、错误码 104 条、Host API 21 方法、信封 13 字段、三处逐字内嵌（v0.2⊂v0.3、v0.1⊂v0.2、v0.3⊂v0.4）全部实测符合规范；对抗测试没有 P0，没有数据错误、没有越权（除下述旗标拼写问题）、没有崩溃、没有非确定性、没有内部错误。
+- **问题集中在「交付物外壳」而不是「引擎」**：0.3 发布包只带核心、不带文档/证据/R5 套件，包内跑套件红；面向使用者的 0.3 材料只有测试夹具；教程与默认语言版本口径打架；CLI 有一个渲染 bug 与一个旗标 fail-open。
+- **离核心目标仍差一大段**：R6 五项任务 0 项启动（见下节），标准库、宏/编译期展开、表达缺口、插件 0.3/0.4 语法、0.4 发布包都还没做。
+
+## 一、距离核心目标还差多少（量化）
+
+核心目标（`docs/CHALK-0.2-GOALS.md` §0）：元编程（定义语言构件）+ 声明式规则 + 关系查询，单一解释器、无游戏专用关键字；唯一验收：用语言自身把不同游戏定义出来、跑起来、可重放。四个交付物：语言、解释器与运行时、Workbench、MCP。
+
+| 轴 | 目标 | 现状 | 差 |
+|---|---|---|---|
+| 元编程（RM-61 / G1） | 03 边界 M-01…M-12 全达到 | 0.2 的 G1 只到「研究/论证完成」；语言落地的只有 0.3 字段块实参（S-08）一项 | 宏（RM-44）挂账、编译期条件/迭代（RM-43）挂账、模板/类型模板完整形态、模块与命名空间（LIM-05）未做；**R6 五件事 5/5 未启动** |
+| 标准库（RM-62） | `lib/<topic>.chalk`、显式 `IMPORT`、vendored；网格/阶段机/资源结算 | 只有 0.1 受限模板基线，仓库无 `lib/` | 起步 0 |
+| 规则/查询表达（RM-63） | 规则体析取、批量写、聚合、排序/连续段 | DEC-17/18/20 推迟到 R6 | 4 项结构缺口 0/4；另 LIM-01（无 NULL/外连接/窗口/`UNION` 等）、LIM-03（`TYPE` 无结构值）仍在 |
+| 工具链（RM-64） | Rider 插件产品化、错误信息与 `prove` 可视化、调试 | Rider 插件 0.2.1（JUnit 22/22），支持到 0.2 语言面 | 缺 0.3 字段块与 0.4 `VISIBLE WHEN`/`VIEWER` 语法；错误信息/可视化/调试未做 |
+| 验证样本（RM-65） | 第 6 个游戏接入回归 | 无 | 0；且示例目录 0.1=7 套、0.2=8 套、**0.3=0、0.4=0** |
+| 版本交付 | 每个收口版本有规范+说明+示例+测试+发布包 | 0.1 冻结；0.2 内部发布；0.3 内部发布（发布包存在但包内容不完整，见 P0-1/P0-2）；0.4 规范收口但无发布包、无独立发布校验、无证据 | 0.4 内部发布 0；0.3/0.4 示例 0；插件 0.3/0.4 语法 0；默认语言版本仍 0.1；0.1 存档无升到 0.2+ 的路径（J1 拒 + J3 只允许 0.2+ 向上重标） |
+| 对外发布前置 | 第三方 MCP 客户端联调、跨平台、1.0 出口判据 | MCP 仅进程内 JSON-RPC 测过（LIM-09）；平台仅 Windows 10（LIM-12）；1.0 判据未定义 | 3 项均 0 |
+
+一句话：**已实现的 4 个语言版本（0.1–0.4）里，语言能力只覆盖了「元编程」这一轴的第一波（1 项语法：字段块实参）；R6 五项任务 0 项启动；12 条 LIM 限制一条未消；0.3 是唯一有发布包的当前版本，而它刚被审计出包内容不完整。**
+
+## 二、审计结果总览
+
+各角色发现数：A1 无 P0 / 4 P1 / 7 P2；A2 无 P0 / 1 P1（偶发，复跑未复现）/ 5 P2；A3 无 P0 / 3 P1 / 6 P2；A4 2 P0 / 3 P1 / 2 P2。
+
+### P0（2 条，均来自 A4，同一根因：发布包只带核心）
+
+| 编号 | 发现 | 证据摘要 |
+|---|---|---|
+| A4-P0-1 | 解压 0.3 发布包后 `node tests-v0.3/run.js` 只有 **19/26**（7 条失败：T-41-03/04/06、T-42-01/05/06/08） | 包内缺 `docs/adr/0026-*.md`、`docs/0.2/README.md`、`docs/0.2/data/r4/`、`docs/0.2/data/release-0.3/`、`tests-r5/run.js` |
+| A4-P0-2 | 解压后 `tests-v0.2` **71/78**、`run-all --with-verify` **11/20**（无 verify 11/15）、`tests-r5/` 整目录不存在 | 缺 `docs/0.2/data/**`、`docs/spec/CHALK-R2-SUBSET.md`、`docs/research/composition-bench/`、`prototypes/workbench-query/`、`docs/screenshots/`、`docs/WORKBENCH-HANDTEST.md`；全部缺失目标在仓库里都存在（98/98），属包内容不完整 |
+
+> 打包机制本身没问题：`PACK PASS files=282 bytes=4071582 zipEntries=283`，`PACK SMOKE` 5 步全 ok，MANIFEST 逐文件 sha256 / `filesDigest` / `layout` 12 项全对得上。修复方向是扩大 `INCLUDE_FILES` 白名单（或改为「docs 全量 + tests-r5 + prototypes」）并重跑包内套件，或在发布说明/README 里明确「包只含核心，套件验收须在仓库内跑」——前者更符合「发布包可自验」的承诺。
+
+### P1（11 条，已按主题合并）
+
+| 编号 | 来源 | 发现 | 复核 |
+|---|---|---|---|
+| 1 | A4-P1-1 | 包内文档 **317/594 相对链接断裂**（98 个不同目标，全部在仓库存在）；`RELEASE-NOTES-v0.3.md` 自身 13/38 断；包自带 `check-doc-links.js` 退出 1 | 未单独复核，与 P0 同根因 |
+| 2 | A4-P1-2 | `tests-r5/` 不在包内，却被 4 处文档当「快速开始/验证入口」 | 同根因 |
+| 3 | A4-P1-3 | Workbench 内置手册 `/manual.html` 404：包带 `docs/manual/index.html`，服务读 `docs/manual/workbench.html`（Workbench E2E 36/37） | 同根因 |
+| 4 | A1-P1-1 | `docs/CHALK-TUTORIAL.md` §11.4/§13.3 的 5 条「可照抄」命令全部失败（示例已按 0.2 迁移，命令未加 `--lang 0.2`；教程全文无 `--lang`） | 未复核 |
+| 5 | A1-P1-2 | 默认 0.1 下写 0.3 模板报 `E_PARSE_EXPECTED: 期望列类型，实际 '}'`，定位在模板体 `$fields`，无「需 `--lang 0.3`」提示 | 未复核 |
+| 6 | A1-P1-3 | `explain` 文本输出 `available: undefined -> undefined`（`src/cli.js:221` 取 `env.data.command`/`operation`，成功信封无这两个字段） | **已复核，属实** |
+| 7 | A1-P1-4 | 面向使用者的 0.3 材料只有发布说明 10 行片段与测试夹具；README/docs README 同时挂 0.1 教程、0.2 方向、0.3 发布三套「现行」叙事 | 已见 `docs/README.md` 两处口径冲突 |
+| 8 | A2-F-1 | 一次 `run-all --with-verify` 实测 **19/20**，唯一失败 `tests/consistency/run.js` CONS-11「MCP 写入前不应产生审计文件」（偶发） | **复跑 20/20 通过**；属偶发时序/残留问题，根因未定位 |
+| 9 | A3-P1-01 | 字段块生成表多键冲突报 `E_SEM_DUPLICATE` 时缺模板前缀与 `related`（`keys.push` 未附 `expandedFrom`）；违背 S-08 A.3.4/A.5.2 与 TPL-10 | 与 A1-P2-8 独立互相印证 |
+| 10 | A3-P1-02 | `VIEWER` 出现在规则/约束/操作原子项报 `E_PARSE_EXPECTED`、命令参数映射报 `E_SEM_BAD_COMMAND`；按 S-09-03 应为 `E_SEM_UNDEFINED` | 未复核 |
+| 11 | A3-P1-03 | CLI `parseArgv` 静默忽略未知 `--` 选项：`--lang 0.4 --visiblity <file>`（拼错）→ 策略不加载、返回全量行、退出 0，**fail-open** | **已复核，属实**（`--visiblity` 被接受，`valid: true`，exit 0） |
+
+### P2（20 条，详见各报告）
+
+- A1：教程 §12 `annotations.json` 已不被任何版本读取；教程关键字/函数表停在 0.1（48 关键字、无 `IF/ELSE`、无 `--lang`）；`validate` 文本输出不显示语言版本；`E_SEM_DUPLICATE` 消息残留内部里程碑名「在 R1」；`--root` 报错不提修法；`docs/README.md` 状态自相矛盾；发布说明快速开始把新人引到测试夹具。
+- A2：`HOST-API-V1.md:20` 称 `languageVersion` 恒为 `0.9-r1`（实际随 edition 变化）；`objects.describe` 不做可见性策略列校验（与 fail-closed 措辞不符）；块内键条目缺 `expandedFrom`；5 处「有条款无测试」（S-08-06、S-09-06、S-09-04 约束全量、S-08-01/02 负例、S-09-02 `VIEWER` 在 0.3 作普通名）；「`BEGIN/END` 各恰 1 处」在裸子串检索下是 3（标记形式确为 1，无需改实现）。
+- A3：`save.inspect` 未知表行数对非裁判视角泄露；`save-relabel --dry-run` 单独用被拒但提示说可用；无命令 `--json` / `--help --json` 输出人类文本；缺值旗标静默回落默认值；`__proto__`/`constructor`/`toString` 同名标识符误判；非法 UTF-8 内容被静默替换为 U+FFFD。
+- A4：J3 同版本重标不落盘、`--root` 不是沙箱、错误只走 stdout；CLI 输出路径沙箱与 Workbench/MCP 隐性前置增加首次上手摩擦。
+
+## 三、有效的部分（确认工作正常）
+
+- 0.3 字段块实参 `validate → execute → query → save → load → replay → save verify` 全链路；0.3 ⊇ 0.2（`IF/ELSE` + `CLAMP` 在 0.3 下可用）。
+- 0.4 `VISIBLE WHEN` / `VIEWER`：0.1–0.3 拒绝、0.4 合法；写/约束/存档为系统模式全量；7 受约束出口缺视角 `E_ARG_MISSING`；普通 viewer 过滤、`--viewer "*"` 全量；query 子查询/JOIN/聚合/prove/filter/describe/inspect/load 各路径均未绕过。
+- 错误码 104 条（104 唯一码 = `src/` 94 + workbench 10，双向差集 0）、Host API 21 方法名与顺序、信封 13 字段（成功/文件缺失/语法错误三条路径）。
+- 三处逐字内嵌严格相等；v0.1 164 条款与 `FROZEN: 2026-12-27` 在位；v0.3 文件内 v0.4 标题/卷 A/卷 B 标题各 1 次。
+- J3 `0.2→0.3` 重标 → 0.3 `load/inspect/verify` 全绿；0.1 存档重标与降级均 `E_MIGRATION_OP`；重标后篡改一字节校验失败。
+- 确定性（同命令双跑字节一致）、退出码 0/1/2、无崩溃、无 `E_INTERNAL`。
+- Workbench 默认只读 + 0.3 `workspace.validate` 可用；MCP 9 个只读工具（含 `CHALK_LANG=0.3`）。
+- 套件当前全绿：`tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20（本次复跑）。
+
+## 四、建议修复顺序
+
+1. **修 0.3 发布包内容不完整（A4 P0）**：扩大打包白名单（docs 全量 + `tests-r5` + `prototypes` + `docs/research`），让「解压后包内自验」成立；同步重跑 `package-release-03.js` 与 T-42 证据数字；修 Workbench 手册路径。预计一次提交可清掉 2 P0 + 3 P1。
+2. **CLI 三个快修（半天）**：`explain` 文本渲染（A1-P1-3）；未知旗标报错（A3-P1-03，安全口径）；`--lang` 版本门控报错追加 hint 与当前版本（A1-P1-2）。
+3. **P1 规范符合性（A3-P1-01/02 + A2 F-4）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`。同时补「5 处有条款无测试」。
+4. **面向使用者的 0.3 材料**：新建 `examples-v0.3/`（至少一个最小闭环）、修教程 `--lang`/关键字表/`annotations.json`、收敛 README 与 `docs/README.md` 的「现行」口径、`validate` 文本输出显示语言版本。
+5. **排查 CONS-11 偶发**（A2 F-1）：连续多跑 `run-all --with-verify`，把断言从「目录不存在」改为「审计日志无写入」并用干净 `.chalk-tmp`。
+6. **再回主轴**：0.4 内部发布 → R6（RM-61/62/63）→ 1.0 出口判据。
+
+## 五、审计环境与证据
+
+- 仓库根：`E:/秘契资料/研究课题/[引擎]DRPG`，HEAD `3496715`，Node v22.23.4，Windows + git bash。
+- 各角色临时产物（未清理，供复查）：`C:/Users/pc/AppData/Local/Temp/chalk-audit/a1/`（A1 的温室苗床模型）、`.../a2/`、`.../a3/`（攻击探针）、`.../a4/`（打包产物、解压目录、链接扫描与 MCP 探针脚本）。
+- 审计期间仓库只新增本目录下 5 个文件（4 份报告 + 本索引）；未修改任何源码、测试、规范或发布物料。
+- 本索引写入后门禁：`check-doc-links` `files=206 checked=1513 broken=0`、`scan-no-game-terms` `files=27 hits=0`。
