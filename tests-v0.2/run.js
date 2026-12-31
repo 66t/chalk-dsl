@@ -12,6 +12,7 @@
 //   T-31 示例迁移（R3/RM-31）—— 7 套示例 + 井字棋新游戏（examples-v0.2/）
 //   T-32 golden 期望迁移（R3/RM-32）—— tests-v0.2/golden/（钳 0 期望 + 与 0.1 行为等价 + 0.1 归档保留）
 //   T-33 文档/演示/插件样本同步（R3/RM-33）—— 0.1 文档版本注记 + 插件样本 0.2 迁移 + 0.2 边界演示
+//   T-35 0.2 发布校验（R3/RM-35）—— 单文件规范 + 发布说明 + 发布包 + 版本口径同步 + 0.1 冻结面 + 证据收口
 // 0.1 套件（tests/）不在此入口，由 `node scripts/run-all.js --with-verify` 跑（G-0.1）。
 
 const PENDING = [];
@@ -23,6 +24,7 @@ const SUITES = [
   { id: 'T-31', title: '示例迁移（R3/RM-31）', file: './t31-examples.js' },
   { id: 'T-32', title: 'golden 期望迁移（R3/RM-32）', file: './t32-golden.js' },
   { id: 'T-33', title: '文档/演示/插件样本同步（R3/RM-33）', file: './t33-docs.js' },
+  { id: 'T-35', title: '0.2 发布校验（R3/RM-35）', file: './t35-release.js' },
 ];
 
 function main() {

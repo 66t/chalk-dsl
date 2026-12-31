@@ -1,15 +1,15 @@
-# CHALK — 面向游戏规则的声明式语言（0.1）
+# CHALK — 面向游戏规则的声明式语言（0.2 内部发布）
 
 **CHALK 是描述「游戏规则」的声明式语言**：人把游戏规则写成规则声明，唯一的解释器把它变成确定的数据结构与计算过程；再由统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。类比 SQL：`CREATE TABLE` 建出的是表，CHALK 的规则声明建出的是游戏规则——语义唯一，给定输入与种子行为确定可复现。
 
 > 立项理念与术语口径见 **[docs/CHARTER.md](docs/CHARTER.md)**（⚠ 其中 §4/§8 已按 2026-12-30 方向修订挂起）；**现行 0.2 方向与目标见 [docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md) §0（一页纸）**；完整文档地图见 [docs/README.md](docs/README.md)（旧方向文档已物理归档到 `docs/archive/superseded/2026-12-30/`，历史评审/快照移到根 `archive/`）。
 
-> **当前版本：0.1（开发基线，不是正式发布）** — 2026-12-27 冻结，2026-12-28 校正版本口径（见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
+> **当前版本：0.2（内部发布，R3 收口，2026-12-31；不是 1.0、不是正式发布）** — 0.1 为冻结基线（2026-12-27，`languageVersion: "0.9-r1"`）原样保留可复跑；默认语言版本仍为 0.1，0.2（`languageVersion: "0.2"`）经 `--lang 0.2` / `CHALK_LANG=0.2` 启用（版本口径见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
 >
 > **0.2 方向校正（2026-12-30）**：旧 0.2 计划（「规则数据模型 + 规则组合」为主轴）与 ADR-0024（「0.2 不新增语言语法」）**已作废**，不再作为依据。现行 **0.2 目标**：把 CHALK 校准为贴合游戏设计思维的**游戏规则元语言**——修正 HP/边界语义（`MAX(0, HP−Damage)`，不回滚）、解决 IF/ELSE 条件表达繁琐、以俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花五类游戏验证通用性，并完成核心最小化与架构评估。
 > 入口：[反馈分析](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md) · [0.2 目标](docs/CHALK-0.2-GOALS.md) · [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)
 >
-> **0.2 交付状态（2026-12-31）**：01–13 全部完成（研究/方案/报告 + [阶段五组合原型](docs/0.2/12-STAGE5-PROTOTYPE.md) + [规范草案 draft-0.2](docs/0.2/13-SPEC-0.2-DRAFT.md) 评审稿），0.1 冻结面零改动；待负责人确认 [11 决策清单](docs/0.2/11-DECISIONS.md)（DEC-01…23），下一步见 [10 路线图](docs/0.2/10-ROADMAP.md) R0→R1。
+> **0.2 内部发布（2026-12-31，R3 收口）**：0.2 规范版本由 R1 定稿（[13](docs/0.2/13-SPEC-0.2-DRAFT.md) v1.0）→ R2 实现（版本门控 + `IF/ELSE` 条件糖 + 标量 `MAX/MIN/CLAMP`）→ R3 迁移收口——[单文件规范 v0.2](docs/spec/CHALK-SPEC-v0.2.md)（卷 A 增补条款 + 卷 B v0.1 全文逐字内嵌）、[发布说明 RELEASE-NOTES-v0.2.md](docs/RELEASE-NOTES-v0.2.md)、`examples-v0.2/`（7 套迁移 + 井字棋）、`tests-v0.2/` **78/78**（T-14 / T-06 / T-07 / T-31 / T-32 / T-33 / T-35）、0.2 golden 13 用例 / 127 步、Rider 插件 **0.2.1**（JUnit 22/22）、发布包 `node scripts/package-release.js`（`dist/chalk-0.2.0/` + `.zip`）；0.1 冻结面与 `run-all --with-verify` 20/20 保持；**Gate R3 达成**。
 
 
 
@@ -37,6 +37,12 @@
 node scripts/run-all.js
 # 追加阶段自验 verify-r1..r5（20 项）→ FULL-REGRESSION PASS suites=20 passed=20 failed=0
 node scripts/run-all.js --with-verify
+
+# 0.2 新版本套件（独立于 0.1 tests/）→ v0.2 SUITE suites=7 total=78 passed=78 failed=0
+node tests-v0.2/run.js
+# 0.2 边界演示 / 发布包
+node scripts/demo-boundary-02.js
+node scripts/package-release.js
 
 # 分项入口
 node tests/run.js                       # R1 核心：58/58

@@ -1,0 +1,152 @@
+{
+  "schema": "chalk-rm35-evidence/1",
+  "task": "R3/RM-35 0.2 发布包与发布说明（R3 收口，Gate R3 达成）",
+  "date": "2026-12-31",
+  "spec": {
+    "file": "docs/spec/CHALK-SPEC-v0.2.md",
+    "specVersion": "0.2",
+    "released": "2026-12-31",
+    "languageVersion": "0.2",
+    "singleFile": true,
+    "volumeA": "A.1–A.8 增补条款（范围与变更摘要、S-06 条件糖、S-07 标量边界函数、S-VER 版本与兼容、迁移要求、测试互查、未纳入项、变更记录）",
+    "volumeB": {
+      "source": "docs/spec/CHALK-SPEC-v0.1.md",
+      "verbatim": true,
+      "markers": ["<!-- BEGIN SPEC-V0.1 VERBATIM -->", "<!-- END SPEC-V0.1 VERBATIM -->"],
+      "chars": 62689,
+      "clauses": 164
+    }
+  },
+  "releaseNotes": {
+    "file": "docs/RELEASE-NOTES-v0.2.md",
+    "status": "0.2 内部发布（不是 1.0、不是正式发布）",
+    "sections": [
+      "1. 0.2 做了什么",
+      "2. 快速开始",
+      "3. 0.1 → 0.2 迁移指南（3.1 启用 0.2 / 3.2 IF·ELSE·ELSE IF / 3.3 MAX·MIN·CLAMP / 3.4 存档、内容包与工具）",
+      "4. 验证与验收结论",
+      "5. 已知限制与残余",
+      "6. 证据索引"
+    ]
+  },
+  "package": {
+    "script": "scripts/package-release.js",
+    "name": "chalk",
+    "version": "0.2.0",
+    "releaseVersion": "0.2",
+    "releaseStatus": "internal-release",
+    "manifestSchema": "chalk-release-package/1",
+    "out": "dist/chalk-0.2.0",
+    "zip": "dist/chalk-0.2.0.zip",
+    "files": 265,
+    "bytes": 3590825,
+    "zipEntries": 266,
+    "zipBytes": 1105597,
+    "filesDigest": "76f0a1076a89a09f2ba8978fbaee5b82c71a07dee42554fd5c29480c996642a2",
+    "manifestSha256": "dfe35d953e6450445ea4797db29340b172dd9b31ff69db0a707ebaeabef93b90",
+    "zipSha256": "64e63254e1f67c12ab806e5c1927d857e1df6a494ae7b92c2df1bc7a1fa418c6",
+    "ignoredByGit": true,
+    "smoke": {
+      "validate-0.1": "ok（examples/buy-item，languageVersion=\"0.9-r1\"）",
+      "validate-0.2": "ok（examples-v0.2/battle，--lang 0.2，rules 7 / constraints 0 / languageVersion=\"0.2\"）",
+      "demo-boundary-02": "ok（DEMO PASS：0.2 边界演示 7 步，47 项断言全部通过）",
+      "golden-0.2": "ok（13/13）"
+    }
+  },
+  "packageContents": {
+    "includeDirs": ["src", "workbench", "examples", "examples-v0.2", "migrations", "tests", "tests-v0.2", "scripts", "plugins"],
+    "whitelistDocs": 18,
+    "excludes": ["docs/0.2/data/", "build/", "dist/", ".gradle/", ".idea/", ".intellijPlatform/", "node_modules/", ".tmp-*"]
+  },
+  "tests": {
+    "t35": {
+      "file": "tests-v0.2/t35-release.js",
+      "cases": ["T-35-01/spec-single-file", "T-35-02/volume-a-clauses", "T-35-03/release-notes", "T-35-04/package-build", "T-35-05/package-smoke", "T-35-06/version-sync", "T-35-07/v01-frozen", "T-35-08/evidence-r3-closure"],
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "v02Suite": {
+      "command": "node tests-v0.2/run.js",
+      "suites": 7,
+      "total": 78,
+      "passed": 78,
+      "failed": 0,
+      "breakdown": { "T-14": 18, "T-06": 12, "T-07": 16, "T-31": 9, "T-32": 8, "T-33": 7, "T-35": 8 },
+      "evidence": "docs/0.2/data/r3/rm35-v02-suite.txt"
+    },
+    "v01FullReg": {
+      "command": "node scripts/run-all.js --with-verify",
+      "suites": 20,
+      "passed": 20,
+      "failed": 0,
+      "elapsedMs": 185425,
+      "tail": "FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=185425",
+      "evidence": "docs/0.2/data/r3/rm35-v01-full-reg.txt"
+    },
+    "junit": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "evidence": "docs/0.2/data/r3/rm34-gradle-test.txt"
+    }
+  },
+  "docChecks": {
+    "docLinks": "182 files / 936 links / 0 broken",
+    "scanNoGameTerms": "26 files / 0 hits"
+  },
+  "gateR3": {
+    "status": "达成（2026-12-31，0.2 内部发布；R3 收口）",
+    "criteria": [
+      {
+        "id": "①",
+        "criterion": "0.2 规范版本内部发布，发布包可复建",
+        "evidence": ["docs/spec/CHALK-SPEC-v0.2.md", "docs/RELEASE-NOTES-v0.2.md", "scripts/package-release.js", "docs/0.2/data/r3/rm35-pack.txt", "T-35-01…05"]
+      },
+      {
+        "id": "②",
+        "criterion": "旧 0.1 套件仍可复跑（20/20），0.1 冻结面未改",
+        "evidence": ["docs/0.2/data/r3/rm35-v01-full-reg.txt", "T-35-07"]
+      },
+      {
+        "id": "③",
+        "criterion": "迁移清单全部关闭（示例 / 测试·golden / 文档·演示·插件样本 / 关键字·工具）",
+        "evidence": ["docs/0.2/13-SPEC-0.2-DRAFT.md §6", "docs/spec/CHALK-SPEC-v0.2.md §A.5", "docs/0.2/data/r3/rm35-v02-suite.txt", "T-35-02", "T-35-08"]
+      }
+    ]
+  },
+  "newFiles": [
+    "docs/RELEASE-NOTES-v0.2.md",
+    "scripts/package-release.js",
+    "tests-v0.2/t35-release.js",
+    "docs/0.2/data/r3/rm35-summary.json",
+    "docs/0.2/data/r3/rm35-pack.txt",
+    "docs/0.2/data/r3/rm35-landing-map.md",
+    "docs/0.2/data/r3/rm35-v02-suite.txt",
+    "docs/0.2/data/r3/rm35-v01-full-reg.txt"
+  ],
+  "changedFiles": [
+    "docs/spec/CHALK-SPEC-v0.2.md",
+    "tests-v0.2/run.js",
+    "tests-v0.2/README.md",
+    "docs/VERSIONING.md",
+    "README.md",
+    "docs/README.md",
+    "docs/0.2/README.md",
+    "docs/0.2/10-ROADMAP.md",
+    "docs/0.2/13-SPEC-0.2-DRAFT.md",
+    "docs/CHALK-0.2-GOALS.md",
+    "docs/0.2/data/r3/README.md"
+  ],
+  "untouched": [
+    "src/",
+    "docs/spec/CHALK-SPEC-v0.1.md",
+    "docs/RELEASE-NOTES-v0.1.md",
+    "examples/",
+    "tests/",
+    "tests/golden/",
+    "examples-v0.2/",
+    "scripts/package-workbench.js（PACKAGE_VERSION=0.1.0 属 0.1 冻结面）",
+    "src/mcp/server.js（SERVER_INFO.version=0.1.0 属 0.1 冻结面）"
+  ]
+}

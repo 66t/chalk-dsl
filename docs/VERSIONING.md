@@ -1,16 +1,16 @@
 # 版本口径（Versioning）
 
 > 适用：CHALK 仓库内所有文档、交付物与对外表述。
-> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）。
+> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）；**2026-12-31 更新：0.2 内部发布（R3 收口，见 §4）**。
 
 ## 1. 版本线
 
 | 对象 | 当前值 | 说明 |
 |---|---|---|
-| **产品版本（CHALK 语言与实现）** | **0.1**（0.2 实现期，R2 自 2026-12-31 起） | 首个可运行基线；**内部开发版本**，不是 1.0，不是正式发布。0.2 已进入 R2 实现（`languageVersion = "0.2"` 经 `src/core/lang.js` 落地，默认仍 0.1；未发布；规划见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)、路线图 [0.2/10-ROADMAP.md](0.2/10-ROADMAP.md)） |
-| 语言规范 | `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)）；0.2 实现期版本文件 [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（`SPEC-VERSION: 0.2`，= v0.1 全文 + [13 增量](0.2/13-SPEC-0.2-DRAFT.md) v1.0，未发布） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12；v0.1 文本冻结不改 |
+| **产品版本（CHALK 语言与实现）** | **0.2**（0.2 内部发布，R3 收口，2026-12-31） | 0.1 为冻结基线、0.2 为当前内部发布版本；**内部发布 / 内部开发版本，不是 1.0，不是正式发布**。默认语言版本仍为 0.1（`languageVersion: "0.9-r1"`），0.2（`languageVersion: "0.2"`）经 `--lang 0.2` / `CHALK_LANG=0.2` / `createHost({lang})` 显式启用；发布说明 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md)、路线图 [0.2/10-ROADMAP.md](0.2/10-ROADMAP.md) |
+| 语言规范 | `SPEC-VERSION: 0.2`（[spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)：**单文件**，卷 A 0.2 增补条款 + 卷 B v0.1 全文逐字内嵌，0.2 内部发布 2026-12-31）；基线 `SPEC-VERSION: 0.1`（[spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)，FROZEN 2026-12-27，逐字不改） | 随产品版本；0.1 冻结面 = R1–R4 冻结子集合并后的 164 条条款 + 勘误 E-01…E-14 + LIM-01…LIM-12；v0.1 文本冻结不改（DEC-04）；0.2 增量原件 [0.2/13-SPEC-0.2-DRAFT.md](0.2/13-SPEC-0.2-DRAFT.md) v1.0（R1 定稿）保留为工作稿 |
 | 历史语义草案 | `v0.1-draft`（[spec/CHALK-SPEC-v0.1-draft.md](archive/spec/CHALK-SPEC-v0.1-draft.md)，原 `CHALK-SPEC-v0.9.md`） | R0–R2 期间的设计草案（`v0.1-draft3`…`draft9`）；非规范、非发布版本 |
-| Host API 契约 | **v1**（`API_VERSION = '1.0'`，[HOST-API-V1.md](HOST-API-V1.md)） | 接口契约版本，**独立于产品版本**；0.1 内保持不变，21 个方法 |
+| Host API 契约 | **v1**（`API_VERSION = '1.0'`，[HOST-API-V1.md](HOST-API-V1.md)） | 接口契约版本，**独立于产品版本**；0.1 / 0.2 均保持不变，21 个方法 |
 | MCP 协议 | `2026-07-28` 无状态协议 | 跟随 MCP 官方协议版本（勘误 E-11 / ADR-0019） |
 | 内容包 / 存档字段 | `languageVersion`、`systemVersion`、`schemaVersion`、`formatVersion` | 内容与存档的契约字段（如 `languageVersion: 0.9-r1`、`systemVersion: 1.0`、`formatVersion: 1`、`schemaVersion: 1`），由模型/迁移自行声明，**不是产品版本**。**R2/RM-21（2026-12-31）**：0.2 语言版本写 `languageVersion: "0.2"`（0.1 仍 `"0.9-r1"`，二者严格相等比对、互不读）；`systemVersion`/`formatVersion`/`schemaVersion` 不变 |
 
@@ -33,6 +33,13 @@
 
 1. 0.x 期间任何对外口径必须写 **0.1 / 0.2**，不得称「1.0」「正式版」「已发布」；0.1 的能力边界必须与 [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md) 一致。
 2. 0.1 是冻结基线：`src/`、`workbench/`、`src/mcp/` 的语言/查询/存档/Host API/MCP/Workbench 语义只接受勘误级澄清（记录于规范勘误表与 ADR）；已冻结的规范与 conformance 证据可复跑。
-3. 任何新语义、新语法、新 API 方法进入 **0.2+**：须先有证据（基准/对照）与 Accepted ADR，再写规范草案与实现；未立项前不得在 `src/` 落地（见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)）。**R2（2026-12-31 起）已立项落地**：0.2 版本门控实现（默认 0.1 不变，0.1 套件 20/20；0.2 经 `--lang 0.2` / `CHALK_LANG=0.2` / `createHost({lang})` 启用），规范依据 [0.2/13](0.2/13-SPEC-0.2-DRAFT.md) v1.0。
-4. 版本号变更须同步：`README.md`、`docs/README.md`、规范头部 `SPEC-VERSION`、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、`scripts/package-workbench.js` 的 `PACKAGE_VERSION`、`src/mcp/server.js` 的 `SERVER_INFO.version`，并更新 `scripts/verify/verify-r5.mjs` 中对应断言。
+3. 任何新语义、新语法、新 API 方法进入 **0.2+**：须先有证据（基准/对照）与 Accepted ADR，再写规范草案与实现；未立项前不得在 `src/` 落地（见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)）。**R2（2026-12-31 起）已立项落地**：0.2 版本门控实现（默认 0.1 不变，0.1 套件 20/20；0.2 经 `--lang 0.2` / `CHALK_LANG=0.2` / `createHost({lang})` 启用），规范依据 [0.2/13](0.2/13-SPEC-0.2-DRAFT.md) v1.0。**R2/R3 收口（2026-12-31）**：0.2 落主干（版本门控、条件糖、标量 `MAX/MIN/CLAMP`）并完成迁移（`examples-v0.2/`、`tests-v0.2/` 78/78、0.1 文档版本注记、Rider 插件 0.2.1），规范收口为单文件 [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)，发布包 `node scripts/package-release.js`（`dist/chalk-0.2.0/` + `.zip`）；0.1 套件保持 20/20。
+4. 版本号变更须同步：`README.md`、`docs/README.md`、规范头部 `SPEC-VERSION`、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) / [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md)、`scripts/package-workbench.js` 的 `PACKAGE_VERSION`、`src/mcp/server.js` 的 `SERVER_INFO.version`，并更新 `scripts/verify/verify-r5.mjs` 中对应断言。**0.2 内部发布口径**：默认语言版本仍 0.1，Workbench 打包（`PACKAGE_VERSION=0.1.0`）与 MCP 服务端（`chalk-mcp 0.1.0`）的版本常量维持 0.1 不变（属 0.1 冻结面），待默认语言版本切换时一并升版；0.2 发布包版本见 `scripts/package-release.js`（`PACKAGE_VERSION=0.2.0`）。
 5. 0.1 的冻结日期为 2026-12-27；0.1 校正与整改日期为 2026-12-28。
+
+## 4. 2026-12-31 更新：0.2 内部发布
+
+- 产品版本记为 **0.2（内部发布）**：0.2 规范版本经 R1 定稿、R2 实现、R3 迁移收口，于 2026-12-31 内部发布（Gate R3 达成）；0.1 冻结基线原样保留、0.1 套件 `run-all --with-verify` 20/20 可复跑。
+- 规范：`docs/spec/CHALK-SPEC-v0.2.md` 收口为单文件（`SPEC-VERSION: 0.2`、`RELEASED: 2026-12-31`）：卷 A 增补条款（S-06 条件糖、S-07 边界函数、S-VER 版本策略、迁移要求、测试互查）+ 卷 B v0.1 冻结全文逐字内嵌。
+- 口径：0.x 期间仍不得称「1.0」「正式版」；0.2 为内部发布，对外表述写「0.2（内部发布）」或「0.2」。默认语言版本仍为 0.1，0.2 需显式启用。
+- 发布材料：发布说明 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md)；发布包 `node scripts/package-release.js`（`dist/chalk-0.2.0/` + `dist/chalk-0.2.0.zip`，`MANIFEST.json` 逐文件 SHA-256 + `filesDigest`，`dist/` 不入库）。

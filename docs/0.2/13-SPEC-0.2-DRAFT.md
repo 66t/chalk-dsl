@@ -7,6 +7,7 @@
 > 证据：阶段五组合原型（沙箱 `.chalk-tmp/stage5/proto`，评估用、不进入主干）：`data/stage5/S5-exp09.json` 19/19、`S5-combo.json` 3/3、`S5-reg.txt` 回归 20/20、`S5-diag.json` 负例诊断 5/5。
 > 状态标注：`定稿条款` / `原型已验证（v1.1）` / `R2 实现` / `R2 补测`。**本定稿是 0.2 规范版本草案的定稿，不是已发布规范；对外不得引作发布规范**（0.x 期间口径见 [VERSIONING](../VERSIONING.md) §3）。
 > **R2 实现期（2026-12-31 起）**：0.2 版本文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md) 已建；`languageVersion = "0.2"` 已落地（RM-21）；0.2 测试套件 `tests-v0.2/` 已建（T-14 18/18）。
+> **R3/RM-35 收口（2026-12-31，0.2 内部发布）**：0.2 规范正文已并入单文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md)（卷 A 0.2 增补条款 + 卷 B v0.1 全文逐字内嵌，`SPEC-VERSION: 0.2` / `RELEASED: 2026-12-31`），发布说明 [RELEASE-NOTES-v0.2.md](../RELEASE-NOTES-v0.2.md)；**本文件保留为 R1 定稿工作稿与 R2/R3 变更记录**（冲突时以单文件规范为准）。
 
 ---
 
@@ -246,7 +247,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | **G-0.1** | `node scripts/run-all.js --with-verify` 保持 **20/20**（0.1 套件与冻结面不动；DEC-04） | 已满足（20/20） |
 | **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足 |
 | **G-0.3** | conformance 514/514（含 `M-AGG-N3/N6/N7`、`EC-E_SEM_AGG_POSITION-POS`）、r4 225/225 | 原型已通过（C4/S5） |
-| **G-0.4** | 0.2 新版本套件：下列 T-06 / T-07 / T-14 全过（R3 增 T-31/T-32/T-33） | 已满足（R2：T-14/T-06/T-07 46/46；R3：+T-31 9/9、+T-32 8/8、+T-33 7/7 = 70/70） |
+| **G-0.4** | 0.2 新版本套件：下列 T-06 / T-07 / T-14 全过（R3 增 T-31/T-32/T-33/T-35） | 已满足（R2：T-14/T-06/T-07 46/46；R3：+T-31 9/9、+T-32 8/8、+T-33 7/7、+T-35 8/8 = **78/78**） |
 
 ### 7.2 S-06 条件糖（T-06）
 
@@ -305,7 +306,8 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 - **R3/RM-31（2026-12-31）**：示例迁移落地 `examples-v0.2/`（7 套：battle/card/pokemon/dnd 条件分支改 `IF/ELSE`、HP 溢出改 `CLAMP`/`MAX` 钳 0 并删除 `HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative`；quest/buy-item/mud 原样兼容，数值约束保留为不变量；另有 `tictactoe/` 新游戏接入）；`tests-v0.2/t31-examples.js` **T-31-01…09 9/9**（§6 迁移要求在示例层的回归）；0.2 套件 **55/55**（T-14 18 / T-06 12 / T-07 16 / T-31 9）；0.1 全量 `run-all --with-verify` **20/20**；0.1 `examples/` 与 golden 未改动（DEC-04）。
 - **R3/RM-32（2026-12-31）**：golden/测试更新（HP 回滚 → 钳制）。新建 `tests-v0.2/golden/`（`cases.json` 13 用例 / 127 步：7 套迁移示例 + battle/card/pokemon 三个溢出钳 0 对照 + 井字棋新游戏；`run.js` 以 `lang="0.2"` 双跑并比对固定期望；`expected/` 13 份、`languageVersion="0.2"`）；0.2 期望中 `HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative` 与溢出 `E_INVARIANT` 清零（仅 `quest-bad-reward` 内容不变量仍 `E_INVARIANT`/`NonNegativeInventory`）；battle-overflow 40→0、card-overflow 5→0（mana 3→0）、pokemon-overflow 80→2→0（PP 14→13，随后 `award_exp` 可发）均 committed；0.1↔0.2 同名 9 用例逐步骤等价（差异仅版本/约束清单/路径/requestId）；0.1 golden 10 文件与 0.1 测试 13 处落点原样保留；`tests-v0.2/t32-golden.js` **T-32-01…08 8/8**；0.2 套件 **63/63**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8，elapsedMs=10092）；0.1 全量 `run-all --with-verify` **20/20**；证据 `data/r3/`（`rm32-landing-map.md`、`rm32-summary.json`、`rm32-golden-v02.txt`、`rm32-v02-suite.txt`、`rm32-v01-full-reg.txt`）。
 - **R3/RM-33（2026-12-31）**：文档/演示/插件样本同步。0.1 文档不改原文（DEC-04）：教程/书顶部注记更新为「0.2 已实现」并给 `CLAMP(target_hp - damage, 0, target_max_hp)` 与 `IF/ELSE` 新写法、`examples-v0.2` 链接，教程 ≥3 / 书 ≥2 / 手册 4 处「0.2 版本注记」（手册此前缺顶部注记，已补）；16 点落点映射 `data/r3/rm33-landing-map.md`；插件样本 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 迁移 0.2（删 `HpNonNegative`、`Damage`/`NextTurn` 改 `IF/ELSE`、`new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`；0.2 validate valid：rules 7 / constraints 0 / operations 3 / commands 3；0.1 被拒 `E_PARSE_EXPECTED`）；演示：新增 `scripts/demo-boundary-02.js`（`lang='0.2'` + `examples-v0.2/`，7 步 / 47 断言：battle `hp 40→0`、card `enemy_hp 5→0` 钳 0 提交且可重放，quest 真不变量 `E_INVARIANT`/`NonNegativeInventory` 回滚），`scripts/demo-three-cases.js` 保留 0.1 基线（48 步 / 291 断言不变）并在两处回滚分支加版本注记；`tests-v0.2/t33-docs.js` **T-33-01…07 7/7**；0.2 套件 **70/70**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7）；0.1 全量 `run-all --with-verify` **20/20**；`src/`、v0.1 规范、`examples/`、`tests/`、golden 未改。
-- 仍待：T-14-02（J3 离线重标）归 R5/RM-52；RM-35（0.2 发布包与发布说明）未开始。
+- **R3/RM-35（2026-12-31，0.2 内部发布）**：v0.2 规范收口为单文件（卷 A 增补条款 + 卷 B v0.1 全文逐字内嵌）；`docs/RELEASE-NOTES-v0.2.md`；发布包 `scripts/package-release.js`（`dist/chalk-0.2.0/` 265 文件 + `chalk-0.2.0.zip` + `MANIFEST.json`，`PACK PASS` + `PACK SMOKE` 4 步）；`tests-v0.2/t35-release.js` T-35-01…08 8/8；0.2 套件 **78/78**、0.1 全量 **20/20**；**Gate R3 达成，R3 收口**。
+- 仍待：T-14-02（J3 离线重标）归 R5/RM-52；0.2 首批未纳入项见 §8。
 
 ### 7.8 IDE 插件 0.2 语言面（RM-34；非 T 系列，Gradle 独立验证）
 
@@ -354,6 +356,21 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | **T-33-05** | 0.2 边界演示：`scripts/demo-boundary-02.js` 退出 0，`DEMO PASS：0.2 边界演示 7 步，47 项断言全部通过`；battle `hp 40→0` 提交、card `DuelState=[[1,0,0,1]]` 且 `EnemyDown=[[1]]`、quest `E_INVARIANT constraint=NonNegativeInventory`；输出无 `HpNonNegative` | R3/RM-33 已建 |
 | **T-33-06** | 0.1 基线演示保留：`scripts/demo-three-cases.js` 退出 0 且仍为 `48 步，291 项断言`，输出含 `0.2 版本注记`、`demo-boundary-02.js`、`constraint=HpNonNegative` | R3/RM-33 已建 |
 | **T-33-07** | 落点映射完整：`data/r3/rm33-landing-map.md` 覆盖 13/2/3 三类计数与各落点路径 | R3/RM-33 已建 |
+
+### 7.9 0.2 发布校验（T-35；R3/RM-35 建立）
+
+> 条款↔测试：13 §6 迁移要求的收口校验 + 0.2 内部发布材料（单文件规范 / 发布说明 / 发布包 / 版本口径 / 0.1 冻结面）。套件文件 `tests-v0.2/t35-release.js`。
+
+| 编号 | 断言要点 | 证据/归属 |
+|---|---|---|
+| **T-35-01** | v0.2 单文件规范：`SPEC-VERSION: 0.2`、`RELEASED: 2026-12-31`、`LANGUAGE-VERSION: "0.2"`；卷 A + 卷 B 标记；卷 B 为 v0.1 全文逐字内嵌（逐字比较相等） | R3/RM-35 已建 |
+| **T-35-02** | 卷 A 条款要点：`IF/ELSE` EBNF 与脱糖公式、`CLAMP` 定义、`E_SEM_ARITY`/`E_SEM_AGG_POSITION`/`E_TYPE_MISMATCH`、`languageVersion "0.2"`、J1 `E_SAVE_FORMAT`、J3 归 R5/RM-52、迁移清单四行关闭 | R3/RM-35 已建 |
+| **T-35-03** | `docs/RELEASE-NOTES-v0.2.md`：0.2 内部发布口径（非 1.0 / 非正式发布）、交付内容、快速开始、0.1→0.2 迁移指南（版本开关 / `IF/ELSE` / `CLAMP` / 存档 J1+J3）、未纳入项、证据索引；关键链接目标存在 | R3/RM-35 已建 |
+| **T-35-04** | 发布包：`scripts/package-release.js --out <tmp> --no-smoke` 退出 0；`MANIFEST.json` schema/版本 0.2.0、`filesDigest` 重算一致、必含文件在位、不含 `docs/0.2/data/` 与构建产物；`chalk-0.2.0.zip` 条目数 = 文件数 + MANIFEST | R3/RM-35 已建 |
+| **T-35-05** | 发布包冒烟（对包内文件）：0.1 validate（`"0.9-r1"`）、0.2 `--lang 0.2` validate（battle rules 7 / constraints 0 / `"0.2"`）、`scripts/demo-boundary-02.js` 通过 | R3/RM-35 已建 |
+| **T-35-06** | 版本口径与状态同步：`VERSIONING.md` 0.2 内部发布、`README.md` / `docs/README.md` 含发布说明与 78/78、`10-ROADMAP.md` RM-35 完成 + Gate R3 达成、本文件 R3 收口注记、`docs/0.2/README.md` 同步 | R3/RM-35 已建 |
+| **T-35-07** | 0.1 冻结面保持：v0.1 规范 `SPEC-VERSION: 0.1` / `FROZEN: 2026-12-27` / 164 条款；`tests/golden/expected/battle-rollback.json` 仍为 `E_INVARIANT`/`HpNonNegative`；`RELEASE-NOTES-v0.1.md` 口径未改；`examples/` 与 `tests/` 在位 | R3/RM-35 已建 |
+| **T-35-08** | 证据与 R3 收口：`data/r3/rm35-summary.json`（schema/字段）、`rm35-pack.txt` / `rm35-v02-suite.txt` / `rm35-v01-full-reg.txt` 在位；`data/r3/README.md` 记 RM-35；Gate R3 三条判据在路线图中 | R3/RM-35 已建 |
 
 ---
 
@@ -431,3 +448,4 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 2026-12-31 | R3/RM-32 golden/测试更新 | `tests-v0.2/golden/`（13 用例 / 127 步，`lang="0.2"`，钳制语义期望）；`t32-golden.js` T-32-01…08 8/8；0.2 套件 63/63、0.1 全量 20/20；§6 迁移要求测试/golden 行关闭；§7 增 §7.6 T-32 表 |
 | 2026-12-31 | R3/RM-33 文档/演示/插件同步 | 0.1 文档不改原文，教程/书/手册加「0.2 版本注记」（手册补顶部注记）；插件样本 `chalk-demo/battle/system.chalk` 迁移 0.2（IF/ELSE + CLAMP、删 `HpNonNegative`）；新增 `scripts/demo-boundary-02.js`，`demo-three-cases.js` 保留并加注记；`t33-docs.js` T-33-01…07 7/7；0.2 套件 70/70、0.1 全量 20/20；§6 迁移要求文档/演示/插件行关闭；§7 增 §7.7 T-33 表 |
 | 2026-12-31 | R3/RM-34 Rider 插件 0.2 语言面 | `ChalkTokenTypes` 增 `IF/ELSE` 与 `CLAMP`/`SCALAR_BOUNDARY_FUNCTIONS`；解析器 `IF_BLOCK`/`IF_CONDITION`（仅 RULE 体顶层、可嵌套、条件单个比较）；注解器边界函数校验（`E_SEM_ARITY`/`E_SEM_AGG_POSITION`/`E_TYPE_MISMATCH`）+ 内置函数着色；补全 `IF/ELSE`/`MAX/MIN/CLAMP` 与分支作用域；格式化 `ELSE` 缩进/空格；插件 0.2.1，`Syntax02Test` 10 用例，JUnit 22/22，`chalk-rider-0.2.1.zip`；0.2 套件 70/70、0.1 全量 20/20；§6 关键字/工具行关闭；§7 增 §7.8 |
+| 2026-12-31 | R3/RM-35 0.2 发布包与发布说明（R3 收口） | v0.2 规范并入单文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md)（卷 A 增补 + 卷 B v0.1 全文逐字内嵌）；`docs/RELEASE-NOTES-v0.2.md`；发布包 `scripts/package-release.js`（`dist/chalk-0.2.0/` + `.zip` + `MANIFEST.json`）；`tests-v0.2/t35-release.js` T-35-01…08 8/8；0.2 套件 **78/78**、0.1 全量 20/20；§6 迁移清单全部关闭；§7 增 §7.9；**Gate R3 达成** |

@@ -1,6 +1,6 @@
 # R3 迁移证据（docs/0.2/data/r3）
 
-对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）、R3/RM-33（文档/演示/插件样本同步）、R3/RM-34（Rider 插件 0.2 语言面）；后续 RM-35 证据也归本目录。
+对应：R3/RM-31（示例 + 新游戏接入迁移）、R3/RM-32（golden/测试更新）、R3/RM-33（文档/演示/插件样本同步）、R3/RM-34（Rider 插件 0.2 语言面）、R3/RM-35（0.2 发布包与发布说明；R3 收口）。
 
 | 文件 | 内容 | 复跑命令 |
 |---|---|---|
@@ -19,6 +19,11 @@
 | `rm34-gradle-test.txt` | Rider 插件 `./gradlew test buildPlugin --rerun-tasks --console=plain` 全量：JUnit **22/22**（RuleAnnotationsTest 10 + SmokeTest 2 + Syntax02Test 10），`BUILD SUCCESSFUL` | `cd plugins/rider-chalk && ./gradlew test buildPlugin --rerun-tasks --console=plain` |
 | `rm34-summary.json` | RM-34 结构化证据（改动/新增文件、10 个新用例、插件版本 0.2.1、可安装包 `chalk-rider-0.2.1.zip`、0.2 套件 70/70、0.1 全量、未动面） | 见 summary 各字段 |
 | `rm34-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`） | `node scripts/run-all.js --with-verify` |
+| `rm35-landing-map.md` | RM-35 落点映射：Gate R3 三条判据 → 规范单文件 / 发布说明 / 发布包 / T-35 证据；交付物清单、0.1 冻结面、T-35-01…08 判定口径 | 对照阅读 |
+| `rm35-pack.txt` | 发布包正式打包输出：`PACK PASS files=265 bytes=3590825 out=dist/chalk-0.2.0 zip=dist/chalk-0.2.0.zip zipBytes=1105597 zipEntries=266 filesDigest=76f0a1076a89a09f …`，`PACK SMOKE validate-0.1=ok validate-0.2=ok demo-boundary-02=ok golden-0.2=ok` | `node scripts/package-release.js` |
+| `rm35-summary.json` | RM-35 结构化证据（schema `chalk-rm35-evidence/1`：规范单文件与卷 B 逐字一致、发布包 MANIFEST/文件数/字节/zip、0.2 套件 78/78、0.1 全量 20/20、文档门禁、Gate R3 三判据） | `node tests-v0.2/run.js`（T-35 同源） |
+| `rm35-v02-suite.txt` | 0.2 套件 **78/78**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7 / T-35 8） | `node tests-v0.2/run.js` |
+| `rm35-v01-full-reg.txt` | 0.1 全量回归 **20/20**（`run-all --with-verify`） | `node scripts/run-all.js --with-verify` |
 
 ## 关键结论（E1，RM-31）
 
@@ -51,6 +56,12 @@
 - **测试与产物**：新增 `Syntax02Test` 10 用例；`./gradlew test buildPlugin --rerun-tasks --console=plain` **22/22** `BUILD SUCCESSFUL`；插件版本 **0.2.1**，可安装包 `chalk-rider-0.2.1.zip`；迁移后的 `chalk-demo/battle/system.chalk` 0 ERROR。
 - **未动面**：`src/`、`docs/spec/CHALK-SPEC-v0.1.md`、`examples/`、`tests/`、`tests/golden/`、`examples-v0.2/` 均未修改。
 
-## 未完成（RM-35 起）
+## 关键结论（E1，RM-35）
 
-- 0.2 发布包与发布说明（RM-35）。
+- **规范单文件收口**：`docs/spec/CHALK-SPEC-v0.2.md` 由「版本文件（v0.1 全文 + 13 增量）」收口为单文件正文——卷 A（A.1–A.8 增补条款，规范性、优先）+ 卷 B（v0.1 冻结基线全文逐字内嵌，起止标记 `<!-- BEGIN/END SPEC-V0.1 VERBATIM -->`，与 `CHALK-SPEC-v0.1.md` 逐字相等、164 条款不变）；`SPEC-VERSION: 0.2` / `RELEASED: 2026-12-31` / `LANGUAGE-VERSION: "0.2"`。
+- **发布说明**：新增 `docs/RELEASE-NOTES-v0.2.md`（0.2 内部发布口径：不是 1.0、不是正式发布；交付物表、快速开始 7 条命令、0.1→0.2 迁移指南 §3.1–3.4、验证与 Gate R3 判据、已知限制、证据索引）。
+- **发布包**：`scripts/package-release.js`（零依赖；缺省 `dist/chalk-0.2.0/` + 同级 `.zip` + `MANIFEST.json`：逐文件 SHA-256、`filesDigest`、`languageVersions`）；实跑 `PACK PASS files=265 bytes=3590825 zipEntries=266 zipBytes=1105597 filesDigest=76f0a1076a89a09f…`（`dist/` 不入库）；`PACK SMOKE` 4 步 ok（0.1 validate `"0.9-r1"` / 0.2 validate battle rules 7·constraints 0 / demo-boundary-02 / golden 13/13）。包内不含 `docs/0.2/data/` 证据与构建产物。
+- **测试**：新增 `tests-v0.2/t35-release.js` T-35-01…08 **8/8**；0.2 套件 **78/78**（T-14 18 / T-06 12 / T-07 16 / T-31 9 / T-32 8 / T-33 7 / T-35 8）；0.1 全量 **20/20**；文档门禁 `check-doc-links` 182 文件 / 936 链接 / 0 断链、`scan-no-game-terms` 26 文件 / 0 命中。
+- **版本口径同步**：`VERSIONING.md`（§4 0.2 内部发布；Workbench/MCP 版本常量维持 0.1）、`README.md`、`docs/README.md`、`docs/0.2/README.md`、`docs/0.2/10-ROADMAP.md`（RM-35 完成 + Gate R3 达成判定）、`docs/0.2/13-SPEC-0.2-DRAFT.md`（§7.9 T-35 表、G-0.4 78/78）、`docs/CHALK-0.2-GOALS.md`、`tests-v0.2/README.md`。
+- **0.1 冻结面未动**：`CHALK-SPEC-v0.1.md`（FROZEN / 164 条款）、`tests/golden/expected/battle-rollback.json`（仍 `E_INVARIANT`/`HpNonNegative`）、`RELEASE-NOTES-v0.1.md`、`examples/`、`tests/` 原样；0.1 全量回归保持 20/20。
+- **R3 收口**：13 §6 迁移清单四行全部关闭；Gate R3 三条判据满足（规范内部发布 + 0.1 可复跑 + 迁移清单关闭）；**Gate R3 达成，0.2 内部发布**，下一步 = R4 元编程扩展（RM-41…45，待 DEC-10 立项）/ R5 宿主能力（可见性 H1、J3 工具 RM-52）。
