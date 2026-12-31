@@ -8,29 +8,82 @@
     "version": "0.3.0",
     "releaseVersion": "0.3",
     "releaseStatus": "internal-release",
-    "files": 282,
-    "bytes": 4071582,
-    "zipEntries": 283,
-    "zipBytes": 1281008,
-    "filesDigest": "d04d559199c52441b8d705776d775a6d06da3ca0d1c3e7e2ad6d46de7806ea40",
+    "files": 1004,
+    "bytes": 11663368,
+    "zipEntries": 1005,
+    "zipBytes": 5369005,
+    "filesDigest": "ab00e7bf67473a47d9a4cff95188f7bd7504cad03a4b5f35ace0b8c786bdbf6f",
     "manifestSchema": "chalk-release-package/1",
+    "selfContained": {
+      "docs": "docs/ 全量（不含过程审计 docs/audit）",
+      "testsR5": "tests-r5/",
+      "prototypes": "prototypes/",
+      "manualHtml": "docs/manual/workbench.html",
+      "excluded": [
+        "docs/audit/",
+        "构建产物（build/dist/.gradle 等）",
+        ".tmp-*"
+      ]
+    },
     "languageVersions": {
       "default": "0.1",
-      "available": ["0.1", "0.2", "0.3"],
-      "sourceEditions": ["0.1", "0.2", "0.3", "0.4"],
-      "saveField": { "0.1": "0.9-r1", "0.2": "0.2", "0.3": "0.3", "0.4": "0.4" }
+      "available": [
+        "0.1",
+        "0.2",
+        "0.3"
+      ],
+      "sourceEditions": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4"
+      ],
+      "saveField": {
+        "0.1": "0.9-r1",
+        "0.2": "0.2",
+        "0.3": "0.3",
+        "0.4": "0.4"
+      }
     }
+  },
+  "packageSelfCheck": {
+    "unpackedSmokeSteps": 10,
+    "smokeLine": "validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok",
+    "v03SuiteInPackage": "26/26",
+    "v02SuiteInPackage": "78/78",
+    "r5SuiteInPackage": "34/34",
+    "v01FullRegInPackage": "20/20",
+    "docLinksInPackage": "broken=0",
+    "manualHtml": true
   },
   "tests": {
     "v03Suite": {
       "total": 26,
       "passed": 26,
       "failed": 0,
-      "breakdown": { "T-40": 12, "T-41": 6, "T-42": 8 }
+      "breakdown": {
+        "T-40": 12,
+        "T-41": 6,
+        "T-42": 8
+      }
     },
-    "v02Suite": { "suites": 7, "total": 78, "passed": 78, "failed": 0 },
-    "v01FullReg": { "suites": 20, "passed": 20, "failed": 0 },
-    "r5Suite": { "suites": 3, "total": 34, "passed": 34, "failed": 0 }
+    "v02Suite": {
+      "suites": 7,
+      "total": 78,
+      "passed": 78,
+      "failed": 0
+    },
+    "v01FullReg": {
+      "suites": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    "r5Suite": {
+      "suites": 3,
+      "total": 34,
+      "passed": 34,
+      "failed": 0
+    }
   },
   "gateR4": {
     "status": "达成",
@@ -38,7 +91,7 @@
   },
   "scope": {
     "inScope": [
-      "scripts/package-release-03.js（dist/chalk-0.3.0/ + MANIFEST.json + chalk-0.3.0.zip + 打包后冒烟 5 步）",
+      "scripts/package-release-03.js（dist/chalk-0.3.0/ + MANIFEST.json + chalk-0.3.0.zip；包自包含 docs 全量 + tests-r5 + prototypes + 手册页；在 zip 解压副本上冒烟 10 步）",
       "docs/RELEASE-NOTES-v0.3.md（内部发布口径）",
       "tests-v0.3/t42-package.js（T-42-01…08）",
       "文档同步：CHALK-SPEC-v0.3 卷 A、VERSIONING §9、README、docs README、0.2 README、ROADMAP §7.2、GOALS、RELEASE-NOTES-v0.4、测试 README"
@@ -50,9 +103,17 @@
       "0.1 冻结面、0.2 发布物料（保持原样）"
     ]
   },
+  "fixes": [
+    "独立审计 2026-12-31 P0-1 / P0-2 / P1-1 / P1-2 / P1-3：0.3 发布包补齐 docs 全量（不含 docs/audit）/ tests-r5 / prototypes / 少量归档与 CI 文件，解压后 tests-v0.3 26/26、tests-v0.2 78/78、tests-r5 34/34、run-all --with-verify 20/20、check-doc-links 0 断链、Workbench 手册页在位",
+    "打包后冒烟改为在 zip 解压副本上跑 10 步（5 步既有 + suite-v0.2 / suite-r5 / suite-v0.3-core / doc-links / manual-html）",
+    "MANIFEST layout 增 testsR5 / docs / prototypes；verify 增 suiteR5 / docLinks；T-42-02/03/04/08 断言同步；tests-v0.3/lib/harness.js 清理改整树 rmSync",
+    "新增解压副本独立自验证据 rel03-self-in-package.txt（tests-v0.3 26/26、tests-v0.2 78/78、tests-r5 34/34、run-all --with-verify 20/20、check-doc-links 0 断链），T-42-08 断言该文件内容"
+  ],
   "notes": [
     "默认语言版本仍 0.1；0.3 为 0.3 内部发布（internal-release），不是 1.0、不是正式发布、未对外发布。",
     "0 新错误码（错误码表 104 行）；0 新 Host 方法（21）；信封 13 字段不变。",
-    "dist/ 不入库，发布包可由 scripts/package-release-03.js 复建；包内冒烟 5 步全部 ok。"
+    "dist/ 不入库，发布包可由 scripts/package-release-03.js 复建；包内冒烟 10 步全部 ok。",
+    "证据文件自身位于包内（docs 全量进包），filesDigest 记录的是生成证据时点的包摘要；证据文本更新后重建会得到新摘要，复建核对以 MANIFEST.json 与实际文件为准。",
+    "证据文件（含 rel03-self-in-package.txt）位于包内，因此 package 数字为生成证据时点（1004 文件）的摘要；证据更新后重建包会多 1 个条目并得到新摘要。"
   ]
 }

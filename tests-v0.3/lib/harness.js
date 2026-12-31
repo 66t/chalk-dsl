@@ -24,7 +24,10 @@ function makeTmpDir(name) {
 }
 
 function removeTmpDir(tmp) {
-  // 逐项删除（Windows 上递归 rmSync 偶发 EBUSY/EPERM；失败只告警、不让套件崩）。
+  // 先整树 rmSync（Windows 上比逐文件 unlink 快一到两个数量级；大包目录尤其明显）；
+  // 失败/残留时回退到逐项删除（Windows 偶发 EBUSY/EPERM；失败只告警、不让套件崩）。
+  try { fs.rmSync(tmp.abs, { recursive: true, force: true }); } catch (_) { /* 回退 */ }
+  if (!fs.existsSync(tmp.abs)) return;
   const walkRm = (dir) => {
     let entries;
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }

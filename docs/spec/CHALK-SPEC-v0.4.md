@@ -416,7 +416,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 ### A.6.4 版本纪律
 
 - 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 冻结面（`docs/spec/CHALK-SPEC-v0.2.md`、`tests-v0.2/`、`examples-v0.2/`、0.2 发布物料、Rider 插件 0.2.1）均不动（DEC-04）；0.1 套件保持 20/20、0.2 套件保持 78/78 可复跑。
-- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 发布包与发布说明由 R4 后续交付（`scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`docs/0.2/data/release-0.3/`）；0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务（A.8），不改动 0.1 / 0.2 物料。
+- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 发布包与发布说明由 R4 后续交付（`scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；包自包含：`docs` 全量 + `tests-r5` + `prototypes` + 手册页，不含 `docs/audit`；在 zip 解压副本上冒烟 10 步）；证据 `docs/0.2/data/release-0.3/`；0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务（A.8），不改动 0.1 / 0.2 物料。
 
 ---
 
@@ -481,13 +481,13 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 编号 | 断言要点 | 条款 / 对象 | 状态 |
 |---|---|---|---|
 | **T-42-01** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部发布 / 内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
-| **T-42-02** | 发布包：`scripts/package-release-03.js --out <tmp> --no-smoke --json` 退出 0；MANIFEST `schema: chalk-release-package/1` / `name: chalk` / `version: 0.3.0` / `releaseVersion: 0.3` / `releaseStatus: internal-release` / `languageVersions.default: 0.1` / `available: ["0.1","0.2","0.3"]` / `layout` / `verify`；逐文件 SHA-256 与 `filesDigest` 重算；必含与排除（证据目录 / 构建产物 / `.tmp-`）；zip 条目 = 文件数 + MANIFEST（前缀 `chalk-0.3.0/`） | 发布包 | 已建 |
-| **T-42-03** | 包内冒烟：0.1 validate（`"0.9-r1"`）、0.2 validate（battle rules 7 / constraints 0 / `"0.2"`）、0.3 validate（`base-block` 字段块夹具：静态表 1 / 存档表 1 / 规则 2 / 约束 1 / 操作 2 / 命令 2）、0.3 `execute take`（`Bag.count 2→1`，`committed`）、`demo-boundary-02` 通过 | 发布包 | 已建 |
-| **T-42-04** | 打包脚本 CLI：`--help` 用法含本脚本名；带冒烟实跑输出 `PACK PASS` + `PACK SMOKE` 5 步全 ok；拒绝覆盖非本脚本产物目录 | 脚本行为 | 已建 |
+| **T-42-02** | 发布包：`scripts/package-release-03.js --out <tmp> --no-smoke --json` 退出 0；MANIFEST `schema: chalk-release-package/1` / `name: chalk` / `version: 0.3.0` / `releaseVersion: 0.3` / `releaseStatus: internal-release` / `languageVersions.default: 0.1` / `available: ["0.1","0.2","0.3"]` / `layout` / `verify`；逐文件 SHA-256 与 `filesDigest` 重算；必含与排除（自包含 `docs` 全量（含 0.2 证据）/ `tests-r5` / `prototypes` / 手册页；不含构建产物 / `.tmp-` / `docs/audit`）；`layout` 增 `testsR5` / `docs` / `prototypes`，`verify` 增 `suiteR5` / `docLinks`；zip 条目 = 文件数 + MANIFEST（前缀 `chalk-0.3.0/`） | 发布包 | 已建 |
+| **T-42-03** | 包内冒烟：0.1 validate（`"0.9-r1"`）、0.2 validate（battle rules 7 / constraints 0 / `"0.2"`）、0.3 validate（`base-block` 字段块夹具：静态表 1 / 存档表 1 / 规则 2 / 约束 1 / 操作 2 / 命令 2）、0.3 `execute take`（`Bag.count 2→1`，`committed`）、`demo-boundary-02` 通过；另：包内 `docs/manual/workbench.html` 在位、包内 `check-doc-links` 0 断链、包内 0.3 核心套件（T-40 + T-41）18/18 | 发布包 | 已建 |
+| **T-42-04** | 打包脚本 CLI：`--help` 用法含本脚本名；带冒烟实跑输出 `PACK PASS` + `PACK SMOKE` 10 步全 ok（5 步既有 + `suite-v0.2` / `suite-r5` / `suite-v0.3-core` / `doc-links` / `manual-html`；冒烟在 zip 解压副本上跑）；拒绝覆盖非本脚本产物目录 | 脚本行为 | 已建 |
 | **T-42-05** | 版本口径与状态同步：`VERSIONING`（§9 0.3 内部发布）/ `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `GOALS` / `RELEASE-NOTES-v0.4` / `tests-v0.3/README` / `tests-r5/README`；默认仍 0.1 | S-08-06 / 发布物料 | 已建 |
 | **T-42-06** | 0.1 / 0.2 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`scripts/package-release.js` 仍不含 0.3 物料；0 新错误码（104 行）；既有套件与夹具在位 | DEC-04 | 已建 |
 | **T-42-07** | 0.2 发布物料可复建：`scripts/package-release.js` 仍产出 `chalk-0.2.0`（`available: ["0.1","0.2"]`、无 0.3 规范 / 说明、zip 条目 = 文件数 + 1） | 0.2 冻结物料 | 已建 |
-| **T-42-08** | 证据与发布收口：`docs/0.2/data/release-0.3/` 的 `rel03-summary.json` / `rel03-pack.txt` / `rel03-v01-full-reg.txt` / `rel03-v02-suite.txt` / `rel03-landing-map.md` / `README.md` 在位有内容；summary 记 0.3 套件 26/26（12 / 6 / 8）、0.2 78/78、0.1 全量 20/20、R5 34/34 | 证据 | 已建 |
+| **T-42-08** | 证据与发布收口：`docs/0.2/data/release-0.3/` 的 `rel03-summary.json` / `rel03-pack.txt` / `rel03-v01-full-reg.txt` / `rel03-v02-suite.txt` / `rel03-self-in-package.txt` / `rel03-landing-map.md` / `README.md` 在位有内容（`rel03-self-in-package.txt` 含解压副本 26/26、78/78、34/34、20/20、`broken=0` 汇总行）；summary 记 0.3 套件 26/26（12 / 6 / 8）、0.2 78/78、0.1 全量 20/20、R5 34/34；`packageSelfCheck` 记解压副本 10 步冒烟与包内 0.3 26/26、0.2 78/78、R5 34/34、全量 20/20、文档链接 0 断链、手册页 | 证据 | 已建 |
 
 ---
 
@@ -506,7 +506,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | J2 双版本并存 | 不做 | DEC-16（单进程单版本） |
 | J3 离线重标工具 | 不在 0.3 语言面（已另行提供） | R5-3 / RM-52：`src/persist/relabel.js` + `scripts/save-relabel.js`（仅 `0.2→0.3` / `0.2→0.4` / `0.3→0.4` 语义未变升档） |
 | 可见性 / 隐藏信息 | 未纳入 0.3 | R5-1 H1 宿主读时过滤已落地（语言层零改动）；R5-2 H2 语言谓词为 0.4 edition（0.3 不含） |
-| 0.3 发布包 | 已完成（R4 后续，0.3 内部发布） | `scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`RELEASE-NOTES-v0.3.md`；T-42 8/8；证据 `docs/0.2/data/release-0.3/` |
+| 0.3 发布包 | 已完成（R4 后续，0.3 内部发布） | `scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页）+ zip 解压副本冒烟 10 步；`RELEASE-NOTES-v0.3.md`；T-42 8/8；证据 `docs/0.2/data/release-0.3/` |
 | 0.3 示例迁移 / Rider 插件 0.3 语法支持 | 后续任务 | 不在 Gate R4（14 §2.2 / §7）；0.3 语法暂仅 CLI / Host 核心支持 |
 | 0.1 / 0.2 冻结面文本或行为修改 | 禁止 | DEC-04 |
 
@@ -522,6 +522,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 2026-12-31 | R4-4 | RM-45 三臂成本对照（[09 §12](../0.2/09-EXPRESSION-COST.md)、[rm45-cost.md](../0.2/data/r4/rm45-cost.md)）；08 风格改动面统计回填 |
 | 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；`RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/` 增 T-41 发布校验（6 用例），0.3 套件 **18/18**；15 号草案 v1.3 修正示例并标注收口；**Gate R4 达成** |
 | 2026-12-31 | **R4 后续：0.3 发布包（0.3 内部发布）** | 新增 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`，打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）与 `tests-v0.3/t42-package.js`（T-42-01…08），0.3 套件 **26/26**；`RELEASE-NOTES-v0.3.md` 改为**内部发布**口径；本文件头部 / A.1.1 / A.6.1–A.6.4 / A.7.1 / A.7.4 / A.7.5 / A.8 同步（卷 B 逐字内嵌不动）；J3 由 R5-3 / RM-52 提供；版本口径与状态同步（`VERSIONING.md` §9、README / docs README / 0.2 README / ROADMAP / GOALS / `RELEASE-NOTES-v0.4`）；证据 `docs/0.2/data/release-0.3/`；0.1 / 0.2 冻结面与 0.2 发布物料不变（0.2 套件 78/78、0.1 全量 20/20、R5 34/34） |
+| 2026-12-31 | **R4 后续：发布包自包含（独立审计 P0 修复）** | 0.3 发布包补齐 `docs` 全量（不含 `docs/audit`）/ `tests-r5` / `prototypes` / 少量归档与 CI 文件；冒烟改为在 zip 解压副本上跑 10 步（5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + Workbench 手册页在位）；`MANIFEST` `layout` 增 `testsR5` / `docs` / `prototypes`，`verify` 增 `suiteR5` / `docLinks`；T-42-02/03/04/08 断言同步（自包含、10 步冒烟、`packageSelfCheck`）；解压后 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链；证据 `docs/0.2/data/release-0.3/`；`tests-v0.3/lib/harness.js` 清理改整树 `rmSync`；0.1 / 0.2 冻结面与 0.2 发布物料不变 |
 
 ---
 

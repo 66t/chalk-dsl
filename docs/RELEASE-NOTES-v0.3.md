@@ -8,7 +8,7 @@
 | 增量原件 | [0.2/15-SPEC-0.3-S08-DRAFT.md](0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿；R4-5 收口并入单文件规范，保留为历史记录） |
 | 基线 | [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（0.2 内部发布）与 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)（FROZEN 2026-12-27）**冻结面零改动**（DEC-04）；0.4 规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 为 R5-2 内部收口的下一语言版本（未对外发布，不属 0.3 发布物料） |
 | 默认语言版本 | **仍为 0.1**（`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({ lang: '0.3' })` 显式启用；一个进程只跑一个版本） |
-| 发布状态 | **内部发布（内部版本，未对外发布）**：0.3 发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`）+ `dist/chalk-0.3.0.zip`，打包后冒烟 5 步（0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）；0.3 示例迁移与 Rider 插件 0.3 语法支持仍为后续任务（不在 Gate R4）；0.2 发布物料保持原样可复跑 / 可复建 |
+| 发布状态 | **内部发布（内部版本，未对外发布）**：0.3 发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`）+ `dist/chalk-0.3.0.zip`，包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页；不含 `docs/audit` 过程审计），并在 zip 解压副本上冒烟 10 步（0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 + 包内文档链接 0 断链 + Workbench 手册页在位）；0.3 示例迁移与 Rider 插件 0.3 语法支持仍为后续任务（不在 Gate R4）；0.2 发布物料保持原样可复跑 / 可复建 |
 | 运行环境 | Node.js 22 LTS 及以上；零第三方依赖、无根 `package.json` / `node_modules`、CommonJS；测试为自建零依赖 runner |
 | 实测平台 | Windows 10；Linux / macOS 未实测（LIM-12） |
 
@@ -38,7 +38,7 @@
 | 0.3 单文件规范 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)（卷 A S-08 + 卷 B v0.2 全文逐字内嵌） | 内部发布（2026-12-31） |
 | 0.3 版本说明 | 本文件 | 内部发布（内部版本，未对外发布） |
 | 0.3 测试套件 | [tests-v0.3/](../tests-v0.3/README.md)：T-40 结构化字段块实参（12）+ T-41 规范与发布校验（6）+ T-42 发布包与发布校验（8）→ **26/26** | 独立于 `tests/` 与 `tests-v0.2/` |
-| 0.3 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions` + `layout` + `verify`）+ `dist/chalk-0.3.0.zip`（条目 = 文件数 + MANIFEST）；`dist/` 不入库、可复建 | 打包后冒烟 5 步（`PACK PASS` / `PACK SMOKE`） |
+| 0.3 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions` + `layout` + `verify`）+ `dist/chalk-0.3.0.zip`（条目 = 文件数 + MANIFEST）；`dist/` 不入库、可复建 | 打包后在 zip 解压副本上冒烟 10 步（`PACK PASS` / `PACK SMOKE`：5 步既有 + 包内 0.2 / R5 / 0.3 核心套件 + 文档链接 + 手册页） |
 | J3 离线重标工具（R5-3/RM-52） | `scripts/save-relabel.js`（`src/persist/relabel.js` 纯内存内核） | 已完成（0.2→0.3 / 0.2→0.4 / 0.3→0.4） |
 | 成本对照（RM-45） | [rm45-cost.md](0.2/data/r4/rm45-cost.md) / [09 §12](0.2/09-EXPRESSION-COST.md)：三臂 104 / 113 / 31 有效行；行为等价 sha256 一致；改动一处 4/4 vs 1/4；新增实体表 +1 vs +23/+26 | 完成（R4-4） |
 | 证据 | [data/release-0.3/README.md](0.2/data/release-0.3/README.md)（`rel03-summary.json`、`rel03-pack.txt`、`rel03-v03-suite.txt`、`rel03-v02-suite.txt`、`rel03-v01-full-reg.txt`、`rel03-landing-map.md`）；R4 证据 [data/r4/README.md](0.2/data/r4/README.md)；R5 证据 [data/r5/README.md](0.2/data/r5/README.md) | 已落盘 |
@@ -65,8 +65,11 @@ node tests-r5/run.js
 node src/cli.js validate --lang 0.3 --system tests-v0.3/fixtures/t40/syntax.chalk --content tests-v0.3/fixtures/t40/syntax.chalkc --json
 CHALK_LANG=0.3 node src/cli.js validate --system tests-v0.3/fixtures/t40/syntax.chalk --content tests-v0.3/fixtures/t40/syntax.chalkc --json
 
-# 6) 生成 0.3 发布包（dist/chalk-0.3.0/ + dist/chalk-0.3.0.zip；含 MANIFEST 与打包冒烟）
+# 6) 生成 0.3 发布包（dist/chalk-0.3.0/ + dist/chalk-0.3.0.zip；含 MANIFEST；自包含 docs 全量 + tests-r5 + prototypes；在 zip 解压副本上冒烟 10 步）
 node scripts/package-release-03.js
+#    解压后独立自验（把 dist/chalk-0.3.0.zip 解压到任意目录后在该目录执行；期望全绿）：
+#    node tests-v0.3/run.js（26/26）；node tests-v0.2/run.js（78/78）；node tests-r5/run.js（34/34）
+#    node scripts/run-all.js --with-verify（20/20）；node scripts/check-doc-links.js（0 断链）
 
 # 7) J3 离线重标（语义未变档 0.2/0.4 → 0.3，示例）
 node scripts/save-relabel.js --save <旧档.json> --to 0.3 --out <新档.json> --json
@@ -123,8 +126,8 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|
 | 0.3 套件 `node tests-v0.3/run.js` | **26/26**（T-40 12 + T-41 6 + T-42 8） | `data/release-0.3/rel03-v03-suite.txt` |
 | T-41 规范与发布校验 | 卷 B 与 v0.2 逐字相等、卷 A 条款齐备、发布说明与版本口径同步、0.1/0.2 冻结面保持、Gate R4 判据 | `tests-v0.3/t41-release.js` |
-| T-42 发布包与发布校验 | MANIFEST schema/版本/逐文件 SHA-256/`filesDigest` 重算/必含与排除/zip 条目 = 文件数 + MANIFEST；包内冒烟 5 步；发布说明内部发布口径；版本口径同步；0.1/0.2 冻结面；证据在位 | `tests-v0.3/t42-package.js`、`data/release-0.3/rel03-pack.txt` |
-| 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `dist/chalk-0.3.0.zip`；`PACK PASS` + `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok` | `data/release-0.3/rel03-pack.txt`、`rel03-summary.json` |
+| T-42 发布包与发布校验 | MANIFEST schema/版本/逐文件 SHA-256/`filesDigest` 重算/必含与排除（自包含 docs 全量 + `tests-r5` + `prototypes`；不含 `docs/audit`）/zip 条目 = 文件数 + MANIFEST；包内冒烟 10 步；发布说明内部发布口径；版本口径同步；0.1/0.2 冻结面；证据在位 | `tests-v0.3/t42-package.js`、`data/release-0.3/rel03-pack.txt` |
+| 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `dist/chalk-0.3.0.zip`；`PACK PASS` + `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok`（10 步：5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + 手册页在位） | `data/release-0.3/rel03-pack.txt`、`rel03-summary.json` |
 | 0.2 套件 `node tests-v0.2/run.js` | **78/78**（0.2 冻结面与发布物料不动） | `data/release-0.3/rel03-v02-suite.txt` |
 | 0.1 全量 `node scripts/run-all.js --with-verify` | **20/20**（0.1 冻结面不动） | `data/release-0.3/rel03-v01-full-reg.txt` |
 | R5 套件 `node tests-r5/run.js` | **34/34**（T-51 15 + T-52 12 + T-53 7） | `data/r5/rm52-suite.txt` |
@@ -141,7 +144,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 项 | 说明 |
 |---|---|
 | 0.3 内部发布口径 | 0.3 为**内部发布**（内部版本，**未对外发布**）；0.x 期间不得称 1.0 / 正式发布 / 已发布；默认语言版本仍 0.1（`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({lang:'0.3'})` 显式启用） |
-| 0.3 发布物料 | 发布包与发布说明已完成（`scripts/package-release-03.js`、`RELEASE-NOTES-v0.3.md`）；0.3 示例迁移（`examples-v0.3/` 如需）与 Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样；0.4 发布包未做（0.4 规范仅 R5-2 内部收口） |
+| 0.3 发布物料 | 发布包与发布说明已完成（`scripts/package-release-03.js`、`RELEASE-NOTES-v0.3.md`）；发布包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页），解压后可直接跑 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链；0.3 示例迁移（`examples-v0.3/` 如需）与 Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样；0.4 发布包未做（0.4 规范仅 R5-2 内部收口） |
 | 字段块范围 | 仅用于 `TABLE` / `SAVE TABLE` 新建表的列与键；不改已定义表（NB-08）、不做 `TYPE` 结构值（DEC-13 / LIM-03）；块内条目 ≤ 64、每表至多一处块形参 |
 | 键规则 | 每表仍恰有一个功能键；块内 `PRIMARY KEY` 与 `KEY(...)`、块内键与表体字面键不得并存（`E_SEM_DUPLICATE`） |
 | 存档迁移 | J1 拒读 0.1 / 0.2 档；J3 离线重标由 R5-3 / RM-52 提供（`scripts/save-relabel.js`），仅语义未变升档（`0.2→0.3` / `0.2→0.4` / `0.3→0.4`），语义已变档不自动迁移 |
@@ -157,7 +160,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | R4 立项书 / ADR | [0.2/14-R4-METAPROG-CHARTER.md](0.2/14-R4-METAPROG-CHARTER.md) · [adr/0026-r4-structured-field-block-args.md](adr/0026-r4-structured-field-block-args.md) |
 | 决策清单 DEC-01…24 | [0.2/11-DECISIONS.md](0.2/11-DECISIONS.md) |
 | 路线图与 Gate R4 | [0.2/10-ROADMAP.md](0.2/10-ROADMAP.md) |
-| 0.3 发布证据（R4 后续） | [0.2/data/release-0.3/README.md](0.2/data/release-0.3/README.md)（`rel03-summary.json`、`rel03-pack.txt`、`rel03-v03-suite.txt`、`rel03-v02-suite.txt`、`rel03-v01-full-reg.txt`、`rel03-landing-map.md`） |
+| 0.3 发布证据（R4 后续） | [0.2/data/release-0.3/README.md](0.2/data/release-0.3/README.md)（`rel03-summary.json`、`rel03-pack.txt`、`rel03-v03-suite.txt`、`rel03-v02-suite.txt`、`rel03-v01-full-reg.txt`、`rel03-self-in-package.txt`、`rel03-landing-map.md`） |
 | R4 证据索引 | [0.2/data/r4/README.md](0.2/data/r4/README.md)（含 `rm42-summary.json`、`rm42-v03-suite.txt`、`rm42-landing-map.md`、`rm42-reg-v01.txt`、`rm42-reg-v02.txt`、`rm42-probe.*`、`rm45-cost.*`、`cost/`） |
 | R5 证据索引 / J3 设计书 | [0.2/data/r5/README.md](0.2/data/r5/README.md) · [0.2/18-R5-SAVE-RELABEL.md](0.2/18-R5-SAVE-RELABEL.md) |
 | 0.3 测试套件说明 | [tests-v0.3/README.md](../tests-v0.3/README.md) |

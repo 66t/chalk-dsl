@@ -1,0 +1,27 @@
+0.3 发布包解压副本内独立自验（2026-12-31）
+
+环境：把 dist/chalk-0.3.0/（与 dist/chalk-0.3.0.zip 同内容，1003 文件）复制到系统临时目录，在该目录内执行以下命令。
+说明：自验所用副本为某次构建产物；证据文件位于包内，证据文本更新后重建会得到新 filesDigest（见 README §1）。
+
+$ node tests-v0.3/run.js
+exit=0
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=37353
+
+$ node tests-v0.2/run.js
+exit=0
+v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=9674
+
+$ node tests-r5/run.js
+exit=0
+r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=7768
+
+$ CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify
+exit=0
+FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=144648
+
+$ node scripts/check-doc-links.js
+exit=0
+DOC-LINKS files=198 checked=1494 broken=0
+DOC-LINKS PASS
+
+结论：解压副本内 0.3 套件 26/26、0.2 套件 78/78、R5 套件 34/34、0.1 全量回归 20/20、文档链接 0 断链；发布包自包含成立。

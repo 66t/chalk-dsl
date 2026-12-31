@@ -22,10 +22,10 @@ ok   T-41-06/evidence-gate-r4 - Gate R4 证据：summary.gateR4 全达成 + 14 �
 ok   T-42-01/release-notes - RELEASE-NOTES-v0.3：内部发布口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
 ok   T-42-02/package-build - 发布包：MANIFEST 校验/语言版本/逐文件 sha256/filesDigest 重算/必含与排除/zip 条目
 ok   T-42-03/package-smoke - 发布包冒烟：0.1 validate / 0.2 validate（battle rules 7）/ 0.3 validate+execute（字段块）/ demo-boundary-02 通过
-ok   T-42-04/pack-cli - 打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 5 步 ok；拒绝覆盖非本脚本产物目录
+ok   T-42-04/pack-cli - 打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 10 步 ok；拒绝覆盖非本脚本产物目录
 ok   T-42-05/version-sync - 版本口径与状态同步（VERSIONING §9 / README / docs README / 0.2 README / ROADMAP / GOALS / RELEASE-NOTES-v0.4 / 测试 README）；默认仍 0.1
 ok   T-42-06/frozen-surfaces - 冻结面保持：v0.1 规范 164 条款、v0.2 卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、package-release.js 仍不含 0.3 物料、0 新错误码
 ok   T-42-07/v02-package-rebuild - 0.2 发布物料可复建：package-release.js 仍产出 chalk-0.2.0（available 0.1/0.2，不含 v0.3 规范/说明，zip = 文件数 + 1）
 ok   T-42-08/evidence-release - 证据在位有内容：rel03-summary.json / rel03-pack.txt / rel03-v01-full-reg.txt / rel03-v02-suite.txt / rel03-landing-map.md / README；数字与发布一致
 [T-42] 0.3 发布包与发布校验（R4 后续：0.3 内部发布）: total=8 passed=8 failed=0
-v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=81048
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=187451

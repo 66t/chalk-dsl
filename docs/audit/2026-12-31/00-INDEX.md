@@ -81,7 +81,7 @@
 
 ## 四、建议修复顺序
 
-1. **修 0.3 发布包内容不完整（A4 P0）**：扩大打包白名单（docs 全量 + `tests-r5` + `prototypes` + `docs/research`），让「解压后包内自验」成立；同步重跑 `package-release-03.js` 与 T-42 证据数字；修 Workbench 手册路径。预计一次提交可清掉 2 P0 + 3 P1。
+1. ~~**修 0.3 发布包内容不完整（A4 P0）**~~ **已修（2026-12-31，第 1 项）**：扩大打包白名单（docs 全量（不含 `docs/audit`）+ `tests-r5` + `prototypes` + 手册页），让「解压后包内自验」成立；同步重跑 `package-release-03.js` 与 T-42 证据数字；修 Workbench 手册路径。关闭 A4-P0-1、A4-P0-2、A4-P1-1、A4-P1-2、A4-P1-3（见下「六、修复记录」）。
 2. **CLI 三个快修（半天）**：`explain` 文本渲染（A1-P1-3）；未知旗标报错（A3-P1-03，安全口径）；`--lang` 版本门控报错追加 hint 与当前版本（A1-P1-2）。
 3. **P1 规范符合性（A3-P1-01/02 + A2 F-4）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`。同时补「5 处有条款无测试」。
 4. **面向使用者的 0.3 材料**：新建 `examples-v0.3/`（至少一个最小闭环）、修教程 `--lang`/关键字表/`annotations.json`、收敛 README 与 `docs/README.md` 的「现行」口径、`validate` 文本输出显示语言版本。
@@ -94,3 +94,14 @@
 - 各角色临时产物（未清理，供复查）：`C:/Users/pc/AppData/Local/Temp/chalk-audit/a1/`（A1 的温室苗床模型）、`.../a2/`、`.../a3/`（攻击探针）、`.../a4/`（打包产物、解压目录、链接扫描与 MCP 探针脚本）。
 - 审计期间仓库只新增本目录下 5 个文件（4 份报告 + 本索引）；未修改任何源码、测试、规范或发布物料。
 - 本索引写入后门禁：`check-doc-links` `files=206 checked=1513 broken=0`、`scan-no-game-terms` `files=27 hits=0`。
+
+## 六、修复记录
+
+### 第 1 项：0.3 发布包自包含（2026-12-31）
+
+- 修复：`scripts/package-release-03.js` 纳入 `docs` 全量（排除 `docs/audit/` 过程审计）、`tests-r5`、`prototypes` 与根/归档/CI 文件；`docs/manual/workbench.html` 进包（Workbench `/manual.html` 不再 404）；打包后冒烟改为在 **zip 解压副本** 上跑 10 步：既有 5 步 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 T-40+T-41 18/18 + 包内 `check-doc-links` 0 断链 + 手册页在位。
+- 断言：`tests-v0.3/t42-package.js` T-42-02/03/04/08 同步扩强（layout/verify 新键、docs 全量/排除、手册页、解压自验证据 `rel03-self-in-package.txt`）；`tests-v0.3/lib/harness.js` 清理改整树 `rmSync`（T-42 清理耗时从 ~400s 降到秒级）。
+- 重建与证据：`node scripts/package-release-03.js` → `PACK PASS files=1004 bytes=11663368 zipBytes=5369005 zipEntries=1005 filesDigest=ab00e7bf67473a47…` + 10 步 `PACK SMOKE` 全 ok；`docs/0.2/data/release-0.3/` 重写/新增 `rel03-self-in-package.txt`（解压副本内 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链）。
+- 同步：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A / `docs/spec/CHALK-SPEC-v0.4.md` 卷 B 重建 / `docs/RELEASE-NOTES-v0.3.md` / `README.md` / `docs/README.md` / `docs/0.2/README.md` / `docs/CHALK-0.2-GOALS.md` / `docs/VERSIONING.md` / `docs/0.2/10-ROADMAP.md` / `tests-v0.3/README.md`。
+- 关闭：A4-P0-1、A4-P0-2、A4-P1-1、A4-P1-2、A4-P1-3。仍开放：P1 其余 8 条、P2 20 条；第 1 项修复只改交付物外壳，未触碰 0.1 冻结面与 0.2 发布物料。
+- 门禁：`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`。

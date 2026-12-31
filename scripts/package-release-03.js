@@ -4,9 +4,11 @@
 /**
  * CHALK 0.3 发布包打包脚本（0.3 内部发布；R4-5 规范收口后的 0.3 发布物料）
  *
- * 形态：零第三方依赖——把 0.3 内部发布所需的最小自包含文件集合拷贝到目标目录，
- * 生成带逐文件 SHA-256 的 MANIFEST.json，并打成同名 zip（dist/chalk-0.3.0.zip）；
- * 默认对打包结果做一次真实冒烟（0.1/0.2/0.3 CLI validate + 0.3 字段块命令执行 + 0.2 边界演示）。
+ * 形态：零第三方依赖——把 0.3 内部发布所需的自包含文件集合（运行/测试/示例/插件/全套文档/R5 套件/原型）
+ * 拷贝到目标目录，生成带逐文件 SHA-256 的 MANIFEST.json，并打成同名 zip（dist/chalk-0.3.0.zip）；
+ * 默认对**从 zip 解压出的副本**做一次真实冒烟（0.1/0.2/0.3 CLI validate + 0.3 字段块命令执行 +
+ * 0.2 边界演示 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 +
+ * 包内文档链接 0 断链 + Workbench 手册页在位）。
  *
  * 与 0.2 打包脚本（scripts/package-release.js）相互独立：0.2 发布物料保持原样、可复跑可复建，
  * 本脚本只服务 0.3 内部发布；不修改 0.2 脚本与其清单。
@@ -21,6 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
@@ -33,34 +36,25 @@ const RELEASE_STATUS = 'internal-release';
 const MANIFEST_SCHEMA = 'chalk-release-package/1';
 const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}`;
 
-/** 运行 / 测试 / 示例 / 插件源码所需目录（递归收集，过滤构建产物与临时目录）。 */
-const INCLUDE_DIRS = ['src', 'workbench', 'examples', 'examples-v0.2', 'migrations', 'tests', 'tests-v0.2', 'tests-v0.3', 'scripts', 'plugins'];
+/** 运行 / 测试 / 示例 / 插件 / 文档 / R5 套件 / 原型所需目录（递归收集，过滤构建产物与临时目录）。 */
+const INCLUDE_DIRS = [
+  'src', 'workbench', 'examples', 'examples-v0.2', 'migrations',
+  'tests', 'tests-v0.2', 'tests-v0.3', 'tests-r5',
+  'scripts', 'plugins', 'prototypes', 'docs',
+];
 
-/** 随包文档与根文件（白名单，按相对仓库根的 POSIX 路径）。 */
+/** 随包根文件与少量归档/CI 文件（按相对仓库根的 POSIX 路径；docs 已按目录整收，无需逐条列）。 */
 const INCLUDE_FILES = [
   'README.md',
-  'docs/README.md',
-  'docs/RELEASE-NOTES-v0.3.md',
-  'docs/RELEASE-NOTES-v0.2.md',
-  'docs/RELEASE-NOTES-v0.1.md',
-  'docs/VERSIONING.md',
-  'docs/HOST-API-V1.md',
-  'docs/ERROR-CODES.md',
-  'docs/spec/CHALK-SPEC-v0.1.md',
-  'docs/spec/CHALK-SPEC-v0.2.md',
-  'docs/spec/CHALK-SPEC-v0.3.md',
-  'docs/CHALK-TUTORIAL.md',
-  'docs/CHALK-BOOK.md',
-  'docs/WORKBENCH-MANUAL.md',
-  'docs/MCP-INTEGRATION.md',
-  'docs/manual/index.html',
-  'docs/0.2/13-SPEC-0.2-DRAFT.md',
-  'docs/0.2/14-R4-METAPROG-CHARTER.md',
-  'docs/0.2/15-SPEC-0.3-S08-DRAFT.md',
-  'docs/0.2/10-ROADMAP.md',
-  'docs/0.2/11-DECISIONS.md',
-  'docs/0.2/09-EXPRESSION-COST.md',
+  '.gitattributes',
+  '.github/workflows/ci.yml',
+  '.github/workflows/rider-plugin-ci.yml',
+  'archive/PROJECT_OVERVIEW_AND_STATUS-2026-12-28.md',
+  'archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md',
 ];
+
+/** 不进发布包的 docs 子树（仓库内审计报告属过程材料，不随发布包分发）。 */
+const EXCLUDE_PREFIXES = ['docs/audit/'];
 
 /** 必含文件（缺一则拒绝打包）。 */
 const REQUIRED = [
@@ -76,6 +70,9 @@ const REQUIRED = [
   'tests-v0.3/t42-package.js',
   'tests-v0.3/fixtures/t40/base-block.chalk',
   'tests-v0.3/fixtures/t40/base-block.chalkc',
+  'tests-r5/run.js',
+  'docs/manual/workbench.html',
+  'docs/0.2/data/release-0.3/README.md',
   'scripts/package-release-03.js',
 ];
 
@@ -111,7 +108,9 @@ function collectFiles() {
   const set = new Set(INCLUDE_FILES.filter((rel) => fs.existsSync(path.join(ROOT, rel))));
   for (const dir of INCLUDE_DIRS) {
     for (const rel of walkFiles(dir, [])) {
-      if (!/\.tmp-/i.test(rel)) set.add(rel);
+      if (/\.tmp-/i.test(rel)) continue;
+      if (EXCLUDE_PREFIXES.some((pre) => rel.startsWith(pre))) continue;
+      set.add(rel);
     }
   }
   return Array.from(set).sort();
@@ -245,6 +244,32 @@ function buildZip(entries) {
   return Buffer.concat(chunks.concat([cdBuf, eocd]));
 }
 
+/** 把本脚本写出的 zip 解压到 destDir（store/deflate；本地文件头已带完整大小与 CRC，无需中央目录）。 */
+function extractZip(zipBuf, destDir) {
+  let p = 0;
+  let count = 0;
+  while (p + 4 <= zipBuf.length && zipBuf.readUInt32LE(p) === 0x04034b50) {
+    const method = zipBuf.readUInt16LE(p + 8);
+    const compSize = zipBuf.readUInt32LE(p + 18);
+    const uncompSize = zipBuf.readUInt32LE(p + 22);
+    const nameLen = zipBuf.readUInt16LE(p + 26);
+    const extraLen = zipBuf.readUInt16LE(p + 28);
+    const name = zipBuf.slice(p + 30, p + 30 + nameLen).toString('utf8');
+    if (name.includes('..') || path.isAbsolute(name)) throw new Error(`zip 条目路径非法: ${name}`);
+    const dataStart = p + 30 + nameLen + extraLen;
+    const comp = zipBuf.slice(dataStart, dataStart + compSize);
+    const data = method === 0 ? comp : zlib.inflateRawSync(comp);
+    if (data.length !== uncompSize) throw new Error(`zip 条目解压大小不符: ${name}`);
+    const outPath = path.join(destDir, ...name.split('/'));
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, data);
+    p = dataStart + compSize;
+    count++;
+  }
+  if (count === 0) throw new Error('zip 解压未读到任何条目');
+  return count;
+}
+
 // ------------------------------------------------------------------ 冒烟
 
 function runNode(cwd, args, env) {
@@ -262,6 +287,14 @@ function parseJson(text) {
 function packSmoke(outDir) {
   const steps = [];
   const fail = (name, detail) => ({ ok: false, steps, failed: { name, detail } });
+  // 子套件失败时保留失败断言行（FAIL ...）与汇总行，避免只截到末尾的成功输出而丢失原因
+  const suiteDetail = (run, tail) => {
+    const lines = String(run.stdout || '').split(/\r?\n/);
+    const fails = lines.filter((l) => /^FAIL /.test(l)).slice(-6);
+    const sums = lines.filter((l) => /SUITE |FAILED:/.test(l)).slice(-3);
+    const rest = String(run.stdout || '').slice(-(tail || 300));
+    return fails.concat(sums, [rest, String(run.stderr || '').slice(-300)]).join(' | ');
+  };
 
   // 1) 0.1 默认：examples/buy-item validate
   const v01 = runNode(outDir, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json'], { CHALK_LANG: '' });
@@ -306,6 +339,38 @@ function packSmoke(outDir) {
   const okDemo = demo.status === 0 && demo.stdout.includes('DEMO PASS');
   steps.push({ name: 'demo-boundary-02', ok: okDemo });
   if (!okDemo) return fail('demo-boundary-02', demo.stdout.slice(-300) + demo.stderr.slice(-300));
+
+  // 6) 包内 0.2 套件：78/78（发布说明声称，解压后须自证）
+  const runV02 = runNode(outDir, ['tests-v0.2/run.js'], {});
+  const okV02 = runV02.status === 0 && /v0\.2 SUITE suites=7 total=78 passed=78 failed=0/.test(runV02.stdout);
+  steps.push({ name: 'suite-v0.2', ok: okV02 });
+  if (!okV02) return fail('suite-v0.2', suiteDetail(runV02, 400));
+
+  // 7) 包内 R5 套件：34/34
+  const runR5 = runNode(outDir, ['tests-r5/run.js'], {});
+  const okR5 = runR5.status === 0 && /r5 SUITE suites=3 total=34 passed=34 failed=0/.test(runR5.stdout);
+  steps.push({ name: 'suite-r5', ok: okR5 });
+  if (!okR5) return fail('suite-r5', suiteDetail(runR5, 400));
+
+  // 8) 包内 0.3 核心套件：T-40 + T-41 = 18/18（T-42 会递归调用本打包脚本，不在此重跑；
+  //    解压后完整 26/26 由 `node tests-v0.3/run.js` 验收）
+  const coreCode = "const a=require('./tests-v0.3/t40-fieldblock.js').run();const b=require('./tests-v0.3/t41-release.js').run();const all=a.concat(b);const failed=all.filter(x=>!x.ok);console.log('V03-CORE total='+all.length+' passed='+(all.length-failed.length)+' failed='+failed.length);if(failed.length){for(const f of failed)console.log('FAIL '+f.id+' :: '+f.detail);process.exit(1);}";
+  const runCore = runNode(outDir, ['-e', coreCode], {});
+  const okCore = runCore.status === 0 && runCore.stdout.includes('V03-CORE total=18 passed=18 failed=0');
+  steps.push({ name: 'suite-v0.3-core', ok: okCore });
+  if (!okCore) return fail('suite-v0.3-core', suiteDetail(runCore, 400));
+
+  // 9) 包内文档链接门禁：0 断链
+  const runLinks = runNode(outDir, ['scripts/check-doc-links.js'], {});
+  const okLinks = runLinks.status === 0 && /broken=0/.test(runLinks.stdout);
+  steps.push({ name: 'doc-links', ok: okLinks });
+  if (!okLinks) return fail('doc-links', runLinks.stdout.slice(-400) + runLinks.stderr.slice(-300));
+
+  // 10) Workbench 内置手册页在位（server 读 docs/manual/workbench.html）
+  const manualAbs = path.join(outDir, 'docs', 'manual', 'workbench.html');
+  const okManual = fs.existsSync(manualAbs) && fs.statSync(manualAbs).size > 1000;
+  steps.push({ name: 'manual-html', ok: okManual });
+  if (!okManual) return fail('manual-html', 'docs/manual/workbench.html 缺失或过小');
 
   return { ok: true, steps };
 }
@@ -382,14 +447,19 @@ async function main() {
       testsV01: 'tests/',
       testsV02: 'tests-v0.2/',
       testsV03: 'tests-v0.3/',
+      testsR5: 'tests-r5/',
+      docs: 'docs/',
+      prototypes: 'prototypes/',
       plugin: 'plugins/rider-chalk/',
       j3Relabel: 'scripts/save-relabel.js',
     },
     verify: {
       suiteV03: 'node tests-v0.3/run.js',
       suiteV02: 'node tests-v0.2/run.js',
+      suiteR5: 'node tests-r5/run.js',
       fullRegressionV01: 'node scripts/run-all.js --with-verify',
       demoBoundaryV02: 'node scripts/demo-boundary-02.js',
+      docLinks: 'node scripts/check-doc-links.js',
       saveRelabel: 'node scripts/save-relabel.js',
     },
     totals: { files: files.length, bytes: totalBytes },
@@ -408,7 +478,14 @@ async function main() {
 
   let smoke = null;
   if (!args.noSmoke) {
-    smoke = packSmoke(outDir);
+    // 冒烟在「zip 解压出的副本」上跑（验证 zip 本身与包内容自包含），不污染输出目录
+    const smokeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'chalk-pack03-smoke-'));
+    try {
+      extractZip(zipBuf, smokeRoot);
+      smoke = packSmoke(path.join(smokeRoot, pkgBase));
+    } finally {
+      try { fs.rmSync(smokeRoot, { recursive: true, force: true }); } catch (e) { /* Windows 偶发占用时保留 */ }
+    }
     if (!smoke.ok) {
       process.stderr.write(`PACK FAIL: 打包后冒烟未通过 ${JSON.stringify(smoke)}\n`);
       process.exit(1);

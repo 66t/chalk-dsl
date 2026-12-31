@@ -2,9 +2,9 @@
 
 // T-42 0.3 发布包与发布校验（R4 后续：0.3 内部发布；照 RM-35 的 T-35-01…08 模式）。
 //   T-42-01 发布说明 RELEASE-NOTES-v0.3：内部发布口径（内部版本 · 未对外发布 · 不是 1.0 · 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、限制、证据索引；关键链接目标存在
-//   T-42-02 发布包：package-release-03.js --out <tmp> --no-smoke --json 退出 0；MANIFEST schema/版本/语言版本/layout/verify/filesDigest 重算/逐文件 sha256/必含文件/不含证据与构建产物；zip 条目 = 文件数 + MANIFEST，前缀 chalk-0.3.0/
-//   T-42-03 发布包冒烟（对包内文件）：0.1 validate（"0.9-r1"）、0.2 validate（battle rules 7 / constraints 0 / "0.2"）、0.3 validate（base-block 字段块夹具）、0.3 execute take（Bag.count 2→1 committed）、demo-boundary-02 通过
-//   T-42-04 打包脚本 CLI：带冒烟实跑（文本输出 PACK PASS + PACK SMOKE 5 步全 ok）；--help 用法含本脚本名；拒绝覆盖非本脚本产物的目录
+//   T-42-02 发布包：package-release-03.js --out <tmp> --no-smoke --json 退出 0；MANIFEST schema/版本/语言版本/layout/verify/filesDigest 重算/逐文件 sha256/必含文件（自包含：docs 全量、tests-r5、prototypes、证据）/不含构建产物与 docs/audit；zip 条目 = 文件数 + MANIFEST，前缀 chalk-0.3.0/
+//   T-42-03 发布包冒烟（对包内文件）：0.1 validate（"0.9-r1"）、0.2 validate（battle rules 7 / constraints 0 / "0.2"）、0.3 validate（base-block 字段块夹具）、0.3 execute take（Bag.count 2→1 committed）、demo-boundary-02 通过；包内文档链接 0 断链、Workbench 手册页在位、T-40+T-41 核心套件 18/18
+//   T-42-04 打包脚本 CLI：带冒烟实跑（文本输出 PACK PASS + PACK SMOKE 10 步全 ok：5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + 手册页在位）；--help 用法含本脚本名；拒绝覆盖非本脚本产物的目录
 //   T-42-05 版本口径与状态同步：VERSIONING §9 / README / docs/README / docs/0.2/README / 10-ROADMAP / GOALS / RELEASE-NOTES-v0.4 / tests-v0.3/README / tests-r5/README；默认仍 0.1
 //   T-42-06 0.1 / 0.2 冻结面保持：v0.1 规范 164 条款 / FROZEN；v0.2 卷 B 与 v0.1 逐字相等；RELEASE-NOTES-v0.2 未改；package-release.js 仍不含 0.3 物料；0 新错误码（104 行）
 //   T-42-07 0.2 发布物料可复建：package-release.js 仍产出 chalk-0.2.0（available 0.1/0.2，不含 v0.3 规范/说明，zip = 文件数 + 1）
@@ -148,8 +148,13 @@ function run() {
     assert.strictEqual(manifest.layout.spec, SPEC_V03, 'layout.spec 指向 v0.3 规范');
     assert.strictEqual(manifest.layout.releaseNotes, RN_V03, 'layout.releaseNotes 指向 v0.3 发布说明');
     assert.strictEqual(manifest.layout.testsV03, 'tests-v0.3/', 'layout.testsV03');
+    assert.strictEqual(manifest.layout.testsR5, 'tests-r5/', 'layout.testsR5');
+    assert.strictEqual(manifest.layout.docs, 'docs/', 'layout.docs');
+    assert.strictEqual(manifest.layout.prototypes, 'prototypes/', 'layout.prototypes');
     assert.strictEqual(manifest.layout.j3Relabel, 'scripts/save-relabel.js', 'layout.j3Relabel 指向 J3 离线重标脚本');
     assert.strictEqual(manifest.verify.suiteV03, 'node tests-v0.3/run.js', 'verify.suiteV03');
+    assert.strictEqual(manifest.verify.suiteR5, 'node tests-r5/run.js', 'verify.suiteR5');
+    assert.strictEqual(manifest.verify.docLinks, 'node scripts/check-doc-links.js', 'verify.docLinks');
     assert.strictEqual(manifest.verify.fullRegressionV01, 'node scripts/run-all.js --with-verify', 'verify.fullRegressionV01');
     assert.strictEqual(manifest.verify.saveRelabel, 'node scripts/save-relabel.js', 'verify.saveRelabel');
 
@@ -163,15 +168,23 @@ function run() {
       'tests-v0.3/fixtures/t40/base-block.chalk', 'tests-v0.3/fixtures/t40/base-block.chalkc',
       'examples-v0.2/battle/system.chalk', 'examples/buy-item/system.chalk',
       'tests-v0.2/t35-release.js', 'tests/run.js', 'plugins/rider-chalk/README.md',
+      'tests-r5/run.js', 'tests-r5/README.md', 'prototypes/workbench-query/e2e.js',
+      'docs/manual/workbench.html', 'docs/spec/CHALK-SPEC-v0.4.md', 'docs/spec/CHALK-R2-SUBSET.md',
+      'docs/0.2/README.md', 'docs/0.2/data/release-0.3/rel03-summary.json', 'docs/0.2/data/r4/rm42-summary.json',
+      'docs/adr/0026-r4-structured-field-block-args.md', 'docs/research/composition-bench/run.js',
+      'docs/0.2/18-R5-SAVE-RELABEL.md', 'docs/MCP-SESSION-LOG.md', 'docs/WORKBENCH-HANDTEST.md',
     ]) {
       assert.ok(paths.includes(rel), `包内应含 ${rel}`);
       assert.ok(fs.existsSync(path.join(packDir, ...rel.split('/'))), `落盘文件应存在 ${rel}`);
     }
+    assert.ok(paths.some((p) => p.startsWith('docs/screenshots/workbench-v0.1/')), '包内应含 Workbench 截图（verify-r5 需要）');
+    assert.ok(paths.some((p) => p.startsWith('docs/0.2/data/r4/')), '包内应含 R4 证据（T-40/T-41 需要）');
     assert.ok(fs.existsSync(path.join(packDir, 'MANIFEST.json')), '包内应含 MANIFEST.json');
 
-    // 不含证据目录/构建产物/临时目录
+    // 自包含：docs 全量（含 0.2 证据/R4 证据）与 tests-r5 进包；仍不含过程审计目录/构建产物/临时目录
+    assert.ok(paths.some((p) => p.startsWith('docs/0.2/data/release-0.3/')), '包内应含 0.3 发布证据（release notes / T-42 需要）');
     for (const p of paths) {
-      assert.ok(!p.startsWith('docs/0.2/data/'), `发布包不应含证据文件 ${p}`);
+      assert.ok(!p.startsWith('docs/audit/'), `发布包不应含过程审计目录 ${p}`);
       assert.ok(!/(^|\/)(build|dist|node_modules|\.gradle|\.idea|\.intellijPlatform|__pycache__)(\/|$)/.test(p), `发布包不应含构建产物 ${p}`);
       assert.ok(!/\.tmp-/.test(p), `发布包不应含临时目录文件 ${p}`);
     }
@@ -246,10 +259,19 @@ function run() {
     const demo = runNodeIn(packDir, ['scripts/demo-boundary-02.js']);
     assert.strictEqual(demo.status, 0, `包内 demo-boundary-02 应退出 0: ${demo.stderr || demo.stdout.slice(-300)}`);
     assert.ok(/DEMO PASS：0\.2 边界演示 7 步，47 项断言全部通过/.test(demo.stdout), 'demo-boundary-02 应打印 PASS');
+    // 包内自包含：Workbench 手册页在位、文档链接 0 断链、0.3 核心套件（T-40+T-41）18/18
+    const manualAbs = path.join(packDir, 'docs', 'manual', 'workbench.html');
+    assert.ok(fs.existsSync(manualAbs) && fs.statSync(manualAbs).size > 1000, '包内应含 Workbench 手册页 docs/manual/workbench.html');
+    const links = runNodeIn(packDir, ['scripts/check-doc-links.js']);
+    assert.strictEqual(links.status, 0, `包内 check-doc-links 应退出 0: ${links.stdout.slice(-300)}${links.stderr.slice(-200)}`);
+    assert.ok(/DOC-LINKS files=\d+ checked=\d+ broken=0/.test(links.stdout), '包内文档链接应 0 断链');
+    const core = runNodeIn(packDir, ['-e', "const a=require('./tests-v0.3/t40-fieldblock.js').run();const b=require('./tests-v0.3/t41-release.js').run();const all=a.concat(b);const failed=all.filter(x=>!x.ok);console.log('V03-CORE total='+all.length+' passed='+(all.length-failed.length)+' failed='+failed.length);if(failed.length)process.exit(1);"]);
+    assert.strictEqual(core.status, 0, `包内 0.3 核心套件应全过: ${core.stdout.slice(-300)}${core.stderr.slice(-200)}`);
+    assert.ok(core.stdout.includes('V03-CORE total=18 passed=18 failed=0'), '包内 0.3 核心套件应 18/18');
   });
 
   // ---------- T-42-04 打包脚本 CLI ----------
-  t('T-42-04/pack-cli', '打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 5 步 ok；拒绝覆盖非本脚本产物目录', () => {
+  t('T-42-04/pack-cli', '打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 10 步 ok；拒绝覆盖非本脚本产物目录', () => {
     const help = runNodeIn(ROOT, [PACK_SCRIPT, '--help']);
     assert.strictEqual(help.status, 0, '--help 应退出 0');
     assert.ok(help.stdout.includes('package-release-03.js'), '--help 用法应写本脚本名 package-release-03.js');
@@ -258,7 +280,7 @@ function run() {
     const run1 = runNodeIn(ROOT, [PACK_SCRIPT, '--out', cliRel]);
     assert.strictEqual(run1.status, 0, `带冒烟打包应退出 0: ${run1.stderr || run1.stdout.slice(-400)}`);
     assert.ok(/PACK PASS files=\d+ bytes=\d+ out=\S+ zip=\S+ zipBytes=\d+ zipEntries=\d+ filesDigest=[0-9a-f]{16} manifestSha256=[0-9a-f]{16}/.test(run1.stdout), '应输出 PACK PASS 摘要行');
-    assert.ok(run1.stdout.includes('PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok'), '应输出 PACK SMOKE 5 步全 ok');
+    assert.ok(run1.stdout.includes('PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok'), '应输出 PACK SMOKE 10 步全 ok（含包内 0.2 / R5 / 0.3 核心套件与文档链接自检）');
     assert.ok(!run1.stdout.includes('PACK FAIL'), '不应出现 PACK FAIL');
     const cliDir = path.join(tmp.abs, 'chalk-0.3.0-cli');
     assert.ok(fs.existsSync(path.join(cliDir, 'MANIFEST.json')), '带冒烟打包应产出 MANIFEST.json');
@@ -409,7 +431,7 @@ function run() {
   t('T-42-08/evidence-release', '证据在位有内容：rel03-summary.json / rel03-pack.txt / rel03-v01-full-reg.txt / rel03-v02-suite.txt / rel03-landing-map.md / README；数字与发布一致', () => {
     for (const rel of [
       `${REL_DIR}/rel03-summary.json`, `${REL_DIR}/rel03-pack.txt`, `${REL_DIR}/rel03-v01-full-reg.txt`,
-      `${REL_DIR}/rel03-v02-suite.txt`, `${REL_DIR}/rel03-landing-map.md`,
+      `${REL_DIR}/rel03-v02-suite.txt`, `${REL_DIR}/rel03-self-in-package.txt`, `${REL_DIR}/rel03-landing-map.md`,
     ]) {
       const abs = path.join(ROOT, rel);
       assert.ok(fs.existsSync(abs), `证据文件应在位: ${rel}`);
@@ -442,7 +464,19 @@ function run() {
 
     const packTxt = read(`${REL_DIR}/rel03-pack.txt`);
     assert.ok(/PACK PASS files=\d+ bytes=\d+ out=dist\/chalk-0\.3\.0 zip=dist\/chalk-0\.3\.0\.zip/.test(packTxt), 'rel03-pack.txt 应含 PACK PASS');
-    assert.ok(/PACK SMOKE validate-0\.1=ok validate-0\.2=ok validate-0\.3=ok execute-0\.3=ok demo-boundary-02=ok/.test(packTxt), 'rel03-pack.txt 应含 5 步冒烟 ok');
+    assert.ok(/PACK SMOKE validate-0\.1=ok validate-0\.2=ok validate-0\.3=ok execute-0\.3=ok demo-boundary-02=ok suite-v0\.2=ok suite-r5=ok suite-v0\.3-core=ok doc-links=ok manual-html=ok/.test(packTxt), 'rel03-pack.txt 应含 10 步冒烟 ok');
+    assert.ok(summary.packageSelfCheck, 'summary 应记 packageSelfCheck（解压后包内自检）');
+    assert.strictEqual(summary.packageSelfCheck.unpackedSmokeSteps, 10, 'packageSelfCheck.unpackedSmokeSteps 应为 10');
+    assert.strictEqual(summary.packageSelfCheck.v03SuiteInPackage, '26/26', 'packageSelfCheck.v03SuiteInPackage 应为 26/26');
+    assert.strictEqual(summary.packageSelfCheck.v02SuiteInPackage, '78/78', 'packageSelfCheck.v02SuiteInPackage 应为 78/78');
+    assert.strictEqual(summary.packageSelfCheck.r5SuiteInPackage, '34/34', 'packageSelfCheck.r5SuiteInPackage 应为 34/34');
+    assert.strictEqual(summary.packageSelfCheck.v01FullRegInPackage, '20/20', 'packageSelfCheck.v01FullRegInPackage 应为 20/20');
+    assert.strictEqual(summary.packageSelfCheck.docLinksInPackage, 'broken=0', 'packageSelfCheck.docLinksInPackage 应为 broken=0');
+    assert.strictEqual(summary.packageSelfCheck.manualHtml, true, 'packageSelfCheck.manualHtml 应为 true');
+    const selfPkg = read(`${REL_DIR}/rel03-self-in-package.txt`);
+    for (const kw of ['v0.3 SUITE suites=3 total=26 passed=26 failed=0', 'v0.2 SUITE suites=7 total=78 passed=78 failed=0', 'r5 SUITE suites=3 total=34 passed=34 failed=0', 'FULL-REGRESSION PASS suites=20 passed=20 failed=0', 'broken=0']) {
+      assert.ok(selfPkg.includes(kw), `rel03-self-in-package.txt 应含 ${kw}`);
+    }
     const fullTxt = read(`${REL_DIR}/rel03-v01-full-reg.txt`);
     assert.ok(/FULL-REGRESSION PASS suites=20 passed=20 failed=0/.test(fullTxt), 'rel03-v01-full-reg.txt 应含 20/20 汇总行');
     const v02Txt = read(`${REL_DIR}/rel03-v02-suite.txt`);
