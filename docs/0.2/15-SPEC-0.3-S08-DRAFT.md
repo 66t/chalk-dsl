@@ -1,10 +1,10 @@
 # 15 CHALK 0.3 规范增量草案：S-08 结构化字段块实参（R4-1）
 
-> 编号：15（R4 配套，0.3 规范增量草案）｜状态：**R4 工作稿 v1.2（2026-12-31；R4-1 草案 + R4-2 实现 + R4-3 正式套件 `tests-v0.3/` T-40 12/12 + R4-4 RM-45 三臂成本对照；不是已发布规范，对外不得引作发布规范）**｜版本：v1.2
+> 编号：15（R4 配套，0.3 规范增量草案）｜状态：**R4 工作稿 v1.3（2026-12-31；R4-1 草案 + R4-2 实现 + R4-3 正式套件 `tests-v0.3/` T-40 12/12 + R4-4 RM-45 三臂成本对照 + R4-5 规范收口：S-08 已并入 `docs/spec/CHALK-SPEC-v0.3.md`，本文件保留为历史工作稿；不是已发布规范，对外不得引作发布规范）**｜版本：v1.3
 > 上游：[14 R4 元编程扩展立项书](14-R4-METAPROG-CHARTER.md) §5 / §8、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[10 研发路线图](10-ROADMAP.md) §6（R4）、[11 决策清单](11-DECISIONS.md)（DEC-10 / DEC-14 / DEC-13 / DEC-16 / DEC-04）、[03 核心原语](03-CORE-PRIMITIVES.md)（H1–H4、I1–I5、NB-01…16）、[08 架构影响报告](08-ARCHITECTURE-IMPACT.md)（RES-08-09）、[13 0.2 规范草案](13-SPEC-0.2-DRAFT.md) §5（版本与存档策略）
 > 基线：`docs/spec/CHALK-SPEC-v0.2.md` 与 v0.1 规范**冻结不动**（DEC-04）；本文件只描述 0.3 相对 0.2 的增量（S-08-01…06），未涉及部分沿用 v0.2 规范（= 卷 A 0.2 增补 + v0.1 全文）。
-> 状态标注：`R4-1 定稿草案` / `R4-2 已实现`。**R4-5 收口**时以单文件 `docs/spec/CHALK-SPEC-v0.3.md` 承载（卷 A 本文件 S-08 条款 + 卷 B v0.2 全文逐字内嵌），届时本文件保留为 R4 工作稿与变更记录。
-> 证据：`docs/0.2/data/r4/`（`rm40-probe.*` 基线、`rm42-summary.json` 摘要、`rm42-v03-suite.txt` 正式套件 12/12、`rm42-landing-map.md` 条款↔测试↔实现映射）。
+> 状态标注：`R4-1 定稿草案` / `R4-2 已实现`。**R4-5 已收口**：单文件 `docs/spec/CHALK-SPEC-v0.3.md`（卷 A 承载本文件 S-08-01…06 条款 + 卷 B v0.2 全文逐字内嵌，逐字比对相等）与 `docs/RELEASE-NOTES-v0.3.md` 已落盘；本文件保留为 R4 工作稿与变更记录。
+> 证据：`docs/0.2/data/r4/`（`rm40-probe.*` 基线、`rm42-summary.json` 摘要、`rm42-v03-suite.txt` 正式套件 **18/18**（T-40 12 + T-41 6）、`rm42-landing-map.md` 条款↔测试↔实现映射、`rm45-cost.*`）。
 
 ---
 
@@ -71,10 +71,10 @@ TEMPLATE StatsTable($name, $fields) BEGIN
 END
 
 APPLY StatsTable(HeroStats, { id Int PRIMARY KEY, hp Int, max_hp Int, atk Int, def Int })
-APPLY StatsTable(BossStats, { id Int PRIMARY KEY, hp Int, max_hp Int, atk Int, def Int, rage Int, KEY(id) })
+APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage Int, KEY(id) })
 ```
 
-（块内已含 `PRIMARY KEY` 或 `KEY(...)` 时，模板体不再写 `KEY`；键的存在性与唯一性仍由 analyzer 既有规则校验。）
+（`HeroStats` 用 `PRIMARY KEY` 成键，`BossStats` 用块内 `KEY(id)` 成键：键写法**二者择一**——块内 `PRIMARY KEY` 与 `KEY(...)` 不得并存，块内键与模板体字面键同样不得并存，否则由既有 analyzer 规则报 `E_SEM_DUPLICATE`（「只允许一个功能键」，S-08 不改该规则）；模板体不再写 `KEY`，键的存在性与唯一性仍由 analyzer 既有规则校验。）
 
 ---
 
@@ -190,7 +190,7 @@ R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验�
 
 - **R4-3**（✅ 2026-12-31）：`tests-v0.3/` 正式套件（T-40-01…12）与夹具；`rm42-v03-suite.txt` **12/12**；落点映射 `rm42-landing-map.md`。
 - **R4-4**（✅ 2026-12-31）：RM-45 三臂对照（手写多表 104 有效行 / 多整表模板 113 / 字段块模板 31；行为等价 sha256 一致；改一处 4/4 vs 1/4；新增表 +1 vs +23/+26）+ 08 风格改动面统计（4 文件 +130/−15，analyzer 零改动）；[09 §12](09-EXPRESSION-COST.md)、[rm45-cost.md](data/r4/rm45-cost.md)。
-- **R4-5**：`docs/spec/CHALK-SPEC-v0.3.md` 单文件收口（卷 A + 卷 B v0.2 逐字内嵌）；`RELEASE-NOTES-v0.3.md`（建议）；版本口径同步；Gate R4 达成。
+- **R4-5**（✅ 2026-12-31）：规范收口——`docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A 承载 S-08-01…06 + 卷 B v0.2 全文逐字内嵌）；`docs/RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法文案 `--lang <0.1|0.2|0.3>`；`tests-v0.3/t41-release.js` T-41-01…06 发布校验（0.3 套件 **18/18** = T-40 12 + T-41 6）；版本口径与状态文档同步；**Gate R4 达成**。
 - **后续（非 Gate R4）**：Rider 插件对 0.3 语法支持；0.3 发布包 / 示例迁移（如需要）；J3 离线重标（R5/RM-52）。
 
 ---
@@ -202,3 +202,4 @@ R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验�
 | 2026-12-31 | v1.0 | R4-1 初稿：S-08-01…06 条款、T-40 互查、错误码表、版本与存档；R4-2 实现落点回填（4 文件，见 §9） |
 | 2026-12-31 | v1.1 | R4-3 正式套件落地：T-40-01…12 在 `tests-v0.3/` 12/12（`rm42-v03-suite.txt`）；§8 T-40-02/07/10 措辞与实现事实对齐（两个功能键仍 `E_SEM_DUPLICATE`、消息/related 口径、0.3 兼容样本）；`rm42-landing-map.md` 落盘 |
 | 2026-12-31 | v1.2 | R4-4 RM-45 三臂成本对照回填：§10 R4-4 标完成并引 [09 §12](09-EXPRESSION-COST.md) / [rm45-cost.md](data/r4/rm45-cost.md)；S-08 条款本身不变（成本对照不改变规范语义） |
+| 2026-12-31 | v1.3 | R4-5 规范收口：S-08 并入单文件 `docs/spec/CHALK-SPEC-v0.3.md`（卷 A + 卷 B v0.2 逐字内嵌）与 `docs/RELEASE-NOTES-v0.3.md`；§3.3 示例修正（`BossStats` 改为单一键写法 `KEY(id)`，不再与 `PRIMARY KEY` 并存——原示例会触发既有 `E_SEM_DUPLICATE`）；§10 R4-5 标完成；Gate R4 达成 |

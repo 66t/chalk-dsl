@@ -1,5 +1,6 @@
 {
-  "stage": "R4-1 + R4-2 + R4-3",
+  "schema": "chalk-rm42-evidence/2",
+  "stage": "R4-1 + R4-2 + R4-3 + R4-4 + R4-5",
   "date": "2026-12-31",
   "decision": "DEC-10 / DEC-14 -> ADR-0026 Accepted",
   "scope": "S-08 structured field block arguments (0.3 edition)",
@@ -9,18 +10,36 @@
     "defaultEdition": "0.1",
     "is02": "0.2 || 0.3 (has 0.2 language surface)",
     "is03": "0.3 only (field block gate)",
-    "reserved": ["IF", "ELSE"],
-    "frozen": ["0.1", "0.2"]
+    "reserved": [
+      "IF",
+      "ELSE"
+    ],
+    "frozen": [
+      "0.1",
+      "0.2"
+    ]
   },
   "srcChanges": {
     "files": 4,
     "insertions": 130,
     "deletions": 15,
     "perFile": {
-      "src/core/lang.js": { "insertions": 10, "deletions": 2 },
-      "src/core/ast.js": { "insertions": 2, "deletions": 0 },
-      "src/core/parser.js": { "insertions": 51, "deletions": 0 },
-      "src/sema/template.js": { "insertions": 67, "deletions": 13 }
+      "src/core/lang.js": {
+        "insertions": 10,
+        "deletions": 2
+      },
+      "src/core/ast.js": {
+        "insertions": 2,
+        "deletions": 0
+      },
+      "src/core/parser.js": {
+        "insertions": 51,
+        "deletions": 0
+      },
+      "src/sema/template.js": {
+        "insertions": 67,
+        "deletions": 13
+      }
     },
     "untouched": [
       "src/core/lexer.js",
@@ -67,8 +86,18 @@
     "failed": 0,
     "elapsedMs": 1969,
     "cases": [
-      "T-40-01", "T-40-02", "T-40-03", "T-40-04", "T-40-05", "T-40-06",
-      "T-40-07", "T-40-08", "T-40-09", "T-40-10", "T-40-11", "T-40-12"
+      "T-40-01",
+      "T-40-02",
+      "T-40-03",
+      "T-40-04",
+      "T-40-05",
+      "T-40-06",
+      "T-40-07",
+      "T-40-08",
+      "T-40-09",
+      "T-40-10",
+      "T-40-11",
+      "T-40-12"
     ],
     "output": "docs/0.2/data/r4/rm42-v03-suite.txt",
     "landingMap": "docs/0.2/data/r4/rm42-landing-map.md",
@@ -76,7 +105,35 @@
       "T-40-02 混写正例取 TABLE $t { id Int, $f, KEY(id) } / TABLE $t { id Int, $f }（块内 KEY(a,b)）；PRIMARY KEY 与显式 KEY 并存仍 E_SEM_DUPLICATE（既有 R1 规则，S-08 不改 analyzer）",
       "T-40-07 位置/形态错误消息含参数名，模板名由 related 的 expansion 帧给出（template='T'）；模板级错误消息含「模板 T」与 $p；语义错误 related 另含 template-decl",
       "T-40-10 的 0.3 兼容样本取 0.1 模板样本 + 0.2 代表夹具 tests-v0.2/fixtures/t06/sugar.chalk 与 t07/hp.chalk"
+    ],
+    "suite": "T-40",
+    "title": "结构化字段块实参（S-08，0.3）"
+  },
+  "suiteV03Release": {
+    "id": "T-41",
+    "suite": "T-41 规范收口与发布校验（0.3，R4-5）",
+    "file": "tests-v0.3/t41-release.js",
+    "command": "node tests-v0.3/run.js",
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "cases": [
+      "T-41-01",
+      "T-41-02",
+      "T-41-03",
+      "T-41-04",
+      "T-41-05",
+      "T-41-06"
     ]
+  },
+  "suiteV03Combined": {
+    "command": "node tests-v0.3/run.js",
+    "suites": 2,
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "note": "T-40 12 + T-41 6；输出见 rm42-v03-suite.txt",
+    "elapsedMs": 2099
   },
   "regression": {
     "v01": {
@@ -84,18 +141,18 @@
       "suites": 20,
       "passed": 20,
       "failed": 0,
-      "elapsedMs": 179219,
+      "elapsedMs": 179985,
       "output": "docs/0.2/data/r4/rm42-reg-v01.txt",
-      "note": "R4-3 未改 src 与 0.1 套件，沿用 R4-2 全量回归结果"
+      "note": "R4-5 收口后复跑（先清理 .chalk-tmp 残留 pid 临时目录），20/20"
     },
     "v02": {
       "command": "node tests-v0.2/run.js",
       "total": 78,
       "passed": 78,
       "failed": 0,
-      "elapsedMs": 40614,
+      "elapsedMs": 29432,
       "output": "docs/0.2/data/r4/rm42-reg-v02.txt",
-      "note": "R4-3 文档同步后复跑，78/78"
+      "note": "R4-5 收口后复跑，78/78"
     }
   },
   "versionGating": {
@@ -105,13 +162,80 @@
     "00_3_superset_0_2_features": "pass (IF/ELSE, MAX/MIN/CLAMP)",
     "00_3_param_column_legacy": "pass (TABLE $t { $c $ty })"
   },
-  "pending": {
-    "R4-4": "RM-45 cost comparison + rm45-cost.md + 09 新节",
-    "R4-5": "docs/spec/CHALK-SPEC-v0.3.md 单文件 + RELEASE-NOTES-v0.3.md（建议）+ src/cli.js 用法文案 --lang <0.1|0.2|0.3> 同步"
+  "release": {
+    "spec": "docs/spec/CHALK-SPEC-v0.3.md",
+    "releaseNotes": "docs/RELEASE-NOTES-v0.3.md",
+    "incrementalDraft": "docs/0.2/15-SPEC-0.3-S08-DRAFT.md",
+    "baseSpec": "docs/spec/CHALK-SPEC-v0.2.md",
+    "baseSpecVerbatimEqual": true,
+    "baseSpecVerbatimChars": 78733,
+    "specVersion": "0.3",
+    "released": "2026-12-31",
+    "status": "internal-closure (未对外发布)",
+    "cliLangUsage": "--lang <0.1|0.2|0.3>",
+    "defaultEdition": "0.1",
+    "productVersion": "0.2（内部发布）",
+    "releaseSuite": {
+      "id": "T-41",
+      "file": "tests-v0.3/t41-release.js",
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    }
   },
+  "gateR4": {
+    "status": "达成",
+    "date": "2026-12-31",
+    "original": "至少 1 项缺口扩展以「新规范条款 + 新测试 + 全量回归 + 成本对照」落地；其余项有决策记录（做/不做/延期）。",
+    "criteria": [
+      {
+        "id": 1,
+        "name": "新规范条款",
+        "detail": "卷 A S-08-01…06 并入 docs/spec/CHALK-SPEC-v0.3.md（卷 B v0.2 逐字内嵌）",
+        "met": true,
+        "evidence": "docs/spec/CHALK-SPEC-v0.3.md A.1–A.9；T-41-01/02"
+      },
+      {
+        "id": 2,
+        "name": "新测试",
+        "detail": "tests-v0.3/ T-40-01…12（12/12）+ T-41-01…06（6/6）= 18/18",
+        "met": true,
+        "evidence": "docs/0.2/data/r4/rm42-v03-suite.txt"
+      },
+      {
+        "id": 3,
+        "name": "全量回归",
+        "detail": "0.1 20/20、0.2 78/78、0.3 18/18；check-doc-links 0 断链、scan-no-game-terms 0 命中",
+        "met": true,
+        "evidence": "rm42-reg-v01.txt、rm42-reg-v02.txt、data/r4/README.md §6"
+      },
+      {
+        "id": 4,
+        "name": "成本对照",
+        "detail": "RM-45 三臂对照（有效行 31 vs 104/113；行为等价 sha256 一致；改一处 4/4 vs 1/4；新增表 +1 vs +23/+26）+ 08 风格改动面统计 4 文件 +130/−15",
+        "met": true,
+        "evidence": "09 §12、docs/0.2/data/r4/rm45-cost.md"
+      },
+      {
+        "id": 5,
+        "name": "其余项决策记录",
+        "detail": "RM-43（编译期条件/迭代）、RM-44（宏）不做 + 复核条件",
+        "met": true,
+        "evidence": "14 §2.2、10 §6"
+      }
+    ]
+  },
+  "followUps": [
+    "0.3 发布包（scripts/package-release.js 升版）—— 后续任务，不在 Gate R4",
+    "0.3 示例迁移（examples-v0.3/ 如需）—— 后续任务，不在 Gate R4",
+    "Rider 插件对 0.3 字段块语法支持 —— 后续任务，不在 Gate R4",
+    "R5：宿主可见性 H1（RM-51）、J3 离线重标工具（RM-52）",
+    "RM-43 编译期条件/迭代、RM-44 宏 —— 挂账（复核条件见 14 §2.2）"
+  ],
   "notes": [
     "R4-2 实现探针 rm42-probe 覆盖 T-40 要点（冒烟）；R4-3 正式用例落 tests-v0.3/，T-40-01…12 12/12。",
     "0.1 全量回归在清理项目内遗留测试临时目录（.chalk-tmp/*-<pid>，gitignored）后 20/20；此前偶发失败为已知 OBS-26-01（夹具残留/临时目录 pid 复用），与本次改动无关。",
-    "R4-3 只新增 tests-v0.3/ 与文档/证据，不触碰 src/ 与 0.1/0.2 套件。"
+    "R4-3 只新增 tests-v0.3/ 与文档/证据，不触碰 src/ 与 0.1/0.2 套件。",
+    "R4-5（2026-12-31）：docs/spec/CHALK-SPEC-v0.3.md 单文件（卷 A S-08 + 卷 B v0.2 逐字内嵌，78733 字符，逐字比对相等）+ docs/RELEASE-NOTES-v0.3.md + src/cli.js 用法 --lang <0.1|0.2|0.3> + tests-v0.3/t41-release.js（T-41-01…06）；0.3 套件 18/18；Gate R4 达成。"
   ]
 }

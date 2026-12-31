@@ -1,6 +1,6 @@
 # R4 元编程扩展证据（docs/0.2/data/r4）
 
-对应：**R4（2026-12-31）**——DEC-10 / DEC-14 → [14 立项书](../../14-R4-METAPROG-CHARTER.md) + [ADR-0026](../../../adr/0026-r4-structured-field-block-args.md)（**Accepted**）+ [15 S-08 草案](../../15-SPEC-0.3-S08-DRAFT.md)（v1.1）。**R4-0 立项只落文档；R4-1（ADR Accepted + S-08 草案）、R4-2（实现 RM-42）、R4-3（正式套件 `tests-v0.3/` T-40-01…12）与 R4-4（RM-45 三臂成本对照）已完成**；规范收口（R4-5）待后续。
+对应：**R4（2026-12-31，R4 收口，Gate R4 达成）**——DEC-10 / DEC-14 → [14 立项书](../../14-R4-METAPROG-CHARTER.md)（v1.1）+ [ADR-0026](../../../adr/0026-r4-structured-field-block-args.md)（**Accepted**）+ [15 S-08 草案](../../15-SPEC-0.3-S08-DRAFT.md)（v1.3，历史工作稿）+ [0.3 单文件规范](../../../spec/CHALK-SPEC-v0.3.md) + [0.3 版本说明](../../../RELEASE-NOTES-v0.3.md)。**R4-0 立项；R4-1（ADR Accepted + S-08 草案）、R4-2（实现 RM-42）、R4-3（正式套件 `tests-v0.3/` T-40-01…12）、R4-4（RM-45 三臂成本对照）与 R4-5（规范收口 + T-41 发布校验 + Gate R4 判定）全部完成**。
 
 ## 1. 立项阶段证据（R4-0）
 
@@ -17,14 +17,14 @@
 | [15 S-08 草案](../../15-SPEC-0.3-S08-DRAFT.md) | 0.3 规范增量草案 v1.1：S-08-01…06 条款、T-40 互查表（T-40-02/07/10 措辞与实现事实对齐）、错误码映射、版本与存档、R4-2 实现落点与 R4-3 套件落点（R4-5 收口并入 `CHALK-SPEC-v0.3.md`） | 工作稿；非发布规范 |
 | [`rm42-summary.json`](rm42-summary.json) | 实现摘要：4 文件 +130/−15 行（逐文件）、常量（64/16/200/2000）、0 新错误码/关键字/API、探针 23/23、0.1 20/20、0.2 78/78、版本门控结论、待办 | 机器可读 |
 | [`rm42-probe.js`](rm42-probe.js) · [`rm42-probe.txt`](rm42-probe.txt) | 实现探针（23 项全过）：0.1/0.2 拒绝 vs 0.3 接受、0.3 下 0.2 语言面（IF/ELSE、CLAMP）、字段块列序/键/`SAVE TABLE`/多 APPLY/嵌套转发/AST 白盒（`FieldBlock` + `ParamRef:block`）、块实参非法位置 `E_TEMPLATE_ARG`、64/65 边界（含未使用块实参）、体 201/深度 17 保持、语义错误透出（`E_SEM_DUPLICATE`/`E_TYPE_UNKNOWN`/`E_SEM_NO_KEY`/`E_SEM_UNDEFINED`）、`$c $ty` 兼容、与手写表规范化一致 + 两次装载一致 | `node docs/0.2/data/r4/rm42-probe.js > docs/0.2/data/r4/rm42-probe.txt` |
-| [`rm42-reg-v01.txt`](rm42-reg-v01.txt) | `node scripts/run-all.js --with-verify`：**FULL-REGRESSION PASS suites=20 passed=20 failed=0**（elapsedMs=179219；含 R4 自验 73/0、R5 自验 64/0） | 0.1 冻结面不回归 |
-| [`rm42-reg-v02.txt`](rm42-reg-v02.txt) | `node tests-v0.2/run.js`：**v0.2 SUITE suites=7 total=78 passed=78 failed=0**（elapsedMs=40614，R4-3 文档同步后复跑，含 T-35 发布校验） | 0.2 冻结面不回归 |
+| [`rm42-reg-v01.txt`](rm42-reg-v01.txt) | `node scripts/run-all.js --with-verify`：**FULL-REGRESSION PASS suites=20 passed=20 failed=0**（elapsedMs=179985，R4-5 收口后复跑；含 R4 自验 73/0、R5 自验 64/0） | 0.1 冻结面不回归 |
+| [`rm42-reg-v02.txt`](rm42-reg-v02.txt) | `node tests-v0.2/run.js`：**v0.2 SUITE suites=7 total=78 passed=78 failed=0**（elapsedMs=29432，R4-5 收口后复跑，含 T-35 发布校验） | 0.2 冻结面不回归 |
 
 ### 2.1 R4-3 证据（已落盘，2026-12-31）
 
 | 文件 | 内容 | 复跑命令 / 说明 |
 |---|---|---|
-| [`rm42-v03-suite.txt`](rm42-v03-suite.txt) | `node tests-v0.3/run.js` 全量输出：**v0.3 SUITE suites=1 total=12 passed=12 failed=0**（T-40-01…12，一例一判） | `node tests-v0.3/run.js > docs/0.2/data/r4/rm42-v03-suite.txt` |
+| [`rm42-v03-suite.txt`](rm42-v03-suite.txt) | `node tests-v0.3/run.js` 全量输出（R4-5 刷新）：**v0.3 SUITE suites=2 total=18 passed=18 failed=0**（T-40-01…12 + T-41-01…06，elapsedMs=2099；R4-3 时为 suites=1 total=12） | `node tests-v0.3/run.js > docs/0.2/data/r4/rm42-v03-suite.txt` |
 | [`rm42-landing-map.md`](rm42-landing-map.md) | 落点映射：S-08-01…06 ↔ T-40-01…12 ↔ 实现点 ↔ 夹具/证据；I1–I5 → T-40-11 断言；与 14 §8.2 骨架的两处措辞收窄（T-40-02 两个功能键仍 `E_SEM_DUPLICATE`；T-40-07 消息/related 口径） | 文档 |
 | `tests-v0.3/` | 正式套件本体：[`run.js`](../../../../tests-v0.3/run.js)、[`t40-fieldblock.js`](../../../../tests-v0.3/t40-fieldblock.js)（T-40-01…12）、[`lib/harness.js`](../../../../tests-v0.3/lib/harness.js)、[`README.md`](../../../../tests-v0.3/README.md)、夹具 [`fixtures/t40/syntax.chalk`](../../../../tests-v0.3/fixtures/t40/syntax.chalk)（+`.chalkc`）与 [`fixtures/t40/base-block.chalk`](../../../../tests-v0.3/fixtures/t40/base-block.chalk)（+`.chalkc`，含规则/否定分层/视图/约束/操作/命令/`SAVE TABLE`） | `node tests-v0.3/run.js`；独立于 0.1 `tests/` 与 0.2 `tests-v0.2/` |
 
@@ -47,11 +47,21 @@
 
 不改：`lexer.js`、`analyzer.js`、`eval.js`、`runtime.js`、`prove.js`、`canonical.js`、`loader.js`、`persist/save.js`、`host/api.js`、`mcp/`、`workbench/`。
 
-## 3. 待落盘证据（尚未存在，勿引用为已证）
+### 2.5 R4-5 证据（规范收口与 Gate R4，已落盘，2026-12-31）
 
-| 文件（预计） | 内容 | 产出于 |
+| 文件 | 内容 | 复跑命令 / 说明 |
 |---|---|---|
-| `docs/spec/CHALK-SPEC-v0.3.md`、`docs/RELEASE-NOTES-v0.3.md`（建议） | 0.3 规范单文件收口（卷 A S-08 + 卷 B v0.2 逐字内嵌）与发布说明 | R4-5 |
+| [`../../../spec/CHALK-SPEC-v0.3.md`](../../../spec/CHALK-SPEC-v0.3.md) | 0.3 单文件规范：卷 A 承载 S-08-01…06（A.1–A.9）+ 卷 B 逐字内嵌 `CHALK-SPEC-v0.2.md` 全文（`BEGIN/END SPEC-V0.2 VERBATIM` 唯一；逐字比对相等，78733 字符） | 由 T-41-01/02 机器校验（`tests-v0.3/t41-release.js`） |
+| [`../../../RELEASE-NOTES-v0.3.md`](../../../RELEASE-NOTES-v0.3.md) | 0.3 版本说明（内部版本、未对外发布）：交付物、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引 | 由 T-41-03 机器校验（章节 / 关键词 / 链接目标） |
+| [`rm42-v03-suite.txt`](rm42-v03-suite.txt) | `node tests-v0.3/run.js` 全量输出：**v0.3 SUITE suites=2 total=18 passed=18 failed=0**（T-40 12 + T-41 6） | `node tests-v0.3/run.js > docs/0.2/data/r4/rm42-v03-suite.txt` |
+| [`rm42-reg-v01.txt`](rm42-reg-v01.txt) · [`rm42-reg-v02.txt`](rm42-reg-v02.txt) | R4-5 收口后复跑：0.1 全量 **20/20**、0.2 套件 **78/78** | `node scripts/run-all.js --with-verify` / `node tests-v0.2/run.js` |
+| [`rm42-summary.json`](rm42-summary.json) | `schema: chalk-rm42-evidence/2`：`stage` 含 R4-5；新增 `suiteV03Release`（T-41 6/6）、`suiteV03Combined`（18/18）、`release`（规范 / 发布说明 / 逐字相等 / cli 用法）与 `gateR4`（5 条判据全 `met:true`、`status:"达成"`）、`followUps`（非 Gate 后续） | 机器可读 |
+| [`rm42-landing-map.md`](rm42-landing-map.md) | §5 增 R4-5 规范收口落点（T-41 ↔ 规范 / 发布说明 / 版本口径 / Gate R4） | 文档 |
+| `src/cli.js` | 用法文案同步 `--lang <0.1\|0.2\|0.3>`（功能 R4-2 即支持 0.3；默认仍 0.1） | T-41-04 校验用法与默认版本 |
+
+## 3. 待落盘证据
+
+无（R4-5 已落盘，见 §2.5）。非 Gate 后续项（0.3 发布包 / 示例迁移 / Rider 插件 0.3 语法支持；R5 可见性 H1 与 J3 工具 RM-52）记 `rm42-summary.json` 的 `followUps`。
 
 ## 4. 关键结论（R4-1/R4-2，2026-12-31）
 
@@ -63,18 +73,18 @@
 - **改动面（实测）**：4 文件 **+130 / −15 行**（`lang.js` +10/−2、`ast.js` +2/−0、`parser.js` +51/−0、`template.js` +67/−13）；落在立项预估 +130…160 行内；analyzer/eval/lexer/runtime/prove/canonical/save/host 零改动。
 - **成本对照（R4-4，2026-12-31）**：字段块模板把「共享行为 + 异构字段集」的表达成本从 4 份降到 1 份——有效行 31 vs 手写 104（−70.2%）/ 多整表模板 113（−72.6%）；非空白字符 931 vs 1619（−42.5%）；行为副本 4→1、改一处生效表数 4/4（A/B 1/4）、新增实体表 +1 行（A +23 / B +26）；共享字段声明 4/4/4 持平（无优势）；B 与 C 边界互补（同构字段集 B 省、异构字段集 C 省）；详见 [rm45-cost.md](rm45-cost.md) 与 [09 §12](../../09-EXPRESSION-COST.md)。
 
-## 5. 门禁（R4-1 / R4-2 / R4-3 / R4-4，2026-12-31）
+## 5. 门禁（R4 收口，2026-12-31）
 
-- `node tests-v0.3/run.js`：**v0.3 SUITE suites=1 total=12 passed=12 failed=0**（`rm42-v03-suite.txt`）。
+- `node tests-v0.3/run.js`：**v0.3 SUITE suites=2 total=18 passed=18 failed=0**（T-40 12 + T-41 6；`rm42-v03-suite.txt`）。
 - `node docs/0.2/data/r4/rm45-cost.js`：退出码 **0**（三臂 validate 通过、10 查询 + 4 命令输出 sha256 一致、维护实验与扩展实验均通过；`rm45-cost.json`）。
 - `node docs/0.2/data/r4/rm42-probe.js`：**pass=23 fail=0**。
-- `node tests-v0.2/run.js`：**78/78**（`rm42-reg-v02.txt`，R4-3 后复跑；R4-4 未改 `src/` 与 0.2 套件）。
-- `node scripts/run-all.js --with-verify`：**20/20 PASS**（`rm42-reg-v01.txt`；R4-3/R4-4 未改 `src/` 与 0.1 套件，沿用 R4-2 结果；注：项目内 `.chalk-tmp/*-<pid>` 遗留测试临时目录已清理，避免已知 OBS-26-01 的 pid 复用残留导致偶发假失败）。
-- `node scripts/check-doc-links.js`：见 §6 回填；`node scripts/scan-no-game-terms.js`：见 §6 回填。
-- 下一步：**R4-5** 规范收口 `docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08 + 卷 B v0.2 逐字内嵌）+ `RELEASE-NOTES-v0.3.md`（建议）+ `src/cli.js` 用法文案 `--lang <0.1|0.2|0.3>`。
+- `node tests-v0.2/run.js`：**78/78**（`rm42-reg-v02.txt`，R4-5 收口后复跑；0.2 冻结面与发布物料不变）。
+- `node scripts/run-all.js --with-verify`：**20/20 PASS**（`rm42-reg-v01.txt`，R4-5 收口后复跑；注：项目内 `.chalk-tmp/*-<pid>` 遗留测试临时目录已清理，避免已知 OBS-26-01 的 pid 复用残留导致偶发假失败）。
+- `node scripts/check-doc-links.js`：见 §6；`node scripts/scan-no-game-terms.js`：见 §6。
+- **Gate R4 达成**（判定见 [14 §8.4](../../14-R4-METAPROG-CHARTER.md) 与 [10 §6](../../10-ROADMAP.md)；机器可读判据见 `rm42-summary.json` `gateR4`）。后续：R5 宿主能力（可见性 H1、J3 工具 RM-52）与非 Gate 后续项（0.3 发布包 / 示例迁移 / 插件 0.3 语法支持）。
 
-## 6. 文档门禁回填（R4-4，2026-12-31）
+## 6. 文档门禁回填（R4-5，2026-12-31）
 
-- `node scripts/check-doc-links.js`：`DOC-LINKS files=188 checked=1104 broken=0`（PASS）。
+- `node scripts/check-doc-links.js`：`DOC-LINKS files=190 checked=1195 broken=0`（PASS）。
 - `node scripts/scan-no-game-terms.js`：`SCAN PASS files=26 hits=0`。
-- `node tests-v0.3/run.js`：**12/12**（复跑）；`node tests-v0.2/run.js`：**78/78**（R4-4 文档同步后复跑，elapsedMs=36117）。
+- `node tests-v0.3/run.js`：**18/18**（elapsedMs=2099）；`node tests-v0.2/run.js`：**78/78**（elapsedMs=29432）；`node scripts/run-all.js --with-verify`：**20/20**（elapsedMs=179985）。

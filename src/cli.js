@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK CLI（语言版本 0.1 默认 / 0.2 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+// CHALK CLI（语言版本 0.1 默认 / 0.2、0.3 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
 const { createHost, API_VERSION } = require('./host/api');
 
-const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
+const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
 
 用法:
   node src/cli.js validate --system <system.chalk> --content <content.chalkc> [--json]
@@ -28,7 +28,7 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 经 --lang 或 CHALK_LA
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
 `;
 
@@ -240,7 +240,7 @@ function main(argv) {
   try {
     const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
     if (flags.lang != null) {
-      if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2）');
+      if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3）');
       hostOpts.lang = flags.lang;
     }
     if (flags['schema-version'] != null) {

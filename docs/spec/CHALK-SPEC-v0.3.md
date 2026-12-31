@@ -9,7 +9,7 @@ INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口
 > 状态：**v0.3 规范版本（R4 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.3 为已实现并在 R4 收口的下一语言版本，默认语言版本仍为 0.1）。
 > 本文件是 CHALK 在 v0.3 的**单文件规范正文**：**卷 A** 为 0.3 增补条款（规范性、优先）；**卷 B** 为 v0.2 规范全文（逐字内嵌；卷 B 内含其卷 A 0.2 增补条款与其卷 B v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.3 增补）> 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12，**12/12**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
+> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06，**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
 > 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)。
 
 ---
@@ -223,7 +223,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足（见 [R4 证据索引](../0.2/data/r4/README.md) §6） |
 | **G-0.3** | conformance 514/514、r4 225/225 | 已满足（0.1 套件内复跑） |
 | **G-0.4** | 0.2 套件 `node tests-v0.2/run.js` 保持 **78/78**（0.2 冻结面不动） | 已满足（78/78） |
-| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12 全过 | 已满足（**12/12**） |
+| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12 与 T-41-01…06 全过 | 已满足（**18/18**：T-40 12 + T-41 6） |
 
 ### A.7.2 S-08 结构化字段块实参（T-40）
 
@@ -251,6 +251,19 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **I3** 约束 / 操作 / 命令 | `CONSTRAINT` 对生成表（含 `SAVE TABLE`）生效并回滚 `E_INVARIANT`；`OPERATION` / `COMMAND` 可写生成表 | T-40-03、T-40-11 |
 | **I4** 宿主 API | `query.run` / `analyze.prove` / `command.execute` 经 Host 信封；`workspace.open` / `validate` 摘要计数含生成物 | T-40-11 |
 | **I5** 分层 / 否定 / 限制 | 生成表参与依赖分层与否定安全；限制 16 / 200 / 2000 与 64 对生成物同等生效 | T-40-08、T-40-11 |
+
+### A.7.4 规范收口与发布校验（T-41）
+
+> 用例文件 `tests-v0.3/t41-release.js`（R4-5，照 RM-35 的 T-35 模式）。
+
+| 编号 | 断言要点 | 条款 / 对象 | 状态 |
+|---|---|---|---|
+| **T-41-01** | 单文件规范：头部标记（`SPEC-VERSION: 0.3` / `RELEASED` / `LANGUAGE-VERSION: "0.3"`）+ 卷 A / 卷 B 标记唯一 + 卷 B 与 `CHALK-SPEC-v0.2.md` 全文逐字相等 | 本文件 | 已建 |
+| **T-41-02** | 卷 A 条款要点：A.1–A.9 齐备；S-08-01…06、EBNF、`FieldBlock`、`MAX_FIELD_BLOCK_ITEMS`、64、错误码映射、0 新错误码、J1 + J3、T-40 / T-41 互查 | S-08-01…06 | 已建 |
+| **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部版本口径（不是 1.0 / 不是正式发布 / 未对外发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
+| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；默认仍 0.1 | S-08-06 | 已建 |
+| **T-41-05** | 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范 `SPEC-VERSION: 0.2` 且卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`examples/`、`examples-v0.2/`、`tests/`、`tests-v0.2/`、`tests-v0.3/` 在位；默认语言版本 0.1 | DEC-04 | 已建 |
+| **T-41-06** | Gate R4 证据：`rm42-summary.json` 的 `gateR4` 判据全达成、`release` 记录与 `followUps`；`rm42-landing-map.md` / `rm42-v03-suite.txt` 在位；`14` §8.1 检查单全勾；路线图含 Gate R4 达成判定 | Gate R4 | 已建 |
 
 ---
 
@@ -282,7 +295,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 2026-12-31 | R4-1 / R4-2 | ADR-0026 Accepted；15 草案 v1.0；0.3 edition + 字段块实参实现（`lang.js` / `ast.js` / `parser.js` / `template.js` 4 文件 +130/−15 行）；探针 23/23；0.1 20/20、0.2 78/78 |
 | 2026-12-31 | R4-3 | `tests-v0.3/` 正式套件 T-40-01…12：**12/12**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md` |
 | 2026-12-31 | R4-4 | RM-45 三臂成本对照（[09 §12](../0.2/09-EXPRESSION-COST.md)、[rm45-cost.md](../0.2/data/r4/rm45-cost.md)）；08 风格改动面统计回填 |
-| 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；**Gate R4 达成** |
+| 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；`RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/` 增 T-41 发布校验（6 用例），0.3 套件 **18/18**；15 号草案 v1.3 修正示例并标注收口；**Gate R4 达成** |
 
 ---
 

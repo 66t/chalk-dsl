@@ -1,6 +1,6 @@
 # R4 / RM-42 落点映射（S-08 条款 ↔ T-40 用例 ↔ 实现点）
 
-对应：**R4-3（2026-12-31）**——`tests-v0.3/` 正式套件 T-40-01…12 落地；条款来自 [15 S-08 草案](../../15-SPEC-0.3-S08-DRAFT.md) §8，实现点为 R4-2（见 [data/r4/README.md](README.md) §2.1）。证据：`rm42-v03-suite.txt`（12/12）、`rm42-probe.txt`（23/23）、`rm42-reg-v01.txt`（0.1 20/20）、`rm42-reg-v02.txt`（0.2 78/78）。
+对应：**R4-3（2026-12-31）**——`tests-v0.3/` 正式套件 T-40-01…12 落地；条款来自 [15 S-08 草案](../../15-SPEC-0.3-S08-DRAFT.md) §8，实现点为 R4-2（见 [data/r4/README.md](README.md) §2.1）。证据：`rm42-v03-suite.txt`（R4-3 时 12/12；R4-5 增 T-41 后 **18/18**）、`rm42-probe.txt`（23/23）、`rm42-reg-v01.txt`（0.1 20/20）、`rm42-reg-v02.txt`（0.2 78/78）。R4-5 规范收口与 T-41 落点见 §5。
 
 ## 1. 条款 → 用例 → 实现点
 
@@ -41,3 +41,15 @@
 | `node docs/0.2/data/r4/rm42-probe.js` | **pass=23 fail=0**（R4-2 探针保持） |
 | `node scripts/check-doc-links.js` / `scan-no-game-terms.js` | 见 `data/r4/README.md` §5 回填 |
 | 0.1 全量 `node scripts/run-all.js --with-verify` | 未改 `src/` 与 0.1 套件（R4-3 只新增 `tests-v0.3/` 与文档/证据），沿用 `rm42-reg-v01.txt` **20/20** |
+
+## 5. R4-5 规范收口落点（T-41 ↔ 规范 / 发布说明 / 版本口径 / Gate R4）
+
+| 落点 | 内容 | 用例 |
+|---|---|---|
+| 单文件规范 `docs/spec/CHALK-SPEC-v0.3.md` | 卷 A S-08-01…06（A.1–A.9）+ 卷 B `CHALK-SPEC-v0.2.md` 全文逐字内嵌 | T-41-01 / T-41-02 |
+| 版本说明 `docs/RELEASE-NOTES-v0.3.md` | 内部版本口径、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、限制、证据索引 | T-41-03 |
+| 版本口径与状态同步 | VERSIONING / README / docs README / 0.2 README / 10-ROADMAP / 14 / 15 / GOALS / `data/r4/` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1\|0.2\|0.3>`；默认仍 0.1 | T-41-04 |
+| 冻结面保持 | v0.1 规范 164 条款；v0.2 卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2` 未改；examples / tests 套件在位；0.2 发布包清单不含 0.3 文档 | T-41-05 |
+| Gate R4 判定 | `rm42-summary.json` `gateR4` 5 条判据全达成；14 §8.1 检查单全勾；路线图「Gate R4 达成判定」；15 §10 R4-5 完成 | T-41-06 |
+
+**Gate R4 达成（2026-12-31）**：新规范条款（卷 A S-08）＋ 新测试（T-40 12/12 + T-41 6/6 = 18/18）＋ 全量回归（0.1 20/20、0.2 78/78、0.3 18/18）＋ 成本对照（RM-45，09 §12）＋ 其余项决策记录（RM-43/44 不做 + 复核条件，14 §2.2）。

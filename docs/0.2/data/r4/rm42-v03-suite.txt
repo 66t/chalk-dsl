@@ -1,4 +1,4 @@
-CHALK 0.3 测试套件（tests-v0.3，独立于 0.1 tests/ 与 0.2 tests-v0.2/）  套件 1 项
+CHALK 0.3 测试套件（tests-v0.3，独立于 0.1 tests/ 与 0.2 tests-v0.2/）  套件 2 项
 ok   T-40-01/syntax - 字段块生成表：列序 id,hp,atk、键 id；validate valid + 摘要计数 + SELECT 可读（0.3）
 ok   T-40-02/key-entries - 块内 KEY(a,b) 与 PRIMARY KEY；与表体字面列混写的列序/键；两个功能键仍由既有 R1 规则拒绝
 ok   T-40-03/save-table - SAVE TABLE $t { $f } 生成存档表；CLI 执行-存档-加载-重放与宿主打开存档一致
@@ -12,4 +12,11 @@ ok   T-40-10/version-gate - 同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTE
 ok   T-40-11/unified-recognition - I1–I5：规则/否定分层/视图/约束回滚/操作命令改表/宿主信封/prove/对象与摘要计数
 ok   T-40-12/determinism-equivalence - 两次装载 canonical 一致；生成表/规则与手写同字段表逐项一致（去 span/expandedFrom）；CLI validate 两次字节一致
 [T-40] 结构化字段块实参（S-08，0.3）: total=12 passed=12 failed=0
-v0.3 SUITE suites=1 total=12 passed=12 failed=0 elapsedMs=1969
+ok   T-41-01/spec-single-file - v0.3 规范为单文件：头部标记 + 卷 A/卷 B + 卷 B 与 v0.2 全文逐字相等
+ok   T-41-02/volume-a-clauses - 卷 A 含 A.1–A.9、S-08-01…06、EBNF、FieldBlock、64、0 新错误码、J1/J3、T-40/T-41 互查
+ok   T-41-03/release-notes - RELEASE-NOTES-v0.3：内部版本口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
+ok   T-41-04/version-sync - 版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3>；默认仍 0.1
+ok   T-41-05/frozen-surfaces - 冻结面保持：v0.1 164 条款、v0.2 卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、examples/tests 在位
+ok   T-41-06/evidence-gate-r4 - Gate R4 证据：summary.gateR4 全达成 + 14 §8.1 全勾 + 路线图达成判定 + 证据文件在位
+[T-41] 规范收口与发布校验（0.3，R4-5）: total=6 passed=6 failed=0
+v0.3 SUITE suites=2 total=18 passed=18 failed=0 elapsedMs=2099
