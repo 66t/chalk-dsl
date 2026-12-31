@@ -173,3 +173,16 @@
 - **证据**：`docs/0.2/data/release-0.4/`（README、rel04-summary.json、rel04-pack.txt、rel04-v04-suite.txt、rel04-v03-suite.txt、rel04-v02-suite.txt、rel04-v01-full-reg.txt、rel04-self-in-package.txt、rel04-landing-map.md）；解压副本内自验 `tests-v0.4` 37/37、`tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链。
 - **回归**：`tests-v0.4` 37/37、`tests-v0.3` 26/26（含 T-42 实跑打包）、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链、`scan-no-game-terms` `files=28 hits=0`；Rider 插件未改动（JUnit 30/30 保持）。
 - **口径**：0.4 内部发布（internal-release，内部版本，未对外发布，不是 1.0/不是正式发布）；0 新错误码（104 行）/ 0 新保留字（0.4 仍 `IF`/`ELSE`/`VIEWER`）/ 0 新 Host 方法（21）/ 信封 13 字段不变；0.1 冻结面、0.2/0.3 发布物料与 0.4 卷 B 逐字内嵌未动。
+
+### 第 8 项（独立审计）：0.4 发布包独立审计（2026-12-31）
+
+- **报告**：`docs/audit/2026-12-31/A5-release-0.4.md`（只读审计；对象为提交 `404e413` 与 `dist/chalk-0.4.0(.zip)`）。
+- **结论**：4 条 P1 / 4 条 P2 / 5 条 P3（观察）；引擎与语言面未发现新问题。
+  - **P1-1** 现存 `dist/chalk-0.4.0` 与 `.zip` 是证据定稿前的构建：包内 `rel04-summary.json` 为全 0 占位、`rel04-self-in-package.txt` 为 `PENDING …` 种子、`rel04-pack.txt` 为更早一次构建且与包自身 MANIFEST 矛盾。
+  - **P1-2** `packSmoke` 步骤 8–14 继承父环境：`CHALK_LANG=0.4 node scripts/package-release-04.js` 必失败（exit 1；包内 `tests-r5` 29/34，5 条红）；T-61 夹具主动删 `CHALK_LANG`，测不到。
+  - **P1-3** 证据摘要与当前树重建已漂移（bytes/zipBytes/filesDigest 三者皆变：`12160102→12162425`、`5563528→5564809`、`f2c83ea5…→abe38f6e…`），T-61-08 仅正则/字段断言，全 0 也能过。
+  - **P1-4** 旧包「可复建」名不副实：0.3 重建 1007→**1078 文件**（+71）且包内自带 `rel03-summary`（1007）与包自身矛盾；0.2 重建 265→**271 文件**（+6）并混入 03/04 打包脚本。
+  - **P2**：`MANIFEST.gitRevision=cd10712` 落后 HEAD `404e413` 且不记录脏工作区；文档残留「0.4 发布包未做/未对外发布/仍为后续任务」（CHANGE-NOTICE、17 号、ADR-0028、VERSIONING §7/§12）；CI 不跑 0.4 及 0.2/0.3/R5 套件与打包脚本；Windows 临时目录清理静默失败（77 个 `.tmp-*` 残留，7 个 T-61 目录约 440 MB）。
+  - **P3（观察）**：zip 无 ZIP64/CRC 校验；`isOwnPackage` 只认 schema；`REQUIRED` 仅 35 项；`core04Code` 缺模块间 reset；本索引头部状态过期；Git Bash `unzip` 中文名乱码。
+- **核对无问题**：包清单与 git 跟踪对账（1083 − 5 `docs/audit` = 1078，0 未跟踪混入）；MANIFEST 逐文件 sha/first digest 全对；zip 与目录同源、`unzip -t` 通过；宿主 `tests-v0.4` 37/37、`check-doc-links` `broken=0`（208/1603）、`scan-no-game-terms` `files=28 hits=0`。
+- **修复建议顺序**：重建 dist（提交后）→ 冒烟剥离 `CHALK_LANG` → T-61 补非占位/重建一致性断言与证据口径说明 → 旧包口径改述 → 文档过期表述清理 → CI/清理/小项。
