@@ -39,7 +39,8 @@ const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}`;
 /** 运行 / 测试 / 示例 / 插件 / 文档 / R5 套件 / 原型所需目录（递归收集，过滤构建产物与临时目录）。 */
 const INCLUDE_DIRS = [
   'src', 'workbench', 'examples', 'examples-v0.2', 'examples-v0.3', 'migrations',
-  'tests', 'tests-v0.2', 'tests-v0.3', 'tests-r5',
+  // tests-v0.4 随 docs 全量进包（docs/RELEASE-NOTES-v0.4.md 链到 tests-v0.4/README.md，包内自包含 0 断链）
+  'tests', 'tests-v0.2', 'tests-v0.3', 'tests-v0.4', 'tests-r5',
   'scripts', 'plugins', 'prototypes', 'docs',
 ];
 

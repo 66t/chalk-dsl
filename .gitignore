@@ -20,6 +20,7 @@ tests/shots/*.json
 tests/.tmp-*/
 tests-v0.2/.tmp-*/
 tests-v0.3/.tmp-*/
+tests-v0.4/.tmp-*/
 tests-r5/.tmp-*/
 tests/conformance/.tmp-*/
 tests/r4/.tmp-*/

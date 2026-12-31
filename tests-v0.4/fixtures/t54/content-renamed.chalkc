@@ -1,0 +1,4 @@
+# 0.1–0.3 旧行为：内容包必须写卫生改名后的 @On__Gen_1 / @Off__Gen_1
+CONTENT PACK "t54-enum-renamed" VERSION 1;
+
+Device: (1, @On__Gen_1), (2, @Off__Gen_1);

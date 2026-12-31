@@ -1,0 +1,14 @@
+# T-54-03：同一模板两次 APPLY —— 0.4 源名枚举值全局重复 → E_SEM_DUPLICATE；0.1–0.3 改名后可并存
+MODULE main
+
+TEMPLATE Gen($t, $e)
+BEGIN
+  ENUM $e { On, Off };
+  TABLE $t {
+    id   Int PRIMARY KEY
+    mode $e
+  };
+END
+
+APPLY Gen(DeviceA, ModeA);
+APPLY Gen(DeviceB, ModeB);

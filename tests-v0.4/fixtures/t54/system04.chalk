@@ -1,0 +1,14 @@
+# T-54 夹具（DEC-12 / 0.4 S-10）：模板生成枚举类型名仍卫生改名（Tone__Gen_1），枚举值保留源名（On/Off）
+MODULE main
+
+TEMPLATE Gen($t, $r)
+BEGIN
+  ENUM Tone { On, Off };
+  TABLE $t {
+    id   Int PRIMARY KEY
+    mode Tone
+  };
+  RULE $r(id) { $t(id, @On) };
+END
+
+APPLY Gen(Device, OnDevices);

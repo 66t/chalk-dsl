@@ -86,7 +86,7 @@
 3. ~~**P1 规范符合性（A3-P1-01/02 + A2 F-4）**~~ **已修（2026-12-31，第 3 项）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`；「5 处有条款无测试」一并补齐。
 4. ~~**面向使用者的 0.3 材料**~~ **已修（2026-12-31，第 3 项）**：新建 `examples-v0.3/`（`library` 最小闭环）并进发布包；修教程 `--lang`/关键字表/`annotations.json`；收敛 README 与 `docs/README.md` 的「现行」口径；`validate` 文本输出显示语言版本。
 5. ~~**排查 CONS-11 偶发**~~ **已修（2026-12-31，第 3 项）**：临时目录名加时间戳避免 PID 复用残留；断言改为「MCP 写入前不应产生审计记录（审计日志无写入）」；`run-all` 收尾清理 `.chalk-tmp`。
-6. **再回主轴**：0.4 内部发布 → R6（RM-61/62/63）→ 1.0 出口判据。
+6. **再回主轴**：0.4 内部发布 → R6（RM-61/62/63）→ 1.0 出口判据。**（补记）DEC-12 审计记录与实现不一致对账已完成（2026-12-31，第 4 项：0.4 S-10 补落 + `tests-v0.4/` T-54 4/4）**。
 
 ## 五、审计环境与证据
 
@@ -143,3 +143,11 @@
 - 有条款无测试（A2-F-5a…e）：T-40-03 补 0.3 读 0.1/0.2 档 `E_SAVE_FORMAT`；T-40-07 补块内 `$param`/字面量作列名 `E_PARSE_EXPECTED`、顶层表 `$f` `E_PARSE_UNEXPECTED`；T-52-02 补 0.1/0.2/0.3 下 `VIEWER` 作列名正例、0.4 拒绝；T-52-03 补 `VIEWER` 错位；T-52-08 补含 `CONSTRAINT` 的 0.4 模型隐藏行违反仍 `E_INVARIANT`、0.4 读 0.3 档 `E_SAVE_FORMAT`。
 - 回归：`tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`；发布包重建 `PACK PASS files=1007 bytes=11710545 zipBytes=5384962 zipEntries=1008 filesDigest=34121faf9d5787dd…` + 10 步冒烟 ok；解压副本独立自验 see `rel03-self-in-package.txt`。
 - 关闭：A1-P1-1、A1-P1-4、A2-F-1、A3-P1-01、A3-P1-02（剩余 5 条 P1）与 P2 20 条（A1-P2-5…11、A2-F-2…6、A3-P2-01…06、A4-P2-1/2）。至此 2026-12-31 审计 P0/P1/P2 全部关闭。
+
+### 第 4 项（补记）：DEC-12 审计记录与实现不一致对账（2026-12-31）
+
+- **发现**：复核 0.2 决策清单与实现，发现 **DEC-12** 记录为「已决议：采纳 A，随 0.2 新版本修复模板生成枚举值卫生改名外泄；实现放 R2」，但实际 `src/sema/template.js` 的 `EnumLit`/`EnumDecl` 仍走 `env.renames`：0.1–0.4（含 R2 后各版本）全部仍把生成枚举值改名为 `On__Gen_1` 并外泄到内容包/查询；`10-ROADMAP` R6/RM-61 也仍把「模板生成枚举值改名外泄」列为待做。即**审计/决议记录与实现不一致（R2 漏做，且规范层 13/v0.2 亦未含对应条款）**。
+- **处置**：不改写 0.2/0.3 已发布冻结面（版本纪律）；在**未对外发布的 0.4** 以卷 A **S-10-01…03** 补落 DEC-12 选项 A 的「不经卫生改名」子形态——0.4 下模板生成枚举**类型名**仍按 TPL-08 卫生改名（`Mode__Gen_1`），**枚举值保留源名**（`On`/`Off`），模板体内枚举字面量同样不改名；内容包写 `@On`/`@Off`、查询/规则结果返回 `"On"`/`"Off"`；0.1–0.3 保持旧行为；0.4 下同名源值（同模板多次 APPLY / 调用方同名）按 TYP-06 报既有 `E_SEM_DUPLICATE`（不提供内部唯一后缀映射）。0 新错误码 / 0 新关键字 / 0 新 Host 方法 / 信封 13 字段不变。
+- **实现与证据**：`src/sema/template.js` 三处 `is04()` 门控（`collectTemplateDeclaredNames` / `cloneDecl(EnumDecl)` / `cloneLit(EnumLit)`），analyzer/eval/persist/host 零改动；新增独立套件 `tests-v0.4/`（`node tests-v0.4/run.js`，T-54-01…04 = **4/4**：0.4 正例、0.1–0.3 版本边界、重复值 `E_SEM_DUPLICATE`、不变量与记录同步）。
+- **记录对账**：`docs/0.2/11-DECISIONS.md` DEC-12 增「落地（2026-12-31，对账补落）」并改状态为「已决议并落地（0.4 S-10，原定 0.2/R2 漏做已对账）」；`docs/spec/CHALK-SPEC-v0.4.md` 卷 A 增 S-10 与 A.10；`docs/RELEASE-NOTES-v0.4.md`、`docs/0.2/10-ROADMAP.md` RM-61（移除待做、注已落 0.4）、`docs/VERSIONING.md` §10 同步；0.4 卷 B 逐字内嵌 v0.3 未动。
+- **回归**：`tests-v0.4` 4/4、`tests-r5` 34/34、`tests-v0.3` 26/26、`tests-v0.2` 78/78、`run-all --with-verify` 20/20、`check-doc-links` 0 断链、`scan-no-game-terms` 0 命中。

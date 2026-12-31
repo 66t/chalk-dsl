@@ -5,6 +5,7 @@
 
 const { ChalkError } = require('../core/diagnostics');
 const { node } = require('../core/ast');
+const { is04 } = require('../core/lang');
 
 const MAX_TEMPLATE_DEPTH = 16;
 const MAX_TEMPLATE_BODY = 200;
@@ -51,7 +52,9 @@ function collectTemplateDeclaredNames(body) {
     if (item.kind === 'ApplyDecl') continue;
     if (item.kind === 'EnumDecl') {
       add(item.name);
-      for (const v of item.values) add(v);
+      // 0.4 S-10（DEC-12）：模板生成的枚举值保留源名、不参与卫生改名（内容包/查询用源名）。
+      // 枚举值在 CHALK 中全局唯一（TYP-06），源名可见即占用全局值名；0.1–0.3 维持旧行为。
+      if (!is04()) for (const v of item.values) add(v);
     } else if (item.name !== undefined) {
       add(item.name);
     }
@@ -139,7 +142,8 @@ function expandModules(modGraph) {
 
   function cloneLit(lit, env) {
     if (lit.kind === 'EnumLit') {
-      return node('EnumLit', env.callSpan, { name: env.renames.get(lit.name) || lit.name });
+      // 0.4 S-10：模板体内书写的枚举字面量也不改名（与生成枚举值保留源名一致）
+      return node('EnumLit', env.callSpan, { name: is04() ? lit.name : (env.renames.get(lit.name) || lit.name) });
     }
     return node('Lit', env.callSpan, { type: lit.type, value: lit.value });
   }
@@ -293,7 +297,8 @@ function expandModules(modGraph) {
       case 'EnumDecl':
         return mk('EnumDecl', {
           name: resolveTopName(d.name, env),
-          values: d.values.map(v => resolveTopName(v, env)),
+          // 0.4 S-10：枚举值原样保留源名；枚举类型名仍按 TPL-08 卫生改名
+          values: is04() ? d.values.slice() : d.values.map(v => resolveTopName(v, env)),
         });
       case 'TableDecl': {
         // R4（0.3）S-08-03：表字段列表条目可为普通列或块形参（ParamRef mode='block'）。

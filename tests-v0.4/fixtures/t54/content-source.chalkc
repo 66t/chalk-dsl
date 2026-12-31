@@ -1,0 +1,4 @@
+# 0.4 S-10：内容包用源名 @On / @Off
+CONTENT PACK "t54-enum-source" VERSION 1;
+
+Device: (1, @On), (2, @Off);
