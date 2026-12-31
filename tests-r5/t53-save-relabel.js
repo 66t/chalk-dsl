@@ -290,7 +290,7 @@ t('T-53-04/cli-file-relabel', '离线脚本 save-relabel：0.2 存档默认 0.1 
     assert.strictEqual(same.json.data.written, false);
     assert.ok(!fs.existsSync(path.join(tmp.abs, 'same.json')), '同版本不应写出文件');
     const sameHuman = runRelabel(['--save', s03, '--to', '0.3', '--out', `${tmp.rel}/same.json`]);
-    assert.ok(sameHuman.stdout.includes('unchanged:'), sameHuman.stdout);
+    assert.ok(sameHuman.stdout.includes('unchanged:') && sameHuman.stdout.includes('已是 0.3（未写文件）'), sameHuman.stdout);
 
     // --dry-run：不改写、不产文件
     const dryOut = `${tmp.rel}/dry.json`;
@@ -301,6 +301,25 @@ t('T-53-04/cli-file-relabel', '离线脚本 save-relabel：0.2 存档默认 0.1 
     assert.strictEqual(dry.json.data.changed, true);
     assert.ok(!fs.existsSync(path.join(tmp.abs, 'dry.json')), '--dry-run 不得写文件');
     assert.strictEqual(read(s02), origText);
+    // --dry-run 可单独使用（不要求 --out / --in-place），不写任何文件
+    const dryOnlyJson = runRelabel(['--save', s02, '--to', '0.3', '--dry-run', '--json']);
+    assert.strictEqual(dryOnlyJson.status, 0, dryOnlyJson.stdout + dryOnlyJson.stderr);
+    assert.strictEqual(dryOnlyJson.json.data.dryRun, true);
+    assert.strictEqual(dryOnlyJson.json.data.written, false);
+    assert.strictEqual(dryOnlyJson.json.data.outPath, null, '单独 --dry-run 时 outPath 应为 null');
+    assert.strictEqual(read(s02), origText);
+    const dryOnlyHuman = runRelabel(['--save', s02, '--to', '0.3', '--dry-run']);
+    assert.strictEqual(dryOnlyHuman.status, 0, dryOnlyHuman.stdout + dryOnlyHuman.stderr);
+    assert.ok(dryOnlyHuman.stdout.includes('dry-run:') && dryOnlyHuman.stdout.includes('未改写'), dryOnlyHuman.stdout);
+    // 非 --json 错误写 stderr（stdout 不混入错误文本）；--json 错误仍为 stdout 的 13 字段信封
+    const errHuman = runRelabel(['--save', s02, '--out', `${tmp.rel}/x.json`]);
+    assert.strictEqual(errHuman.status, 1, '缺 --to 应退出 1');
+    assert.ok(errHuman.stderr.includes('ERROR E_ARG_TYPE:'), `人类可读错误应写 stderr: ${errHuman.stderr}`);
+    assert.strictEqual(errHuman.stdout.trim(), '', `人类可读错误不应写 stdout: ${errHuman.stdout}`);
+    const errJson = runRelabel(['--save', s02, '--out', `${tmp.rel}/x.json`, '--json']);
+    assert.strictEqual(errJson.status, 1);
+    assert.deepStrictEqual(Object.keys(errJson.json).sort(), ENV_KEYS, '--json 错误仍为 13 字段信封');
+    assert.strictEqual(errJson.stderr.trim(), '', '--json 错误不应写 stderr');
 
     // --in-place：覆写自身
     const ipPath = path.join(tmp.abs, 'ip.json');
@@ -352,8 +371,10 @@ t('T-53-04/cli-file-relabel', '离线脚本 save-relabel：0.2 存档默认 0.1 
     assert.strictEqual(help.status, 0, help.stdout);
     assert.ok(help.stdout.includes('--to') && help.stdout.includes('J3'), help.stdout);
     const unknown = runRelabel(['bogus']);
-    assert.strictEqual(unknown.status, 1, unknown.stdout);
-    assert.ok(unknown.stdout.includes('E_ARG_TYPE'), unknown.stdout);
+    assert.strictEqual(unknown.status, 1, unknown.stdout + unknown.stderr);
+    assert.ok(unknown.stderr.includes('E_ARG_TYPE'), `人类可读错误应写 stderr: ${unknown.stderr}`);
+    assert.strictEqual(unknown.stdout.trim(), '', 'unknown 参数不应写 stdout');
+    assert.ok(help.stdout.includes('--dry-run') && help.stdout.includes('不是沙箱'), `--help 应说明 --dry-run 与 --root 口径: ${help.stdout}`);
   } finally {
     removeTmpDir(tmp);
   }

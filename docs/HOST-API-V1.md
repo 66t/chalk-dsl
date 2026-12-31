@@ -17,7 +17,7 @@
   ```
 
 - `API_VERSION === '1.0'`；每个信封的 `apiVersion` 恒为 `'1.0'`。
-- `model.languageVersion` 与存档里的 `languageVersion` **保持 `'0.9-r1'`**：语言语义版本不随 API 版本变化（R4 迁移链再议）。
+- `model.languageVersion` 与存档里的 `languageVersion` 随所选 edition 取值：0.1 → `'0.9-r1'`（默认）、0.2 → `'0.2'`、0.3 → `'0.3'`、0.4 → `'0.4'`（`createHost({ lang })` 或环境 `CHALK_LANG`）；它与 `apiVersion`（恒为 `'1.0'`）相互独立，不随 API 版本变化；跨版本读旧档受 J1/J3 约束。
 - 构造选项：`rootDir`（路径沙箱根，默认 `process.cwd()`）、`allowWrite`（默认 `true`；`false` 时写方法返回 `E_PERMISSION_DENIED`，只读方法不受影响）、`maxLimit`（分页上限，默认 `1000`）、`hostId`（默认随机 UUID，用于游标绑定）。R4 追加：`schemaVersion`（当前系统契约模式版本，默认 `1`）、`saveDir`（注册存档目录，默认 `saves`）、`migrationsPath`（迁移规格，默认 `migrations/chalk-migrations.json`）。R5 追加：`visibility`（可见性策略 `{ tables: { 表名: 归属列 } }`，缺省不启用）、`viewer`（宿主级固定视角；须与 `visibility` 同时给出）——详见 §3.5。
 
 ## 2. 信封（Envelope）
@@ -152,7 +152,7 @@
 
 **策略与视角**
 
-- `visibility`：`{ tables: { <表名>: '<归属列名>' } }`（静态表与存档表均可受控；不得指向视图/规则 → `E_ARG_TYPE`；未知表名忽略；列名不存在 → `E_ARG_TYPE`，fail-closed，成员与裁判视角均报；形状非法/空 `tables`/未知字段 → `E_ARG_TYPE`）。
+- `visibility`：`{ tables: { <表名>: '<归属列名>' } }`（静态表与存档表均可受控；不得指向视图/规则 → `E_ARG_TYPE`；未知表名忽略；列名不存在 → `E_ARG_TYPE`，fail-closed，成员与裁判视角均报，受约束读出口与 `objects.describe` 同样校验；形状非法/空 `tables`/未知字段 → `E_ARG_TYPE`）。
 - 行可见规则：`row[归属列] === viewer`（严格值相等，`valuesEqual` 语义）。
 - `viewer`：`string`（非空）| 有限 `number` | `boolean`；`'*'` 为**裁判视角**（全见，零拷贝直用真实 runtime）。非法标量 → `E_ARG_TYPE`；未配置 `visibility` 时传 `viewer`（构造选项或逐调用）→ `E_ARG_TYPE`（不静默忽略）。
 - **配置策略后，受约束读出口缺视角 → `E_ARG_MISSING`（`phase:'host'`）**。

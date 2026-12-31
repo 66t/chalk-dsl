@@ -591,19 +591,19 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
   const model = {
     languageVersion: languageVersion(),
     systemVersion: options.systemVersion || '1.0',
-    types: {},
-    enumValueType: {},
-    tables: {},
-    ruleGroups: {},
-    views: {},
-    relations: {},
+    types: Object.create(null),
+    enumValueType: Object.create(null),
+    tables: Object.create(null),
+    ruleGroups: Object.create(null),
+    views: Object.create(null),
+    relations: Object.create(null),
     rules: [],
     constraints: [],
-    operations: {},
-    commands: {},
+    operations: Object.create(null),
+    commands: Object.create(null),
     strata: [],
     evalPlan: [],
-    depGraph: { rules: {}, views: {} },
+    depGraph: { rules: Object.create(null), views: Object.create(null) },
     diagnostics: [],
   };
 
@@ -648,7 +648,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
       columns.push({ name: c.name, type: c.type });
     }
     if (d.keys.length === 0) err('E_SEM_NO_KEY', `表 ${d.name} 必须声明 PRIMARY KEY 或 KEY(...)`, d);
-    if (d.keys.length > 1) err('E_SEM_DUPLICATE', `表 ${d.name} 在 R1 只允许一个功能键`, d.keys[1]);
+    if (d.keys.length > 1) err('E_SEM_DUPLICATE', `表 ${d.name} 只允许一个功能键（PRIMARY KEY 与 KEY(...) 不能并存）`, d.keys[1]);
     const keyCols = d.keys[0].columns;
     if (!keyCols.length) err('E_SEM_NO_KEY', `表 ${d.name} 的键不能为空`, d);
     const seenKey = new Set();
@@ -794,7 +794,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
   // ---- 递归视图检查（§4.2）----
   const viewRefs = new Map();
   for (const v of Object.values(model.views)) viewRefs.set(v.name, collectQueryRefs(v.query, new Set()));
-  const viewGraph = {};
+  const viewGraph = Object.create(null);
   for (const v of Object.values(model.views)) {
     viewGraph[v.name] = [...viewRefs.get(v.name)].filter(r => model.views[r]);
   }
@@ -829,7 +829,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
 
   // 混合环预检（先于类型推导，保证报 E_SEM_VIEW_RECURSION 而非 E_TYPE_UNKNOWN，§4.2）
   {
-    const earlyGraph = {};
+    const earlyGraph = Object.create(null);
     for (const g of Object.values(model.ruleGroups)) {
       const set = new Set();
       for (const r of g.rules) {
@@ -904,7 +904,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
     rule.deps = collectRuleDeps(rule);
     model.ruleGroups[rule.name].deps.push(...rule.deps);
   }
-  const combined = {};
+  const combined = Object.create(null);
   for (const name of Object.keys(model.ruleGroups)) combined[name] = model.ruleGroups[name].deps;
   for (const v of Object.values(model.views)) {
     const deps = [];
@@ -931,7 +931,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
   model.evalPlan = buildEvalPlan(model, combined, strataMap, maxStratum);
 
   // 正递归 SCC：递归规则的头变量不得仅由算术赋值构造
-  const posGraph = {};
+  const posGraph = Object.create(null);
   for (const name of Object.keys(model.ruleGroups)) {
     const set = new Set();
     for (const dep of model.ruleGroups[name].deps) {
@@ -1079,6 +1079,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
     }
     const used = new Set();
     d.args.forEach((expr, i) => {
+      if (expr && expr.kind === 'Actor') err('E_SEM_UNDEFINED', 'VIEWER 只能用于 VISIBLE WHEN 谓词', expr);
       if (!expr || expr.kind !== 'Var' || expr.name === '_') {
         err('E_SEM_BAD_COMMAND', `命令 ${d.name} 的参数映射只能引用命令参数`, expr || d);
       }
@@ -1133,10 +1134,10 @@ function validateValue(v, table, col, model, rowNode, typeCode = 'E_CONTENT_TYPE
 
 function validateContent(model, contentAst) {
   if (!contentAst) {
-    model.contentPack = { name: null, version: null, initialRows: {} };
+    model.contentPack = { name: null, version: null, initialRows: Object.create(null) };
     return;
   }
-  const initialRows = {};
+  const initialRows = Object.create(null);
   const seenKeysByTable = new Map();
   for (const block of contentAst.tables) {
     const table = model.tables[block.name];

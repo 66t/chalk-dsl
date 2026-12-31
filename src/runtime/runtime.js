@@ -74,7 +74,7 @@ function fingerprintValue(v) {
   if (v === undefined) return null;
   if (Array.isArray(v)) return v.map(fingerprintValue);
   if (v && typeof v === 'object') {
-    const out = {};
+    const out = Object.create(null);
     for (const k of Object.keys(v).sort()) out[k] = fingerprintValue(v[k]);
     return out;
   }
@@ -113,13 +113,14 @@ class Runtime {
     this.schemaVersion = options.schemaVersion == null ? 1 : options.schemaVersion;
     this.contentPack = model.contentPack || { name: null, version: null };
 
-    this.staticTables = {};
-    this.saveTables = {};
+    this.staticTables = Object.create(null);
+    this.saveTables = Object.create(null);
     for (const [name, table] of Object.entries(model.tables)) {
       const initial = (model.contentPack && model.contentPack.initialRows
+        && Object.prototype.hasOwnProperty.call(model.contentPack.initialRows, name)
         && model.contentPack.initialRows[name]) || [];
       if (table.storage === 'save') {
-        if (options.saveTables && options.saveTables[name]) {
+        if (options.saveTables && Object.prototype.hasOwnProperty.call(options.saveTables, name) && options.saveTables[name]) {
           this.saveTables[name] = options.saveTables[name].map(r => r.slice());
         } else {
           this.saveTables[name] = initial.map(r => r.slice());
@@ -297,7 +298,7 @@ class Runtime {
     const obj = {};
     const paramSet = new Set(op.params.map(p => p.name));
     const keys = Object.keys(solution).filter(k => !paramSet.has(k)).sort();
-    for (const k of keys) obj[k] = solution[k];
+    for (const k of keys) Object.defineProperty(obj, k, { value: solution[k], enumerable: true, writable: true, configurable: true });
     return obj;
   }
 

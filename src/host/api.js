@@ -39,6 +39,16 @@ function hostErr(code, message, phase = 'host', data = {}) {
   return new ChalkError(code, message, { phase, data });
 }
 
+/** 严格 UTF-8 读文件：非法字节报 E_LEX_UNEXPECTED_CHAR，不静默替换为 U+FFFD（A3-P2-06）。 */
+function readUtf8Strict(abs, rel) {
+  const buf = fs.readFileSync(abs);
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(buf);
+  } catch (e) {
+    throw hostErr('E_LEX_UNEXPECTED_CHAR', `文件不是合法 UTF-8: ${rel}`, 'load');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // R5/RM-51 可见性读时过滤（H1）：宿主层策略 + 视角；不改语言层/存档/求值语义。
 //   策略：{ tables: { <表名>: '<归属列名>' } }；行可见 ⇔ row[归属列] == viewer。
@@ -731,12 +741,12 @@ class Host {
     if (typeof p !== 'string' || !p) throw hostErr('E_ARG_MISSING', '缺少文件路径');
     const rootLex = path.resolve(this.rootDir);
     const lex = path.resolve(rootLex, p);
-    if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+    if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）`);
     let realRoot;
     try { realRoot = fs.realpathSync(rootLex); } catch (e) { throw hostErr('E_ARG_MISSING', '工作区目录不存在'); }
     let realFile;
     try { realFile = fs.realpathSync(lex); } catch (e) { throw hostErr('E_ARG_MISSING', `文件不存在: ${p}`); }
-    if (!isInside(realRoot, realFile)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+    if (!isInside(realRoot, realFile)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）`);
     const st = fs.statSync(realFile);
     if (!st.isFile()) throw hostErr('E_ARG_TYPE', `不是文件: ${p}`);
     const rel = path.relative(realRoot, realFile).split(path.sep).join('/');
@@ -747,7 +757,7 @@ class Host {
     if (typeof p !== 'string' || !p) throw hostErr('E_ARG_MISSING', '缺少存档输出路径');
     const rootLex = path.resolve(this.rootDir);
     const lex = path.resolve(rootLex, p);
-    if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+    if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（输出路径须位于工作区内；可用 --root <dir> 指定装载根或改用相对路径）`);
     let realRoot;
     try { realRoot = fs.realpathSync(rootLex); } catch (e) { throw hostErr('E_ARG_MISSING', '工作区目录不存在'); }
     // 找到最近存在的祖先，验证真实路径不越界后创建目录
@@ -760,15 +770,15 @@ class Host {
     let realAncestor;
     try { realAncestor = fs.realpathSync(parent); } catch (e) { throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', '输出目录不可访问'); }
     if (!isInside(realRoot, realAncestor) && realAncestor !== realRoot) {
-      throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+      throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（输出路径须位于工作区内；可用 --root <dir> 指定装载根或改用相对路径）`);
     }
     fs.mkdirSync(path.dirname(lex), { recursive: true });
     const realParent = fs.realpathSync(path.dirname(lex));
-    if (!isInside(realRoot, realParent)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+    if (!isInside(realRoot, realParent)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（输出路径须位于工作区内；可用 --root <dir> 指定装载根或改用相对路径）`);
     const abs = path.join(realParent, path.basename(lex));
     if (fs.existsSync(abs)) {
       const realTarget = fs.realpathSync(abs);
-      if (!isInside(realRoot, realTarget)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}`);
+      if (!isInside(realRoot, realTarget)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（输出路径须位于工作区内；可用 --root <dir> 指定装载根或改用相对路径）`);
     }
     const rel = path.relative(realRoot, abs).split(path.sep).join('/');
     return { abs, rel };
@@ -783,12 +793,12 @@ class Host {
     if (!Array.isArray(contentPaths)) throw hostErr('E_ARG_TYPE', 'contentPaths 必须是数组', phase);
     if (contentPaths.length > 1) throw hostErr('E_ARG_ARITY', 'R1 只支持单个内容包文件', phase);
     const sysPath = this._resolveReadPath(input.systemPaths[0]);
-    const sysSource = fs.readFileSync(sysPath.abs, 'utf8');
+    const sysSource = readUtf8Strict(sysPath.abs, sysPath.rel);
     let contentSource = null;
     let contentFile = null;
     if (contentPaths.length === 1) {
       const cp = this._resolveReadPath(contentPaths[0]);
-      contentSource = fs.readFileSync(cp.abs, 'utf8');
+      contentSource = readUtf8Strict(cp.abs, cp.rel);
       contentFile = cp.rel;
     }
     const model = loadModel({
@@ -799,7 +809,7 @@ class Host {
       systemVersion: input.systemVersion || '1.0',
       resolver: (rel) => {
         const p = this._resolveReadPath(rel);
-        return { rel: p.rel, source: fs.readFileSync(p.abs, 'utf8') };
+        return { rel: p.rel, source: readUtf8Strict(p.abs, p.rel) };
       },
     });
     return { model, systemRel: sysPath.rel, contentRel: contentFile };
@@ -1149,8 +1159,10 @@ class Host {
     let ws = null;
     try {
       ws = this._getWorkspace(input);
-      // R5/R5-2：配置可见性（宿主策略或模型 VISIBLE WHEN）后，对象元数据出口同样要求视角
+      // R5/R5-2：配置可见性（宿主策略或模型 VISIBLE WHEN）后，对象元数据出口同样要求视角；
+      // 策略列校验 fail-closed（A2-F-3：与 table.read 等受约束出口一致）
       this._resolveViewer(input, true, ws);
+      this._visibilitySpec(ws);
       const data = this._findObject(ws.model, input.kind, input.name);
       return this._ok(data, { revision: ws.runtime.revision, workspaceId: ws.id });
     } catch (e) {
@@ -1756,6 +1768,16 @@ class Host {
       const sp = this._resolveSaveRef(input);
       const obj = parseSave(fs.readFileSync(sp.abs, 'utf8'));
       validateSaveEnvelope(obj);
+      // A3-P2-01：模型契约校验——存档含非存档表或未知表时按契约拒绝，不泄露行数。
+      // 与 validateSave 同序：schemaVersion 不一致的旧档属「待迁移」，由 save.verify / save.migrate 处理，
+      // inspect 仍需回报其 schemaVersion 与计数（迁移测试与迁移前预览依赖此行为）。
+      const expectedSchema = this.schemaVersion == null ? DEFAULT_SCHEMA_VERSION : this.schemaVersion;
+      if (saveSchemaVersion(obj) === expectedSchema) {
+        const saveNames = new Set(Object.keys(ws.model.tables || {}).filter(n => ws.model.tables[n].storage === 'save'));
+        for (const name of Object.keys(obj.tables || {})) {
+          if (!saveNames.has(name)) throw hostErr('E_SAVE_CONTRACT', `存档包含非存档表或未知表: ${name}`, 'save');
+        }
+      }
       const meta = this._saveMetadata(obj);
       // R5：tables 计数按视角过滤（裁判 '*' 全量）
       meta.tables = this._visibleCounts(ws, obj.tables, viewer);

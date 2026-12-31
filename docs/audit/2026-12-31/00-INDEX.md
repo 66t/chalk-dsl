@@ -83,9 +83,9 @@
 
 1. ~~**修 0.3 发布包内容不完整（A4 P0）**~~ **已修（2026-12-31，第 1 项）**：扩大打包白名单（docs 全量（不含 `docs/audit`）+ `tests-r5` + `prototypes` + 手册页），让「解压后包内自验」成立；同步重跑 `package-release-03.js` 与 T-42 证据数字；修 Workbench 手册路径。关闭 A4-P0-1、A4-P0-2、A4-P1-1、A4-P1-2、A4-P1-3（见下「六、修复记录」）。
 2. ~~**CLI 三个快修（半天）**~~ **已修（2026-12-31，第 2 项）**：`explain` 文本渲染（A1-P1-3）；未知旗标报错（A3-P1-03，安全口径）；`--lang` 版本门控报错追加 hint 与当前版本（A1-P1-2）。关闭 A1-P1-2、A1-P1-3、A3-P1-03（见「六、修复记录」）。
-3. **P1 规范符合性（A3-P1-01/02 + A2 F-4）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`。同时补「5 处有条款无测试」。
-4. **面向使用者的 0.3 材料**：新建 `examples-v0.3/`（至少一个最小闭环）、修教程 `--lang`/关键字表/`annotations.json`、收敛 README 与 `docs/README.md` 的「现行」口径、`validate` 文本输出显示语言版本。
-5. **排查 CONS-11 偶发**（A2 F-1）：连续多跑 `run-all --with-verify`，把断言从「目录不存在」改为「审计日志无写入」并用干净 `.chalk-tmp`。
+3. ~~**P1 规范符合性（A3-P1-01/02 + A2 F-4）**~~ **已修（2026-12-31，第 3 项）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`；「5 处有条款无测试」一并补齐。
+4. ~~**面向使用者的 0.3 材料**~~ **已修（2026-12-31，第 3 项）**：新建 `examples-v0.3/`（`library` 最小闭环）并进发布包；修教程 `--lang`/关键字表/`annotations.json`；收敛 README 与 `docs/README.md` 的「现行」口径；`validate` 文本输出显示语言版本。
+5. ~~**排查 CONS-11 偶发**~~ **已修（2026-12-31，第 3 项）**：临时目录名加时间戳避免 PID 复用残留；断言改为「MCP 写入前不应产生审计记录（审计日志无写入）」；`run-all` 收尾清理 `.chalk-tmp`。
 6. **再回主轴**：0.4 内部发布 → R6（RM-61/62/63）→ 1.0 出口判据。
 
 ## 五、审计环境与证据
@@ -115,3 +115,31 @@
 - 文档同步：`docs/spec/CHALK-SPEC-v0.3.md`（A.5.2、T-40-10、T-41-04 行）、`docs/spec/CHALK-SPEC-v0.4.md`（S-09 门控提示行 + 卷 B 逐字重建）、`docs/0.2/17-R5-VISIBILITY-LANG.md`、`tests-v0.3/README.md`。
 - 关闭：A1-P1-2、A1-P1-3、A3-P1-03。仍开放：P1 其余 5 条（A1-P1-1 教程命令、A1-P1-4 0.3 材料/叙事、A2-F-1 CONS-11 偶发、A3-P1-01 块内键诊断、A3-P1-02 VIEWER 错误码）与 P2 20 条。
 - 回归：`tests-v0.3` 26/26（T-40 12 + T-41 6 + T-42 8）、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20；`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`。
+
+
+### 第 3 项：剩余 P1 5 条 + P2 20 条（2026-12-31，合并收口）
+
+- 规范符合性（P1）：
+  - A3-P1-01 / A1-P2-8 / A2-F-4：`src/sema/template.js` 三处键条目附 `expandedFrom`（块内键、`PRIMARY KEY` 隐式键、模板体字面键）；`src/sema/analyzer.js` 多键诊断改为「表 X 只允许一个功能键（PRIMARY KEY 与 KEY(...) 不能并存）」，因键条目带 `expandedFrom` 自动加「模板 T 展开产物:」前缀与 `related: expansion,template-decl`；T-40-02 断言前缀/无「在 R1」/related。
+  - A3-P1-02：`VIEWER` 只能用于 `VISIBLE WHEN` 谓词——`src/core/parser.js` `parseTerm` 与 `src/sema/analyzer.js` 命令参数映射统一报 `E_SEM_UNDEFINED`（覆盖规则/约束/操作原子项与命令映射）；T-52-03 补 4 例。
+- 面向使用者材料（P1 A1-P1-4、A1-P2-*）：
+  - 新建 `examples-v0.3/`（`README.md` + `library/system.chalk` + `library/content.chalkc`）：`TEMPLATE Ledger($t,$fields)` + `SAVE TABLE $t { $fields }` 两次 `APPLY` 生成 `Loan`/`Reserve`，含规则 `DueSoon`、视图 `OpenLoan`、约束 `CopiesNonNegative`、操作 `Renew`（`CLAMP`）、命令 `renew`；validate/query/explain/run dry-run 实测通过。打包 `INCLUDE_DIRS`/`REQUIRED`/`layout.examplesV03`，T-42-02 必含断言。
+  - `docs/CHALK-TUTORIAL.md`：§2.1/§15 补 `--lang`/`CHALK_LANG`/`--root`/`--save-in`；§11.4/§13.3 的 5 条 `battle/` 命令补 `--lang 0.2`；§12 改「旁挂文件，0.1/0.2/0.3 解释器均不读取」；§14.4 标 0.1 口径并新增 §14.6（0.2/0.3/0.4 增量，关键字 48→50→51）；validate 样例带 `(languageVersion=0.9-r1)`；结语删 `CHALK-0.2-PLAN.md` 指向。
+  - `README.md` / `docs/README.md`：新增「先看哪里 / 当前版本」口径（0.3 内部发布；0.4 规范内部收口未对外发布），0.2 方向三篇与「下一步：0.2」标为历史记录；保留 T-41/T-42 全部关键字断言。
+  - `docs/RELEASE-NOTES-v0.3.md`：§2 第 5 步改跑 `examples-v0.3/library`（validate/query/explain/dry-run）；补 MCP `CHALK_ROOT`/`CHALK_LANG` 与 Workbench `--lang` 入口；`--root` 口径改「相对路径解析基准、不是安全沙箱」；`examples-v0.3` 交付物行；多键诊断文案更新。
+  - `docs/HOST-API-V1.md`：`languageVersion` 随 edition（`0.9-r1`/`0.2`/`0.3`/`0.4`）；`visibility` 列校验含 `objects.describe` fail-closed。
+  - `docs/spec/CHALK-SPEC-v0.4.md`：A.9 与卷 B 说明改用「起止标记注释（`<!-- BEGIN SPEC-V0.3 … -->` / `<!-- END SPEC-V0.3 … -->`）」，裸 `BEGIN/END SPEC-V0.3 VERBATIM` 子串各恰 1（T-52-12 仍通过；卷 B 未改）。
+- CLI 与工具（P2）：
+  - A3-P2-04：`VALUE_FLAGS`（30 个取值旗标）缺值报 `E_ARG_TYPE`（不再静默回落默认值）；A3-P2-03：`--json` 无命令返回 13 字段错误信封、`--help --json` 返回 13 字段成功信封（`data.usage`）。
+  - A1-P2-7：`validate` 文本输出 `valid: true (languageVersion=…)`；A1-P2-10：`--help` 标明「0.3 当前内部发布，0.4 未对外发布」。
+  - A4-P2-1 / A3-P2-02：`scripts/save-relabel.js` `--dry-run` 可单独使用（`outPath: null`）、非 `--json` 错误写 stderr（含 parseArgv 错误）、同版本同 `unchanged: …（未写文件）`、USAGE 说明 `--root` 口径；T-53-04 补断言。
+  - A1-P2-9 / A4-P2-2：路径越界错误补修法（`--root` / `CHALK_ROOT` / 输出须位于工作区内）；`scripts/run-all.js` 收尾清理 `.chalk-tmp`。
+  - A2-F-1：`tests/consistency/run.js` 临时目录名加时间戳（避免 PID 复用旧目录残留）；CONS-11 断言改为「审计日志无写入（无审计记录）」。
+- 宿主与健壮性（P2）：
+  - A2-F-3：`objects.describe` 调用 `this._visibilitySpec(ws)` 做策略列校验（fail-closed `E_ARG_TYPE`）；T-52-08 断言。
+  - A3-P2-01：`save.inspect` 对当前 schemaVersion 的存档做模型契约校验（非存档表/未知表 `E_SAVE_CONTRACT`）；schemaVersion 不一致的待迁移旧档保持可 inspect（R4 迁移测试依赖）；T-52-08 断言。
+  - A3-P2-05：模型/运行时/派发表/视图派生/存档克隆改无原型对象（`Object.create(null)`）或 `defineProperty`，`__proto__`/`toString`/`constructor` 等可作表/列/规则/视图/操作/命令名并正常查询/存档/装载；T-41-04 断言。
+  - A3-P2-06：`readUtf8Strict`（`TextDecoder('utf-8', { fatal: true })`）拒绝非法 UTF-8 为 `E_LEX_UNEXPECTED_CHAR`；T-41-04 断言。
+- 有条款无测试（A2-F-5a…e）：T-40-03 补 0.3 读 0.1/0.2 档 `E_SAVE_FORMAT`；T-40-07 补块内 `$param`/字面量作列名 `E_PARSE_EXPECTED`、顶层表 `$f` `E_PARSE_UNEXPECTED`；T-52-02 补 0.1/0.2/0.3 下 `VIEWER` 作列名正例、0.4 拒绝；T-52-03 补 `VIEWER` 错位；T-52-08 补含 `CONSTRAINT` 的 0.4 模型隐藏行违反仍 `E_INVARIANT`、0.4 读 0.3 档 `E_SAVE_FORMAT`。
+- 回归：`tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`；发布包重建 `PACK PASS files=1007 bytes=11710545 zipBytes=5384962 zipEntries=1008 filesDigest=34121faf9d5787dd…` + 10 步冒烟 ok；解压副本独立自验 see `rel03-self-in-package.txt`。
+- 关闭：A1-P1-1、A1-P1-4、A2-F-1、A3-P1-01、A3-P1-02（剩余 5 条 P1）与 P2 20 条（A1-P2-5…11、A2-F-2…6、A3-P2-01…06、A4-P2-1/2）。至此 2026-12-31 审计 P0/P1/P2 全部关闭。

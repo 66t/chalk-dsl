@@ -715,13 +715,13 @@ function runViewNode(node, ctx, views) {
 
 function evaluateRules(ctx) {
   const m = ctx.model;
-  const derived = {};
-  const keySets = {};
+  const derived = Object.create(null);
+  const keySets = Object.create(null);
   for (const name of Object.keys(m.ruleGroups)) {
     derived[name] = [];
     keySets[name] = new Set();
   }
-  const views = {};
+  const views = Object.create(null);
   for (const name of Object.keys(m.views || {})) views[name] = [];
   ctx.derived = derived;
   ctx.views = views;

@@ -150,7 +150,7 @@
 
 ### 7.2 R4 后续：0.3 发布包（2026-12-31，0.3 内部发布）
 
-- **0.3 发布包完成**（R4-5 规范收口后的 0.3 发布物料；非 Gate 后续项）：`scripts/package-release-03.js`（独立于 0.2 的 `scripts/package-release.js`）→ `dist/chalk-0.3.0/`（`MANIFEST.json`：`schema: chalk-release-package/1`、逐文件 SHA-256、`filesDigest`、`languageVersions`、`layout`、`verify`）+ `dist/chalk-0.3.0.zip`（zip 条目 = 文件数 + MANIFEST）；包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页；不含 `docs/audit`）；打包后在 zip 解压副本上冒烟 10 步 `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok`。
+- **0.3 发布包完成**（R4-5 规范收口后的 0.3 发布物料；非 Gate 后续项）：`scripts/package-release-03.js`（独立于 0.2 的 `scripts/package-release.js`）→ `dist/chalk-0.3.0/`（`MANIFEST.json`：`schema: chalk-release-package/1`、逐文件 SHA-256、`filesDigest`、`languageVersions`、`layout`、`verify`）+ `dist/chalk-0.3.0.zip`（zip 条目 = 文件数 + MANIFEST）；包自包含（`docs` 全量 + `tests-r5` + `prototypes` + `examples-v0.3` + 手册页；不含 `docs/audit`）；打包后在 zip 解压副本上冒烟 10 步 `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok`。
 - **发布说明**：[RELEASE-NOTES-v0.3.md](../RELEASE-NOTES-v0.3.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
 - **正式套件**：`tests-v0.3/t42-package.js` T-42-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2 物料可复建 / 证据）；0.3 套件 **26/26**（T-40 12 + T-41 6 + T-42 8）；回归 0.1 全量 20/20、0.2 78/78、R5 34/34。
 - **规范同步**：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A 头部 / A.1.1 / A.6 / A.7.1 / A.7.4 / 新增 A.7.5 / A.8 / A.9（卷 B v0.2 逐字内嵌不动）；版本口径 `VERSIONING.md` §9；证据 [data/release-0.3/](data/release-0.3/README.md)。

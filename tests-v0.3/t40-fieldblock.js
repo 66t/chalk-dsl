@@ -120,6 +120,13 @@ function run() {
       // 既有 R1 规则不变：PRIMARY KEY 与显式 KEY 并存 → E_SEM_DUPLICATE（非 S-08 范围）
       const e = expectErr('MODULE main\nTEMPLATE T($t, $f) BEGIN TABLE $t { id Int PRIMARY KEY, $f, KEY(id) } END\nAPPLY T(X, { hp Int, atk Int });\n', 'E_SEM_DUPLICATE');
       assert.ok(/只允许一个功能键/.test(e.message), `message=${e.message}`);
+      // A3-P1-01 / A1-P2-8：块内多键诊断带模板前缀与 related，不再残留内部里程碑名；消息用当前语义文案
+      assert.ok(/^模板 T 展开产物:/.test(e.message), `多键诊断应带模板前缀: ${e.message}`);
+      assert.ok(!/在 R1/.test(e.message), `多键诊断不应残留「在 R1」: ${e.message}`);
+      assert.ok(/PRIMARY KEY 与 KEY\(\.\.\.\) 不能并存/.test(e.message), `消息应说明两种键写法: ${e.message}`);
+      const eRels = (e.related || []).map(r => r.kind);
+      assert.ok(eRels.includes('expansion'), `多键诊断 related 缺 expansion: ${eRels}`);
+      assert.ok(eRels.includes('template-decl'), `多键诊断 related 缺 template-decl: ${eRels}`);
     });
 
     // ---------- T-40-03 SAVE TABLE 与存档流程 ----------
@@ -158,6 +165,21 @@ function run() {
         assert.deepStrictEqual(q.data.rows, [[1, 1]]);
         host.invoke('workspace.close', { workspaceId: op.data.workspaceId });
       } finally { lang.set('0.3'); }
+      // F-5a（A2）：0.3 引擎读 0.1 / 0.2 旧档 → E_SAVE_FORMAT（J1），不静默升级
+      const s01 = `${tmp.rel}/take-save-v01.json`;
+      const wr01 = cliJson(runCli(['save', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--out', s01, '--json']), 'save 0.1');
+      assert.strictEqual(wr01.ok, true, `${wr01.code} ${wr01.message}`);
+      assert.strictEqual(JSON.parse(fs.readFileSync(path.join(ROOT, s01), 'utf8')).languageVersion, '0.9-r1');
+      const ld01 = cliJson(runCli(['load', '--lang', '0.3', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--save', s01, '--json']), '0.3 load 0.1 save');
+      assert.strictEqual(ld01.ok, false, '0.3 读 0.1 档应失败');
+      assert.strictEqual(ld01.code, 'E_SAVE_FORMAT', `0.3 读 0.1 档应 E_SAVE_FORMAT: ${ld01.code} ${ld01.message}`);
+      const s02 = `${tmp.rel}/take-save-v02.json`;
+      const wr02 = cliJson(runCli(['save', '--lang', '0.2', '--system', 'examples-v0.2/battle/system.chalk', '--content', 'examples-v0.2/battle/content.chalkc', '--out', s02, '--json']), 'save 0.2');
+      assert.strictEqual(wr02.ok, true, `${wr02.code} ${wr02.message}`);
+      assert.strictEqual(JSON.parse(fs.readFileSync(path.join(ROOT, s02), 'utf8')).languageVersion, '0.2');
+      const ld02 = cliJson(runCli(['load', '--lang', '0.3', '--system', 'examples-v0.2/battle/system.chalk', '--content', 'examples-v0.2/battle/content.chalkc', '--save', s02, '--json']), '0.3 load 0.2 save');
+      assert.strictEqual(ld02.ok, false, '0.3 读 0.2 档应失败');
+      assert.strictEqual(ld02.code, 'E_SAVE_FORMAT', `0.3 读 0.2 档应 E_SAVE_FORMAT: ${ld02.code} ${ld02.message}`);
     });
 
     // ---------- T-40-04 多次 APPLY / 多实参 ----------
@@ -276,6 +298,13 @@ function run() {
       const e6 = expectErr('MODULE main\n' + TPL + 'APPLY T(X, {});\n', 'E_PARSE_EXPECTED');
       assert.ok(/字段块至少需要一个字段或 KEY/.test(e6.message), `message=${e6.message}`);
       assert.strictEqual(e6.line, 3);
+      // F-5d（A2）：块内不接受 $param / 字面量作列名 → E_PARSE_EXPECTED；模板体外顶层表写 $param → E_PARSE_UNEXPECTED
+      const e7 = expectErr('MODULE main\n' + TPL + 'APPLY T(X, { $f Int });\n', 'E_PARSE_EXPECTED');
+      assert.ok(/期望字段名/.test(e7.message) && /param/.test(e7.message), `块内 $param 应报字段名解析错误: ${e7.message}`);
+      const e8 = expectErr('MODULE main\n' + TPL + 'APPLY T(X, { 5 Int });\n', 'E_PARSE_EXPECTED');
+      assert.ok(/期望字段名/.test(e8.message), `块内字面量作列名应为解析错误: ${e8.message}`);
+      const e9 = expectErr('MODULE main\nTABLE T { KEY(id) id Int, $f }\n', 'E_PARSE_UNEXPECTED');
+      assert.ok(/\$f/.test(e9.message), `模板体外顶层表 $param 应为 E_PARSE_UNEXPECTED: ${e9.message}`);
     });
 
     // ---------- T-40-08 限制边界 ----------

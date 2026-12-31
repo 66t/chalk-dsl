@@ -1,0 +1,58 @@
+# CHALK 0.3 示例：图书馆借阅（字段块模板生成表）
+# 需 --lang 0.3（或 CHALK_LANG=0.3）；默认 0.1 会报 E_PARSE_EXPECTED 并提示加 --lang 0.3。
+
+TEMPLATE Ledger($t, $fields) BEGIN
+    SAVE TABLE $t { $fields }
+END
+
+TABLE Title {
+    id     Int PRIMARY KEY
+    name   String
+    copies Int
+}
+
+APPLY Ledger(Loan, {
+    id       Int PRIMARY KEY
+    title    Int
+    borrower Int
+    due      Int
+})
+
+APPLY Ledger(Reserve, {
+    id     Int PRIMARY KEY
+    title  Int
+    holder Int
+    active Bool
+})
+
+RULE DueSoon(id) {
+    Loan(id, _, _, due)
+    due <= 3
+}
+
+VIEW OpenLoan AS SELECT
+    l.id AS id,
+    l.title AS title,
+    l.borrower AS borrower,
+    l.due AS due
+FROM Loan AS l
+WHERE l.due > 0
+
+CONSTRAINT CopiesNonNegative {
+    Title(t, _, copies),
+    copies < 0
+}
+
+OPERATION Renew(loan: Int, extra: Int) {
+    REQUIRES {
+        Loan(loan, title, borrower, due)
+    }
+    WHERE {
+        new_due = CLAMP(due + extra, 1, 30)
+    }
+    EFFECTS {
+        set Loan(loan).due = new_due
+    }
+}
+
+COMMAND renew(loan: Int, extra: Int) -> Renew(loan, extra)

@@ -1,0 +1,7 @@
+CONTENT PACK "library" VERSION 1;
+
+Title: (1, "CHALK 入门", 3);
+Title: (2, "关系查询实践", 1);
+Loan: (1, 1, 101, 2);
+Loan: (2, 2, 102, 5);
+Reserve: (1, 2, 101, true);

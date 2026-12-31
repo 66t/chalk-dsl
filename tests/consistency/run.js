@@ -36,7 +36,7 @@ const { createHost } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 const { createWorkbenchServer } = require(path.join(ROOT, 'workbench', 'server.js'));
 const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
-const TMP_ABS = tmpAbs(`consistency-${process.pid}`);
+const TMP_ABS = tmpAbs(`consistency-${process.pid}-${Date.now().toString(36)}`);
 
 // ---------------------------------------------------------------------------
 // 极简测试 runner（支持 async）
@@ -718,7 +718,15 @@ test('CONS-11 只读不改 revision/实例/数据表：四端复核', async () =
   assertEq(mAfter.revision, 0, 'MCP 只读后 revision 仍为 0');
   assertEq(mAfter.data.rows, mBefore.data.rows, 'MCP 只读后数据表不变');
   assertEq(mAfter.data.rows, [], 'MCP Score 初始为空');
-  assert(!fs.existsSync(path.join(dirs.mcp, '.chalk-audit')), 'MCP 写入前不应产生审计文件');
+  // 审计文件由写工具路径按需写入；只读调用不得产生任何审计记录（目录是否预建不作要求）
+  const auditDir = path.join(dirs.mcp, '.chalk-audit');
+  const auditLines = fs.existsSync(auditDir)
+    ? fs.readdirSync(auditDir).flatMap((f) => {
+      const p = path.join(auditDir, f);
+      return fs.statSync(p).isFile() ? fs.readFileSync(p, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+    })
+    : [];
+  assertEq(auditLines, [], 'MCP 写入前不应产生审计记录');
 
   const beforeFiles = listFiles(dirs.cli).map((rel) => `${rel}:${shaFile(path.join(dirs.cli, rel))}`);
   cli(dirs.cli, ['query'].concat(cliModel(), ['--query', 'SELECT i.id AS id FROM Item AS i ORDER BY i.id ASC']));

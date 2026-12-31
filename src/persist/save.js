@@ -28,7 +28,7 @@ function normalizeTables(model, tables) {
   for (const name of Object.keys(model.tables).sort()) {
     const table = model.tables[name];
     if (table.storage !== 'save') continue;
-    out[name] = sortRowsByKey(table, (tables && tables[name]) || []).map(r => r.slice());
+    Object.defineProperty(out, name, { value: sortRowsByKey(table, (tables && tables[name]) || []).map(r => r.slice()), enumerable: true, writable: true, configurable: true });
   }
   return out;
 }

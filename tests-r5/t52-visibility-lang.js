@@ -171,6 +171,22 @@ t('T-52-02/syntax-gates', 'VISIBLE WHEN 语法门控：0.4 通过；0.1/0.2/0.3 
       assert.ok(r.ok, `${id} 下 VISIBLE 作为列名应可用: ${r.code} ${r.message}`);
     }
 
+    // A2-F-5e：VIEWER 在 0.3 下仍是普通标识符（可作列名）；0.4 起为保留字（作列名被拒）
+    const viewerCol = write('viewer-col', [
+      'TABLE V {',
+      '    VIEWER Int PRIMARY KEY',
+      '    note String',
+      '}',
+      '',
+    ].join('\n'));
+    for (const id of ['0.1', '0.2', '0.3']) {
+      const rv = val(id, viewerCol);
+      assert.ok(rv.ok, `${id} 下 VIEWER 作列名应可用: ${rv.code} ${rv.message}`);
+    }
+    const rv04 = val('0.4', viewerCol);
+    assert.ok(!rv04.ok && rv04.code === 'E_PARSE_EXPECTED', `0.4 下 VIEWER 保留字作列名应 E_PARSE_EXPECTED: ${rv04.code} ${rv04.message}`);
+    assert.ok(/VIEWER/.test(rv04.message), `0.4 VIEWER 保留字诊断应指出 VIEWER: ${rv04.message}`);
+
     // 0.4 ⊇ 0.3：0.3 样本在 0.4 下仍通过（languageVersion 报 0.4）
     const v03 = val('0.4', 'tests-v0.3/fixtures/t40/syntax.chalk', 'tests-v0.3/fixtures/t40/syntax.chalkc');
     assert.ok(v03.ok, `0.4 应兼容 0.3 字段块样本: ${v03.code} ${v03.message}`);
@@ -200,6 +216,23 @@ t('T-52-03/predicate-semantics', 'VISIBLE WHEN 语义校验：非 Bool → E_TYP
       assert.ok(!r.ok, `${name} 应校验失败`);
       assert.strictEqual(r.code, code, `${name} 应 ${code}: ${r.code} ${r.message}`);
       assert.ok(msgRe.test(r.message), `${name} 消息应匹配 ${msgRe}: ${r.message}`);
+    }
+
+    // A3-P1-02：VIEWER 只能用于 VISIBLE WHEN 谓词；出现在规则/约束/操作原子项或命令参数映射 → E_SEM_UNDEFINED（不是 E_PARSE_EXPECTED / E_SEM_BAD_COMMAND）
+    const misuse = [
+      ['viewer-rule', 'TABLE D { id Int PRIMARY KEY, holder Int }\nRULE R(id) { D(id, holder), holder = VIEWER }\n'],
+      ['viewer-con', 'TABLE D { id Int PRIMARY KEY, holder Int }\nCONSTRAINT C { D(id, holder), holder = VIEWER }\n'],
+      ['viewer-op', 'TABLE D { id Int PRIMARY KEY, holder Int }\nOPERATION Op(x: Int) { REQUIRES { D(x, h), h = VIEWER } WHERE { } EFFECTS { } }\nCOMMAND c(x: Int) -> Op(x)\n'],
+      ['viewer-cmd', 'SAVE TABLE D { id Int PRIMARY KEY, holder Int }\nOPERATION Op(x: Int) { REQUIRES { D(x, holder) } WHERE { } EFFECTS { set D(x).holder = x } }\nCOMMAND c(x: Int) -> Op(VIEWER)\n'],
+    ];
+    for (const [name, src] of misuse) {
+      const rel = `${tmp.rel}/${name}.chalk`;
+      fs.writeFileSync(path.join(tmp.abs, `${name}.chalk`), src, 'utf8');
+      const mh = createHost({ rootDir: ROOT, lang: '0.4' });
+      const mr = mh.invoke('workspace.validate', { systemPaths: [rel], contentPaths: [contentRel] });
+      assert.ok(!mr.ok, `${name} 应校验失败`);
+      assert.strictEqual(mr.code, 'E_SEM_UNDEFINED', `${name} 应 E_SEM_UNDEFINED: ${mr.code} ${mr.message}`);
+      assert.ok(/VISIBLE WHEN/.test(mr.message), `${name} 消息应指明 VIEWER 只能用于 VISIBLE WHEN: ${mr.message}`);
     }
 
     // 合法复杂谓词：OR / AND / NOT / 比较 0.4 通过
@@ -593,6 +626,69 @@ t('T-52-08/system-mode-write-save', '写/约束/存档/重放为系统模式：d
     assert.strictEqual(andInsp.data.tables.Hand, 2, 'inspect 计数应为策略∧谓词交集');
     const andInspStar = andHost.invoke('save.inspect', { workspaceId: aws, savePath: andSave, viewer: '*' });
     assert.strictEqual(andInspStar.data.tables.Hand, 4);
+    // F-5c（A2）：含 CONSTRAINT 的 0.4 模型——写/约束为系统模式，隐藏行违反约束仍 E_INVARIANT
+    fs.writeFileSync(path.join(tmp.abs, 'cst.chalk'), [
+      'SAVE TABLE T {',
+      '    id Int PRIMARY KEY',
+      '    owner Int',
+      '    v Int',
+      '    VISIBLE WHEN owner = VIEWER',
+      '}',
+      'CONSTRAINT NonNeg { T(_, _, v), v < 0 }',
+      'OPERATION Bad(id: Int) { REQUIRES { T(id, _, _) } WHERE { } EFFECTS { set T(id).v = -1 } }',
+      'COMMAND bad(id: Int) -> Bad(id)',
+      '',
+    ].join('\n'), 'utf8');
+    fs.writeFileSync(path.join(tmp.abs, 'cst.chalkc'), 'CONTENT PACK "c" VERSION 1;\nT: (1, 1, 5);\nT: (2, 2, 5);\n', 'utf8');
+    const cstHost = host04();
+    const cstOpen = cstHost.invoke('workspace.open', { systemPaths: [`${tmp.rel}/cst.chalk`], contentPaths: [`${tmp.rel}/cst.chalkc`], seed: 0 });
+    assert.ok(cstOpen.ok, `含 CONSTRAINT 的 0.4 模型应可打开: ${cstOpen.code} ${cstOpen.message}`);
+    const cstWs = cstOpen.data.workspaceId;
+    // 隐藏行 (2,2,5) 对 viewer=1 不可见，但操作写它仍受全量约束检查 → E_INVARIANT
+    const cstEx = cstHost.invoke('command.execute', { workspaceId: cstWs, command: 'bad', args: { id: 2 }, expectedRevision: 0, requestId: 'cst-bad', viewer: 1 });
+    assert.ok(!cstEx.ok && cstEx.code === 'E_INVARIANT', `隐藏行违反约束应 E_INVARIANT: ${cstEx.code} ${cstEx.message}`);
+    assert.ok(/NonNeg/.test(cstEx.message), `约束错误应指明 NonNeg: ${cstEx.message}`);
+    assert.strictEqual(cstEx.data && cstEx.data.constraint, 'NonNeg', '应带 constraint 名');
+    const cstAfter = cstHost.invoke('table.read', { workspaceId: cstWs, name: 'T', viewer: '*' });
+    assert.strictEqual(cstAfter.revision, 0, '约束违反应整体回滚（revision 不变）');
+    assert.deepStrictEqual(cstAfter.data.rows, [[1, 1, 5], [2, 2, 5]], '约束违反后数据不变');
+    cstHost.invoke('workspace.close', { workspaceId: cstWs });
+
+    // A2-F-3：objects.describe 策略列校验 fail-closed（非法策略列 → E_ARG_TYPE，成员与裁判视角均报）
+    const badPolHost = host04({ visibility: { tables: { Hand: 'nosuch' } } });
+    const badPolOpen = badPolHost.invoke('workspace.open', { systemPaths: [SYS04], contentPaths: [CONTENT] });
+    assert.ok(badPolOpen.ok, `坏策略列不应在 open 阶段静默忽略（由读出口拦截）: ${badPolOpen.code} ${badPolOpen.message}`);
+    for (const v of [1, '*']) {
+      const bd = badPolHost.invoke('objects.describe', { workspaceId: badPolOpen.data.workspaceId, kind: 'save-table', name: 'Hand', viewer: v });
+      assert.ok(!bd.ok && bd.code === 'E_ARG_TYPE' && /可见性策略列不存在: Hand\.nosuch/.test(bd.message),
+        `objects.describe 坏策略列（viewer=${v}）应 fail-closed E_ARG_TYPE: ${bd.code} ${bd.message}`);
+    }
+    badPolHost.invoke('workspace.close', { workspaceId: badPolOpen.data.workspaceId });
+
+    // A3-P2-01：save.inspect 拒绝未知/非存档表行数（不泄露契约外表的行数）
+    const ghostObj = JSON.parse(fs.readFileSync(path.join(ROOT, saveRel), 'utf8'));
+    ghostObj.tables.Ghost = [[1]];
+    delete ghostObj.checksum;
+    ghostObj.checksum = checksumOf(ghostObj);
+    const ghostRel = `${tmp.rel}/ghost-table.json`;
+    fs.writeFileSync(path.join(ROOT, ghostRel), JSON.stringify(ghostObj) + '\n', 'utf8');
+    const inspGhost = host.invoke('save.inspect', { workspaceId: ws, savePath: ghostRel, viewer: '*' });
+    assert.ok(!inspGhost.ok && inspGhost.code === 'E_SAVE_CONTRACT', `inspect 未知表应 E_SAVE_CONTRACT: ${inspGhost.code} ${inspGhost.message}`);
+    assert.ok(/未知表/.test(inspGhost.message) && /Ghost/.test(inspGhost.message), `inspect 未知表消息: ${inspGhost.message}`);
+
+    // F-5b（A2）：0.4 引擎读 0.3 档 → E_SAVE_FORMAT（J1，不静默升级）
+    const h03 = createHost({ rootDir: ROOT, lang: '0.3' });
+    const o03 = h03.invoke('workspace.open', { systemPaths: ['tests-v0.3/fixtures/t40/syntax.chalk'], contentPaths: ['tests-v0.3/fixtures/t40/syntax.chalkc'], seed: 0 });
+    assert.ok(o03.ok, `0.3 打开 0.3 样本应成功: ${o03.code} ${o03.message}`);
+    const v03Save = `${tmp.rel}/v03.json`;
+    const sv03 = h03.invoke('save.save', { workspaceId: o03.data.workspaceId, expectedRevision: 0, requestId: 's03', savePath: v03Save });
+    assert.ok(sv03.ok, `0.3 写档应成功: ${sv03.code} ${sv03.message}`);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(ROOT, v03Save), 'utf8')).languageVersion, '0.3');
+    h03.invoke('workspace.close', { workspaceId: o03.data.workspaceId });
+    const h04b = host04();
+    const o04b = h04b.invoke('workspace.open', { systemPaths: ['tests-v0.3/fixtures/t40/syntax.chalk'], contentPaths: ['tests-v0.3/fixtures/t40/syntax.chalkc'], savePath: v03Save });
+    assert.ok(!o04b.ok && o04b.code === 'E_SAVE_FORMAT', `0.4 读 0.3 档应 E_SAVE_FORMAT: ${o04b.code} ${o04b.message}`);
+    assert.ok(/0\.3/.test(o04b.message), `0.4 读 0.3 档消息应指出 0.3: ${o04b.message}`);
   } finally { removeTmpDir(tmp); }
 });
 

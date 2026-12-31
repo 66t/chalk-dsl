@@ -152,6 +152,7 @@ function run() {
     assert.strictEqual(manifest.layout.docs, 'docs/', 'layout.docs');
     assert.strictEqual(manifest.layout.prototypes, 'prototypes/', 'layout.prototypes');
     assert.strictEqual(manifest.layout.j3Relabel, 'scripts/save-relabel.js', 'layout.j3Relabel 指向 J3 离线重标脚本');
+    assert.strictEqual(manifest.layout.examplesV03, 'examples-v0.3/', 'layout.examplesV03 指向 0.3 最小示例');
     assert.strictEqual(manifest.verify.suiteV03, 'node tests-v0.3/run.js', 'verify.suiteV03');
     assert.strictEqual(manifest.verify.suiteR5, 'node tests-r5/run.js', 'verify.suiteR5');
     assert.strictEqual(manifest.verify.docLinks, 'node scripts/check-doc-links.js', 'verify.docLinks');
@@ -167,6 +168,7 @@ function run() {
       'tests-v0.3/run.js', 'tests-v0.3/t41-release.js', 'tests-v0.3/t42-package.js',
       'tests-v0.3/fixtures/t40/base-block.chalk', 'tests-v0.3/fixtures/t40/base-block.chalkc',
       'examples-v0.2/battle/system.chalk', 'examples/buy-item/system.chalk',
+      'examples-v0.3/README.md', 'examples-v0.3/library/system.chalk', 'examples-v0.3/library/content.chalkc',
       'tests-v0.2/t35-release.js', 'tests/run.js', 'plugins/rider-chalk/README.md',
       'tests-r5/run.js', 'tests-r5/README.md', 'prototypes/workbench-query/e2e.js',
       'docs/manual/workbench.html', 'docs/spec/CHALK-SPEC-v0.4.md', 'docs/spec/CHALK-R2-SUBSET.md',

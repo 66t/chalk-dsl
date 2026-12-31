@@ -11,7 +11,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, runCli } = require('./lib/harness');
+const { ROOT, runCli, makeTmpDir, removeTmpDir } = require('./lib/harness');
 
 const SPEC_V01 = 'docs/spec/CHALK-SPEC-v0.1.md';
 const SPEC_V02 = 'docs/spec/CHALK-SPEC-v0.2.md';
@@ -216,6 +216,62 @@ function run() {
     assert.ok(gate01.stdout.includes('ERROR E_PARSE_EXPECTED') && gate01.stdout.includes('--lang 0.3') && gate01.stdout.includes('当前 0.1'), `默认 0.1 门控提示: ${gate01.stdout}`);
     const gate02 = runCli(['validate', '--lang', '0.2', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
     assert.ok(gate02.stdout.includes('--lang 0.3') && gate02.stdout.includes('当前 0.2'), `0.2 门控提示: ${gate02.stdout}`);
+
+    // ---- 审计第 3 项：CLI P2 与健壮性（A3-P2-03/04/05/06、A1-P2-7/10）----
+    const ENV_KEYS = ['ok', 'kind', 'code', 'message', 'data', 'revision', 'workspaceId', 'phase', 'truncated', 'nextCursor', 'citations', 'diagnostics', 'apiVersion'].sort().join(',');
+    // 缺值旗标：不再静默回落默认值，统一 E_ARG_TYPE
+    const missHuman = runCli(['validate', ...buy, '--lang']);
+    assert.strictEqual(missHuman.status, 1, '缺值旗标应退出 1');
+    assert.ok(missHuman.stdout.includes('ERROR E_ARG_TYPE') && missHuman.stdout.includes('--lang') && missHuman.stdout.includes('需要取值'), `缺值旗标文本: ${missHuman.stdout}`);
+    const missJson = runCli(['validate', '--json', ...buy, '--lang']);
+    assert.strictEqual(missJson.status, 1, '缺值旗标（--json）应退出 1');
+    assert.ok(missJson.json && missJson.json.ok === false && missJson.json.code === 'E_ARG_TYPE', `缺值旗标应 13 字段错误信封: ${missJson.stdout}`);
+    assert.strictEqual(Object.keys(missJson.json).sort().join(','), ENV_KEYS, '缺值旗标错误信封应为 13 字段');
+    assert.ok(/--lang/.test(missJson.json.message) && /需要取值/.test(missJson.json.message), `缺值旗标消息: ${missJson.json.message}`);
+
+    // 无命令 / --help 带 --json：输出完整 13 字段信封而非人类文本
+    const noCmd = runCli(['--json']);
+    assert.strictEqual(noCmd.status, 1, '无命令（--json）应退出 1');
+    assert.ok(noCmd.json && noCmd.json.ok === false && noCmd.json.code === 'E_ARG_TYPE', `无命令应 E_ARG_TYPE 信封: ${noCmd.stdout}`);
+    assert.strictEqual(Object.keys(noCmd.json).sort().join(','), ENV_KEYS, '无命令错误信封应为 13 字段');
+    const helpJson = runCli(['--help', '--json']);
+    assert.strictEqual(helpJson.status, 0, '--help --json 应退出 0');
+    assert.ok(helpJson.json && helpJson.json.ok === true && helpJson.json.apiVersion === '1.0', `--help --json 应为成功信封: ${helpJson.stdout.slice(0, 120)}`);
+    assert.strictEqual(Object.keys(helpJson.json).sort().join(','), ENV_KEYS, '--help 成功信封应为 13 字段');
+    assert.ok(typeof helpJson.json.data.usage === 'string' && helpJson.json.data.usage.includes('--lang <0.1|0.2|0.3|0.4>'), 'has usage 应含 --lang 用法');
+
+    // validate 文本输出显示语言版本；--help 标明 0.3 内部发布 / 0.4 未对外发布
+    const vText01 = runCli(['validate', ...buy]);
+    assert.strictEqual(vText01.status, 0, '默认 validate 文本应退出 0');
+    assert.ok(vText01.stdout.includes('valid: true (languageVersion=0.9-r1)'), `validate 文本应带语言版本（0.1）: ${vText01.stdout.split('\n')[0]}`);
+    const vText03 = runCli(['validate', '--lang', '0.3', '--system', 'examples-v0.3/library/system.chalk', '--content', 'examples-v0.3/library/content.chalkc']);
+    assert.strictEqual(vText03.status, 0, `examples-v0.3 validate 应退出 0: ${vText03.stdout}${vText03.stderr}`);
+    assert.ok(vText03.stdout.includes('valid: true (languageVersion=0.3)'), `validate 文本应带语言版本（0.3）: ${vText03.stdout.split('\n')[0]}`);
+    const helpText = runCli(['--help']);
+    assert.ok(helpText.stdout.includes('0.3 当前内部发布，0.4 未对外发布'), '--help 应标明 0.3 当前内部发布 / 0.4 未对外发布');
+
+    // A3-P2-05：原型同名标识符（__proto__ / toString）可作表名并正常查询；A3-P2-06：非法 UTF-8 拒绝而非替换为 U+FFFD
+    const tmp = makeTmpDir('t41');
+    try {
+      fs.writeFileSync(path.join(tmp.abs, 'weird.chalk'),
+        'MODULE main\nTABLE __proto__ { id Int PRIMARY KEY, name String }\nTABLE toString { id Int PRIMARY KEY }\n', 'utf8');
+      fs.writeFileSync(path.join(tmp.abs, 'weird.chalkc'),
+        'CONTENT PACK "p" VERSION 1;\n__proto__: (1, "a");\ntoString: (1);\n', 'utf8');
+      const wv = runCli(['validate', '--system', `${tmp.rel}/weird.chalk`, '--content', `${tmp.rel}/weird.chalkc`, '--json']);
+      assert.strictEqual(wv.status, 0, `原型同名表 validate 应通过: ${wv.stdout}${wv.stderr}`);
+      assert.ok(wv.json && wv.json.ok === true && wv.json.data.valid === true, '原型同名表应 valid');
+      const wq = runCli(['query', '--system', `${tmp.rel}/weird.chalk`, '--content', `${tmp.rel}/weird.chalkc`, '--query', 'SELECT * FROM __proto__', '--json']);
+      assert.strictEqual(wq.status, 0, `原型同名表查询应通过: ${wq.stdout}${wq.stderr}`);
+      assert.deepStrictEqual(wq.json.data.rows, [[1, 'a']], `__proto__ 表查询行: ${JSON.stringify(wq.json.data.rows)}`);
+      fs.writeFileSync(path.join(tmp.abs, 'bad.chalk'), Buffer.from([0x54, 0x41, 0x42, 0x4c, 0x45, 0x20, 0xff, 0xfe, 0x0a]));
+      fs.writeFileSync(path.join(tmp.abs, 'empty.chalkc'), 'CONTENT PACK "empty" VERSION 1;\n', 'utf8');
+      const badUtf = runCli(['validate', '--system', `${tmp.rel}/bad.chalk`, '--content', `${tmp.rel}/empty.chalkc`, '--json']);
+      assert.strictEqual(badUtf.status, 1, '非法 UTF-8 应退出 1');
+      assert.ok(badUtf.json && badUtf.json.code === 'E_LEX_UNEXPECTED_CHAR', `非法 UTF-8 应 E_LEX_UNEXPECTED_CHAR: ${badUtf.stdout}`);
+      assert.ok(/不是合法 UTF-8/.test(badUtf.json.message), `非法 UTF-8 消息: ${badUtf.json.message}`);
+    } finally {
+      removeTmpDir(tmp);
+    }
   });
 
   // ---------- T-41-05 冻结面保持 ----------

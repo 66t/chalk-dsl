@@ -4,12 +4,12 @@
 > 本教程描述的是 0.1 冻结语言，随附示例保持 0.1 可复跑行为；**本教程正文不再改写**（DEC-04）。但其中两处写法已被项目负责人 2026-12-30 的反馈（[提示词2](requirements/提示词2.txt)、[提示词3](requirements/提示词3.txt)）判定为**错误设计**，0.2 已修正并落地：
 > 1. **§10/§11/§13 的 HP 负数语义**：教程教「`hp < 0` 约束兜底 → 整事务回滚」。0.2 的正确语义是边界截断 `new_hp = CLAMP(target_hp - damage, 0, target_max_hp)`（或 `MAX(0, …)`，超额伤害截断到 0 后**提交**，不回滚）；`CONSTRAINT` 只拦截真正非法的提交状态。见 [0.2 示例 battle](../examples-v0.2/battle/system.chalk) 与手册 §4 边界函数。
 > 2. **§8 的多条同名规则 + `NOT` 兜底写法**：0.2 已引入 `IF / ELSE IF / ELSE` 条件糖，普通条件分支不再拆成两条 RULE。见 [0.2 规范版本文件](spec/CHALK-SPEC-v0.2.md) 与 [13 号规范草案 §3/§4](0.2/13-SPEC-0.2-DRAFT.md)。
-> 配套示例 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 已按 0.2 迁移（`IF/ELSE` + `CLAMP`，删除 `HpNonNegative`）；教程代码片段保留 0.1 原文用于对照，0.1 冻结原文见 [`examples/battle/system.chalk`](../examples/battle/system.chalk)。
+> 配套示例 `plugins/rider-chalk/samples/chalk-demo/battle/system.chalk` 已按 0.2 迁移（`IF/ELSE` + `CLAMP`，删除 `HpNonNegative`）；教程代码片段保留 0.1 原文用于对照，0.1 冻结原文见 [`examples/battle/system.chalk`](../examples/battle/system.chalk)。**因此本教程 §11.4 / §13.3 针对 `battle/` 示例的命令需加 `--lang 0.2`**（§1–§14 的语法说明仍是 0.1 口径；0.2/0.3 增量见 §14.6）。0.3 模板示例见 [`examples-v0.3/`](../examples-v0.3/README.md)。
 > 详见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md) 与 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。
 
 > **面向读者**：第一次接触 CHALK、会一点编程（熟悉 SQL 更佳）的读者。
 > **配套示例**：本教程全部例子都来自随仓库提供的示例工程 [`plugins/rider-chalk/samples/chalk-demo`](../plugins/rider-chalk/samples/chalk-demo)，你可以边读边打开源码对照。
-> **语言版本**：CHALK 0.1（开发基线）。教程只讲 0.1 已经冻结、能真实执行的语法；涉及 0.2 的额外概念会单独标注。
+> **语言版本**：CHALK 0.1（开发基线）。教程主体只讲 0.1 已经冻结、能真实执行的语法；0.2 / 0.3 的增量以「版本注记」单独标注（汇总见 §14.6），0.3 字段块模板的最小闭环见 [`examples-v0.3/`](../examples-v0.3/README.md)。
 > **风格说明**：本教程仿照 W3C / MDN 的入门教程组织——每节先给结论和可运行的代码，再逐行解释，最后小结，并配少量练习。
 
 ---
@@ -27,7 +27,7 @@
 9. [存档表：`SAVE TABLE`](#9-存档表save-table)
 10. [不变量：`CONSTRAINT` 约束](#10-不变量constraint-约束)
 11. [动作：`OPERATION` 与 `COMMAND`](#11-动作operation-与-command)
-12. [规则元信息 sidecar：`annotations.json`](#12-规则元信息-sidecarannotationsjson)
+12. [规则元信息旁挂文件：`annotations.json`](#12-规则元信息旁挂文件annotationsjson)
 13. [完整走查：回合制战斗案例](#13-完整走查回合制战斗案例)
 14. [速查：类型、运算符、关键字](#14-速查类型运算符关键字)
 15. [速查：CLI 命令](#15-速查cli-命令)
@@ -62,6 +62,8 @@ CHALK 是一门**描述「游戏规则」的声明式语言**。你不需要写�
 
 - 需要 **Node.js 22 LTS 及以上**（零第三方依赖，无需 `npm install`）。
 - 所有命令都在仓库根目录执行，用 `node src/cli.js …` 调用解释器。
+- **语言版本**：默认 0.1；需要 0.2 / 0.3 语法时加 `--lang 0.2` / `--lang 0.3`（或设环境变量 `CHALK_LANG`；0.4 尚未对外发布）。下文除特别标注外的命令均按默认 0.1 运行。
+- **文件路径**：默认相对当前目录解析；也可用 `--root <dir>` 指定装载根（例如 `node src/cli.js validate --root examples-v0.3 --system library/system.chalk --content library/content.chalkc`）。`--root` 是相对路径解析基准，不是安全沙箱。
 
 ### 2.2 三步认识「模型」
 
@@ -97,7 +99,7 @@ node src/cli.js validate --system hello.chalk --content hello.chalkc
 看到类似下面的输出，就说明模型合法、可以被装载：
 
 ```text
-valid: true
+valid: true (languageVersion=0.9-r1)
 tables: static=1, save=0; rules=0/0; constraints=0; operations=0; commands=0; strata=0
 contentPack: hello v1
 ```
@@ -121,7 +123,7 @@ contentPack: hello v1
 plugins/rider-chalk/samples/chalk-demo/
 ├── system.chalk        ← 案例一：属性修饰（结构）
 ├── content.chalkc      ← 案例一：属性修饰（数据）
-├── annotations.json    ← 案例一的「规则元信息」sidecar（0.2 概念，见第 12 章）
+├── annotations.json    ← 案例一的规则元信息旁挂文件（0.1/0.2/0.3 解释器均不读取；见第 12 章）
 └── battle/
     ├── system.chalk    ← 案例二：回合制战斗（结构）
     └── content.chalkc  ← 案例二：回合制战斗（数据）
@@ -635,10 +637,11 @@ COMMAND use_skill(battle: Int, actor: Int, target: Int, skill: Int)
 
 ### 11.4 跑一次（先「演练」，再「执行」）
 
-`dry-run` 只检查 `REQUIRES`，不消耗随机、不改状态——用来确认「这个动作此刻能不能做」：
+`dry-run` 只检查 `REQUIRES`，不消耗随机、不改状态——用来确认「这个动作此刻能不能做」。注意 `battle/` 示例已按 0.2 迁移，以下两条命令都带 `--lang 0.2`（默认 0.1 会拒绝 `IF/ELSE` 与 `CLAMP`）：
 
 ```bash
 node src/cli.js run \
+  --lang 0.2 \
   --system plugins/rider-chalk/samples/chalk-demo/battle/system.chalk \
   --content plugins/rider-chalk/samples/chalk-demo/battle/content.chalkc \
   --command use_skill \
@@ -650,6 +653,7 @@ node src/cli.js run \
 
 ```bash
 node src/cli.js run \
+  --lang 0.2 \
   --system plugins/rider-chalk/samples/chalk-demo/battle/system.chalk \
   --content plugins/rider-chalk/samples/chalk-demo/battle/content.chalkc \
   --command use_skill \
@@ -666,13 +670,13 @@ node src/cli.js run \
 
 ---
 
-## 12. 规则元信息 sidecar：`annotations.json`
+## 12. 规则元信息旁挂文件：`annotations.json`
 
-> ⚠️ **本章属于 0.2 的扩展概念，不是运行 CHALK 0.1 所必需的。** 0.1 解释器**不读取** `annotations.json`；它只是插件和 0.2 原型用来「给已写好的规则补一层语义标注」的旁挂文件（sidecar）。入门阶段可以先跳过，但因为你用的示例工程带了它，这里必须讲清楚它是什么。
+> ⚠️ **本章讲的是示例工程旁的**旁挂文件（sidecar），**不是 CHALK 语言的一部分：0.1 / 0.2 / 0.3 解释器均不读取** `annotations.json`（它当前只是插件/测试夹具的设计资料）。入门阶段可以先跳过，但因为你用的示例工程带了它，这里说明它是什么。
 
-回顾第 8 章：示例工程的属性修饰案例里，`EffectiveAtk`、`PctMod`、`OverrideMod`、`Sealed` 等是**几条各自独立的普通 0.1 规则**。0.1 解释器只会分别计算它们，**不会**自动把它们「按优先级合成出一个最终有效攻击」。
+回顾第 8 章：示例工程的属性修饰案例里，`EffectiveAtk`、`PctMod`、`OverrideMod`、`Sealed` 等是**几条各自独立的普通 0.1 规则**。解释器只会分别计算它们，**不会**自动把它们「按优先级合成出一个最终有效攻击」。
 
-「这几条规则分别在哪个阶段（tier）生效、是加法还是乘法、是不是覆盖/禁止」——这些**规则元信息**，0.1 语法表达不了，于是放在 `annotations.json` 里补充：
+「这几条规则分别在哪个阶段（tier）生效、是加法还是乘法、是不是覆盖/禁止」——这些**规则元信息**不在任何已发布版本的语言语法里，示例工程把它们放在 `annotations.json` 里补充：
 
 ```json
 {
@@ -698,7 +702,7 @@ node src/cli.js run \
 - `composition.policy`：`add` 加法 / `mul` 乘法 / `override` 覆盖 / `forbid` 禁止。
 - `composition.tier`：优先级阶段，数字越大越晚、越强。示例约定：`tier 0` 加法 → `tier 1` 乘法 → `tier 5` 覆盖 → `tier 6` 封印禁止。
 
-**所以「最终有效攻击」是这样合成的（0.2 原型 `eval.js` 的能力，不是 0.1 CLI）：**
+**所以「最终有效攻击」是这样合成的（此前 0.2 原型 `eval.js` 的读法，不是任何版本的解释器行为）：**
 
 对英雄 1（未封印、base 100、flat 20+30、pct 150 与 200、override 400）：
 
@@ -715,10 +719,10 @@ tier5 override  : 被 curse 覆盖为 400
 
 ### 12.1 小结
 
-- `annotations.json` 是 **0.2 的旁挂语义标注**，0.1 解释器不读。
-- 它给每条规则补「修饰/闸门、加法/乘法/覆盖/禁止、优先级 tier」。
-- 「把多条规则合成一个最终值」是 0.2 原型的事，0.1 不做。
-- 想学 0.1 语言，本章可先跳过；想理解示例工程的设计意图，则要读它。
+- `annotations.json` 是**示例工程自带的旁挂语义标注**；0.1、0.2、0.3 解释器都不读取它。
+- 它给每条规则补「修饰/闸门、加法/乘法/覆盖/禁止、优先级 tier」，出自已被 2026-12-30 方向校正作废的旧「规则修饰/组合」方向（保留仅作示例设计资料）。
+- 把多条规则合成一个最终值**不属于任何已发布版本的语义**。
+- 想学 CHALK 语言，本章可先跳过；想理解示例工程的历史设计意图，则要读它。
 
 ---
 
@@ -777,20 +781,22 @@ RULE CanUseSkill(battle, actor, target, skill) {
 
 ### 13.3 自己动手跑一遍
 
+`battle/` 示例已按 0.2 迁移（见 §13.2 注记），以下三条命令都需加 `--lang 0.2`：
+
 ```bash
 # 0) 校验两个案例都能装载
-node src/cli.js validate \
+node src/cli.js validate --lang 0.2 \
   --system plugins/rider-chalk/samples/chalk-demo/battle/system.chalk \
   --content plugins/rider-chalk/samples/chalk-demo/battle/content.chalkc
 
 # 1) 看开局：谁在第几回合、谁行动
-node src/cli.js query \
+node src/cli.js query --lang 0.2 \
   --system plugins/rider-chalk/samples/chalk-demo/battle/system.chalk \
   --content plugins/rider-chalk/samples/chalk-demo/battle/content.chalkc \
   --query "SELECT * FROM BattleState"
 
 # 2) 演练放技能（只看能不能放）
-node src/cli.js run \
+node src/cli.js run --lang 0.2 \
   --system plugins/rider-chalk/samples/chalk-demo/battle/system.chalk \
   --content plugins/rider-chalk/samples/chalk-demo/battle/content.chalkc \
   --command use_skill \
@@ -839,6 +845,8 @@ ENUM Kind { sword, potion }
 
 ### 14.4 关键字（大小写敏感，须大写）
 
+以下为 **0.1 口径**（43 个大写关键字 + 5 个小写词 = 48；0.2 起另加保留字，见 §14.6）：
+
 ```text
 TABLE SAVE TYPE ENUM KEY PRIMARY RULE CONSTRAINT OPERATION COMMAND
 REQUIRES WHERE EFFECTS SELECT DISTINCT FROM JOIN ON ORDER BY ASC DESC
@@ -857,15 +865,26 @@ Hero(id: hero, atk: base)     # 命名绑定：只取两列
 Hero(hero, _, base, _)        # 位置绑定：取第 1、3 列，跳过第 2、4 列
 ```
 
+### 14.6 0.2 / 0.3 增量（相对 0.1）
+
+教程正文按 0.1 口径讲语法；以下增量在对应语言版本下可用，需 `--lang 0.2` / `--lang 0.3`（或 `CHALK_LANG`）。0.3 ⊇ 0.2，0.2 / 0.3 冻结面零改动：
+
+| 增量 | 版本 | 说明 | 参考 |
+|---|---|---|---|
+| `IF / ELSE IF / ELSE` 条件糖 | 0.2 | 规则体内条件分支，脱糖为同名互补 `RULE`；`ELSE IF` 为两 token 组合；保留字 `IF`/`ELSE`（关键字 48 → 50） | [CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md) S-06、[examples-v0.2/battle](../examples-v0.2/battle/system.chalk) |
+| `MAX` / `MIN` / `CLAMP` 边界函数 | 0.2 | 标量边界截断（`CLAMP(x, lo, hi)`）；`MAX(0, HP - Damage)` 截断后提交，不用约束回滚 | 同上 S-07 |
+| 结构化字段块实参 | 0.3 | `APPLY` 可传字段块 `{ id Int PRIMARY KEY, ... }`，模板体 `TABLE $t { $fields }`（字面列可混写）；只用于新建表；`MAX_FIELD_BLOCK_ITEMS = 64`；0 新关键字 / 错误码 / Host 方法 | [CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) S-08、[examples-v0.3/library](../examples-v0.3/library/system.chalk) |
+| `VISIBLE WHEN` / `VIEWER` | 0.4（未对外发布） | 表体可见性谓词 + 请求者标量，仅查询期 actor 模式生效；保留字 `VIEWER`（关键字 51） | [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) S-09 |
+
 ---
 
 ## 15. 速查：CLI 命令
 
-全部经 Host API，`--json` 可看结构化输出。
+全部经 Host API，`--json` 可看结构化输出。所有命令通用选项：`--lang <0.1|0.2|0.3|0.4>`（语言版本，默认 0.1，亦可设 `CHALK_LANG`）、`--root <dir>`（相对路径解析基准，默认当前目录，不是沙箱）、`--json`（结构化信封输出）。
 
 ```bash
-# 校验（静态检查，最先用）
-node src/cli.js validate  --system <system.chalk> --content <content.chalkc> [--json]
+# 校验（静态检查，最先用；文本输出会标出 languageVersion）
+node src/cli.js validate  --system <system.chalk> --content <content.chalkc> [--lang 0.3] [--json]
 
 # 列出模型里的对象（表/视图/规则/操作…）
 node src/cli.js objects   --system <…> --content <…> [--json]
@@ -876,9 +895,9 @@ node src/cli.js table     --system <…> --content <…> --name <表名> [--json
 # 执行一条查询
 node src/cli.js query     --system <…> --content <…> --query "SELECT …" [--json]
 
-# 演练 / 执行一条命令
+# 演练 / 执行一条命令（执行可从 --save-in 读入存档，用 --save-out 写出）
 node src/cli.js run       --system <…> --content <…> --command <动词> --args '<json>' --dry-run
-node src/cli.js run       --system <…> --content <…> --command <动词> --args '<json>' --execute --save-out save.json
+node src/cli.js run       --system <…> --content <…> --command <动词> --args '<json>' --execute [--save-in save.json] --save-out save.json
 
 # 解释一条命令为什么可用/不可用（首个失败目标）
 node src/cli.js explain   --system <…> --content <…> --command <动词> --args '<json>'
@@ -960,5 +979,5 @@ CONSTRAINT AtkNonNegative {
 
 1. 打开 `plugins/rider-chalk/samples/chalk-demo/system.chalk`，逐条对照本教程读懂每一行。
 2. 试着把属性修饰案例的 `EffectiveAtk` 用**命名绑定**重写一遍。
-3. 想深入「规则组合 / 修饰 / 覆盖 / 叠层」这些 0.2 主题，读 `annotations.json` 与 [0.2 开发计划](CHALK-0.2-PLAN.md)。
+3. 想学 0.2 / 0.3 的增量，读 [0.2 规范](spec/CHALK-SPEC-v0.2.md)、[0.3 规范](spec/CHALK-SPEC-v0.3.md) 与 [`examples-v0.3/`](../examples-v0.3/README.md)；`annotations.json` 只是 0.1/0.2/0.3 解释器均不读取的示例旁挂文件，见第 12 章。
 4. 语言细节遇到疑问，查[冻结规范 v0.1](spec/CHALK-SPEC-v0.1.md)（本教程引用的 `MDL-01`、`RULE-06` 等编号都能在里面找到）。

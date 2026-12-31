@@ -38,7 +38,7 @@ const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}`;
 
 /** 运行 / 测试 / 示例 / 插件 / 文档 / R5 套件 / 原型所需目录（递归收集，过滤构建产物与临时目录）。 */
 const INCLUDE_DIRS = [
-  'src', 'workbench', 'examples', 'examples-v0.2', 'migrations',
+  'src', 'workbench', 'examples', 'examples-v0.2', 'examples-v0.3', 'migrations',
   'tests', 'tests-v0.2', 'tests-v0.3', 'tests-r5',
   'scripts', 'plugins', 'prototypes', 'docs',
 ];
@@ -66,6 +66,8 @@ const REQUIRED = [
   'docs/spec/CHALK-SPEC-v0.2.md',
   'docs/RELEASE-NOTES-v0.3.md',
   'examples-v0.2/battle/system.chalk',
+  'examples-v0.3/library/system.chalk',
+  'examples-v0.3/library/content.chalkc',
   'tests-v0.3/run.js',
   'tests-v0.3/t42-package.js',
   'tests-v0.3/fixtures/t40/base-block.chalk',
@@ -444,6 +446,7 @@ async function main() {
       cli: 'src/cli.js',
       examplesV01: 'examples/',
       examplesV02: 'examples-v0.2/',
+      examplesV03: 'examples-v0.3/',
       testsV01: 'tests/',
       testsV02: 'tests-v0.2/',
       testsV03: 'tests-v0.3/',

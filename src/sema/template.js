@@ -316,10 +316,10 @@ function expandModules(modGraph) {
             }
             for (const it of spec.items) {
               if (it.kind === 'KeyClause') {
-                keys.push({ columns: it.columns.slice(), span: it.span });
+                keys.push({ columns: it.columns.slice(), span: it.span, expandedFrom: ef });
               } else {
                 columns.push(mkAt('ColumnDecl', it.span, { name: it.name, type: it.type, primary: Boolean(it.primary) }));
-                if (it.primary) keys.push({ columns: [it.name], span: it.span });
+                if (it.primary) keys.push({ columns: [it.name], span: it.span, expandedFrom: ef });
               }
             }
             continue;
@@ -332,7 +332,7 @@ function expandModules(modGraph) {
         }
         // 模板体字面声明的键：全部按原序保留（与 R3 行为一致）
         for (const k of d.keys) {
-          keys.push({ columns: k.columns.map(x => resolvePlainName(x, env)), span: env.callSpan });
+          keys.push({ columns: k.columns.map(x => resolvePlainName(x, env)), span: env.callSpan, expandedFrom: ef });
         }
         return mk('TableDecl', {
           storage: d.storage,

@@ -8,7 +8,7 @@
 | 增量原件 | [0.2/15-SPEC-0.3-S08-DRAFT.md](0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿；R4-5 收口并入单文件规范，保留为历史记录） |
 | 基线 | [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（0.2 内部发布）与 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)（FROZEN 2026-12-27）**冻结面零改动**（DEC-04）；0.4 规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 为 R5-2 内部收口的下一语言版本（未对外发布，不属 0.3 发布物料） |
 | 默认语言版本 | **仍为 0.1**（`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({ lang: '0.3' })` 显式启用；一个进程只跑一个版本） |
-| 发布状态 | **内部发布（内部版本，未对外发布）**：0.3 发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`）+ `dist/chalk-0.3.0.zip`，包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页；不含 `docs/audit` 过程审计），并在 zip 解压副本上冒烟 10 步（0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 + 包内文档链接 0 断链 + Workbench 手册页在位）；0.3 示例迁移与 Rider 插件 0.3 语法支持仍为后续任务（不在 Gate R4）；0.2 发布物料保持原样可复跑 / 可复建 |
+| 发布状态 | **内部发布（内部版本，未对外发布）**：0.3 发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`）+ `dist/chalk-0.3.0.zip`，包自包含（`docs` 全量 + `tests-r5` + `prototypes` + `examples-v0.3` + 手册页；不含 `docs/audit` 过程审计），并在 zip 解压副本上冒烟 10 步（0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示 + 包内 0.2 套件 78/78 + 包内 R5 套件 34/34 + 包内 0.3 核心套件 18/18 + 包内文档链接 0 断链 + Workbench 手册页在位）；0.3 最小示例 `examples-v0.3/` 已提供；Rider 插件 0.3 语法支持仍为后续任务（不在 Gate R4）；0.2 发布物料保持原样可复跑 / 可复建 |
 | 运行环境 | Node.js 22 LTS 及以上；零第三方依赖、无根 `package.json` / `node_modules`、CommonJS；测试为自建零依赖 runner |
 | 实测平台 | Windows 10；Linux / macOS 未实测（LIM-12） |
 
@@ -38,13 +38,14 @@
 | 0.3 单文件规范 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)（卷 A S-08 + 卷 B v0.2 全文逐字内嵌） | 内部发布（2026-12-31） |
 | 0.3 版本说明 | 本文件 | 内部发布（内部版本，未对外发布） |
 | 0.3 测试套件 | [tests-v0.3/](../tests-v0.3/README.md)：T-40 结构化字段块实参（12）+ T-41 规范与发布校验（6）+ T-42 发布包与发布校验（8）→ **26/26** | 独立于 `tests/` 与 `tests-v0.2/` |
+| 0.3 最小示例 | [../examples-v0.3/README.md](../examples-v0.3/README.md)：`library/system.chalk` + `library/content.chalkc`（字段块模板 `Ledger` 生成 `Loan` / `Reserve` 两张存档表 + 规则 / 视图 / 约束 / 操作 / 命令） | 已随包（`examples-v0.3/`） |
 | 0.3 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions` + `layout` + `verify`）+ `dist/chalk-0.3.0.zip`（条目 = 文件数 + MANIFEST）；`dist/` 不入库、可复建 | 打包后在 zip 解压副本上冒烟 10 步（`PACK PASS` / `PACK SMOKE`：5 步既有 + 包内 0.2 / R5 / 0.3 核心套件 + 文档链接 + 手册页） |
 | J3 离线重标工具（R5-3/RM-52） | `scripts/save-relabel.js`（`src/persist/relabel.js` 纯内存内核） | 已完成（0.2→0.3 / 0.2→0.4 / 0.3→0.4） |
 | 成本对照（RM-45） | [rm45-cost.md](0.2/data/r4/rm45-cost.md) / [09 §12](0.2/09-EXPRESSION-COST.md)：三臂 104 / 113 / 31 有效行；行为等价 sha256 一致；改动一处 4/4 vs 1/4；新增实体表 +1 vs +23/+26 | 完成（R4-4） |
 | 证据 | [data/release-0.3/README.md](0.2/data/release-0.3/README.md)（`rel03-summary.json`、`rel03-pack.txt`、`rel03-v03-suite.txt`、`rel03-v02-suite.txt`、`rel03-v01-full-reg.txt`、`rel03-landing-map.md`）；R4 证据 [data/r4/README.md](0.2/data/r4/README.md)；R5 证据 [data/r5/README.md](0.2/data/r5/README.md) | 已落盘 |
 | Rider 插件 | **0.2.1**（支持 0.2 语言面）；**不识别 0.3 字段块语法**（后续任务，非 Gate R4） | 未纳入 0.3 |
 
-**未纳入 0.3**（见规范卷 A §A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43 挂账）；通用宏（RM-44 挂账）；`TYPE` 结构值（DEC-13 维持 LIM-03）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期 `eval`（NB-01）；J2 双版本并存（DEC-16）；可见性 / 隐藏信息（R5：H1 宿主读时过滤、H2 语言谓词为 0.4 edition；0.3 不含）；0.3 示例迁移 / Rider 插件 0.3 语法支持（后续任务）。
+**未纳入 0.3**（见规范卷 A §A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43 挂账）；通用宏（RM-44 挂账）；`TYPE` 结构值（DEC-13 维持 LIM-03）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期 `eval`（NB-01）；J2 双版本并存（DEC-16）；可见性 / 隐藏信息（R5：H1 宿主读时过滤、H2 语言谓词为 0.4 edition；0.3 不含）；Rider 插件 0.3 语法支持（后续任务）。
 
 ## 2. 快速开始
 
@@ -61,9 +62,11 @@ node scripts/run-all.js --with-verify
 # 4) R5 套件（宿主可见性 H1 + 语言可见性 H2 + J3 离线重标）—— 期望 34/34
 node tests-r5/run.js
 
-# 5) 用 0.3 语言版本校验字段块样本（默认仍是 0.1）
-node src/cli.js validate --lang 0.3 --system tests-v0.3/fixtures/t40/syntax.chalk --content tests-v0.3/fixtures/t40/syntax.chalkc --json
-CHALK_LANG=0.3 node src/cli.js validate --system tests-v0.3/fixtures/t40/syntax.chalk --content tests-v0.3/fixtures/t40/syntax.chalkc --json
+# 5) 用 0.3 语言版本跑通最小示例（默认仍是 0.1；examples-v0.3/library 随仓库与发布包提供）
+node src/cli.js validate --lang 0.3 --system examples-v0.3/library/system.chalk --content examples-v0.3/library/content.chalkc
+node src/cli.js query --lang 0.3 --system examples-v0.3/library/system.chalk --content examples-v0.3/library/content.chalkc --query "SELECT * FROM OpenLoan"
+node src/cli.js explain --lang 0.3 --system examples-v0.3/library/system.chalk --content examples-v0.3/library/content.chalkc --command renew --args '{"loan":1,"extra":3}'
+CHALK_LANG=0.3 node src/cli.js run --system examples-v0.3/library/system.chalk --content examples-v0.3/library/content.chalkc --command renew --args '{"loan":1,"extra":3}' --dry-run
 
 # 6) 生成 0.3 发布包（dist/chalk-0.3.0/ + dist/chalk-0.3.0.zip；含 MANIFEST；自包含 docs 全量 + tests-r5 + prototypes；在 zip 解压副本上冒烟 10 步）
 node scripts/package-release-03.js
@@ -93,6 +96,8 @@ node scripts/scan-no-game-terms.js
 
 默认仍是 0.1；0.3 是 0.2 的超集，0.2 写法（`IF / ELSE`、`MAX / MIN / CLAMP`）在 0.3 下同样有效；同一字段块写法在 0.1 / 0.2 下被拒（`E_PARSE_EXPECTED`），必须显式选择 0.3。
 
+其他入口：MCP 用 `CHALK_LANG=0.3`（装载根用 `CHALK_ROOT=<dir>`；工具调用经 Host API，不直接读文件）；Workbench 启动加 `--lang 0.3`（或环境变量 `CHALK_LANG=0.3`），`POST /api/invoke` 透传 Host API；Workbench 默认只读，写操作需显式开启并逐次确认。三者与 CLI 走同一 Host API、同一信封。
+
 ### 3.2 用法：「多张同构或部分同字段表」→ 一张模板 + 字段块实参
 
 ```chalk
@@ -112,11 +117,11 @@ APPLY StatsTable(HeroStats, { id Int PRIMARY KEY, hp Int, max_hp Int, atk Int, d
 APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage Int, KEY(id) })
 ```
 
-要点：字段块只在 `APPLY` 实参位置（含模板体内嵌套 `APPLY` 实参位）；模板体内 `TABLE` / `SAVE TABLE` 字段列表条目位写 `$fields`（可与字面列混写，每表至多一处）；块内列名 / 键名 / 类型名按调用方作用域原样注入，模板体内同名声明已经卫生改名不会捕获；键写法二者择一（`PRIMARY KEY` 列或 `KEY(...)`），生成两个功能键仍会被既有规则拒绝（`E_SEM_DUPLICATE`）；块内条目数 ≤ 64；空块拒绝。
+要点：字段块只在 `APPLY` 实参位置（含模板体内嵌套 `APPLY` 实参位）；模板体内 `TABLE` / `SAVE TABLE` 字段列表条目位写 `$fields`（可与字面列混写，每表至多一处）；块内列名 / 键名 / 类型名按调用方作用域原样注入，模板体内同名声明已经卫生改名不会捕获；键写法二者择一（`PRIMARY KEY` 列或 `KEY(...)`），生成多个功能键仍会被既有规则拒绝（`E_SEM_DUPLICATE`，诊断带「模板 T 展开产物:」前缀、块内条目 `span` 与 `related: expansion,template-decl`）；块内条目数 ≤ 64；空块拒绝。
 
 ### 3.3 存档、内容包与工具
 
-- **0.3 存档**：0.3 引擎新写档 `languageVersion: "0.3"`；读 0.1 / 0.2 档 → `E_SAVE_FORMAT`（J1）。语义未变旧档用 **J3 离线重标**（R5-3 / RM-52 已提供）：`node scripts/save-relabel.js --save <旧档> --to 0.3 --out <新档>`（或 `--in-place` / `--dry-run`；`--root` 限沙箱；`--json` 输出 13 字段信封）；仅 `0.2→0.3`、`0.2→0.4`、`0.3→0.4` 语义未变升档，只改 `languageVersion` + 重算 `checksum`；`0.1→0.2+` 语义变化档与降级拒绝 `E_MIGRATION_OP`；重标后由目标版本引擎 `save.load` / `save.replay` 校验；语义已变档按 0.3 规则重建后新建档。详见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)。
+- **0.3 存档**：0.3 引擎新写档 `languageVersion: "0.3"`；读 0.1 / 0.2 档 → `E_SAVE_FORMAT`（J1）。语义未变旧档用 **J3 离线重标**（R5-3 / RM-52 已提供）：`node scripts/save-relabel.js --save <旧档> --to 0.3 --out <新档>`（或 `--in-place` / `--dry-run`；`--dry-run` 可单独使用，不写文件；`--root <dir>` 是相对路径解析基准、不是安全沙箱，输出路径可指向任意位置；非 `--json` 时错误写 stderr，`--json` 时 13 字段信封写 stdout；同版本已是目标版本时不写文件并输出 `unchanged:` 说明）；仅 `0.2→0.3`、`0.2→0.4`、`0.3→0.4` 语义未变升档，只改 `languageVersion` + 重算 `checksum`；`0.1→0.2+` 语义变化档与降级拒绝 `E_MIGRATION_OP`；重标后由目标版本引擎 `save.load` / `save.replay` 校验；语义已变档按 0.3 规则重建后新建档。详见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)。
 - **内容包**：`.chalkc` 无版本字段，原样可用。
 - **工具**：Rider / IDEA 插件 0.2.1 支持 0.2 语言面；0.3 字段块语法暂仅 CLI / Host 核心支持（插件 0.3 语法支持为后续任务）。
 
@@ -126,7 +131,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|
 | 0.3 套件 `node tests-v0.3/run.js` | **26/26**（T-40 12 + T-41 6 + T-42 8） | `data/release-0.3/rel03-v03-suite.txt` |
 | T-41 规范与发布校验 | 卷 B 与 v0.2 逐字相等、卷 A 条款齐备、发布说明与版本口径同步、0.1/0.2 冻结面保持、Gate R4 判据 | `tests-v0.3/t41-release.js` |
-| T-42 发布包与发布校验 | MANIFEST schema/版本/逐文件 SHA-256/`filesDigest` 重算/必含与排除（自包含 docs 全量 + `tests-r5` + `prototypes`；不含 `docs/audit`）/zip 条目 = 文件数 + MANIFEST；包内冒烟 10 步；发布说明内部发布口径；版本口径同步；0.1/0.2 冻结面；证据在位 | `tests-v0.3/t42-package.js`、`data/release-0.3/rel03-pack.txt` |
+| T-42 发布包与发布校验 | MANIFEST schema/版本/逐文件 SHA-256/`filesDigest` 重算/必含与排除（自包含 docs 全量 + `tests-r5` + `prototypes` + `examples-v0.3`；不含 `docs/audit`）/zip 条目 = 文件数 + MANIFEST；包内冒烟 10 步；发布说明内部发布口径；版本口径同步；0.1/0.2 冻结面；证据在位 | `tests-v0.3/t42-package.js`、`data/release-0.3/rel03-pack.txt` |
 | 发布包 | `node scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `dist/chalk-0.3.0.zip`；`PACK PASS` + `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok`（10 步：5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + 手册页在位） | `data/release-0.3/rel03-pack.txt`、`rel03-summary.json` |
 | 0.2 套件 `node tests-v0.2/run.js` | **78/78**（0.2 冻结面与发布物料不动） | `data/release-0.3/rel03-v02-suite.txt` |
 | 0.1 全量 `node scripts/run-all.js --with-verify` | **20/20**（0.1 冻结面不动） | `data/release-0.3/rel03-v01-full-reg.txt` |
@@ -144,7 +149,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 项 | 说明 |
 |---|---|
 | 0.3 内部发布口径 | 0.3 为**内部发布**（内部版本，**未对外发布**）；0.x 期间不得称 1.0 / 正式发布 / 已发布；默认语言版本仍 0.1（`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({lang:'0.3'})` 显式启用） |
-| 0.3 发布物料 | 发布包与发布说明已完成（`scripts/package-release-03.js`、`RELEASE-NOTES-v0.3.md`）；发布包自包含（`docs` 全量 + `tests-r5` + `prototypes` + 手册页），解压后可直接跑 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链；0.3 示例迁移（`examples-v0.3/` 如需）与 Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样；0.4 发布包未做（0.4 规范仅 R5-2 内部收口） |
+| 0.3 发布物料 | 发布包与发布说明已完成（`scripts/package-release-03.js`、`RELEASE-NOTES-v0.3.md`）；发布包自包含（`docs` 全量 + `tests-r5` + `prototypes` + `examples-v0.3` + 手册页），解压后可直接跑 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链；0.3 最小示例 `examples-v0.3/` 已提供（`library` 闭环）；Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样；0.4 发布包未做（0.4 规范仅 R5-2 内部收口） |
 | 字段块范围 | 仅用于 `TABLE` / `SAVE TABLE` 新建表的列与键；不改已定义表（NB-08）、不做 `TYPE` 结构值（DEC-13 / LIM-03）；块内条目 ≤ 64、每表至多一处块形参 |
 | 键规则 | 每表仍恰有一个功能键；块内 `PRIMARY KEY` 与 `KEY(...)`、块内键与表体字面键不得并存（`E_SEM_DUPLICATE`） |
 | 存档迁移 | J1 拒读 0.1 / 0.2 档；J3 离线重标由 R5-3 / RM-52 提供（`scripts/save-relabel.js`），仅语义未变升档（`0.2→0.3` / `0.2→0.4` / `0.3→0.4`），语义已变档不自动迁移 |

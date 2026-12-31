@@ -28,7 +28,7 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1，亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1；0.3 当前内部发布，0.4 未对外发布；亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
           --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析；R5/RM-51）；
           --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
@@ -79,6 +79,14 @@ function checkKnownFlags(flags) {
   throw new Error(`未知选项: --${first}${more}${tail}`);
 }
 
+// 必须取值的选项（缺值时 E_ARG_TYPE，不再静默回落默认值）
+const VALUE_FLAGS = new Set([
+  'root', 'lang', 'seed', 'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
+  'visibility', 'viewer', 'schema-version', 'name', 'kind', 'filter', 'limit', 'cursor', 'columns',
+  'order-by', 'query', 'command', 'args', 'expected-revision', 'request-id', 'to-version', 'target',
+  'queries', 'relation', 'tuple', 'module',
+]);
+
 function parseArgv(argv) {
   const flags = {};
   const positional = [];
@@ -97,6 +105,12 @@ function parseArgv(argv) {
       const eq = body.indexOf('=');
       if (eq >= 0) {
         flags[body.slice(0, eq)] = body.slice(eq + 1);
+      } else if (VALUE_FLAGS.has(body)) {
+        const nxt = argv[i + 1];
+        if (nxt === undefined || nxt === '-h' || nxt.startsWith('--')) {
+          throw new Error(`选项 --${body} 需要取值`);
+        }
+        flags[body] = argv[++i];
       } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && argv[i + 1] !== '-h') {
         flags[body] = argv[++i];
       } else {
@@ -229,7 +243,7 @@ function humanOutput(cmd, env, ctx) {
     return;
   }
   if (cmd === 'validate') {
-    console.log(`valid: ${env.data.valid}`);
+    console.log(env.data.summary ? `valid: ${env.data.valid} (languageVersion=${env.data.summary.languageVersion})` : `valid: ${env.data.valid}`);
     if (env.data.summary) {
       const s = env.data.summary;
       console.log(`tables: static=${s.tables.static}, save=${s.tables.save}; rules=${s.rules}/${s.ruleRelations}; constraints=${s.constraints}; operations=${s.operations}; commands=${s.commands}; strata=${s.strata}`);
@@ -293,10 +307,31 @@ function finish(env, flags, cmd, ctx = {}) {
 }
 
 function main(argv) {
-  const { cmd, flags, positional } = parseArgv(argv);
-  if (flags.help || !cmd) {
+  let parsed;
+  try { parsed = parseArgv(argv); }
+  catch (e) {
+    const env = cliError('E_ARG_TYPE', e.message);
+    if (argv.includes('--json')) console.log(JSON.stringify(env, null, 2));
+    else console.log(`ERROR E_ARG_TYPE: ${e.message}`);
+    return 1;
+  }
+  const { cmd, flags, positional } = parsed;
+  if (flags.help) {
+    if (flags.json) {
+      console.log(JSON.stringify({
+        ok: true, kind: null, code: null, message: null, data: { usage: USAGE },
+        revision: 0, workspaceId: null, phase: null, truncated: false, nextCursor: null,
+        citations: [], diagnostics: [], apiVersion: API_VERSION,
+      }, null, 2));
+    } else {
+      console.log(USAGE);
+    }
+    return 0;
+  }
+  if (!cmd) {
+    if (flags.json) return finish(cliError('E_ARG_TYPE', '缺少命令（用 --help 查看用法）'), flags, null);
     console.log(USAGE);
-    return flags.help ? 0 : 1;
+    return 1;
   }
   const root = typeof flags.root === 'string' ? flags.root : process.cwd();
   let host = null;

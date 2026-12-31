@@ -19,7 +19,7 @@ const { parseSave, serializeSave } = require('../src/persist/save');
 const USAGE = `CHALK 存档离线重标工具（R5-3/RM-52，DEC-16 J3）
 
 用法:
-  node scripts/save-relabel.js --save <save.json> --to <0.2|0.3|0.4> (--out <out.json> | --in-place) [--dry-run] [--root <dir>] [--json]
+  node scripts/save-relabel.js --save <save.json> --to <0.2|0.3|0.4> (--out <out.json> | --in-place | --dry-run) [--root <dir>] [--json]
 
 说明:
   - 仅对语义未变档升档重标：0.2→0.3、0.2→0.4、0.3→0.4（同版本为幂等空操作）；
@@ -27,6 +27,8 @@ const USAGE = `CHALK 存档离线重标工具（R5-3/RM-52，DEC-16 J3）
   - 0.1→0.2+ 属语义变化档、任何降级均拒绝（E_MIGRATION_OP）；不自动迁移。
   - 信封级校验不读模型；重标后用目标版本引擎的 save.load / save.replay 校验。
   - 离线运行：不经 Host API、不需要 --system/--content。
+  - --root <dir> 为相对路径解析基准（默认 cwd），不是沙箱；输出路径可指向任意位置。
+  - 错误（非 --json）写 stderr；--json 时 13 字段错误信封写 stdout。
 `;
 
 function argErr(message) {
@@ -90,14 +92,14 @@ function relabelSaveFile(options = {}) {
   const outRaw = options.outPath;
   if (outRaw !== undefined && (typeof outRaw !== 'string' || !outRaw)) throw argErr('--out 需要输出文件路径');
   if (outRaw !== undefined && options.inPlace) throw argErr('--out 与 --in-place 不能同时使用');
-  if (outRaw === undefined && !options.inPlace) {
+  if (outRaw === undefined && !options.inPlace && !options.dryRun) {
     throw argErr('save-relabel 需要 --out <out.json> 或 --in-place（或用 --dry-run 仅查看结果）');
   }
 
   const absIn = path.isAbsolute(savePathRaw) ? savePathRaw : path.resolve(rootDir, savePathRaw);
   const absOut = options.inPlace
     ? absIn
-    : (path.isAbsolute(outRaw) ? outRaw : path.resolve(rootDir, outRaw));
+    : (outRaw === undefined ? null : (path.isAbsolute(outRaw) ? outRaw : path.resolve(rootDir, outRaw)));
 
   let text;
   try {
@@ -117,7 +119,7 @@ function relabelSaveFile(options = {}) {
 
   return {
     savePath: toDisplayPath(rootDir, absIn),
-    outPath: toDisplayPath(rootDir, absOut),
+    outPath: absOut ? toDisplayPath(rootDir, absOut) : null,
     changed: res.changed,
     from: res.from,
     to: res.to,
@@ -133,7 +135,7 @@ function relabelSaveFile(options = {}) {
 
 function humanOutput(env) {
   if (!env.ok) {
-    console.log(`ERROR ${env.code}: ${env.message}`);
+    console.error(`ERROR ${env.code}: ${env.message}`);
     return;
   }
   const d = env.data;
@@ -142,7 +144,7 @@ function humanOutput(env) {
     console.log(`checksum: ${d.checksumBefore} -> ${d.checksumAfter}`);
     console.log(d.dryRun ? `dry-run: ${d.savePath} 未改写` : `written: ${d.outPath}`);
   } else {
-    console.log(`unchanged: ${d.savePath} 已是 ${d.to}`);
+    console.log(`unchanged: ${d.savePath} 已是 ${d.to}（未写文件）`);
   }
 }
 
@@ -151,7 +153,9 @@ function main(argv) {
   try {
     flags = parseArgv(argv);
   } catch (e) {
-    console.log(JSON.stringify(errEnvelope('E_ARG_TYPE', e.message, 'host'))); // 极端参数错误：可读输出
+    // 参数错误：--json 时 13 字段错误信封写 stdout；否则错误写 stderr
+    if (argv.includes('--json')) console.log(JSON.stringify(errEnvelope('E_ARG_TYPE', e.message, 'host')));
+    else console.error(`ERROR E_ARG_TYPE: ${e.message}`);
     return 1;
   }
   if (flags.help) {

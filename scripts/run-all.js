@@ -17,6 +17,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
+const { removeTmpDir } = require(path.join(ROOT, 'tests', 'helpers', 'tmp-clean.js'));
 const VERBOSE = process.argv.includes('--verbose');
 const WITH_VERIFY = process.argv.includes('--with-verify');
 
@@ -82,6 +83,8 @@ function main() {
     }
   }
 
+  // 收尾：清理各子套件可能遗留的 .chalk-tmp（例如被宿主拦截删除的残留）
+  try { removeTmpDir(path.join(ROOT, '.chalk-tmp'), { attempts: 2, quiet: true }); } catch (e) { /* 清理失败不影响结果 */ }
   const failed = results.filter(x => !x.ok);
   const totalMs = Date.now() - t0;
   if (failed.length) {

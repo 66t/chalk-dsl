@@ -1,7 +1,7 @@
 'use strict';
 
 function cloneTables(tables) {
-  const out = {};
+  const out = Object.create(null);
   for (const name of Object.keys(tables || {})) {
     out[name] = tables[name].map(r => r.slice());
   }
@@ -9,10 +9,11 @@ function cloneTables(tables) {
 }
 
 function cloneSaveTables(model, tables) {
-  const out = {};
+  const out = Object.create(null);
+  const has = (obj, k) => obj && Object.prototype.hasOwnProperty.call(obj, k);
   for (const [name, table] of Object.entries(model.tables)) {
     if (table.storage !== 'save') continue;
-    const rows = (tables && tables[name]) || [];
+    const rows = (has(tables, name) && tables[name]) || [];
     out[name] = rows.map(r => r.slice());
   }
   return out;

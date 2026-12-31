@@ -674,6 +674,10 @@ class Parser {
 
   parseTerm() {
     const t = this.peek();
+    // R5-2（0.4）：VIEWER 只能作 VISIBLE WHEN 谓词；出现在规则/约束/操作的原子项位置按语义错误报
+    if (t.type === 'kw' && t.value === 'VIEWER') {
+      this.error('E_SEM_UNDEFINED', 'VIEWER 只能用于 VISIBLE WHEN 谓词', t);
+    }
     if (t.type === 'ident') { this.next(); return Ast.Var(t.value, spanOf(t)); }
     if (t.type === 'param') {
       if (!this.inTemplate) this.error('E_PARSE_UNEXPECTED', `模板参数 $${t.value} 只能出现在 TEMPLATE 体内`, t);
