@@ -132,6 +132,6 @@ Primary4       ::= ... | "VIEWER"                                     (* 0.4 保
 ## 8. 风险、残余与后续
 
 - **残余**：H2 为**读路径过滤**而非密码学隔离；同一 Host 进程内多视角并发仍应由部署方固定单一视角；`save.migrate` 未纳入视角门槛（与 R5-1 相同）；`VISIBLE WHEN` 不支持子查询/随机/表限定列/模板内使用（最小自洽边界）；`VISIBLE WHEN` 仅按行谓词，不支持跨表引用。
-- **0.4 版本状态**：0.4 edition 已实现并规范内部收口（[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) + [RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md)），**未对外发布**，不是产品版本；默认语言版本仍 0.1。
-- **后续**：RM-52（J3 版本迁移工具）、RM-53（双版本并存，仅当 11 选 J2）、RM-54（批量写/聚合复核）按 10 §7 排期；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持为后续任务。
+- **0.4 版本状态**：0.4 edition 已实现并规范内部收口（[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) + [RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md)），**未对外发布**；产品版本后记为 **0.4（内部发布）**（内部版本，不是 1.0 / 不是正式发布；仍非对外发布）；默认语言版本仍 0.1。
+- **后续**：RM-52（J3 版本迁移工具）、RM-53（双版本并存，仅当 11 选 J2）、RM-54（批量写/聚合复核）按 10 §7 排期；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持均已由 R6（RM-62…65）与 R6 后续 0.4 发布包补齐（0.4 内部发布）。
 - 证据：[`docs/0.2/data/r5/rm55-summary.json`](data/r5/rm55-summary.json)（机器可读）、`rm55-suite.txt`（套件全量输出）、[`data/r5/README.md`](data/r5/README.md)。

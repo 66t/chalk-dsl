@@ -240,7 +240,7 @@ function run() {
     assert.strictEqual(Object.keys(helpJson.json).sort().join(','), ENV_KEYS, '--help 成功信封应为 13 字段');
     assert.ok(typeof helpJson.json.data.usage === 'string' && helpJson.json.data.usage.includes('--lang <0.1|0.2|0.3|0.4>'), 'has usage 应含 --lang 用法');
 
-    // validate 文本输出显示语言版本；--help 标明 0.3 内部发布 / 0.4 未对外发布
+    // validate 文本输出显示语言版本；--help 标明 0.3 已内部发布 / 0.4 当前内部发布
     const vText01 = runCli(['validate', ...buy]);
     assert.strictEqual(vText01.status, 0, '默认 validate 文本应退出 0');
     assert.ok(vText01.stdout.includes('valid: true (languageVersion=0.9-r1)'), `validate 文本应带语言版本（0.1）: ${vText01.stdout.split('\n')[0]}`);

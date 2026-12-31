@@ -154,16 +154,17 @@
 - **发布说明**：[RELEASE-NOTES-v0.3.md](../RELEASE-NOTES-v0.3.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
 - **正式套件**：`tests-v0.3/t42-package.js` T-42-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2 物料可复建 / 证据）；0.3 套件 **26/26**（T-40 12 + T-41 6 + T-42 8）；回归 0.1 全量 20/20、0.2 78/78、R5 34/34。
 - **规范同步**：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A 头部 / A.1.1 / A.6 / A.7.1 / A.7.4 / 新增 A.7.5 / A.8 / A.9（卷 B v0.2 逐字内嵌不动）；版本口径 `VERSIONING.md` §9；证据 [data/release-0.3/](data/release-0.3/README.md)。
-- **余项**：0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务；0.4 发布包见 §7.3（R6 后续 · 0.4 内部发布）；0.2 发布物料保持原样可复建。
+- **余项**：0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务；0.4 发布包见 §7.3（R6 后续 · 0.4 内部发布）；0.2 发布物料保持原样未改（旧包身份不变，重建随当前仓库增长，见 §7.3 旧包口径）。
 
 
 ### 7.3 R6 后续：0.4 发布包（2026-12-31，0.4 内部发布）
 
 - **0.4 发布包完成**（R5-2 规范收口 + R6 元编程/生态补齐后的 0.4 发布物料）：`scripts/package-release-04.js`（独立于 0.2 的 `scripts/package-release.js` 与 0.3 的 `scripts/package-release-03.js`）→ `dist/chalk-0.4.0/`（`MANIFEST.json`：`schema: chalk-release-package/1`、逐文件 SHA-256、`filesDigest`、`languageVersions`（默认 0.1；可用 0.1/0.2/0.3/0.4；源 edition 0.1–0.4）、`layout`、`verify`）+ `dist/chalk-0.4.0.zip`（zip 条目 = 文件数 + MANIFEST）；包自包含（`docs` 全量（不含 `docs/audit` 过程审计）+ `tests-r5` + `tests-v0.4` + `prototypes` + `lib` + `examples-v0.4` + `examples-v0.3` + 手册页）；打包后在 zip 解压副本上冒烟 14 步 `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok`。
 - **发布说明**：[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
-- **正式套件**：`tests-v0.4/t61-package04.js` T-61-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2·0.3 物料可复建 / 证据）；0.4 套件 **37/37**（核心 T-54…T-60 = 29/29 + T-61 8；分项 4+5+4+4+4+3+5+8）；回归 0.1 全量 20/20、0.2 78/78、0.3 26/26、R5 34/34。
+- **正式套件**：`tests-v0.4/t61-package04.js` T-61-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2·0.3 打包脚本身份不变 / 证据）；0.4 套件 **37/37**（核心 T-54…T-60 = 29/29 + T-61 8；分项 4+5+4+4+4+3+5+8）；回归 0.1 全量 20/20、0.2 78/78、0.3 26/26、R5 34/34。
 - **规范同步**：`docs/spec/CHALK-SPEC-v0.4.md` 卷 A 头部 / A.6 / A.8 / A.9（卷 B v0.3 逐字内嵌不动）；版本口径 `VERSIONING.md` §13；证据 [data/release-0.4/](data/release-0.4/README.md)。
-- **余项**：对外发布前置（公开表态与发布签字）；0.2 / 0.3 发布物料保持原样可复建。
+- **余项**：对外发布前置（公开表态与发布签字）；0.2 / 0.3 发布物料保持原样未改。
+    - **旧包与证据口径**：0.2 / 0.3 发布物料保持原样未改；旧打包脚本（`package-release.js` / `package-release-03.js`）包名、版本、`languageVersions` 与命令不变、仍可运行，但包含清单随当前仓库跟踪文件增长（0.3 重建带入 v0.4 规范/说明/打包脚本等，0.2 重建带入 0.3/0.4 打包脚本），重建内容不等于历史包，历史证据数字为时点记录；0.4 证据摘要（`rel04-summary.json` 的 `files` / `bytes` / `zipBytes` / `filesDigest`）同为定稿构建的时点值（与 `rel04-pack.txt` 一致），证据在包内，重建核对以包内 `MANIFEST.json` 与实际文件为准。
 
 ---
 ---

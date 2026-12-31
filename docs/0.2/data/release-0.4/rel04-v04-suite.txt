@@ -41,7 +41,7 @@ ok   T-61-03/package-smoke - 发布包冒烟：0.1/0.2/0.3/0.4 validate、0.3 ex
 ok   T-61-04/pack-cli - 打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 14 步 ok；拒绝覆盖非本脚本产物目录
 ok   T-61-05/version-sync - 版本口径与状态同步（VERSIONING §13 / README / docs README / 0.2 README / ROADMAP / GOALS / 规范 / tests README / CLI --help）；默认仍 0.1
 ok   T-61-06/frozen-surfaces - 冻结面保持：v0.1 164 条款、v0.2/v0.3 卷 B 逐字相等、旧发布说明口径、旧打包脚本不含 0.4 物料、0 新错误码/Host 21 方法/保留字不变
-ok   T-61-07/prev-packages-rebuild - 0.2 / 0.3 发布物料可复建：package-release.js 仍产出 chalk-0.2.0、package-release-03.js 仍产出 chalk-0.3.0（version / available / 不含 0.4 包名；zip = 文件数 + 1）
+ok   T-61-07/prev-packages-rebuild - 0.2 / 0.3 打包脚本身份不变（重建内容随当前仓库增长、不等于历史包）：package-release.js 仍产出 chalk-0.2.0、package-release-03.js 仍产出 chalk-0.3.0（version / available / 不含 0.4 包名；zip = 文件数 + 1）
 ok   T-61-08/evidence-release - 证据在位有内容：rel04-summary.json / rel04-pack.txt / rel04-v04-suite.txt / rel04-v03-suite.txt / rel04-v02-suite.txt / rel04-v01-full-reg.txt / rel04-self-in-package.txt / rel04-landing-map.md / README；数字与发布一致
 [T-61] 0.4 发布包与发布校验（0.4 内部发布）: total=8 passed=8 failed=0
-v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=71121
+v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=79317

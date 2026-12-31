@@ -1,41 +1,41 @@
 0.4 发布包解压副本内独立自验（2026-12-31）
 
-环境：把 dist/chalk-0.4.0/（与 dist/chalk-0.4.0.zip 同内容，1078 文件，MANIFEST filesDigest=f2c83ea52af658aa210404bfb48aef532a1a4870e4a3e00cbac22b2f45209546）解压到系统临时目录（UTF-8 文件名解压），在该目录内执行以下命令。
-说明：自验所用副本为某次构建产物；证据文件位于包内，证据文本更新后重建会得到新 filesDigest（见 README §1）。
+环境：把 dist/chalk-0.4.0/（与 dist/chalk-0.4.0.zip 同内容，1078 文件，MANIFEST filesDigest=791e3e3abefed843b18e12505b8421f78dac6ecadffdda4ff6342df6ff72b5fb）解压到系统临时目录（按 UTF-8 条目名解压），在该目录内执行以下命令。
+说明：自验所用副本为某次构建产物；证据文件位于包内，证据文本更新后重建会得到新 filesDigest（见 README §1 时点摘要口径）。
 
 $ node tests-v0.4/run.js
 exit=0
 ok   T-61-08/evidence-release - 证据在位有内容：rel04-summary.json / rel04-pack.txt / rel04-v04-suite.txt / rel04-v03-suite.txt / rel04-v02-suite.txt / rel04-v01-full-reg.txt / rel04-self-in-package.txt / rel04-landing-map.md / README；数字与发布一致
 [T-61] 0.4 发布包与发布校验（0.4 内部发布）: total=8 passed=8 failed=0
-v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=74834
+v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=84703
 
 $ node tests-v0.3/run.js
 exit=0
 ok   T-42-08/evidence-release - 证据在位有内容：rel03-summary.json / rel03-pack.txt / rel03-v01-full-reg.txt / rel03-v02-suite.txt / rel03-landing-map.md / README；数字与发布一致
 [T-42] 0.3 发布包与发布校验（R4 后续：0.3 内部发布）: total=8 passed=8 failed=0
-v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=46736
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=54822
 
 $ node tests-v0.2/run.js
 exit=0
 ok   T-35-08/evidence-r3-closure - rm35 证据在位有内容；r3/README 记 RM-35；路线图有 Gate R3 三条判据
 [T-35] 0.2 发布校验（R3/RM-35）: total=8 passed=8 failed=0
-v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=38362
+v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=43743
 
 $ node tests-r5/run.js
 exit=0
 ok   T-53-07/docs-evidence - 文档与证据：18 号设计书、ROADMAP RM-52/R5-3、DEC-16 落地、VERSIONING、RELEASE-NOTES-v0.4、tests-r5/README、GOALS、docs/0.2/README、docs/README、rm52-summary.json/rm52-suite.txt 在位
 [T-53] J3 离线重标工具（R5-3，RM-52）: total=7 passed=7 failed=0
-r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=14261
+r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=15278
 
 $ CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify
 exit=0
-[19/20] PASS  R4 阶段自验脚本  (37710ms)  R4 SELF-CHECK: 73 passed, 0 failed
-[20/20] PASS  R5 阶段自验脚本  (61569ms)  R5 SELF-CHECK: 64 passed, 0 failed
-FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=137318
+[19/20] PASS  R4 阶段自验脚本  (42846ms)  R4 SELF-CHECK: 73 passed, 0 failed
+[20/20] PASS  R5 阶段自验脚本  (69297ms)  R5 SELF-CHECK: 64 passed, 0 failed
+FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=155886
 
 $ node scripts/check-doc-links.js
 exit=0
-DOC-LINKS files=200 checked=1584 broken=0
+DOC-LINKS files=200 checked=1589 broken=0
 DOC-LINKS PASS
 
 结论：解压副本内 0.4 套件 37/37、0.3 套件 26/26、0.2 套件 78/78、R5 套件 34/34、0.1 全量回归 20/20、文档链接 0 断链；发布包自包含成立。

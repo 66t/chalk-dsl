@@ -9,10 +9,10 @@
     "releaseVersion": "0.4",
     "releaseStatus": "internal-release",
     "files": 1078,
-    "bytes": 12160102,
+    "bytes": 12171465,
     "zipEntries": 1079,
-    "zipBytes": 5563528,
-    "filesDigest": "f2c83ea52af658aa210404bfb48aef532a1a4870e4a3e00cbac22b2f45209546",
+    "zipBytes": 5568258,
+    "filesDigest": "37522ba497f34d5f188097333cb2f50db2f23b52a2f37a0a79179240430dfd0a",
     "manifestSchema": "chalk-release-package/1",
     "selfContained": {
       "docs": "docs/ 全量（不含过程审计 docs/audit）",

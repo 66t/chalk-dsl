@@ -293,9 +293,14 @@ function extractZip(zipBuf, destDir) {
 // ------------------------------------------------------------------ 冒烟
 
 function runNode(cwd, args, env) {
+  // 冒烟步骤不继承外部 CHALK_LANG（如 `CHALK_LANG=0.4 node scripts/package-release-04.js`）：
+  // 语言版本一律由各步显式 --lang 指定，默认步骤按包自身默认环境（0.1）运行。
+  const childEnv = Object.assign({}, process.env);
+  delete childEnv.CHALK_LANG;
+  if (env) Object.assign(childEnv, env);
   const r = spawnSync(process.execPath, args, {
     cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-    env: Object.assign({}, process.env, env || {}),
+    env: childEnv,
   });
   return { status: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
