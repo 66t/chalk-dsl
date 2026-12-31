@@ -5,7 +5,7 @@
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../../CHALK-0.2-GOALS.md)；反馈分析见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](../../../../../CHALK-0.2-FEEDBACK-ANALYSIS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
 > **用途**：把「无同题对照、无真实用户证据」（[CURRENT_ISSUES B3](../../../../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）转成可复跑、可交给真实参与者的固定任务，避免用 AI 角色结论或自测计时冒充市场证据。
-> **依据**：[CHALK-0.2-PLAN](../../../../../CHALK-0.2-PLAN.md) F-5、D-06（目标用户=技术策划/独立开发者；首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）；[TASK-CARD](TASK-CARD.md)；[ORACLE](ORACLE.json)；[WP1 组合基准](../../../../../research/composition-bench/README.md)。
+> **依据**：[CHALK-0.2-PLAN](../../../../history/CHALK-0.2-PLAN.md) F-5、D-06（目标用户=技术策划/独立开发者；首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）；[TASK-CARD](TASK-CARD.md)；[ORACLE](ORACLE.json)；[WP1 组合基准](../../../../../research/composition-bench/README.md)。
 > **阶段**：M1 交付「任务卡 + 传统基线 + 可复跑校验台」；M2 已备好**真实用户执行包**（[execution/](execution/README.md)：盲化任务书 + 主试手册 + `harness.js` 计时/计分 + E1/E2 演进向量 + 招募文案）；**真实参与者 0 / 2**，当前无任何用户结果。另有 2 名 **AI 智能体模拟演练**（S1 / S2，[execution/SIMULATION.md](execution/SIMULATION.md)）：走通流程、暴露任务书 9 项规格歧义与模式库走查反馈，**非用户证据、不关闭 B3**。
 
 ## 运行

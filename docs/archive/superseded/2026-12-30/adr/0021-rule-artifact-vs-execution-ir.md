@@ -6,7 +6,7 @@
 
 - 状态：**Suspended（挂起待复核，2026-12-30 方向校正）**；原 Accepted（2026-12-29，项目负责人经 0.2 决策门 D-02「先修订后接受」批准）
 - 修订：2026-12-29 按 [16-RULE-DATA-MODEL.md](../research/16-RULE-DATA-MODEL.md) v1（D-01 六类 kind、D-03/D-08）修订 kind 与关系边枚举，原「四构件作 kind 取值」改为「四构件是 0.1 语法载体，语义 kind 统一为六类」；修订记录见文末。
-- 相关：[CHARTER.md](../../../../CHARTER.md) §4、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[ADR-0020](../../../../adr/0020-v0.1-review-goal-realignment.md)、[CHALK-0.2-PLAN.md](../../../../CHALK-0.2-PLAN.md)、规范 SCO-01、规范勘误 E-14
+- 相关：[CHARTER.md](../../../../CHARTER.md) §4、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[ADR-0020](../../../../adr/0020-v0.1-review-goal-realignment.md)、[CHALK-0.2-PLAN.md](../../../history/CHALK-0.2-PLAN.md)、规范 SCO-01、规范勘误 E-14
 - 性质：**厘清边界与确立结构概念**；不改 v0.1 冻结语义、不改 Host API、不改错误码、不新增语法
 
 ## 问题

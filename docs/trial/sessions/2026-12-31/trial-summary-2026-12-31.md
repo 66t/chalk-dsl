@@ -1,7 +1,7 @@
 # CHALK 0.4 试用汇总报告（2026-12-31 · 2 场）
 
 > 主办方内部材料，**不投递给受试者**。按 [PLAN.md](../../PLAN.md) §7 回收复核后写就：两场受限沙箱会话（S-01 竞拍回合、S-02 轮抽组牌）的反馈、复核结论与归口。
-> 原始产出归档：[S-01/](S-01/)（`feedback.md` + `model/` + `saves/` + `adversarial/`）、[S-02/](S-02/)（同结构）。复核依据：[RELEASE-NOTES-v0.4.md](../../../RELEASE-NOTES-v0.4.md) §5、[CHALK-SPEC-v0.4.md](../../../spec/CHALK-SPEC-v0.4.md)、[A5-release-0.4.md](../../../audit/2026-12-31/A5-release-0.4.md)。
+> 原始产出归档：[S-01/](S-01/)（`feedback.md` + `model/` + `saves/` + `adversarial/`）、[S-02/](S-02/)（同结构）。复核依据：[RELEASE-NOTES-v0.4.md](../../../RELEASE-NOTES-v0.4.md) §5、[CHALK-SPEC-v0.4.md](../../../spec/CHALK-SPEC-v0.4.md)、`docs/audit/2026-12-31/A5-release-0.4.md`。
 
 ## 0. 一页结论
 

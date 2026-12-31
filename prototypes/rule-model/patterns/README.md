@@ -4,7 +4,7 @@
 > 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../docs/CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../docs/CHALK-0.2-CLEANUP-LEDGER.md)。
 
-> 对应：[CHALK-0.2-PLAN.md](../../../docs/CHALK-0.2-PLAN.md) M2 · P-6 后续实现项；决策依据：[ADR-0024](../../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md) 决定 1.3 / 1.4（**留模式库 + 静态检查器，0.2 不新增语言语法**）。
+> 对应：[CHALK-0.2-PLAN.md](../../../docs/archive/history/CHALK-0.2-PLAN.md) M2 · P-6 后续实现项；决策依据：[ADR-0024](../../../docs/archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md) 决定 1.3 / 1.4（**留模式库 + 静态检查器，0.2 不新增语言语法**）。
 > 语义权威：[16-RULE-DATA-MODEL.md](../../../docs/archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) v1；静态消歧：[17-RULE-STATIC-DISAMBIGUATION.md](../../../docs/archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)。
 > 性质：**只读原型**——0.1 冻结语法（R1–R4 子集）写示例；`checkRulebase` / `evaluate` / `explainResult` 只读运行；不改 `src/`、不改 0.1 冻结面、不落盘规则制品、不生成执行 IR、不进 `run-all` 的 20 项口径。
 

@@ -1,6 +1,6 @@
 # CHALK 0.1 阶段总结（2026-12-28）
 
-> 版本口径：当前版本 **0.1**（开发基线，2026-12-27 冻结，2026-12-28 校正版本号与整改，见 [VERSIONING.md](VERSIONING.md)）。下一版本 **0.2**，见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
+> 版本口径：当前版本 **0.1**（开发基线，2026-12-27 冻结，2026-12-28 校正版本号与整改，见 [VERSIONING.md](VERSIONING.md)）。下一版本 **0.2**，见 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)。
 > 本总结只陈述可复跑的事实与已披露的边界；测试数字只证明其覆盖的工程行为，不推出治理、复用或效率结论。
 
 ## 1. 一句话结论
@@ -17,7 +17,7 @@
 | 早期草案 | `CHALK-SPEC-v0.9.md`（v0.9-draft9） | `CHALK-SPEC-v0.1-draft.md`（v0.1-draft9） |
 | 研究重心 | 规则制品、事务、版本、审计、治理为主，规则组合论述不足 | **游戏对象 → 基础规则 → 规则修饰与组合 → 规则求值**（ADR-0020）；治理是工程价值而非全部研究对象 |
 
-变更依据：领导 2026-12-27 复盘（见 [CHALK-0.1-REVIEW-RECTIFICATION.md](CHALK-0.1-REVIEW-RECTIFICATION.md)、[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)）与项目方 2026-12-28 版本口径指示。0.1 的代码、规范条款、Host API 与测试基线未因此改变，只校正称谓、研究叙述与派生产物。
+变更依据：领导 2026-12-27 复盘（见 [CHALK-0.1-REVIEW-RECTIFICATION.md](archive/history/CHALK-0.1-REVIEW-RECTIFICATION.md)、[ADR-0020](adr/0020-v0.1-review-goal-realignment.md)）与项目方 2026-12-28 版本口径指示。0.1 的代码、规范条款、Host API 与测试基线未因此改变，只校正称谓、研究叙述与派生产物。
 
 ## 3. 交付物与能力基线
 
@@ -70,7 +70,7 @@
 |---|---|---|
 | 研究重心纠偏 | 撤回“核心资产不是代码而是规则”等五类越界表述；补四层模型、规则组合探针与 v0.2 研究议程 | 整改报告、ADR-0020、composition-probe、R6 §6 BL-50…BL-55、重写论文与 Word 版 |
 | 版本口径校正 | v1.0→0.1、v1.1→v0.2、v0.9-draftN→v0.1-draftN；规范/说明/ADR/截图/测试文件同步改名；`SPEC-VERSION`、`PACKAGE_VERSION`、MCP server 版本同步 | [VERSIONING.md](VERSIONING.md)；83 个文本文件 + 6 处路径改名 + Word 论文 49 处替换 |
-| 文档梳理 | 重写根 `README.md` 为 0.1 定位/范围/入口/边界；更新 `docs/README.md` 索引、`RELEASE-NOTES-v0.1.md` 改为 0.1 开发基线说明、GRL 与 R6/论文/手册口径；历史快照统一加注不改写 | README、[docs/README.md](README.md)、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[GRL-PROJECT-PLAN.md](archive/plans/GRL-PROJECT-PLAN.md) |
+| 文档梳理 | 重写根 `README.md` 为 0.1 定位/范围/入口/边界；更新 `docs/README.md` 索引、`RELEASE-NOTES-v0.1.md` 改为 0.1 开发基线说明、GRL 与 R6/论文/手册口径；历史快照统一加注不改写 | README、[docs/README.md](archive/history/DOCS-STATUS-LEDGER-2026-12-31.md)、[RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[GRL-PROJECT-PLAN.md](archive/plans/GRL-PROJECT-PLAN.md) |
 | 代码与工作区清理 | 删除外部工具 `.miora` 文件 2 个、可重建视频产物（`video/build` 683 MB、`video/node_modules` 38 MB、`video/audio`）、空 `saves/`、冗余 `.gitkeep`；`.gitignore` 增补 `*.miora` 与 `/saves/`；工作区 1.0 GB → 约 180 MB（保留 142 MB 成片） | `.gitignore`、工作区 |
 | 自验脚本校准 | `verify-r0.mjs` 的 R0 历史断言（ADR 恰 15 个、无 workbench）校准为当前事实（20 个 ADR、workbench 属 R4），7/7 通过 | `scripts/verify/verify-r0.mjs` |
 | 结论 | 回归 20/20 全绿（2026-12-29 并入 WP1 后；此前为 19/19）；`scan-no-game-terms` 0 命中；0.1 冻结语义、Host API、错误码与测试基线未改 | — |
@@ -79,7 +79,7 @@
 
 | 类别 | 条目 | 去向 |
 |---|---|---|
-| 规则组合研究 | BL-50 基准集、BL-51 修饰表示与求值语义、BL-52 优先级/冲突、BL-53 有效值可解释、BL-54 外部方案对照、BL-55 口径复核 | [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) WP1–WP5 |
+| 规则组合研究 | BL-50 基准集、BL-51 修饰表示与求值语义、BL-52 优先级/冲突、BL-53 有效值可解释、BL-54 外部方案对照、BL-55 口径复核 | [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md) WP1–WP5 |
 | MCP 互操作 | BL-35：第三方客户端握手/旧协议兼容与真实联调证据 | 0.2 决策项（涉及协议面须 ADR） |
 | 工程 backlog | BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-34、BL-40…BL-42（共 24 条，含 BL-50…55） | [phase-reports/R6.md](archive/phase-reports/R6.md) |
 | 发布/评审 | BL-40：外部独立评审与发布级签字推迟到 0.2 之后的发布候选 | 不在 0.1 处理 |

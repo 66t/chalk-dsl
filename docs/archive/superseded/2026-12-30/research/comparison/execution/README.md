@@ -5,7 +5,7 @@
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../../../CHALK-0.2-GOALS.md)；反馈分析见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](../../../../../../CHALK-0.2-FEEDBACK-ANALYSIS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
 > 用途：把 [EXP-0002 任务卡](../TASK-CARD.md) 执行成 **真实目标用户** 的证据——2 名技术策划 / 独立开发者（D-06、D-09）按同一份盲化任务书完成属性修饰切片、两项规则演进（E1/E2），记录耗时、行数、首次通过向量数、返工轮次与卡点，并走查 CHALK 0.2 模式库给出反馈。
-> 依据：[CHALK-0.2-PLAN M2](../../../../../../CHALK-0.2-PLAN.md)（F-5 执行）、[CURRENT_ISSUES B3](../../../../../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)。
+> 依据：[CHALK-0.2-PLAN M2](../../../../../history/CHALK-0.2-PLAN.md)（F-5 执行）、[CURRENT_ISSUES B3](../../../../../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)。
 > **执行状态：真实参与者 0 / 2**——任务书、盲法计分工具、演进向量与招募文案已就绪；真实参与者尚未执行，`RESULTS.md` 与 TASK-CARD §4 仍为空。另有 2 名 **AI 智能体模拟参与者**（S1 / S2，非用户证据）按盲化任务书走完全流程，记录见 [SIMULATION.md](SIMULATION.md)：仅验证机制与暴露任务书歧义，不改变 0 / 2、不关闭 B3。
 
 ## 文件

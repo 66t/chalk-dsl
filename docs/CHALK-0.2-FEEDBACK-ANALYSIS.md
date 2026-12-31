@@ -176,7 +176,7 @@ RULE EffectiveAtk(hero, atk) {
 
 ## 5. 对旧 0.2 方向的逐条对照（为什么必须倒查清理）
 
-旧 0.2 方向的三个支柱（见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) 归档件、[ADR-0021](archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)、[ADR-0024](archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)、[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)、[17 号](archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)）：
+旧 0.2 方向的三个支柱（见 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md) 归档件、[ADR-0021](archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)、[ADR-0024](archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)、[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)、[17 号](archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)）：
 
 1. **P 线主线**：把 `Rule` 做成可组合、可裁决、可解释的一等数据结构（五元组、6 类 kind、9 种 policy、tier/tie_break/stacking/lifecycle、RelationEdge、Page/Rulebase、静态消歧 SD-01…12、Definition→Instance→Result、来源解释）；
 2. **P-6 结论**：修饰/组合语义留在**模式库 + 静态检查器**，**0.2 不新增语言语法**（ADR-0024）；并做出属性/技能/状态三套模式库示例；

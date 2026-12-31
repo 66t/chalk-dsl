@@ -2,7 +2,7 @@
 
 > 日期：2026-12-28 定稿。本文件是「为什么做 / 做什么 / 不做什么」的唯一权威表述。
 > 效力：**不改任何 v0.1 冻结语义**；与规范冲突时以 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) 为准。
-> 关联：[CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)（怎么做）、[ADR-0021](archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)（规则数据结构的边界决策）、[VERSIONING.md](VERSIONING.md)（版本口径）。
+> 关联：[CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)（怎么做）、[ADR-0021](archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)（规则数据结构的边界决策）、[VERSIONING.md](VERSIONING.md)（版本口径）。
 
 > **⚠ 方向修订（2026-12-30，当前生效）**
 > 项目负责人 2026-12-30 的两份反馈（[提示词2](requirements/提示词2.txt)、[提示词3](requirements/提示词3.txt)）校正了项目目标与 0.2 方向：
@@ -126,7 +126,7 @@
 3. **有效值解释**：回答「这个有效值由哪些基础值与修饰贡献、被谁覆盖或禁止」。
 4. **口径与基线**：对外口径复核、回归保持全绿。
 
-工程治理（阶段门禁、审查闭环、文档制度）只作为**支撑价值**，不再作为叙述主线。工作包、出口判据与不做清单见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
+工程治理（阶段门禁、审查闭环、文档制度）只作为**支撑价值**，不再作为叙述主线。工作包、出口判据与不做清单见 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)。
 
 **不做**：通用游戏编辑器、内置游戏概念、为动作/实时/动画领域设原语、未经验证的新关键字、改动 0.1 冻结面。
 

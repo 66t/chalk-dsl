@@ -4,7 +4,7 @@
 > 本文的结论或目标已被 2026-12-30 两份反馈否定，**禁止再作为开发依据或对外口径**；仅作历史记录保存。
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../../CHALK-0.2-GOALS.md)；反馈分析见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](../../../../../CHALK-0.2-FEEDBACK-ANALYSIS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
-> 基线依据：[CHALK-0.2-PLAN](../../../../../CHALK-0.2-PLAN.md) F-5、决策门 D-06（目标用户=技术策划/独立开发者，首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）。
+> 基线依据：[CHALK-0.2-PLAN](../../../../history/CHALK-0.2-PLAN.md) F-5、决策门 D-06（目标用户=技术策划/独立开发者，首个任务=属性修饰切片）、D-09（M2 前至少 2 名真实用户）。
 > 状态：**M2 执行包已就绪（[execution/](execution/README.md)），真实参与者 0 / 2**；真实用户执行与计时/错误率记录待执行，本包不包含任何自测计时冒充用户数据。另有 **AI 智能体模拟演练 2 名（S1 / S2；[execution/SIMULATION.md](execution/SIMULATION.md)）**：仅走通流程、暴露任务书 9 项规格歧义与模式库走查反馈，**非用户证据，不填 §4、不关闭 B3**。给参与者的是盲化任务书 [execution/PARTICIPANT-PACKET.md](execution/PARTICIPANT-PACKET.md)，**不要**直接发本文件（§2 含期望值）。
 
 ## 1. 给参与者的任务描述（不含技术倾向）

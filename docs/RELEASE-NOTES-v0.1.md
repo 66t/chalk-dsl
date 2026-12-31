@@ -36,8 +36,8 @@
 
 - 验收记录（A1–A18 逐条命令 + 实测输出）：[docs/ACCEPTANCE.md](ACCEPTANCE.md)。
 - 阶段报告：[docs/archive/phase-reports/R0.md](archive/phase-reports/R0.md) … [R5.md](archive/phase-reports/R5.md)；0.2 backlog：[docs/archive/phase-reports/R6.md](archive/phase-reports/R6.md)。
-- 0.1 阶段总结：[docs/CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md)；下一版本计划：[docs/CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
-- 文档索引：[docs/README.md](README.md)、[README.md](../README.md)。
+- 0.1 阶段总结：[docs/CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md)；下一版本计划：[docs/CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)。
+- 文档索引：[docs/README.md](archive/history/DOCS-STATUS-LEDGER-2026-12-31.md)、[README.md](archive/history/README-VERSION-HISTORY.md)。
 
 ## 2. 快速开始
 
@@ -111,7 +111,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 | LIM-11 | 性能基线非 SLA；无索引/查询优化器 |
 | LIM-12 | 仅本地文件系统；无远程存储/网络同步 |
 
-**领域能力边界（复盘结论）**：0.1 是「基础规则引擎 + 确定性执行/存档工程基线」；规则修饰与组合（多来源修饰、叠加/覆盖/互斥/禁止/优先级、移除重算、有效值来源解释）**不是 0.1 的一等语义**，仅能以普通表 + 视图 + 规则手工建模（见 [CHALK-0.1-REVIEW-RECTIFICATION.md](CHALK-0.1-REVIEW-RECTIFICATION.md) §4 探针与 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)）。
+**领域能力边界（复盘结论）**：0.1 是「基础规则引擎 + 确定性执行/存档工程基线」；规则修饰与组合（多来源修饰、叠加/覆盖/互斥/禁止/优先级、移除重算、有效值来源解释）**不是 0.1 的一等语义**，仅能以普通表 + 视图 + 规则手工建模（见 [CHALK-0.1-REVIEW-RECTIFICATION.md](archive/history/CHALK-0.1-REVIEW-RECTIFICATION.md) §4 探针与 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)）。
 
 ## 5. 兼容性注意
 
@@ -123,7 +123,7 @@ $env:CHALK_ROOT = "$PWD\examples\buy-item"; node src/mcp/server.js --enable-writ
 
 ## 6. 0.2 backlog
 
-全部应做/待定项登记于 [docs/archive/phase-reports/R6.md](archive/phase-reports/R6.md)（0.1 定稿时 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42；2026-12-28 复盘整改新增 §6 BL-50…BL-55，现共 24 条，其中 BL-50…BL-55 为 0.2 规则组合研究议程，不改变本说明所述 0.1 能力），每条含来源/影响与约束。0.2 的工作包与出口判据见 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md)。
+全部应做/待定项登记于 [docs/archive/phase-reports/R6.md](archive/phase-reports/R6.md)（0.1 定稿时 18 条：BL-01…BL-04、BL-10、BL-11、BL-20…BL-22、BL-30…BL-35、BL-40…BL-42；2026-12-28 复盘整改新增 §6 BL-50…BL-55，现共 24 条，其中 BL-50…BL-55 为 0.2 规则组合研究议程，不改变本说明所述 0.1 能力），每条含来源/影响与约束。0.2 的工作包与出口判据见 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)。
 
 ## 7. 证据索引
 

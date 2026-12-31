@@ -1,7 +1,7 @@
 # CHALK 0.2 · WP1 规则组合基准集（10 类 / 12 例）
 
 > **用途**：用 0.1 现有（冻结）语义复跑规则组合基准，区分「直接表达 / 模式绕过 / 不可表达 / 部分可表达」，量化模式绕过的模型代价、隐含约定与语义缺口，为 [16-RULE-DATA-MODEL](../../archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md)（L1 v1 定稿）的字段与 12 例打标提供可跑证据。
-> **对应**：[CHALK-0.2-PLAN](../../CHALK-0.2-PLAN.md) P-1（打标）/ F-4（加固与并入）；[17-RULE-STATIC-DISAMBIGUATION](../../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)（消歧清单）。
+> **对应**：[CHALK-0.2-PLAN](../../archive/history/CHALK-0.2-PLAN.md) P-1（打标）/ F-4（加固与并入）；[17-RULE-STATIC-DISAMBIGUATION](../../archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md)（消歧清单）。
 > **边界**：只演示 0.1 冻结语义，**不改 `src/`、不构成新功能提案**；已按 **D-07（2026-12-29）并入 `run-all`**：run-all 14→**15 套件**，`--with-verify` 19→**20 项**（0.1 四件套的语义/错误码/测试基线本身未改）。runner 已去硬编码（`deriveAmbiguous` 推导多值英雄、逐例源码行数/计数实测打印 `METRICS` 行）。
 > **⚠ 2026-12-30 方向校正**：本基准已**降级为 0.1 历史证据**（仍随回归复跑，但不再作为 0.2 目标度量）；其引用的 16/17 研究稿已挂起并归档到 `docs/archive/superseded/2026-12-30/research/`。现行 0.2 方向见 [../../CHALK-0.2-GOALS.md](../../CHALK-0.2-GOALS.md)。
 

@@ -6,7 +6,7 @@
 
 - 状态：**Suspended（挂起待复核，2026-12-30 方向校正）**；原 Accepted（2026-12-29，项目负责人经 0.2 决策门 D-02「先修订后接受」批准）
 - 修订：2026-12-29 按 [16-RULE-DATA-MODEL.md](../research/16-RULE-DATA-MODEL.md) v1 做术语修订（投影记录的结构种类改名 `recordKind`，`kind` 专指 16 号六类语义种类；`composition`/`relations` 与 16 号 §1.2/§3 对齐）；修订记录见文末。
-- 相关：[CHARTER.md](../../../../CHARTER.md) §4、[ADR-0021](0021-rule-artifact-vs-execution-ir.md)、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[CHALK-0.2-PLAN.md](../../../../CHALK-0.2-PLAN.md) §2、规范 MOD-01/MOD-09、规范勘误 E-14
+- 相关：[CHARTER.md](../../../../CHARTER.md) §4、[ADR-0021](0021-rule-artifact-vs-execution-ir.md)、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[CHALK-0.2-PLAN.md](../../../history/CHALK-0.2-PLAN.md) §2、规范 MOD-01/MOD-09、规范勘误 E-14
 - 性质：**确立数据结构与类比口径**；不改 v0.1 冻结语法/语义、不改 Host API、不改错误码、不落盘执行 IR
 - 证据：`prototypes/page-model/probe.js`（形状探针，`RESULT: PASS (checks=19, failed=0)`）
 
@@ -128,6 +128,6 @@
 | 术语 `kind` / `role` | `kind` = 结构种类；`role` = 七类语义种类（CHARTER §6 旧表） | 结构种类改名 `recordKind`；`kind` 专指 16 号六类语义种类（`FACT/DERIVE/MODIFY/GATE/INVARIANT/EFFECT`） | D-01 单一权威 kind 目录；[16 号](../research/16-RULE-DATA-MODEL.md) §1/§1.1；CHARTER §6 术语统一 |
 | `composition` | 「0.2 扩 Add/Mul/Override/…」 | `policy` 9 值闭合 + `stacking`/`lifecycle`/`when`（16 号 §1.2/§5） | 16 号 v1 |
 | `relations` | 仅 6 种 0.1 投影边 | 明确这是 0.1 结构投影边；L1 另按 16 号 §3 的 8 种 `RelationEdge` | 16 号 v1 §3 |
-| 回归基线 | `suites=19` | `suites=20`（WP1 并入后） | D-07；[CHALK-0.2-PLAN](../../../../CHALK-0.2-PLAN.md) §5 |
+| 回归基线 | `suites=19` | `suites=20`（WP1 并入后） | D-07；[CHALK-0.2-PLAN](../../../history/CHALK-0.2-PLAN.md) §5 |
 
 修订未改变 ADR-0022 的原决定（三层 `Rule`/`Page`/`Rulebase`、L2 结构投影先做、L3 语法后置）；仅对齐术语与结构枚举。

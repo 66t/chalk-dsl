@@ -4,7 +4,7 @@
 > 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
-> **状态：v1（2026-12-29，M0 · P-2 交付）**。依据 [CHALK-0.2-PLAN](../../../../CHALK-0.2-PLAN.md) §2.3/§2.4 与决策门 D-01…D-09 已按建议默认批准（D-02 先修订后接受）。
+> **状态：v1（2026-12-29，M0 · P-2 交付）**。依据 [CHALK-0.2-PLAN](../../../history/CHALK-0.2-PLAN.md) §2.3/§2.4 与决策门 D-01…D-09 已按建议默认批准（D-02 先修订后接受）。
 > **定位**：是 [16-RULE-DATA-MODEL.md](16-RULE-DATA-MODEL.md) v1（Rule 数据结构 L1）的配套**静态消歧清单**：对「什么情况报错、什么情况唯一归约、在哪个时机判」给出逐条判定。
 > **边界**：**只提案，不动 0.1 冻结面**——不改 0.1 的 104 个错误码、不改已冻结规范条款、不改运行时（`src/`）与 Host API。本章 7 个提案码**尚未存在**于 `docs/ERROR-CODES.md`；进入规范须等 M2 决策门（P-6）与另立 Accepted ADR。
 > **来源**：[16-RULE-DATA-MODEL.md](16-RULE-DATA-MODEL.md)（这是它的配套件）、[CHARTER](../../../../CHARTER.md) §5 语义确定口径与 §6 术语表、[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../adr/0022-page-rulebase-structure.md)、[composition-bench](../../../../research/composition-bench/README.md)（10 类 12 例的 `override-tie` 为 unsupported 的反例证据）。

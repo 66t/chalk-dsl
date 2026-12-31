@@ -4,9 +4,9 @@
 > 本文属于旧 0.2 主线（Rule 内部数据结构 / 静态消歧 / 模式库 / 属性修饰切片）的产出。2026-12-30 反馈判定该主线目标过窄、优先级偏移、语言表面未解决，**本文不再作为当前开发依据或权威口径**；仅降级为**现状审计输入与历史证据**，保留路径以免断链。
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../CHALK-0.2-GOALS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
-> **状态：v1 定稿（2026-12-29）**。依据项目负责人 2026-12-29 批准：决策门 D-01…D-09 按 [CHALK-0.2-PLAN](../../../../CHALK-0.2-PLAN.md) §5 建议默认执行（D-02 为「先修订后接受」）。本文件是 **kind / policy / Rule 五元组 / 关系边 / 三层 / 组合代数**的唯一权威表。
+> **状态：v1 定稿（2026-12-29）**。依据项目负责人 2026-12-29 批准：决策门 D-01…D-09 按 [CHALK-0.2-PLAN](../../../history/CHALK-0.2-PLAN.md) §5 建议默认执行（D-02 为「先修订后接受」）。本文件是 **kind / policy / Rule 五元组 / 关系边 / 三层 / 组合代数**的唯一权威表。
 > **边界**：只做**概念与规范层（L1）**；不改运行时、不改 0.1 冻结面、不新增 `.chalk` 语法。L2 结构投影原型（M1 · P-3）与 L3 语言语法（M2 · P-6 决策门之后）另行立项；落盘执行 IR 仍被 [ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md) 禁止（[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md) 已 Accepted）。
-> **来源**：[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)（Accepted）、[ADR-0022](../adr/0022-page-rulebase-structure.md)（Accepted）、[CHARTER](../../../../CHARTER.md) 五公理、[CHALK-0.2-PLAN](../../../../CHALK-0.2-PLAN.md) §2、[静态消歧与错误码提案](17-RULE-STATIC-DISAMBIGUATION.md)。
+> **来源**：[ADR-0021](../adr/0021-rule-artifact-vs-execution-ir.md)（Accepted）、[ADR-0022](../adr/0022-page-rulebase-structure.md)（Accepted）、[CHARTER](../../../../CHARTER.md) 五公理、[CHALK-0.2-PLAN](../../../history/CHALK-0.2-PLAN.md) §2、[静态消歧与错误码提案](17-RULE-STATIC-DISAMBIGUATION.md)。
 > **证据**：[composition-bench](../../../../research/composition-bench/README.md) 10 类 12 例在 0.1 现有语义下的实跑（10 pattern / 1 unsupported / 1 partial），逐例打标见 §9。
 
 ---

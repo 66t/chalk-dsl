@@ -1,11 +1,11 @@
 # CI 与独立复跑记录（0.2 M0 · F-4）
 
 > 日期：2026-12-29。对应 [CHALK-0.2-PLAN.md](CHALK-0.2-PLAN.md) F-4 的「最小 CI + 非作者复跑记录」。
-> **诚实边界**：本轮复跑是在**全新克隆的干净工作区、独立 Node 进程**中完成，可证明「换工作区可复跑、不依赖本机残留状态」；它**不是第二个人类复核**（同一作者/同一环境模型），真实非作者人工复核仍列为残余（见 [CURRENT_ISSUES P1-5](../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）。
+> **诚实边界**：本轮复跑是在**全新克隆的干净工作区、独立 Node 进程**中完成，可证明「换工作区可复跑、不依赖本机残留状态」；它**不是第二个人类复核**（同一作者/同一环境模型），真实非作者人工复核仍列为残余（见 [CURRENT_ISSUES P1-5](../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)）。
 
 ## 1. 最小 CI
 
-- 文件：[`.github/workflows/ci.yml`](../.github/workflows/ci.yml)（GitHub Actions，`windows-latest` + Node 22，步骤均为内置命令、**零 npm 依赖**）。
+- 文件：[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)（GitHub Actions，`windows-latest` + Node 22，步骤均为内置命令、**零 npm 依赖**）。
 - 步骤：
   1. `node scripts/run-all.js --with-verify`（15 套件 + verify-r1..r5 = 20 项）
   2. `node scripts/check-doc-links.js`（0 断链）
@@ -23,7 +23,7 @@
 - `tests/golden/run.js` 多个用例期望/实际字节比对不一致；
 - 一致性总入口与 verify-r2/r3 级联失败。
 
-**修复**：新增 [`.gitattributes`](../.gitattributes)（`* text=auto eol=lf` + 媒体/二进制文件标 `binary`），提交 `fc3a3ae`。这本身是 F-4「换环境可复跑」暴露的真实缺陷，已修并锁定。
+**修复**：新增 [`.gitattributes`](../../../.gitattributes)（`* text=auto eol=lf` + 媒体/二进制文件标 `binary`），提交 `fc3a3ae`。这本身是 F-4「换环境可复跑」暴露的真实缺陷，已修并锁定。
 
 **第二次复跑（commit `fc3a3ae`，通过）**：
 
@@ -76,7 +76,7 @@
 
 ## 5. Rider / IDEA 插件独立 CI 真实运行（2026-12-29 · F-7/F-8）
 
-插件 0.2.0 使用独立工作流 [`.github/workflows/rider-plugin-ci.yml`](../.github/workflows/rider-plugin-ci.yml)（JDK 21 + Node 22；插件 / CLI / 模式库变更触发，或手动触发），与主 `chalk-ci` 分离，避免 Gradle 下载 IDEA SDK 拖慢 20 项主回归。提交 `37d29f3` 同推触发两条工作流，均经 GitHub REST API 核验 `status`/`conclusion`：
+插件 0.2.0 使用独立工作流 [`.github/workflows/rider-plugin-ci.yml`](../../../.github/workflows/rider-plugin-ci.yml)（JDK 21 + Node 22；插件 / CLI / 模式库变更触发，或手动触发），与主 `chalk-ci` 分离，避免 Gradle 下载 IDEA SDK 拖慢 20 项主回归。提交 `37d29f3` 同推触发两条工作流，均经 GitHub REST API 核验 `status`/`conclusion`：
 
 | Run | 工作流 | 时间（UTC） | 结论 |
 |---|---|---|---|

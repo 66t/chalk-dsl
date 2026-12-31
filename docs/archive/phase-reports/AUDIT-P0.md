@@ -37,4 +37,4 @@
 - 未引入 `modelDigest` / 存档新字段（需 v0.2 + ADR；本轮仅在 §14.1 写明版本契约，§14 未新增可观察字段）。
 - 未实现 semi-naive 求值、增量维护、查询优化器（属 P2 方向）。
 - 未改 Workbench UI（模板展开预览、源码编辑、错误修复建议属 P1/P2）。
-- R5 历史文档（`R5.md`、`R5-REVIEW.md`、`R5-REWORK.md`、`R5-CLOSURE-REVIEW.md`、`ACCEPTANCE.md` 的 R5 快照行）保留其历史计数（507/214），当前基线以本报告与 [README](../../README.md) 为准。
+- R5 历史文档（`R5.md`、`R5-REVIEW.md`、`R5-REWORK.md`、`R5-CLOSURE-REVIEW.md`、`ACCEPTANCE.md` 的 R5 快照行）保留其历史计数（507/214），当前基线以本报告与 [README](../history/DOCS-STATUS-LEDGER-2026-12-31.md) 为准。

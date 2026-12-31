@@ -2,7 +2,7 @@
 
 > 面向团队的同步说明。覆盖提交：`ee9868c`（`harness 临时目录清理加固（v0.2/v0.3/v0.4/R5）`）。
 > 前情：`233afed`（A5 独立审计，其中 P2 记有 Windows `.tmp-*` 清理残留）→ `2ff743c` / `36c521c`（审计修复与处置记录）→ 清理仓库内 99 个 `.tmp-*` 残留目录 → 本提交修掉残留根因。
-> 范围说明：0.4 发布包本身及审计处置（`404e413`、`233afed`、`2ff743c`、`36c521c`）不在本文重复，见 [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) 与 [A5-release-0.4.md](audit/2026-12-31/A5-release-0.4.md) 附录 C。
+> 范围说明：0.4 发布包本身及审计处置（`404e413`、`233afed`、`2ff743c`、`36c521c`）不在本文重复，见 [RELEASE-NOTES-v0.4.md](../../RELEASE-NOTES-v0.4.md) 与 `docs/audit/2026-12-31/A5-release-0.4.md` 附录 C。
 
 ## 一、一句话摘要
 
@@ -97,7 +97,7 @@
 | `ee9868c` | `tests-v0.3/lib/harness.js` | 修改（`removeTmpDir` 重写，+59/−12） |
 | `ee9868c` | `tests-v0.4/lib/harness.js` | 修改（`removeTmpDir` 重写，+63/−1） |
 | `ee9868c` | `tests-r5/lib/harness.js` | 修改（`removeTmpDir` 重写，+59/−8） |
-| （本说明） | `docs/CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md` | 新增（本变更说明） |
+| （本说明） | `CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md` | 新增（本变更说明） |
 
 ## 八、未做 / 后续
 
@@ -106,8 +106,8 @@
 
 ## 九、参考
 
-- 审计与处置：[A5-release-0.4.md](audit/2026-12-31/A5-release-0.4.md)、[00-INDEX.md](audit/2026-12-31/00-INDEX.md)
+- 审计与处置：`docs/audit/2026-12-31/A5-release-0.4.md`、`docs/audit/2026-12-31/00-INDEX.md`
 - 上一份变更说明（0.3 内部发布 + v0.4 卷 B 重建）：[CHANGE-NOTICE-2026-12-31.md](CHANGE-NOTICE-2026-12-31.md)
-- 发布说明：[RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)、[RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)
-- 版本口径：[VERSIONING.md](VERSIONING.md)
-- 代码：[tests-v0.2/lib/harness.js](../tests-v0.2/lib/harness.js)、[tests-v0.3/lib/harness.js](../tests-v0.3/lib/harness.js)、[tests-v0.4/lib/harness.js](../tests-v0.4/lib/harness.js)、[tests-r5/lib/harness.js](../tests-r5/lib/harness.js)
+- 发布说明：[RELEASE-NOTES-v0.4.md](../../RELEASE-NOTES-v0.4.md)、[RELEASE-NOTES-v0.3.md](../../RELEASE-NOTES-v0.3.md)
+- 版本口径：[VERSIONING.md](../../VERSIONING.md)
+- 代码：[tests-v0.2/lib/harness.js](../../../tests-v0.2/lib/harness.js)、[tests-v0.3/lib/harness.js](../../../tests-v0.3/lib/harness.js)、[tests-v0.4/lib/harness.js](../../../tests-v0.4/lib/harness.js)、[tests-r5/lib/harness.js](../../../tests-r5/lib/harness.js)

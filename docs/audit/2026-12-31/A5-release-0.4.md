@@ -108,7 +108,7 @@ CHALK_LANG=0.4 node scripts/package-release-04.js --out <tmp>/chalk-0.4.0 --json
 
 - **0.3 重建包内含**：`docs/spec/CHALK-SPEC-v0.4.md`、`docs/RELEASE-NOTES-v0.4.md`、`scripts/package-release-04.js`、`tests-v0.4/t61-package04.js`、`lib/geo.chalk`、`examples-v0.4/minesweeper/system.chalk`、`docs/0.2/data/release-0.4/rel04-summary.json`……**同时**包内 `docs/0.2/data/release-0.3/rel03-summary.json` 与 `rel03-pack.txt` 仍声称 `files=1007 / bytes=11710545 / filesDigest=34121faf…`——**重建出的 0.3 包与其自带证据矛盾**。
 - **0.2 重建包内含**：`scripts/package-release-03.js`、`scripts/package-release-04.js` 与 0.4 口径的 `README.md`（不含 v0.3/v0.4 规范与说明——这一点 T-61-07 断言成立）；`docs/RELEASE-NOTES-v0.3/04` 与 `CHALK-SPEC-v0.3/04` 不在包内。
-- 文档口径（[README](../../../README.md)、[VERSIONING §13](../../VERSIONING.md)、RELEASE-NOTES-v0.4、`rel04-summary.scope.outOfScope`）称「0.2 / 0.3 发布物料保持原样可复建」。实际成立的只是：**旧脚本仍在、身份字段（version / releaseVersion / available）未变、能从当前树跑通**；产物内容与摘要已随文档/脚本集合演进，**不是原样、也不是可复现字节**。
+- 文档口径（[README](../../archive/history/README-VERSION-HISTORY.md)、[VERSIONING §13](../../VERSIONING.md)、RELEASE-NOTES-v0.4、`rel04-summary.scope.outOfScope`）称「0.2 / 0.3 发布物料保持原样可复建」。实际成立的只是：**旧脚本仍在、身份字段（version / releaseVersion / available）未变、能从当前树跑通**；产物内容与摘要已随文档/脚本集合演进，**不是原样、也不是可复现字节**。
 - T-61-07 / T-42 / T-35 只断言身份与 `zipEntries === files + 1`，测不到漂移；T-61-06 的「`package-release.js` 不含 0.3/0.4 物料」只查脚本文本，不查 0.2 包产物（产物里确实有 03/04 脚本与 0.4 口径文档）。
 
 **建议**：二选一并落到文档与测试文案：

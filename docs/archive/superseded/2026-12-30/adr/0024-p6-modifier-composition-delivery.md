@@ -5,13 +5,13 @@
 > 现行 0.2 目标见 [CHALK-0.2-GOALS.md](../../../../CHALK-0.2-GOALS.md)；反馈分析见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](../../../../CHALK-0.2-FEEDBACK-ANALYSIS.md)；清理台账见 [CHALK-0.2-CLEANUP-LEDGER.md](../../../../CHALK-0.2-CLEANUP-LEDGER.md)。
 
 - 状态：**Superseded / 已作废（2026-12-30 方向校正）**；原 Accepted（2026-12-29，项目负责人经 0.2 决策门 P-6 批准）
-- 相关：[CHALK-0.2-PLAN](../../../../CHALK-0.2-PLAN.md) §2.4 P-6 / §4.1 M2 / §5 D-08 / §6.5、[WP1 组合基准](../../../../research/composition-bench/README.md)、[16-RULE-DATA-MODEL](../research/16-RULE-DATA-MODEL.md) v1、[17-RULE-STATIC-DISAMBIGUATION](../research/17-RULE-STATIC-DISAMBIGUATION.md)、[F-5 同题对照](../research/comparison/README.md)、[P-7 解释器映射](../../../../../prototypes/rule-model/INTERPRETER-MAPPING.md) §5、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[ADR-0021](0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](0022-page-rulebase-structure.md)、[ADR-0023](../../../../adr/0023-save-version-contract.md)
+- 相关：[CHALK-0.2-PLAN](../../../history/CHALK-0.2-PLAN.md) §2.4 P-6 / §4.1 M2 / §5 D-08 / §6.5、[WP1 组合基准](../../../../research/composition-bench/README.md)、[16-RULE-DATA-MODEL](../research/16-RULE-DATA-MODEL.md) v1、[17-RULE-STATIC-DISAMBIGUATION](../research/17-RULE-STATIC-DISAMBIGUATION.md)、[F-5 同题对照](../research/comparison/README.md)、[P-7 解释器映射](../../../../../prototypes/rule-model/INTERPRETER-MAPPING.md) §5、[ADR-0001](../../../../adr/0001-C1-interpreter-not-compiler.md)、[ADR-0021](0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](0022-page-rulebase-structure.md)、[ADR-0023](../../../../adr/0023-save-version-contract.md)
 - 性质：**回答「模式库 vs 语言构造」与冲突/并列/叠层/生命周期语义，裁定 M-01…M-03**；不新增 CHALK 语法、不改 0.1 冻结面（规范 164 条款 / 104 错误码 / Host API v1 21 方法 / 存档格式 / `run-all` 20 项）、不引入可落盘执行 IR（ADR-0001/0021）、`Instance` 继续内存态（D-04）
 - 证据基线：WP1 12 例（10 pattern / 1 unsupported / 1 partial）；P-3 `probe.js` 92/92、P-4/P-5 `eval-probe.js`、P-7 映射表；F-5 EXP-0002 11 向量 3 个可执行实现 33/33；**D-09 真实用户结果尚未产生**，不得作为「已证明更优」的证据
 
 ## 1. 问题
 
-P-6 决策门（[CHALK-0.2-PLAN §2.4](../../../../CHALK-0.2-PLAN.md) / §6 出口判据 5）要求在 M1 原型与外部对照完成后回答四件事，并给出 Accepted 结论：
+P-6 决策门（[CHALK-0.2-PLAN §2.4](../../../history/CHALK-0.2-PLAN.md) / §6 出口判据 5）要求在 M1 原型与外部对照完成后回答四件事，并给出 Accepted 结论：
 
 1. **交付形态**：属性修饰与规则组合应作为**新语言构造**进 CHALK 规范，还是留在**模式库 + 静态检查器**（0.2 计划明确允许结论为「不新增语法」；D-08 允许进语言但须另立规范版本）？
 2. **冲突语义**：kind/policy 越界、同 Subject 同 tier 混用 policy、tier 成环、stacking 声明冲突、mutex 数据冲突的权威处置是什么？

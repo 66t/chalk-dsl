@@ -1,7 +1,7 @@
 # F-5 真实用户执行 · 主试手册
 
 > 用途：让 2 名真实目标用户（技术策划 / 独立开发者，D-06）按同一份盲化任务书完成 EXP-0002，产出可核对的耗时、行数、首次通过向量数、返工轮次与卡点，填入 [TASK-CARD §4](../TASK-CARD.md#4-记录表m2-真实用户执行时填写当前留空)。
-> 依据：[CHALK-0.2-PLAN](../../../../../../CHALK-0.2-PLAN.md) F-5、决策门 D-06 / D-09；[CURRENT_ISSUES B3](../../../../../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)。
+> 依据：[CHALK-0.2-PLAN](../../../../../history/CHALK-0.2-PLAN.md) F-5、决策门 D-06 / D-09；[CURRENT_ISSUES B3](../../../../../../../archive/PROJECT_REVIEW/ADVERSARIAL_EVALUATION/CURRENT_ISSUES.md)。
 > **红线**：只能用真实参与者的数据；不得用作者自测、AI 角色或模拟运行冒充用户结果（[TASK-CARD §5](../TASK-CARD.md#5-证据边界禁止夸大)）。本执行包只把流程做成可执行，**不会自动产生用户证据**。
 
 ## 1. 参与者

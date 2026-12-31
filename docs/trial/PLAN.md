@@ -196,7 +196,7 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 ## 7. 回收、复核与闭环
 
 1. **回收**：`/work` 整目录 + 沙箱命令日志（如有自动日志则不必依赖受试者手记）；命名 `trial-<会话ID>-<题目>`。
-2. **复核**：未参与试用的评审（或独立审计智能体）逐条复现对抗用例，标「确认 / 误报 / 重复 / 已知边界（对照 RELEASE-NOTES-v0.4 §5）」；对照 [A5-release-0.4.md](../audit/2026-12-31/A5-release-0.4.md) 的 P3 已知项避免重复计新。
+2. **复核**：未参与试用的评审（或独立审计智能体）逐条复现对抗用例，标「确认 / 误报 / 重复 / 已知边界（对照 RELEASE-NOTES-v0.4 §5）」；对照 `docs/audit/2026-12-31/A5-release-0.4.md` 的 P3 已知项避免重复计新。
 3. **归口**：规范缺陷 → 下一版本候选条款；实现缺陷 → 缺陷单；文档缺陷 → 立即修；设计取舍 → 记为"受试者体验证据"；环境卡点 → 改进沙箱/任务书。
 4. **闭环**：修复后回告受试者（如愿意），做一次"修复后复测"并记录；汇总报告只留档，不对外。
 5. **产物**：`trial-summary-<日期>.md`（主办方写：场次、完成度、问题清单、归口、下一步）——建议放受控目录，不放进试用材料。
@@ -219,5 +219,5 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 - 任务书（投递）：[AGENT-BRIEF.md](AGENT-BRIEF.md) ｜ 反馈模板（投递）：[FEEDBACK-TEMPLATE.md](FEEDBACK-TEMPLATE.md) ｜ L4 问题清单（投递）：[L4-CHECKLIST.md](L4-CHECKLIST.md)
 - 口径与限制：[VERSIONING.md](../VERSIONING.md)、[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md)（§5 已知限制）
 - 规范：[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)
-- 审计与历史（复核用，不投递）：[A5-release-0.4.md](../audit/2026-12-31/A5-release-0.4.md)、[CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md](../CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md)
+- 审计与历史（复核用，不投递）：`docs/audit/2026-12-31/A5-release-0.4.md`、[CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md](../archive/history/CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md)
 - 使用面材料（白名单来源）：[lib/README.md](../../lib/README.md)、[examples-v0.4/README.md](../../examples-v0.4/README.md)、[examples-v0.3/README.md](../../examples-v0.3/README.md)、[ERROR-CODES.md](../ERROR-CODES.md)、[CHALK-TUTORIAL.md](../CHALK-TUTORIAL.md)
