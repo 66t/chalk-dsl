@@ -58,7 +58,7 @@
 | `E_HOST_STALE_CURSOR` | 游标不可解析，或 host/workspace/instance/revision 与当前不一致 |
 | `E_HOST_CONCURRENT_WRITE` | 同一工作区写操作重入 |
 | `E_HOST_DUPLICATE_REQUEST` | 同一 `requestId` 复用但参数指纹不同 |
-| `E_HOST_PATH_OUTSIDE_WORKSPACE` | 读/写路径（含 IMPORT 解析）越出 `rootDir` 沙箱 |
+| `E_HOST_PATH_OUTSIDE_WORKSPACE` | 读/写路径（含 IMPORT 解析与可见性策略文件）越出 `rootDir` 沙箱 |
 | `E_PERMISSION_DENIED` | 只读 Host（`allowWrite:false`）调用写方法 |
 | `E_INTERNAL` | 未分类内部错误（不泄露堆栈） |
 
@@ -152,7 +152,7 @@
 
 **策略与视角**
 
-- `visibility`：`{ tables: { <表名>: '<归属列名>' } }`（静态表与存档表均可受控；不得指向视图/规则 → `E_ARG_TYPE`；未知表名忽略；列名不存在 → `E_ARG_TYPE`，fail-closed，成员与裁判视角均报，受约束读出口与 `objects.describe` 同样校验；形状非法/空 `tables`/未知字段 → `E_ARG_TYPE`）。
+- `visibility`：`{ tables: { <表名>: '<归属列名>' } }`（静态表与存档表均可受控；不得指向视图/规则 → `E_ARG_TYPE`；**未知表名 → `E_ARG_TYPE`（`可见性策略表不存在: <表名>`，fail-closed，2027-01-01 P0-2 修订，取代旧「不存在的表忽略」口径）**；列名不存在 → `E_ARG_TYPE`，fail-closed，成员与裁判视角均报，受约束读出口与 `objects.describe` 同样校验；形状非法/空 `tables`/未知字段 → `E_ARG_TYPE`）。
 - 行可见规则：`row[归属列] === viewer`（严格值相等，`valuesEqual` 语义）。
 - `viewer`：`string`（非空）| 有限 `number` | `boolean`；`'*'` 为**裁判视角**（全见，零拷贝直用真实 runtime）。非法标量 → `E_ARG_TYPE`；未配置 `visibility` 时传 `viewer`（构造选项或逐调用）→ `E_ARG_TYPE`（不静默忽略）。
 - **配置策略后，受约束读出口缺视角 → `E_ARG_MISSING`（`phase:'host'`）**。
@@ -176,11 +176,11 @@
 
 **三端适配（固定视角）**
 
-- CLI：`--visibility <file>`（JSON 策略，按 `--root` 解析）+ `--viewer <v>`（必须同时给出，否则退出 1）；viewer 解析规则：`'*'` 为裁判；可 JSON 解析为 number/boolean/非空 string 者取解析值，否则按原文字符串。
+- CLI：`--visibility <file>`（JSON 策略，按 `--root` 解析并做与模型路径同一 `isInside` 词法 + realpath 校验，越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容）+ `--viewer <v>`（必须同时给出，否则退出 1）；viewer 解析规则：`'*'` 为裁判；可 JSON 解析为 number/boolean/非空 string 者取解析值，否则按原文字符串。
 - MCP：环境变量 `CHALK_VISIBILITY`（相对 `CHALK_ROOT` 的 JSON 路径）+ `CHALK_VIEWER`（必须同时设置，缺一启动失败退出非 0）；进程级固定视角，工具 schema 不暴露 `viewer`（调用方传 `viewer` 字段被 `additionalProperties:false` 拒为 `-32602`）。
 - Workbench：`createWorkbenchServer({ visibility, viewer })`（`visibility` 可为策略对象或相对 `root` 的路径）或 CLI `--visibility` / `--viewer`（必须同时给出，否则退出 2）；`/api/invoke` 透传 Host，逐请求带 `viewer` 覆盖被 Host 拒（`E_ARG_TYPE`）。
 
-**错误口径**：全部复用既有错误码——`E_ARG_MISSING`（缺视角）、`E_ARG_TYPE`（非法策略/非法视角/未配策略传视角/固定视角被覆盖/策略列不存在/策略指向非表对象）、`E_HOST_DUPLICATE_REQUEST`（`save.load` 跨视角复用 `requestId`）、`E_HOST_STALE_CURSOR`（游标不变）。错误码表仍 104 行。
+**错误口径**：全部复用既有错误码——`E_ARG_MISSING`（缺视角）、`E_ARG_TYPE`（非法策略/非法视角/未配策略传视角/固定视角被覆盖/策略表不存在/策略列不存在/策略指向非表对象）、`E_HOST_PATH_OUTSIDE_WORKSPACE`（策略文件越出 `rootDir`）、`E_HOST_DUPLICATE_REQUEST`（`save.load` 跨视角复用 `requestId`）、`E_HOST_STALE_CURSOR`（游标不变）。错误码表仍 104 行。
 
 ### 3.6 R5-2 语言可见性谓词（H2，0.4 edition，RM-55）
 
@@ -240,7 +240,7 @@
 
 ## 6. 路径沙箱与安全
 
-- 所有读写路径相对 `rootDir` 解析并做 `realpath` 校验；符号链接/`..` 越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE`；`IMPORT` 解析器复用同一校验（越出装载根 → `E_HOST_PATH_OUTSIDE_WORKSPACE`）。
+- 所有读写路径相对 `rootDir` 解析并做 `realpath` 校验；符号链接/`..` 越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE`；`IMPORT` 解析器与可见性策略文件（`--visibility` / `CHALK_VISIBILITY` / Workbench `--visibility`）复用同一 `resolveWorkspaceReadPath` 校验（越出装载根 → `E_HOST_PATH_OUTSIDE_WORKSPACE`，且不回显越界文件内容）。
 - 写落盘（`save.save`）先写同目录临时文件再 `rename`，失败清理临时文件。
 - 只读 Host（`allowWrite:false`）下写方法一律 `E_PERMISSION_DENIED`；MCP/Workbench 只读模式依赖此开关与各自白名单形成双保险。
 

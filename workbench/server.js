@@ -476,7 +476,8 @@ const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--e
                         每次调用须在 input 中带 confirm:true（缺省只读）
   --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
   --lang <id>           语言版本（0.1 / 0.2 / 0.3 / 0.4；缺省 0.1，亦可设环境变量 CHALK_LANG；R5-2/RM-55）
-  --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析；R5/RM-51）
+  --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析且须位于工作区内，
+                        越界 E_HOST_PATH_OUTSIDE_WORKSPACE；未知表名/列 fail-closed；R5/RM-51）
   --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
                         0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER）
 仅监听 ${HOST_BIND}；缺省只读模式。

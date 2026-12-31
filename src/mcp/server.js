@@ -1414,7 +1414,7 @@ function main() {
       try {
         policy = loadVisibilityPolicyFile(rootDir, visPath);
       } catch (e) {
-        throw new Error(`CHALK_VISIBILITY ${e.message}`);
+        throw new Error(`CHALK_VISIBILITY ${e && e.code ? `${e.code} ` : ''}${e.message}`);
       }
       hostOpts.visibility = policy;
       hostOpts.viewer = parseViewerValue(viewerRaw);

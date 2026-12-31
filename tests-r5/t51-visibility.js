@@ -10,7 +10,7 @@ const assert = require('assert');
 const {
   ROOT, toRel, makeTmpDir, removeTmpDir, copyVisibilityFixtures, runCli, runMcp, toolEnvelope, httpJson,
 } = require('./lib/harness');
-const { createHost, API_VERSION, METHODS } = require(path.join(ROOT, 'src', 'host', 'api.js'));
+const { createHost, API_VERSION, METHODS, loadVisibilityPolicyFile } = require(path.join(ROOT, 'src', 'host', 'api.js'));
 const { createWorkbenchServer } = require(path.join(ROOT, 'workbench', 'server.js'));
 const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 
@@ -52,7 +52,7 @@ const TESTS = [];
 function t(id, title, fn) { TESTS.push({ id, title, fn }); }
 
 // ---------- T-51-01 策略与视角校验 ----------
-t('T-51-01/policy-validation', '策略/视角形状校验：非法策略与未配策略的 viewer 均 E_ARG_TYPE；未知列/指向视图 E_ARG_TYPE；不存在的表忽略', () => {
+t('T-51-01/policy-validation', '策略/视角形状校验：非法策略与未配策略的 viewer 均 E_ARG_TYPE；未知表/未知列/指向视图 E_ARG_TYPE（fail-closed）；策略文件越界 E_HOST_PATH_OUTSIDE_WORKSPACE', () => {
   const badPolicies = [
     'x', [], { tables: null }, { tables: [] }, { tables: {} },
     { tables: { Hand: '' } }, { tables: { Hand: 7 } }, { tables: { Hand: 'owner' }, extra: 1 },
@@ -94,10 +94,35 @@ t('T-51-01/policy-validation', '策略/视角形状校验：非法策略与未�
     assert.ok(!env.ok && env.code === 'E_ARG_TYPE' && /只能指向表/.test(env.message),
       `策略指向 ${name} 应 E_ARG_TYPE: ${env.code} ${env.message}`);
   }
-  // 不存在的表忽略，其余表照常过滤
-  host = makeHost({ visibility: { tables: { Ghost: 'x', Hand: 'owner' } } });
+  // P0-2：不存在的表 fail-closed（成员与裁判视角均拒，避免拼错表名让策略静默失效）
+  for (const v of [1, '*']) {
+    host = makeHost({ visibility: { tables: { Ghost: 'x', Hand: 'owner' } }, viewer: v });
+    ws = openWs(host);
+    env = host.invoke('table.read', { workspaceId: ws, name: 'Hand' });
+    assert.ok(!env.ok && env.code === 'E_ARG_TYPE' && /可见性策略表不存在: Ghost/.test(env.message),
+      `未知表名应 E_ARG_TYPE: viewer=${v} ${env.code} ${env.message}`);
+  }
+  // 有效表名照常过滤
+  host = makeHost({ visibility: { tables: { Hand: 'owner' } }, viewer: 1 });
   ws = openWs(host);
-  assert.deepStrictEqual(rowsOf(host.invoke('table.read', { workspaceId: ws, name: 'Hand', viewer: 1 })), [[1, 101], [1, 102]]);
+  assert.deepStrictEqual(rowsOf(host.invoke('table.read', { workspaceId: ws, name: 'Hand' })), [[1, 101], [1, 102]]);
+
+  // P0-1：策略文件与模型路径同口径做 rootDir 词法 + realpath 越界校验
+  const tmp = makeTmpDir('t51-01');
+  try {
+    const rootDir = path.join(tmp.abs, 'work');
+    fs.mkdirSync(rootDir);
+    const outside = path.join(tmp.abs, 'outside.json');
+    fs.writeFileSync(outside, '{"tables":{"Hand":"owner","SECRET":"x"}}\n', 'utf8');
+    for (const p of ['../outside.json', outside]) {
+      assert.throws(() => loadVisibilityPolicyFile(rootDir, p),
+        (e) => e && e.code === 'E_HOST_PATH_OUTSIDE_WORKSPACE' && !/SECRET/.test(String(e.message)),
+        `策略文件越界应 E_HOST_PATH_OUTSIDE_WORKSPACE 且不回显内容: ${p}`);
+    }
+    const inside = path.join(rootDir, 'policy.json');
+    fs.copyFileSync(outside, inside);
+    assert.deepStrictEqual(loadVisibilityPolicyFile(rootDir, 'policy.json'), { tables: { Hand: 'owner', SECRET: 'x' } });
+  } finally { removeTmpDir(tmp); }
 });
 
 // ---------- T-51-02 fail-closed 门槛与固定视角 ----------
@@ -505,7 +530,7 @@ t('T-51-10/replay-full-archive', '写命令与重放：存档仍全量（带 vie
 });
 
 // ---------- T-51-11 CLI 适配 ----------
-t('T-51-11/cli-adapter', 'CLI：--visibility/--viewer 透传 Host 固定视角（query/table/objects/prove/save inspect）；缺一即报错；默认无策略行为不变', () => {
+t('T-51-11/cli-adapter', 'CLI：--visibility/--viewer 透传 Host 固定视角（query/table/objects/prove/save inspect）；缺一即报错；策略越界/未知表名 fail-closed；默认无策略行为不变', () => {
   const tmp = makeTmpDir('t51-11');
   try {
     copyVisibilityFixtures(tmp.abs);
@@ -566,6 +591,25 @@ t('T-51-11/cli-adapter', 'CLI：--visibility/--viewer 透传 Host 固定视角�
     const broken = tbl(['--visibility', 'broken.json', '--viewer', '1']);
     assert.strictEqual(broken.status, 1);
     assert.ok(broken.json && broken.json.code === 'E_ARG_TYPE' && /合法 JSON/.test(broken.json.message));
+
+    // P0-1：策略文件越出 --root → E_HOST_PATH_OUTSIDE_WORKSPACE 且不回显文件内容
+    const rootDir = path.join(tmp.abs, 'work');
+    fs.mkdirSync(rootDir);
+    for (const f of ['hidden.chalk', 'content.chalkc']) fs.copyFileSync(path.join(tmp.abs, f), path.join(rootDir, f));
+    fs.writeFileSync(path.join(tmp.abs, 'outside.json'), '{"tables":{"Hand":"owner","SECRET":"x"}}\n', 'utf8');
+    const outCli = runCli(['table', '--root', rootDir, '--system', 'hidden.chalk', '--content', 'content.chalkc',
+      '--name', 'Hand', '--viewer', '1', '--visibility', '../outside.json', '--json']);
+    assert.strictEqual(outCli.status, 1);
+    assert.ok(outCli.json && outCli.json.ok === false && outCli.json.code === 'E_HOST_PATH_OUTSIDE_WORKSPACE',
+      `CLI 策略越界应 E_HOST_PATH_OUTSIDE_WORKSPACE: ${outCli.stdout}`);
+    assert.ok(!outCli.stdout.includes('SECRET'), 'CLI 越界报错不得回显文件内容');
+    // P0-2：未知表名 → E_ARG_TYPE fail-closed（不返回全量）
+    fs.writeFileSync(path.join(rootDir, 'ghost.json'), '{"tables":{"Ghost":"owner","Hand":"owner"}}\n', 'utf8');
+    const ghostCli = runCli(['table', '--root', rootDir, '--system', 'hidden.chalk', '--content', 'content.chalkc',
+      '--name', 'Hand', '--viewer', '1', '--visibility', 'ghost.json', '--json']);
+    assert.strictEqual(ghostCli.status, 1);
+    assert.ok(ghostCli.json && ghostCli.json.ok === false && ghostCli.json.code === 'E_ARG_TYPE'
+      && /可见性策略表不存在: Ghost/.test(ghostCli.json.message), `CLI 未知表名应 E_ARG_TYPE: ${ghostCli.stdout}`);
 
     // 默认（不带可见性参数）行为与旧版一致
     const plain = tbl([]);
@@ -640,6 +684,15 @@ t('T-51-12/mcp-adapter', 'MCP：CHALK_VISIBILITY/CHALK_VIEWER 进程级固定视
     const badPol = runMcp({ root: tmp.abs, env: { CHALK_VISIBILITY: 'bad.json', CHALK_VIEWER: '1' }, requests: [] });
     assert.notStrictEqual(badPol.status, 0);
     assert.match(badPol.stderr, /Host 初始化失败/);
+    // P0-1：CHALK_VISIBILITY 越出 CHALK_ROOT → 启动失败且带 E_HOST_PATH_OUTSIDE_WORKSPACE、不回显内容
+    const rootDir = path.join(tmp.abs, 'work');
+    fs.mkdirSync(rootDir);
+    for (const f of ['hidden.chalk', 'content.chalkc']) fs.copyFileSync(path.join(tmp.abs, f), path.join(rootDir, f));
+    fs.writeFileSync(path.join(tmp.abs, 'outside.json'), '{"tables":{"Hand":"owner","SECRET":"x"}}\n', 'utf8');
+    const outMcp = runMcp({ root: rootDir, env: { CHALK_VISIBILITY: '../outside.json', CHALK_VIEWER: '1' }, requests: [] });
+    assert.notStrictEqual(outMcp.status, 0);
+    assert.match(outMcp.stderr, /E_HOST_PATH_OUTSIDE_WORKSPACE/);
+    assert.ok(!outMcp.stderr.includes('SECRET'), 'MCP 越界报错不得回显文件内容');
   } finally { removeTmpDir(tmp); }
 });
 
@@ -786,6 +839,10 @@ t('T-51-15/docs-evidence', '文档与证据：16 号设计书/ADR-0027/HOST-API 
   for (const kw of ['### 3.5', 'visibility', 'viewer', "'*'", 'save.save', 'save.inspect', 'save.verify', 'save.load']) {
     assert.ok(hostApi.includes(kw), `HOST-API-V1.md 应含 ${kw}`);
   }
+  assert.ok(hostApi.includes('可见性策略表不存在') && hostApi.includes('E_HOST_PATH_OUTSIDE_WORKSPACE'),
+    'HOST-API-V1.md 应记 P0-1/P0-2 fail-closed 口径');
+  const spec04VolA = read('docs/spec/CHALK-SPEC-v0.4.md').split('<!-- BEGIN SPEC-V0.3')[0];
+  assert.ok(spec04VolA.includes('H1 策略文件与配置 fail-closed'), 'CHALK-SPEC-v0.4 卷 A 应记 P0-1/P0-2 条款');
   const mcpDoc = read('docs/MCP-INTEGRATION.md');
   assert.ok(mcpDoc.includes('CHALK_VISIBILITY') && mcpDoc.includes('CHALK_VIEWER'), 'MCP-INTEGRATION 应记 CHALK_VISIBILITY/CHALK_VIEWER');
   const wbDoc = read('docs/WORKBENCH-MANUAL.md');

@@ -103,19 +103,44 @@ function normalizeVisibility(vis) {
   return { tables };
 }
 
-/** 读取可见性策略 JSON 文件（R5：按 rootDir 解析路径；CLI/MCP/Workbench 共用的配置读取辅助，非 Host 方法）。 */
+/** 解析工作区内只读文件路径：词法 + realpath 双重 isInside 校验（P0-1：与 Host._resolveReadPath 同口径）。 */
+function resolveWorkspaceReadPath(rootDir, p) {
+  if (typeof p !== 'string' || !p) throw hostErr('E_ARG_MISSING', '缺少文件路径');
+  const rootLex = path.resolve(rootDir);
+  const lex = path.resolve(rootLex, p);
+  const outside = `路径越出工作区: ${p}（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）`;
+  if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', outside);
+  let realRoot;
+  try { realRoot = fs.realpathSync(rootLex); } catch (e) { throw hostErr('E_ARG_MISSING', '工作区目录不存在'); }
+  let realFile;
+  try { realFile = fs.realpathSync(lex); } catch (e) { throw hostErr('E_ARG_MISSING', `文件不存在: ${p}`); }
+  if (!isInside(realRoot, realFile)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', outside);
+  const st = fs.statSync(realFile);
+  if (!st.isFile()) throw hostErr('E_ARG_TYPE', `不是文件: ${p}`);
+  const rel = path.relative(realRoot, realFile).split(path.sep).join('/');
+  return { abs: realFile, rel };
+}
+
+/** 读取可见性策略 JSON 文件（R5：按 rootDir 解析并做工作区越界校验；CLI/MCP/Workbench 共用的配置读取辅助，非 Host 方法）。 */
 function loadVisibilityPolicyFile(rootDir, file) {
   if (typeof file !== 'string' || !file) throw new Error('可见性策略文件无法读取或不是合法 JSON: 缺少文件路径');
+  let resolved;
+  try {
+    resolved = resolveWorkspaceReadPath(rootDir, file);
+  } catch (e) {
+    if (e && e.code === 'E_HOST_PATH_OUTSIDE_WORKSPACE') throw e;
+    throw new Error(`可见性策略文件无法读取或不是合法 JSON: ${e.message}`);
+  }
   let text;
   try {
-    text = fs.readFileSync(path.resolve(rootDir, file), 'utf8');
+    text = fs.readFileSync(resolved.abs, 'utf8');
   } catch (e) {
     throw new Error(`可见性策略文件无法读取或不是合法 JSON: ${e.message}`);
   }
   try {
     return JSON.parse(text);
   } catch (e) {
-    throw new Error(`可见性策略文件无法读取或不是合法 JSON: ${e.message}`);
+    throw new Error('可见性策略文件无法读取或不是合法 JSON: 语法错误（不回显文件内容）');
   }
 }
 
@@ -592,7 +617,7 @@ class Host {
     return assertViewerScalar(v);
   }
 
-  /** 校验策略与模型匹配：返回 { 表名: 归属列下标 }；不存在的表忽略；指向视图/规则或列缺失 → E_ARG_TYPE。 */
+  /** 校验策略与模型匹配：返回 { 表名: 归属列下标 }；未知表名/指向视图/规则/列缺失均 E_ARG_TYPE（fail-closed，P0-2）。 */
   _visibilitySpec(ws) {
     const specs = {};
     if (!this.visibility) return specs;
@@ -602,7 +627,7 @@ class Host {
         if ((ws.model.views && ws.model.views[tname]) || (ws.model.ruleGroups && ws.model.ruleGroups[tname])) {
           throw hostErr('E_ARG_TYPE', `可见性策略只能指向表（不能指向视图/规则）: ${tname}`);
         }
-        continue;
+        throw hostErr('E_ARG_TYPE', `可见性策略表不存在: ${tname}`);
       }
       const ci = t.columns.findIndex(c => c.name === colName);
       if (ci < 0) throw hostErr('E_ARG_TYPE', `可见性策略列不存在: ${tname}.${colName}`);
@@ -738,19 +763,7 @@ class Host {
   }
 
   _resolveReadPath(p) {
-    if (typeof p !== 'string' || !p) throw hostErr('E_ARG_MISSING', '缺少文件路径');
-    const rootLex = path.resolve(this.rootDir);
-    const lex = path.resolve(rootLex, p);
-    if (!isInside(rootLex, lex)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）`);
-    let realRoot;
-    try { realRoot = fs.realpathSync(rootLex); } catch (e) { throw hostErr('E_ARG_MISSING', '工作区目录不存在'); }
-    let realFile;
-    try { realFile = fs.realpathSync(lex); } catch (e) { throw hostErr('E_ARG_MISSING', `文件不存在: ${p}`); }
-    if (!isInside(realRoot, realFile)) throw hostErr('E_HOST_PATH_OUTSIDE_WORKSPACE', `路径越出工作区: ${p}（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）`);
-    const st = fs.statSync(realFile);
-    if (!st.isFile()) throw hostErr('E_ARG_TYPE', `不是文件: ${p}`);
-    const rel = path.relative(realRoot, realFile).split(path.sep).join('/');
-    return { abs: realFile, rel };
+    return resolveWorkspaceReadPath(this.rootDir, p);
   }
 
   _resolveOutputPath(p) {

@@ -1,0 +1,136 @@
+# CHALK 0.4 P0-1 / P0-2 修复验证证据（时点 2027-01-01）
+# 基线 HEAD: 1518e85 + P0-1/P0-2 工作区改动
+# 复跑环境: Windows 10 + Node v22.23.4，CODEBUDDY_SAFE_DELETE_ENABLED=0（沙箱放行临时目录清理）
+
+## 1) P0-1 策略文件路径越界（--visibility ../outside/secret.json）
+$ node src/cli.js table --root <work> --system hidden.chalk --content content.chalkc --name Hand --viewer 1 --visibility ../outside/secret.json --json
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_HOST_PATH_OUTSIDE_WORKSPACE",
+  "message": "--visibility 路径越出工作区: ../outside/secret.json（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）",
+  "data": {},
+  "revision": 0,
+  "workspaceId": null,
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}
+
+## 2) P0-2 未知策略表名 fail-closed（ghost.json）
+$ node src/cli.js table --root <work> ... --visibility ghost.json --json
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_TYPE",
+  "message": "可见性策略表不存在: Ghost",
+  "data": {},
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_ARG_TYPE",
+      "message": "可见性策略表不存在: Ghost",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "host"
+    }
+  ],
+  "apiVersion": "1.0"
+}
+
+## 3) 合法策略仍正常裁剪（对照）
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "name": "Hand",
+    "kind": "save-table",
+    "columns": [
+      {
+        "name": "owner",
+        "type": "Int"
+      },
+      {
+        "name": "card",
+        "type": "Int"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        101
+      ],
+      [
+        1,
+        102
+      ]
+    ],
+    "rowCount": 2,
+    "total": 2,
+    "revision": 0
+  },
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}
+
+## 4) 坏 JSON 不回显文件内容（对照）
+$ node src/cli.js table --root <work> ... --visibility broken.json --json
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_TYPE",
+  "message": "--visibility 可见性策略文件无法读取或不是合法 JSON: 语法错误（不回显文件内容）",
+  "data": {},
+  "revision": 0,
+  "workspaceId": null,
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}
+
+## 5) 全量套件与门禁回归（实跑输出）
+=== FULL ===
+[19/20] PASS  R4 阶段自验脚本  (35344ms)  R4 SELF-CHECK: 73 passed, 0 failed
+[20/20] PASS  R5 阶段自验脚本  (58246ms)  R5 SELF-CHECK: 64 passed, 0 failed
+FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=129969
+=== v0.2 ===
+[T-35] 0.2 发布校验（R3/RM-35）: total=8 passed=8 failed=0
+v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=7997
+=== v0.3 ===
+[T-42] 0.3 发布包与发布校验（R4 后续：0.3 内部发布）: total=8 passed=8 failed=0
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=41109
+=== v0.4 ===
+[T-61] 0.4 发布包与发布校验（0.4 内部发布）: total=8 passed=8 failed=0
+v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=63596
+=== r5 ===
+[T-53] J3 离线重标工具（R5-3，RM-52）: total=7 passed=7 failed=0
+r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=6717
+=== LINKS ===
+DOC-LINKS files=220 checked=1690 broken=0
+DOC-LINKS PASS
+=== SCAN ===
+SCAN PASS files=28 hits=0
+=== TMP ===
+0

@@ -1,15 +1,16 @@
 # NEXT-STEPS.md — 下一步计划（AI 工作清单）
 
-> 口径基准：2027-01-01，HEAD `bdfaaef`；现行状态 0.4 内部发布、默认语言 0.1。
+> 口径基准：2027-01-01，基线 HEAD `1518e85`；现行状态 0.4 内部发布、默认语言 0.1。
 > 依据：`docs/audit/2027-01-01/A6-charter-alignment.md`（意图吻合度大审查）与 `docs/trial/sessions/2026-12-31/trial-summary-2026-12-31.md`（2 场试用、80 个攻击点复核）。
 > 执行顺序：**P0 → P1 → P2 → P3**。动手前按 `AGENTS.md` §2 确认文件所在层；冻结区与证据区不得原地改动。
+> **已完成**：P0-1（策略文件路径越界）、P0-2（未知策略表名 fail-closed），证据见 `docs/0.2/data/r5/p01-p02-fix.txt` 与 `p01-p02-fix-summary.json`；**下一步从 P0-3 / P0-4 开始**。
 
 ## P0 · 先修硬缺口（直接决定能不能交给外部试用）
 
 | # | 任务 | 为什么 | 验收判据 | 主要涉及 |
 |---|---|---|---|---|
-| **P0-1** | 修 `--visibility` 策略文件路径越界 | 试用两场独立命中：`--visibility ../outside.json` 可读 `--root` 之外文件并使策略生效，报错还回显越界文件内容片段；`--system` 同路径报 `E_HOST_PATH_OUTSIDE_WORKSPACE` | 策略文件与模型路径同口径做 `isInside` 校验；越界返回 `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容；`tests-r5/` 增回归用例；`docs/0.2/data/r5/` 补证据 | `src/cli.js`、`src/host/api.js`、`tests-r5/`、`HOST-API-V1.md` |
-| **P0-2** | 修策略表名不存在时静默失效 | 策略 `{"tables":{"Balot":"voter"}}` 与真实表名不符仍返回全量、exit 0；列名拼错却报 `E_ARG_TYPE`。属 fail-open，公开规范未写，L4 清单 D3 要求拒绝 | 未知表名 fail-closed（报错、不返回全量），或至少给出告警并在公开规范写明；同步 L4 清单 D3 期望与 `tests-r5/` 用例 | `src/host/api.js`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/trial/L4-CHECKLIST.md` |
+| **P0-1（已完成）** | 修 `--visibility` 策略文件路径越界 | 试用两场独立命中：`--visibility ../outside.json` 可读 `--root` 之外文件并使策略生效，报错还回显越界文件内容片段；`--system` 同路径报 `E_HOST_PATH_OUTSIDE_WORKSPACE` | 策略文件与模型路径同口径做 `isInside` 校验；越界返回 `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容；`tests-r5/` 增回归用例；`docs/0.2/data/r5/` 补证据 | `src/cli.js`、`src/host/api.js`、`tests-r5/`、`HOST-API-V1.md` |
+| **P0-2（已完成）** | 修策略表名不存在时静默失效 | 策略 `{"tables":{"Balot":"voter"}}` 与真实表名不符仍返回全量、exit 0；列名拼错却报 `E_ARG_TYPE`。属 fail-open，公开规范未写，L4 清单 D3 要求拒绝 | 未知表名 fail-closed（报错、不返回全量），或至少给出告警并在公开规范写明；同步 L4 清单 D3 期望与 `tests-r5/` 用例 | `src/host/api.js`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/trial/L4-CHECKLIST.md` |
 | **P0-3** | **决策项**：默认语言版本是否从 0.1 切到 0.4 | 新用户不显式加 `--lang 0.4` 只能用到冻结的 0.1，与实际能力落差最大；属产品决策，需项目方拍板 | 决策写入 `docs/VERSIONING.md` 与 `docs/RELEASE-NOTES-v0.4.md`；若切换，补 0.1 显式回退路径与全套回归 | `src/core/lang.js`、`src/cli.js`、`docs/VERSIONING.md` |
 | **P0-4** | CI 补齐四套新版本套件与打包冒烟 | `.github/workflows/ci.yml` 只跑 `run-all --with-verify` 20 项（0.1），不跑 0.2/0.3/0.4/R5 与打包脚本 | CI 跑 `tests-v0.2`、`tests-v0.3`、`tests-v0.4`、`tests-r5` 与 `package-release-04.js`；注释中的「15 套件」同步更新 | `.github/workflows/ci.yml` |
 

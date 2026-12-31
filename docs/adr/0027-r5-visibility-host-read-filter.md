@@ -28,6 +28,8 @@
 6. 三端固定视角：CLI `--visibility <file>` + `--viewer <v>`（按 `--root` 解析，缺一退出 1）；MCP `CHALK_VISIBILITY` + `CHALK_VIEWER`（进程级固定，工具 schema 不暴露 `viewer`，模型传 `viewer` 被 `additionalProperties:false` 拒为 `-32602`；缺一启动失败）；Workbench `createWorkbenchServer({ visibility, viewer })` / `--visibility` / `--viewer`（缺一退出 2；`/api/invoke` 逐请求覆盖被 Host 拒）。
 7. **0 新错误码**（复用 `E_ARG_MISSING` / `E_ARG_TYPE` / `E_HOST_DUPLICATE_REQUEST` 等）、**0 新 Host 方法**（21 不变）、信封 13 字段与游标/幂等语义不变；未配置策略时行为与 R4 完全一致。
 
+> **2027-01-01 修订注（P0-1/P0-2）**：第 2 条「未知表名忽略」与第 6 条策略文件路径口径已修订——未知表名 → `E_ARG_TYPE` fail-closed；策略文件按装载根做词法 + `realpath` `isInside` 校验，越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容。现行权威见 [CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) 卷 A A.5 第 6 条与 [HOST-API-V1.md](../HOST-API-V1.md) §3.5；上文保留作历史 Accepted 决策记录。
+
 ## 理由
 
 1. DEC-19 已决 H1；改动面落在 `src/host/api.js` + 三端适配（4 文件 +321/−15 行），分析/求值/证明/存档核心零改动。

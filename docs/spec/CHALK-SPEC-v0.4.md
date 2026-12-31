@@ -159,6 +159,7 @@ SAVE TABLE Hand {
    - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 actor）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`；
    - Workbench：`createWorkbenchServer({ lang:'0.4', viewer })` / CLI `--lang 0.4 --viewer <v>` 允许单给 `viewer`；非 0.4 仍须成对；未知 `lang` 拒绝。
 5. **不要求视角**：`objects.list`、`workspace.validate/open/close/list/source`、`command.dryRun/execute`、`analyze.explainUnavailable/impact`、`save.save/replay/list/migrate`（与 H1 一致）。
+6. **H1 策略文件与配置 fail-closed（2027-01-01 修订）**：`--visibility` / `CHALK_VISIBILITY` / Workbench `--visibility` 策略文件按装载根解析，与模型路径同一词法 + `realpath` `isInside` 校验；越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE`，且不回显越界文件内容。策略 `tables` 指向视图/规则、列不存在、**表名不存在**均 → `E_ARG_TYPE`（成员与裁判视角、受约束读出口与 `objects.describe` 一致拒绝），不得在不报错的情况下使策略失效；此条取代 16 号设计书 §2.1「不存在的表忽略」旧口径。
 
 ---
 

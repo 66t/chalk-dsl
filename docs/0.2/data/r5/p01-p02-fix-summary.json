@@ -1,0 +1,57 @@
+{
+  "stage": "P0-1 / P0-2 可见性策略 fail-closed 修复",
+  "date": "2027-01-01",
+  "baseHead": "1518e85",
+  "languageVersion": "0.4（默认仍 0.1；H1 策略对 0.1–0.4 均生效）",
+  "fixes": [
+    {
+      "id": "P0-1",
+      "title": "--visibility 策略文件路径越出装载根",
+      "before": "loadVisibilityPolicyFile 直接 path.resolve 读文件，绕过 isInside；越界策略生效且报错回显越界文件内容片段",
+      "after": "抽出 resolveWorkspaceReadPath（词法 + realpath 双重 isInside + isFile）供 _resolveReadPath 与策略加载共用；CLI 保留并输出 E_HOST_PATH_OUTSIDE_WORKSPACE；MCP 日志带错误码；JSON 语法错误不回显文件内容",
+      "code": "E_HOST_PATH_OUTSIDE_WORKSPACE",
+      "surfaces": ["CLI --visibility", "MCP CHALK_VISIBILITY", "Workbench --visibility"],
+      "evidence": "docs/0.2/data/r5/p01-p02-fix.txt §1、§4；tests-r5/t51-visibility.js T-51-01/11/12"
+    },
+    {
+      "id": "P0-2",
+      "title": "策略 tables 指向未知表名静默失效",
+      "before": "_visibilitySpec 对不存在的表 continue，返回全量、exit 0（fail-open；与 L4 清单 D3 期望冲突）",
+      "after": "未知表名抛 E_ARG_TYPE（可见性策略表不存在: <表名>），成员与裁判视角、受约束读出口与 objects.describe 一致拒绝；公开规范卷 A A.5 第 6 条、HOST-API §3.5、ADR-0027 修订注、16 号设计书修订注、L4-CHECKLIST D3 同步",
+      "code": "E_ARG_TYPE",
+      "surfaces": ["Host visibility", "CLI", "MCP", "Workbench"],
+      "evidence": "docs/0.2/data/r5/p01-p02-fix.txt §2；tests-r5/t51-visibility.js T-51-01/11"
+    }
+  ],
+  "invariants": {
+    "newErrorCodes": 0,
+    "errorCodeTableLines": 104,
+    "newHostMethods": 0,
+    "hostMethods": 21,
+    "apiVersion": "1.0",
+    "envelopeFields": 13,
+    "defaultLanguageVersion": "0.1",
+    "verbatimChainIntact": "v0.1 ⊆ v0.2 ⊆ v0.3 ⊆ v0.4",
+    "frozenSurfacesUntouched": ["src 之外无冻结改动", "tests/", "examples/", "docs/spec/CHALK-SPEC-v0.1.md", "scripts/package-release.js", "scripts/package-release-03.js", "docs/0.2/data/release-0.3/", "docs/0.2/data/r3/", "CHALK-SPEC-v0.4.md 卷 B"]
+  },
+  "regression": {
+    "FULL-REGRESSION": "20/20",
+    "tests-v0.2": "78/78",
+    "tests-v0.3": "26/26",
+    "tests-v0.4": "37/37",
+    "tests-r5": "34/34",
+    "check-doc-links": "files=220 checked=1690 broken=0",
+    "scan-no-game-terms": "files=28 hits=0",
+    "tmpLeftovers": 0
+  },
+  "reproduceCommands": [
+    "CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify",
+    "CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests-v0.2/run.js",
+    "CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests-v0.3/run.js",
+    "CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests-v0.4/run.js",
+    "CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests-r5/run.js",
+    "node scripts/check-doc-links.js",
+    "node scripts/scan-no-game-terms.js"
+  ],
+  "note": "本文件为新时点证据，不覆盖 rm51-*/rm55-*/rm52-* 历史证据；P0-1/P0-2 修复未变更默认语言版本、未新增错误码/保留字/Host 方法。"
+}
