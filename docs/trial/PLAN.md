@@ -11,7 +11,7 @@
 | "不看整个项目" | 受试者只看到 **`/trial`（只读白名单文档 + 示例 + 标准库）** 与 **`chalk` 命令**；看不到实现源码、测试、脚本、路线图、决策记录、审计与 git 历史 |
 | 受试者交什么 | 原创模型（`/work/model/`）、存档（`/work/saves/`）、对抗最小复现（`/work/adversarial/`）、反馈报告（`/work/feedback.md`，按模板） |
 | 时间盒 | 90–120 分钟（或等价 token 预算）：阅读 15% / 热身 10% / 主设计 35% / 反抗与对抗 30% / 交付 10% |
-| 投给受试者的文件 | 本目录 [AGENT-BRIEF.md](AGENT-BRIEF.md)（任务书）+ [FEEDBACK-TEMPLATE.md](FEEDBACK-TEMPLATE.md)（反馈模板），连同白名单文档拷入 `/trial` |
+| 投给受试者的文件 | 本目录 [AGENT-BRIEF.md](AGENT-BRIEF.md)（任务书）+ [FEEDBACK-TEMPLATE.md](FEEDBACK-TEMPLATE.md)（反馈模板）+ [L4-CHECKLIST.md](L4-CHECKLIST.md)（L4 具体问题清单），连同白名单文档拷入 `/trial` |
 
 ## 1. 定位与口径
 
@@ -43,6 +43,7 @@
 | `examples-v0.3/`（README + `library`/`tictactoe`） | `examples-v0.3/` | 0.3 模板/字段块样例 | 同上 |
 | `AGENT-BRIEF.md` | `docs/trial/AGENT-BRIEF.md` | 任务书（受试者必读、按它交付） | 与 1.x 节配套 |
 | `FEEDBACK-TEMPLATE.md` | `docs/trial/FEEDBACK-TEMPLATE.md` | 反馈与对抗矩阵模板 | 受试者填到 `/work/feedback.md` |
+| `L4-CHECKLIST.md` | `docs/trial/L4-CHECKLIST.md` | **L4（可见性与存档安全）具体问题清单**：48 条、分 A–G 组（门控/谓词语义/读出口/H1 叠加/写与存档/绕过健壮性/版本门控），15 条标 ★ 建议优先 | 受试者从中选 L4 攻击点，矩阵带清单编号（如 `L4-A1`）；主办方按它复核 L4 覆盖面 |
 
 > 拷贝后的文档内相对链接会指向**未提供**的仓库文件（如 `../tests-v0.4/…`、`../0.2/…`）——这是隔离的预期结果；在任务书里已声明"以 `/trial` 内实际存在的文件为准，链接失效不算缺陷（可记为环境卡点）"。
 
@@ -80,6 +81,7 @@ CHALK 运行时是零依赖 Node 脚本（`node src/cli.js ...`），**不需要
   trial/                       # 只读挂载到沙箱 /trial
     AGENT-BRIEF.md
     FEEDBACK-TEMPLATE.md
+    L4-CHECKLIST.md
     RELEASE-NOTES-v0.4.md
     ERROR-CODES.md
     CHALK-TUTORIAL.md
@@ -95,7 +97,7 @@ CHALK 运行时是零依赖 Node 脚本（`node src/cli.js ...`），**不需要
 
 ```bash
 KIT=trial-kit; rm -rf "$KIT"; mkdir -p "$KIT/trial/spec" "$KIT/work"
-cp docs/trial/AGENT-BRIEF.md docs/trial/FEEDBACK-TEMPLATE.md "$KIT/trial/"
+cp docs/trial/AGENT-BRIEF.md docs/trial/FEEDBACK-TEMPLATE.md docs/trial/L4-CHECKLIST.md "$KIT/trial/"
 cp docs/spec/CHALK-SPEC-v0.4.md  "$KIT/trial/spec/"
 cp docs/RELEASE-NOTES-v0.4.md docs/ERROR-CODES.md docs/CHALK-TUTORIAL.md "$KIT/trial/"
 cp -r lib "$KIT/trial/lib"
@@ -142,7 +144,7 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 | **L1 语言设计对抗** | 表达力与语义 | 用目标游戏提出 CHALK 做不到/很别扭的表达（含 `set` 的批量写、聚合、排序连续段、跨表谓词/子查询、`RANDOM`、事件/定时器、条件效果）；挑战"规范说能写、实际写不顺"的点 |
 | **L2 规范↔实现一致性** | 规范当合同、实际行为比对 | 按条款构造正/反例；错误码与报错文本/定位是否与 ERROR-CODES、规范一致；版本门控（0.1/0.2/0.3 对 `VISIBLE WHEN`、`VIEWER`、限定名模板、`MACRO`、编译期 `IF`/`FOR`、`OR`、批量写是否按规拒绝） |
 | **L3 边界与健壮性** | 上限、畸形输入、CLI 行为 | 字段块 64/65、模板/FOR 上限、空/缺失/畸形输入、非法 UTF-8、重复声明与命名卫生；`--json` 输出是否总可解析；退出码 0/1/2 是否符合；未知旗标/缺值旗标的行为；`--root` 越界 |
-| **L4 可见性与存档安全** | 读路径裁剪与状态完整性 | 尝试绕过 `VISIBLE WHEN` / `--visibility` 策略：缺 `--viewer`、换 viewer、只给其一、写命令后再读、`query`/`table`/`explain`/`prove`/`objects`/`save.inspect`/`save.verify`/`load` 各出口；`save`/`replay`/`load` 的"系统模式全量"口径；篡改存档/重放/`relabel`；期望是读路径必须裁剪且失败关闭（缺视角报错而非给全量） |
+| **L4 可见性与存档安全** | 读路径裁剪与状态完整性 | 尝试绕过 `VISIBLE WHEN` / `--visibility` 策略：缺 `--viewer`、换 viewer、只给其一、写命令后再读、`query`/`table`/`explain`/`prove`/`objects`/`save.inspect`/`save.verify`/`load` 各出口；`save`/`replay`/`load` 的"系统模式全量"口径；篡改存档/重放/`relabel`；期望是读路径必须裁剪且失败关闭（缺视角报错而非给全量）。**具体问题清单见 [L4-CHECKLIST.md](L4-CHECKLIST.md)：48 条、分 A–G 组（门控与缺视角 / 谓词语义与语法边界 / 读出口逐一核对 / `--visibility` 与 H1∧H2 叠加 / 写路径·存档·重放 / 绕过与健壮性 / 版本门控），15 条标 ★ 为建议优先** |
 | L5 元对抗（可选） | 流程与文档本身 | 任务书/文档/沙箱是否让人踩坑；"这一段我为什么看不懂" |
 
 ### 5.3 硬性配额（任务 C 的验收下限）
@@ -150,7 +152,7 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 - 至少 **12** 个攻击点，**四层 L1–L4 每层至少 2 个**；
 - 其中至少 **3** 个应产生"被拒绝/报错"的用例（记录退出码与错误码）；
 - 至少 **2** 个属于"规范说会拒绝但实际没拒绝"或"规范说可以但实际失败/不一致"类（L2）；
-- 至少 **2** 个 L4 越权/门槛尝试（必须写清"是否读到不该读的行"）；
+- 至少 **2** 个 L4 越权/门槛尝试（必须写清"是否读到不该读的行"；题目与问法取自 [L4-CHECKLIST.md](L4-CHECKLIST.md)，矩阵里带清单编号如 `L4-A1`，建议优先做标 ★ 的条目）；
 - 至少 **2** 个 L1 表达力拒绝（"我拒绝用 CHALK 这样写"+ 绕行或放弃）；
 - 至少 1 条阴性结果（试过但没发现问题的领域 + 怎么试的）；
 - 每条必填：编号、层、攻击/输入、依据、期望、实际（贴命令与输出）、判定、严重度、最小复现路径。
@@ -214,7 +216,7 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 
 ## 9. 参考（主办方内部材料，**不投给受试者**）
 
-- 任务书（投递）：[AGENT-BRIEF.md](AGENT-BRIEF.md) ｜ 反馈模板（投递）：[FEEDBACK-TEMPLATE.md](FEEDBACK-TEMPLATE.md)
+- 任务书（投递）：[AGENT-BRIEF.md](AGENT-BRIEF.md) ｜ 反馈模板（投递）：[FEEDBACK-TEMPLATE.md](FEEDBACK-TEMPLATE.md) ｜ L4 问题清单（投递）：[L4-CHECKLIST.md](L4-CHECKLIST.md)
 - 口径与限制：[VERSIONING.md](../VERSIONING.md)、[RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md)（§5 已知限制）
 - 规范：[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)
 - 审计与历史（复核用，不投递）：[A5-release-0.4.md](../audit/2026-12-31/A5-release-0.4.md)、[CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md](../CHANGE-NOTICE-2026-12-31-harness-tmp-cleanup.md)
