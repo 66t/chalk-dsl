@@ -23,20 +23,70 @@ function makeTmpDir(name) {
   return { rel, abs };
 }
 
+// 临时目录清理：失败重试（退避）+ 逐项回退 + 去只读位（chmod）；最终仍失败才告警（不让套件崩）。
+// Windows 上杀毒/索引/刚退出的子进程句柄会让一次性 rmSync 偶发 EBUSY/EPERM，故多次退避重试；
+// 若检测到运行环境注入的批量删除拦截（safe-delete guard，错误信息含 SAFE_DELETE_BULK），
+// 重试无意义，立刻停止并告警（提示在非拦截环境或 CODEBUDDY_SAFE_DELETE_ENABLED=0 下运行）。
+function sleepSync(ms) {
+  try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); } catch (_) { /* 忽略 */ }
+}
+
 function removeTmpDir(tmp) {
-  // 逐项删除（Windows 上递归 rmSync 偶发 EBUSY/EPERM；失败只告警、不让套件崩）。
-  const walkRm = (dir) => {
+  const dir = typeof tmp === 'string' ? tmp : (tmp && tmp.abs);
+  if (!dir) return true;
+  const exists = () => { try { return fs.existsSync(dir); } catch (_) { return true; } };
+  const forceChmod = (p, mode) => { try { fs.chmodSync(p, mode); return true; } catch (_) { return false; } };
+  const isGuardErr = (e) => /SAFE_DELETE_BULK|safe-delete/i.test(String((e && e.message) || e || ''));
+  let blocked = null;
+  // 逐项删除：失败时去只读位再试一次（仍失败由外层循环重试；遇拦截立刻中止）
+  const walkRm = (d) => {
+    if (blocked) return;
     let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch (_) { return; }
     for (const ent of entries) {
-      const abs = path.join(dir, ent.name);
-      if (ent.isDirectory()) { walkRm(abs); try { fs.rmdirSync(abs); } catch (_) { /* 忽略 */ } }
-      else { try { fs.unlinkSync(abs); } catch (_) { /* 忽略 */ } }
+      const abs = path.join(d, ent.name);
+      if (ent.isDirectory()) {
+        walkRm(abs);
+        if (blocked) return;
+        try { fs.rmdirSync(abs); } catch (e) {
+          if (isGuardErr(e)) { blocked = e; return; }
+          if (forceChmod(abs, 0o777)) { try { fs.rmdirSync(abs); } catch (_) { /* 外层重试 */ } }
+        }
+      } else {
+        try { fs.unlinkSync(abs); } catch (e) {
+          if (isGuardErr(e)) { blocked = e; return; }
+          if (forceChmod(abs, 0o666)) { try { fs.unlinkSync(abs); } catch (_) { /* 外层重试 */ } }
+        }
+      }
     }
-    try { fs.rmdirSync(dir); } catch (_) { /* 忽略 */ }
+    if (blocked) return;
+    try { fs.rmdirSync(d); } catch (e) {
+      if (isGuardErr(e)) { blocked = e; return; }
+      if (forceChmod(d, 0o777)) { try { fs.rmdirSync(d); } catch (_) { /* 外层重试 */ } }
+    }
   };
-  try { walkRm(tmp.abs); } catch (_) { /* 忽略 */ }
-  try { fs.rmSync(tmp.abs, { recursive: true, force: true }); } catch (_) { /* 忽略 */ }
+  const ATTEMPTS = 8;
+  for (let i = 0; i < ATTEMPTS; i++) {
+    if (!exists()) return true;
+    // 先整树 rmSync（比逐项快一到两个数量级，大包目录尤其明显），带内建重试
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 25 }); }
+    catch (e) { if (isGuardErr(e)) blocked = e; }
+    if (!exists()) return true;
+    if (blocked) break;
+    try { walkRm(dir); } catch (e) { if (isGuardErr(e)) blocked = e; }
+    if (!exists()) return true;
+    if (blocked) break;
+    forceChmod(dir, 0o777);
+    sleepSync(40 * (i + 1));
+  }
+  if (!exists()) return true;
+  try {
+    const why = blocked
+      ? '被运行环境的批量删除拦截阻止（safe-delete guard；可在非拦截环境或 CODEBUDDY_SAFE_DELETE_ENABLED=0 下重跑以清理）'
+      : `已重试 ${ATTEMPTS} 次`;
+    process.stderr.write(`[harness] 警告：临时目录未能清理（${why}）: ${dir}\n`);
+  } catch (_) { /* 忽略 */ }
+  return false;
 }
 
 /**
