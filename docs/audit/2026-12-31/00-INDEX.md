@@ -186,3 +186,11 @@
   - **P3（观察）**：zip 无 ZIP64/CRC 校验；`isOwnPackage` 只认 schema；`REQUIRED` 仅 35 项；`core04Code` 缺模块间 reset；本索引头部状态过期；Git Bash `unzip` 中文名乱码。
 - **核对无问题**：包清单与 git 跟踪对账（1083 − 5 `docs/audit` = 1078，0 未跟踪混入）；MANIFEST 逐文件 sha/first digest 全对；zip 与目录同源、`unzip -t` 通过；宿主 `tests-v0.4` 37/37、`check-doc-links` `broken=0`（208/1603）、`scan-no-game-terms` `files=28 hits=0`。
 - **修复建议顺序**：重建 dist（提交后）→ 冒烟剥离 `CHALK_LANG` → T-61 补非占位/重建一致性断言与证据口径说明 → 旧包口径改述 → 文档过期表述清理 → CI/清理/小项。
+
+### 第 9 项：0.4 发布包审计处置（2026-12-31，修复提交 `2ff743c`）
+
+- **范围**：按用户决定「按口径改述，旧包先别动」修 P1-1…4 与 P2 文档过期表述；详见 `A5-release-0.4.md` 附录 C。
+- **代码/测试**：`scripts/package-release-04.js` 冒烟剥离外部 `CHALK_LANG`；T-61-04 在 `CHALK_LANG=0.4` 下带冒烟实跑；T-61-08 增非占位/真实数字/pack↔summary 一致性断言。
+- **证据与 dist**：解压副本自验重跑（新构建 `791e3e3a…`：37/37、26/26、78/78、34/34、20/20、0 断链）；`rel04-pack.txt` / `rel04-summary.json` 更新（`files=1078 bytes=12171465 zipBytes=5568258 filesDigest=37522ba4…`）；提交后干净树最终重建 `dist/chalk-0.4.0(.zip)`（`gitRevision=2ff743c`，`bytes=12171471 zipBytes=5568252 filesDigest=8091009c…`，`PACK SMOKE` 14 步 ok）。
+- **口径**：0.4 证据为定稿构建时点摘要（与 `rel04-pack.txt` 一致，包内以 `MANIFEST.json` 与实际文件为准）；0.2 / 0.3 旧打包脚本未改、身份与命令不变，重建随仓库增长、不等于历史包（旧包物料保持原样）。
+- **未处置（留后续）**：`MANIFEST.gitRevision`/脏工作区、CI 覆盖、Windows `.tmp-*` 清理残留、P3 观察项。

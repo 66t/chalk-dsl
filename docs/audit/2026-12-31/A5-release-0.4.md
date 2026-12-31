@@ -217,3 +217,15 @@ CHALK_LANG=0.4 node scripts/package-release-04.js --out <tmp>/chalk-0.4.0 --json
 - 所有打包试验均 `--out` 到系统临时目录；未运行默认输出路径，未重建 `dist/`，未改仓库任何跟踪文件。
 - 残留目录探针：为确认 `.tmp-*` 清理失败是否为瞬时占用，对一个 `tests-v0.4/.tmp-t61-*` 残留目录（未跟踪、gitignored）做了重命名往返并删除了其内的 `chalk-0.4.0.zip`（残留包副本，非仓库/发布物文件）；该目录仍在，未被纳入任何提交。
 - 未重跑 Rider 插件（本轮未改动）；未重跑 `tests-v0.3` / `tests-v0.2` / `tests-r5` / `run-all --with-verify`（沿用同轮提交前记录与包内自验输出；本审计的独立复跑只覆盖 `tests-v0.4` 与文档/扫描门禁）。
+
+## 附录 C：处置记录（2026-12-31，修复提交 `2ff743c`）
+
+本轮按用户选择「按口径改述，旧包先别动」处理 P1-1…4 与 P2 的文档过期表述；0.2 / 0.3 打包脚本与 `docs/0.2/data/release-0.3/` 等旧包物料均未改动。
+
+- **P1-2 已修**：`scripts/package-release-04.js` 的 `runNode` 先复制父环境并 `delete childEnv.CHALK_LANG`，再合并步骤显式 env；冒烟 14 步不再继承外部 `CHALK_LANG`。`tests-v0.4/t61-package04.js` 的 T-61-04 改为在外部 `CHALK_LANG=0.4` 下带冒烟实跑（验证剥离生效）。
+- **P1-3 已修**：T-61-08 增非占位断言——`package.files > 1000`、`bytes > 1e6`、`zipBytes > 1e5`、`zipEntries === files + 1`、`filesDigest` 64 hex 且非全 0；`rel04-pack.txt` 的 `PACK PASS` 数字与 `rel04-summary.json` 逐项一致且 `filesDigest` 前缀吻合；各证据文本不得含 `PENDING` / `bootstrap placeholder`；`rel04-self-in-package.txt` 须含解压自验命令与全部套件摘要；证据 README 须含「时点」口径。
+- **P1-1 已修**：证据全部实跑更新（`rel04-v04-suite.txt` 为新 37/37 输出；`rel04-self-in-package.txt` 为新构建 `filesDigest=791e3e3a…` 的解压副本实跑：37/37、26/26、78/78、34/34、20/20、`broken=0`；`rel04-pack.txt` 与 `rel04-summary.json` 更新为构建 `files=1078 bytes=12171465 zipBytes=5568258 filesDigest=37522ba4…`）；提交后在干净树最终重建 `dist/chalk-0.4.0(.zip)`（`2ff743c`，`files=1078 bytes=12171471 zipBytes=5568252 filesDigest=8091009c…`，14 步冒烟 ok），包内证据与仓库已定稿证据一致、无占位/种子。
+- **P1-4 按口径改述（不动旧包）**：`docs/0.2/data/release-0.4/README.md` §3、`docs/VERSIONING.md` §13、`docs/RELEASE-NOTES-v0.4.md` §5、`README.md`、`docs/0.2/README.md`、`docs/0.2/10-ROADMAP.md` §7.3、`docs/CHALK-0.2-GOALS.md`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A 统一说明：0.2 / 0.3 旧打包脚本未改、包名/版本/`languageVersions` 与命令身份不变，但包含清单随当前仓库跟踪文件增长，重建内容不等于历史包，历史证据数字为时点记录；旧包物料保持原样未改。
+- **P2 文档过期表述已清理**：`CHANGE-NOTICE-2026-12-31.md`（0.4 状态行与 0.4 发布包行）、`docs/0.2/17-R5-VISIBILITY-LANG.md`（0.4 版本状态/后续）、`docs/adr/0028-r5-visibility-lang-predicate.md`、`docs/VERSIONING.md` §7 行 62 与 §12 行 98、`tests-v0.3/t41-release.js` 注释。
+- **未处置（留后续）**：P2 的 `MANIFEST.gitRevision` 与脏工作区记录、CI 不跑 0.4/0.3/0.2/R5 与打包脚本、Windows 临时目录清理残留（`.tmp-*`）；P3 各项观察。
+- **回归（修复后）**：`tests-v0.4` 37/37（T-61 8/8，宿主最终复跑 `v0.4 SUITE suites=8 total=37 passed=37 failed=0`）；`tests-v0.3` 26/26；`tests-v0.2` 78/78；`tests-r5` 34/34；`run-all --with-verify` 20/20；`check-doc-links` `files=209 checked=1615 broken=0`；`scan-no-game-terms` `files=28 hits=0`。
