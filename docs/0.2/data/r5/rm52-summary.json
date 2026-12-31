@@ -1,0 +1,150 @@
+{
+  "schema": "chalk-rm52-evidence/1",
+  "stage": "R5-3",
+  "date": "2026-12-31",
+  "task": "RM-52",
+  "decision": "DEC-16 option A -> J1 reject old saves + J3 offline relabel tool for semantics-unchanged editions (J2 dual-version not done)",
+  "scope": "Offline J3 relabel tool: node scripts/save-relabel.js (src/persist/relabel.js pure module + scripts/save-relabel.js standalone offline script; not in src/cli.js). Relabels save envelope languageVersion + recomputes checksum only; tables/rng/revision/actionLog/systemVersion/contentPack/schemaVersion untouched. Envelope-level validation (no model); load/replay validated by target-version engine.",
+  "cases": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "ids": [
+      "T-53-01",
+      "T-53-02",
+      "T-53-03",
+      "T-53-04",
+      "T-53-05",
+      "T-53-06",
+      "T-53-07"
+    ]
+  },
+  "suite": {
+    "runner": "tests-r5/run.js",
+    "tests": "tests-r5/t53-save-relabel.js",
+    "harness": "tests-r5/lib/harness.js",
+    "fixtures": [
+      "tests-r5/fixtures/visibility/hidden.chalk",
+      "tests-r5/fixtures/visibility/hidden04.chalk",
+      "tests-r5/fixtures/visibility/content.chalkc"
+    ],
+    "command": "node tests-r5/run.js",
+    "output": "docs/0.2/data/r5/rm52-suite.txt",
+    "result": "r5 SUITE suites=3 total=34 passed=34 failed=0"
+  },
+  "design": {
+    "doc": "docs/0.2/18-R5-SAVE-RELABEL.md",
+    "module": "src/persist/relabel.js (pure, no IO) + file-level relabelSaveFile in scripts/save-relabel.js (standalone offline script; src/cli.js untouched)",
+    "cli": "node scripts/save-relabel.js --save <save.json> --to <0.2|0.3|0.4> (--out <out.json> | --in-place) [--dry-run] [--root <dir>] [--json]",
+    "saveCompat": "validateSaveEnvelope(save, { anyLanguage: true }) option added in src/persist/save.js (default false, behavior unchanged)",
+    "equivalentTransitions": [
+      {
+        "from": "0.2",
+        "to": "0.3",
+        "rationale": "0.3 adds compile-time structured field block args only (S-08); runtime semantics unchanged"
+      },
+      {
+        "from": "0.2",
+        "to": "0.4",
+        "rationale": "0.2->0.3->0.4 both preserve stored save semantics (field blocks are expansion-time sugar; visibility predicate filters read paths only)"
+      },
+      {
+        "from": "0.3",
+        "to": "0.4",
+        "rationale": "0.4 visibility predicate is read-time actor filter only; writes/constraints/save/replay/verify are system mode (full)"
+      }
+    ],
+    "refusals": {
+      "semanticChange": "0.1 ('0.9-r1') -> 0.2/0.3/0.4 rejected E_MIGRATION_OP (data.semanticChange=true)",
+      "downgrade": "0.4->0.3/0.2/0.1, 0.3->0.2/0.1, 0.2->0.1 rejected E_MIGRATION_OP (data.semanticChange=false)",
+      "unknownTarget": "E_ARG_TYPE (phase host)",
+      "unknownSourceLanguageVersion": "E_SAVE_FORMAT (phase save)",
+      "sameVersion": "no-op changed=false, nothing written"
+    },
+    "relabeledFields": [
+      "languageVersion",
+      "checksum"
+    ],
+    "untouchedFields": [
+      "tables",
+      "rng",
+      "revision",
+      "actionLog",
+      "systemVersion",
+      "contentPack",
+      "schemaVersion",
+      "format",
+      "formatVersion"
+    ],
+    "modes": {
+      "out": "write relabeled save to --out path; source untouched",
+      "inPlace": "rewrite source file (--in-place)",
+      "dryRun": "compute only; never writes",
+      "sameVersion": "changed=false; no file written",
+      "chained": "0.2->0.3->0.4 output byte-identical to direct 0.2->0.4 (same checksum)"
+    }
+  },
+  "changes": {
+    "files": 7,
+    "insertions": 830,
+    "deletions": 8,
+    "perFile": {
+      "src/persist/relabel.js": {
+        "insertions": 136,
+        "deletions": 0,
+        "status": "new"
+      },
+      "scripts/save-relabel.js": {
+        "insertions": 195,
+        "deletions": 0,
+        "status": "new"
+      },
+      "src/persist/save.js": {
+        "insertions": 3,
+        "deletions": 2
+      },
+      "scripts/verify/verify-r5.mjs": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "tests-r5/t53-save-relabel.js": {
+        "insertions": 473,
+        "deletions": 0,
+        "status": "new"
+      },
+      "tests-r5/run.js": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "tests-r5/README.md": {
+        "insertions": 19,
+        "deletions": 4
+      }
+    }
+  },
+  "invariants": {
+    "newErrorCodes": 0,
+    "errorCodeRows": 104,
+    "newHostMethods": 0,
+    "hostMethods": 21,
+    "apiVersion": "1.0",
+    "envelopeFields": 13,
+    "archiveTrimmed": false,
+    "replayTrimmed": false,
+    "languageVersionDefault": "0.1",
+    "productVersion": "0.2 internal (0.3 and 0.4 spec closures not released)",
+    "frozenSurfaces": "0.1/0.2/0.3 frozen surfaces and 0.4 spec text untouched",
+    "relabelIsHostMethod": false
+  },
+  "regression": {
+    "r5": "34/34 = T-51 15 + T-52 12 + T-53 7 (docs/0.2/data/r5/rm52-suite.txt)",
+    "v03": "18/18",
+    "v02": "78/78",
+    "v01": "20/20 (node scripts/run-all.js --with-verify)"
+  },
+  "followUps": [
+    "RM-53 dual-version coexistence: not started (DEC-16 option A; J2 not done)",
+    "RM-54 bulk-write/aggregation: closed by DEC-17/18/20 (not done in 0.2/0.3; carried to R6/RM-63)",
+    "Gate R5 reached (2026-12-31); R6 long-term items (RM-61..65) and non-gate follow-ups (0.3/0.4 packages, examples migration, Rider 0.3/0.4 syntax) remain"
+  ]
+}

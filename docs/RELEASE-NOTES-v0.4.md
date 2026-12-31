@@ -39,10 +39,11 @@
 | 0.4 单文件规范 | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（卷 A S-09 + 卷 B v0.3 全文逐字内嵌） | 内部收口（2026-12-31） |
 | 0.4 版本说明 | 本文件 | 内部版本，未对外发布 |
 | 设计书 / ADR | [17-R5-VISIBILITY-LANG.md](0.2/17-R5-VISIBILITY-LANG.md) · [ADR-0028](adr/0028-r5-visibility-lang-predicate.md)（Accepted） | 已落盘 |
-| 测试套件 | `tests-r5/`：T-51（15）+ T-52（12）→ **27/27** | 独立于 0.1/0.2/0.3 |
+| 测试套件 | `tests-r5/`：T-51（15）+ T-52（12）+ T-53（7）→ **34/34** | 独立于 0.1/0.2/0.3 |
 | 证据 | [data/r5/README.md](0.2/data/r5/README.md)：`rm55-summary.json`、`rm55-suite.txt`（以及 R5-1 `rm51-*`） | 已落盘 |
+| R5 后续 | R5-3/RM-52 J3 离线重标工具已实现（`scripts/save-relabel.js`，T-53 7/7；见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)）；RM-53 不立项 / RM-54 已由 DEC 关闭；Gate R5 达成 | 已落盘 |
 
-**未纳入 0.4**（见规范卷 A §A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（R5/RM-52）；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持。
+**未纳入 0.4**（见规范卷 A §A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持。**J3 离线重标工具已于 R5-3/RM-52 实现**（`scripts/save-relabel.js`，见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)），不属于 0.4 规范本身。
 
 ## 2. 快速开始
 
@@ -106,7 +107,7 @@ SAVE TABLE Hand {
 
 ### 3.3 存档、内容包与工具
 
-- **0.4 存档**：0.4 引擎新写档 `languageVersion: "0.4"`；读 0.3 及更早档 → `E_SAVE_FORMAT`（J1）；离线重标工具归 R5 / RM-52。存档始终全量，不记录策略/视角/谓词。
+- **0.4 存档**：0.4 引擎新写档 `languageVersion: "0.4"`；读 0.3 及更早档 → `E_SAVE_FORMAT`（J1）；离线重标工具已实现（R5-3/RM-52：`node scripts/save-relabel.js`，仅语义未变升档 0.2→0.3/0.4、0.3→0.4，见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)）。存档始终全量，不记录策略/视角/谓词。
 - **内容包**：`.chalkc` 无版本字段，原样可用。
 - **工具**：Rider / IDEA 插件不识别 0.4 `VISIBLE WHEN`（后续任务）；0.4 语法暂仅 CLI / Host 核心 / MCP / Workbench 支持。
 
@@ -132,7 +133,7 @@ SAVE TABLE Hand {
 | 0.4 发布物料 | 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持均为后续任务；0.2 / 0.3 物料保持原样 |
 | 谓词范围 | 仅行级 Bool 表达式；不支持跨表引用、子查询、`RANDOM`、表限定列名、模板参数；`TEMPLATE` 体内表体不支持 `VISIBLE WHEN` |
 | 语义边界 | 可见性裁剪仅作用于读路径（`phase:'query'`）；写/约束/存档/重放始终全量；读路径过滤不是密码学隔离，多视角并发服务应由部署方固定单一视角 |
-| 存储与迁移 | 0.4 新写档 `languageVersion: "0.4"`；J1 拒读旧档；J3 离线重标工具归 R5 / RM-52；`save.migrate` 未纳入视角门槛 |
+| 存储与迁移 | 0.4 新写档 `languageVersion: "0.4"`；J1 拒读旧档；J3 离线重标工具已实现（R5-3/RM-52，见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)）；`save.migrate` 未纳入视角门槛 |
 | 平台与工具 | 仅在 Windows 10 + Node 22 实测（LIM-12）；Rider 插件不识别 0.4 语法 |
 | 历史限制 | 0.1 限制见 [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) §4；0.2 见 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md) §5；0.3 见 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) §5；0.4 未撤销其中任何一项 |
 

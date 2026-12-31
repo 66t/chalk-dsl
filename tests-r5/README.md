@@ -1,14 +1,14 @@
-# tests-r5 — CHALK R5 宿主层测试套件（可见性 H1 + H2）
+# tests-r5 — CHALK R5 宿主层测试套件（可见性 H1 + H2 + J3 离线重标）
 
-独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立（T-51，H1 宿主层读时过滤，对应 [16 号设计书](../docs/0.2/16-R5-VISIBILITY-HOST.md) §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 [11 DEC-19](../docs/0.2/11-DECISIONS.md)），并由 **R5-2（RM-55）** 扩展（T-52，H2 语言可见性谓词，0.4 edition，对应 [17 号设计书](../docs/0.2/17-R5-VISIBILITY-LANG.md) §7、[ADR-0028](../docs/adr/0028-r5-visibility-lang-predicate.md)、[CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A S-09 与 [11 DEC-24](../docs/0.2/11-DECISIONS.md)）。
+独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立（T-51，H1 宿主层读时过滤，对应 [16 号设计书](../docs/0.2/16-R5-VISIBILITY-HOST.md) §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 [11 DEC-19](../docs/0.2/11-DECISIONS.md)），并由 **R5-2（RM-55）** 扩展（T-52，H2 语言可见性谓词，0.4 edition，对应 [17 号设计书](../docs/0.2/17-R5-VISIBILITY-LANG.md) §7、[ADR-0028](../docs/adr/0028-r5-visibility-lang-predicate.md)、[CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A S-09 与 [11 DEC-24](../docs/0.2/11-DECISIONS.md)），并由 **R5-3（RM-52）** 扩展（T-53，J3 离线重标工具 `scripts/save-relabel.js`，对应 [18 号设计书](../docs/0.2/18-R5-SAVE-RELABEL.md) §5 与 [11 DEC-16](../docs/0.2/11-DECISIONS.md)）。
 
 ## 运行
 
 ```bash
-node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12（27 用例）；退出码 0 = 全过；1 = 有失败
+node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12 + T-53-01…07（34 用例）；退出码 0 = 全过；1 = 有失败
 ```
 
-期望输出末行：`r5 SUITE suites=2 total=27 passed=27 failed=0 elapsedMs=…`。
+期望输出末行：`r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=…`。
 
 0.1 套件仍由 `node scripts/run-all.js --with-verify` 跑（20/20）；0.2 套件仍由 `node tests-v0.2/run.js` 跑（78/78）；0.3 套件仍由 `node tests-v0.3/run.js` 跑（18/18）；三者不受本目录影响。
 
@@ -49,12 +49,25 @@ node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12（27 用例
 | T-52-11/workbench-adapter | Workbench `lang`/`--lang` | `createWorkbenchServer({ lang:'0.4', viewer })` 可单独设固定 actor；`/api/invoke` 读出口按谓词过滤；逐请求 viewer 覆盖被拒；与 visibility 叠加；非 0.4 仍须成对；CLI `--lang`/`--help` |
 | T-52-12/invariants-docs-evidence | 不变量 + 文档/证据 | API 1.0 / 21 方法 / 13 字段信封 / 错误码表 104 行不变；只读（含谓词过滤）不改 revision；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-24/VERSIONING/RELEASE-NOTES/`rm55-summary.json`/`rm55-suite.txt` 在位 |
 
+## 套件清单（T-53-01…07，R5-3 / J3 离线重标工具）
+
+| 用例 | 覆盖 | 关键断言 |
+|---|---|---|
+| T-53-01/core-relabel-table | 核心重标表 | 0.2→0.3、0.2→0.4、0.3→0.4 仅改 `languageVersion`+`checksum`；同版本四档幂等；0.2→0.3→0.4 与直达一致；不修改入参；`editionOfLanguageVersion` 往返 |
+| T-53-02/refusals | 拒绝口径 | 0.1→0.2/0.3/0.4 `E_MIGRATION_OP`（`semanticChange:true`、`allowed` 3 项）；六种降级 `E_MIGRATION_OP`（`semanticChange:false`）；未知/缺失目标 `E_ARG_TYPE`；未知源 `E_SAVE_FORMAT` |
+| T-53-03/envelope-integrity | 信封与校验和 | 篡改 checksum `E_SAVE_CHECKSUM`；缺字段 `E_SAVE_FORMAT`；未知顶层键/日志非法/不连续 `E_SAVE_CONTRACT`；坏 JSON `E_SAVE_FORMAT`；带日志存档重标后数据/日志/revision 深等 |
+| T-53-04/cli-file-relabel | 脚本端到端 | 0.2 存档默认 0.1 load `E_SAVE_FORMAT`（J1）→ `scripts/save-relabel.js --save ... --to 0.3` → 0.3 load/replay 通过且 steps=1 与 0.2 一致；`--to 0.4` → 0.4 `load --viewer '*'`/replay 通过；`--out`/`--in-place`/`--dry-run`/同版本 unchanged/绝对路径/`CHALK_LANG` 无关；6 类参数错误 `E_ARG_TYPE` 且 13 字段信封；0.1 档重标 `--to 0.2` 拒绝 `E_MIGRATION_OP` 不产文件 |
+| T-53-05/chain-and-file-io | 文件级链式 | 0.2→0.3→0.4 与直达 0.2→0.4 输出逐字节一致、校验和可复算；降级拒绝不写文件；坏 JSON 文件 `E_SAVE_FORMAT` |
+| T-53-06/invariants | 不变量 | API 1.0；Host 方法 21（无 `save.relabel`）；错误码表 104 行；`lang.list()` 四档；relabel 不改 active lang（默认 0.1） |
+| T-53-07/docs-evidence | 文档与证据 | 18 号设计书（RM-52/J3/DEC-16/R5-3/三对升档/`E_MIGRATION_OP`/T-53-01…07/`scripts/save-relabel.js`）、ROADMAP、DECISIONS、VERSIONING、RELEASE-NOTES-v0.4、GOALS、docs README、0.2 README、tests-r5 README、`rm52-summary.json`/`rm52-suite.txt` |
+
 ## 口径
 
 - 语言版本：T-51 走默认 0.1（不设 `--lang`）；T-52 使用 **0.4 edition**（`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({lang:'0.4'})`）；0.1/0.2/0.3 冻结面零改动（0.4 ⊇ 0.3 ⊇ 0.2）。
 - 0 新错误码（错误码表 104 行不变）、0 新 Host 方法（21 个不变）、信封 13 字段不变。
 - 策略样本：`{ "tables": { "Hand": "owner", "Deck": "holder" } }`（归属列 `owner` Int，视角 `1`/`2` 为数字，`"*"` 为裁判视角）。
 - 0.4 语义：`VISIBLE WHEN` 谓词为行级 Bool，`VIEWER` 为保留字（请求者标量）；仅只读 `phase:'query'`（actor 模式）生效，写/约束/存档/重放/完整性为系统模式（全量）；与 H1 策略叠加取 AND；裁判 `"*"` 全见。
+- J3（T-53）：离线工具，不经 Host、不读模型；只对语义未变升档（0.2→0.3、0.2→0.4、0.3→0.4）改写信封 `languageVersion`+`checksum`；语义变化档（0.1→0.2+）与降级拒绝 `E_MIGRATION_OP`；0 新错误码 / 0 新 Host 方法。
 
 ## 夹具与临时目录
 
@@ -71,4 +84,6 @@ node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12（27 用例
 - `docs/0.2/data/r5/rm51-summary.json`：R5-1 机器可读摘要（阶段 `R5-1`、用例 15/15、改动面、出口矩阵、三端选项、回归数字）。
 - `docs/0.2/data/r5/rm55-suite.txt`：`node tests-r5/run.js` R5-2 全量输出（T-52 **12/12**，R5 合计 27/27）。
 - `docs/0.2/data/r5/rm55-summary.json`：R5-2 机器可读摘要（阶段 `R5-2`、用例 T-52-01…12 12/12、改动面、0 新码/0 新方法、回归数字）。
+- `docs/0.2/data/r5/rm52-suite.txt`：`node tests-r5/run.js` R5-3 全量输出（T-53 **7/7**，R5 合计 34/34）。
+- `docs/0.2/data/r5/rm52-summary.json`：R5-3 机器可读摘要（阶段 `R5-3`、task `RM-52`、用例 T-53-01…07 7/7、允许表、不变量、回归数字）。
 - `docs/0.2/data/r5/README.md`：证据索引与复跑命令。

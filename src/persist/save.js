@@ -68,7 +68,7 @@ function checkSchemaVersionShape(save) {
  * R4-2 迁移入口使用的外层信封校验：不含模型表契约/不变量。
  * 固定顺序：对象 → 未知键 → 形状（含 schemaVersion）→ checksum → rng 契约 → 日志结构 → 日志 revision 连续。
  */
-function validateSaveEnvelope(save) {
+function validateSaveEnvelope(save, options = {}) {
   if (!save || typeof save !== 'object' || Array.isArray(save)) {
     throw saveErr('E_SAVE_FORMAT', '存档必须是对象');
   }
@@ -77,7 +77,8 @@ function validateSaveEnvelope(save) {
   }
   if (save.format !== FORMAT) throw saveErr('E_SAVE_FORMAT', `存档 format 必须为 ${FORMAT}`);
   if (save.formatVersion !== FORMAT_VERSION) throw saveErr('E_SAVE_FORMAT', `不支持的 formatVersion: ${save.formatVersion}`);
-  if (save.languageVersion !== languageVersion()) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
+  // R5-3/RM-52：anyLanguage 供 J3 离线重标工具做「信封级」校验（languageVersion 由调用方按版本表判定）
+  if (!options.anyLanguage && save.languageVersion !== languageVersion()) throw saveErr('E_SAVE_FORMAT', `不支持的 languageVersion: ${save.languageVersion}`);
   if (typeof save.systemVersion !== 'string' || !save.systemVersion) throw saveErr('E_SAVE_FORMAT', 'systemVersion 缺失或非法');
   if (!save.contentPack || typeof save.contentPack !== 'object' || Array.isArray(save.contentPack)) {
     throw saveErr('E_SAVE_FORMAT', 'contentPack 缺失或非法');

@@ -73,7 +73,7 @@ has(/WORKBENCH-E2E total=37 passed=37 failed=0/, 'Workbench E2E 37/37');
 has(/CONSISTENCY total=18 passed=18 failed=0/, '三端一致性 18/18');
 has(/共 20 项：通过 20，失败 0/, 'R2 原型 E2E 20/20');
 has(/PERF-BENCH PASS workloads=7 fallbackChecks=4 budgets=7 scales=4/, '性能基准通过（7 负载 / 4 索引对照 / 7 预算 / 4 规模档：1 万与 10 万行）');
-has(/SCAN PASS files=26 hits=0/, '静态扫描 0 命中（26 文件；R2/RM-21 新增 src/core/lang.js，25 → 26）');
+has(/SCAN PASS files=27 hits=0/, '静态扫描 0 命中（27 文件；R2/RM-21 新增 src/core/lang.js 25 → 26，R5-3/RM-52 新增 src/persist/relabel.js 26 → 27）');
 has(/SCAN-SELF-TEST total=16 failed=0/, '静态扫描自测 16/16');
 has(/DEMO PASS：三案例 48 步，291 项断言全部通过（seed=20261227）/, 'R5-1 三案例演示 48 步/291 断言（seed=20261227）');
 

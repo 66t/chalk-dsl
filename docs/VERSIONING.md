@@ -1,7 +1,7 @@
 # 版本口径（Versioning）
 
 > 适用：CHALK 仓库内所有文档、交付物与对外表述。
-> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）；**2026-12-31 更新：0.2 内部发布（R3 收口，见 §4）**；**2026-12-31 补记：R4（R4-1…R4-5 已落 0.3 edition + 字段块实参实现 + 规范内部收口，未对外发布，见 §5）**；**2026-12-31 补记：R5-1 可见性 H1（宿主读时过滤，语言版本不变，见 §6）**；**2026-12-31 补记：R5-2 可见性 H2（0.4 edition 语言可见性谓词，规范内部收口、未对外发布，见 §7）**。
+> 最近校正：2026-12-28（当前版本由原内部称谓 v1.0 校正为 **0.1**）；**2026-12-31 更新：0.2 内部发布（R3 收口，见 §4）**；**2026-12-31 补记：R4（R4-1…R4-5 已落 0.3 edition + 字段块实参实现 + 规范内部收口，未对外发布，见 §5）**；**2026-12-31 补记：R5-1 可见性 H1（宿主读时过滤，语言版本不变，见 §6）**；**2026-12-31 补记：R5-2 可见性 H2（0.4 edition 语言可见性谓词，规范内部收口、未对外发布，见 §7）**；**2026-12-31 补记：R5-3 J3 离线重标工具（RM-52，离线脚本 `scripts/save-relabel.js`，不改语言版本与规范，见 §8）**。
 
 ## 1. 版本线
 
@@ -61,3 +61,11 @@
 - **R5-2 / RM-55 完成**：依 DEC-19 选项 B 由 **DEC-24** 单独立项（[17 号设计书](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md) Accepted）落地**语言可见性谓词**：表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`；**新开 0.4 edition**（`languageVersion: "0.4"`，0.4 ⊇ 0.3，默认仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({lang:'0.4'})`；0.1–0.3 同写法 `E_PARSE_EXPECTED`）；**actor 模式（仅 `phase:'query'`）与系统模式（写命令/约束/`save.save`/`save.replay`/`save.load` 运行时/`save.verify` 完整性判定全量）分离**；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime；CLI `--lang`、MCP `CHALK_LANG`、Workbench `lang`/`--lang` 支持 0.4 且可仅给 `viewer` 作 actor。
 - **规范内部收口**：[CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 单文件（`SPEC-VERSION: 0.4`；卷 A S-09 语言可见性谓词 + 卷 B v0.3 规范全文逐字内嵌）+ [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)（**0.4 规范内部收口、未对外发布**；无 0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持）。
 - **版本口径**：**0 新错误码（104 行）/ 0 新 Host 方法（21）/ 信封 13 字段不变**；默认语言版本仍 0.1，产品版本仍记 0.2 内部发布（0.3 与 0.4 规范均内部收口、未对外发布）；0.1 / 0.2 / 0.3 冻结面零改动；套件 `tests-r5/` T-52-01…12 = 12/12（R5 合计 27/27），回归基线 0.1 全量 20/20、0.2 78/78、0.3 18/18；证据 `docs/0.2/data/r5/`。
+
+## 8. 2026-12-31 补记：R5-3 J3 离线重标工具（RM-52，存档工具，不改语言版本）
+
+- **R5-3 / RM-52 完成**：依 **DEC-16**（采纳 A：J1 新版本拒旧档 + J3 离线重标工具，语义未变档；J2 双版本并存不做）落地 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)、`src/persist/relabel.js`、`scripts/save-relabel.js` 独立离线脚本（不进 `src/cli.js`）；正式套件 [`tests-r5/`](../tests-r5/README.md) **T-53-01…07 = 7/7**（R5 合计 **34/34**），证据 [data/r5/](0.2/data/r5/README.md)（`rm52-summary.json`、`rm52-suite.txt`）。
+- **语义未变档判定（单一来源 `EQUIVALENT_TRANSITIONS`）**：仅允许升档 `0.2→0.3`（0.3 仅编译期字段块糖）、`0.2→0.4`、`0.3→0.4`（0.4 仅读时可见性谓词，写/约束/存档/重放/完整性为系统模式全量）；同版本为幂等空操作；`0.1→0.2+` 属语义变化档（边界钳制/条件糖改变命令结果）与任何降级一律拒绝 `E_MIGRATION_OP`，不自动迁移。
+- **工具行为**：只改写信封 `languageVersion` 与重算 `checksum`；表数据/`rng`/`revision`/`actionLog`/`systemVersion`/`contentPack`/`schemaVersion` 不动；信封级校验（格式/顶层键/checksum/日志连续性）不做模型校验，重标后由目标版本引擎 `save.load`/`save.replay` 校验；离线运行，不经 Host、不要求 `--system`/`--content`。
+- **版本口径不变**：0 新错误码（104 行；沿用 `E_MIGRATION_OP`/`E_SAVE_FORMAT`/`E_SAVE_CHECKSUM`/`E_SAVE_CONTRACT`/`E_ARG_TYPE`）/ 0 新 Host 方法（21；`save.relabel` 非 Host 方法）/ 信封 13 字段不变；0.1/0.2/0.3 冻结面与 0.4 规范文本零改动；默认语言版本仍 0.1，产品版本仍 0.2 内部发布。
+- **R5 收口**：RM-51（R5-1）、RM-55（R5-2）、RM-52（R5-3）完成；RM-53 不立项（DEC-16 选 A，J2 不做）、RM-54 由 DEC-17/18/20 关闭（0.2/0.3 不做，转 R6/RM-63）→ **Gate R5 达成（2026-12-31）**。
