@@ -231,6 +231,8 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 内容包 | 无新语法；`.chalkc` 无版本字段，0.1 内容包在 0.2 引擎按 0.2 语言可读（PKG-01） | 08 EXP-10；§5.2 |
 | 0.1 存档 | **不迁移**：J1 拒绝（`E_SAVE_FORMAT`）；语义未变档可用 J3 离线重标（R5/RM-52）；语义已变档明示不自动迁移、重建后新建档 | §5.2/§5.3；DEC-16 |
 
+> 执行状态（2026-12-31，R3/RM-31）：示例行已落地——`examples-v0.2/`（battle/card/pokemon/dnd 条件分支 `IF/ELSE` + HP 溢出 `CLAMP`/`MAX`，删除 4 条 HP 回滚约束；quest/buy-item/mud 原样兼容并保留不变量；另含 `tictactoe/` 新游戏）；测试行（golden）为 RM-32 待做；0.1 `examples/` 与 golden 未改（DEC-04）。
+
 ---
 
 ## 7. 测试骨架（条款↔测试互查，R1 定稿）
@@ -300,7 +302,8 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 - **R2/RM-22（2026-12-31）**：条件糖 parser 脱糖落地（`src/core/parser.js` 新增 parseRuleGoalBlock/parseIfGoal/expandRuleBranches，产物为既有 `Ast.RuleDecl`；`IF/ELSE` 仅 0.2 生效，0.1 不变）；`tests-v0.2/t06-cond.js` **T-06-01…11 11/11**（T-06-12 组合样本依赖 S-07，归 RM-23）；0.1 全量 `run-all --with-verify` **20/20**（conformance 514/514、r4 225/225）。
 - **R2/RM-23（2026-12-31）**：边界函数落地（`src/sema/analyzer.js` + `src/interp/eval.js`：标量 `MAX/MIN` 2 参、`CLAMP` 3 参分派与求值；类型/元数按 §4.4；仅 0.2 生效，0.1 契约不变）；`tests-v0.2/t07-boundary.js` **T-07-01…11 16/16**；T-06-12 组合样本并入 t06（12/12）；conformance 514/514、r4 225/225、0.1 全量 `run-all --with-verify` 20/20。
 - **R2/RM-26（2026-12-31）**：新版本全量回归与 09 回填。0.2 套件 `node tests-v0.2/run.js` **46/46**（T-14 18 / T-06 12 / T-07 16，套件 3 项，elapsedMs=8379）；0.1 全量 `run-all --with-verify` **20/20**（elapsedMs=182604；conformance 514/514、r4 225/225、workbench-e2e 37/37、consistency 18/18）；09 三组双实现样本在主干 0.2 复跑 **5 用例 19/19 步** + 封顶 **2 用例 6/6 步**，旧写法在 0.1 下 **2 用例 8/8 步**，输出逐项一致；版本门控实测：新写法在默认 0.1 上报 `E_PARSE_EXPECTED`（`IF`）/`E_SEM_UNDEFINED`（`CLAMP`），仅在 0.2 被接受。证据 `data/r2/`；09 已回填主干实测并修正总行口径（每文件 −1，有效行/规则数不变）。偶发 `tests/mcp` 夹具残留记 OBS-26-01（与 0.2 改动无关，见 `data/r2/README.md`）。**Gate R2 达成，R2 收口。**
-- 仍待：T-14-02（J3 离线重标）归 R5/RM-52。
+- **R3/RM-31（2026-12-31）**：示例迁移落地 `examples-v0.2/`（7 套：battle/card/pokemon/dnd 条件分支改 `IF/ELSE`、HP 溢出改 `CLAMP`/`MAX` 钳 0 并删除 `HpNonNegative`/`EnemyHpNonNegative`/`MonsterHpNonNegative`；quest/buy-item/mud 原样兼容，数值约束保留为不变量；另有 `tictactoe/` 新游戏接入）；`tests-v0.2/t31-examples.js` **T-31-01…09 9/9**（§6 迁移要求在示例层的回归）；0.2 套件 **55/55**（T-14 18 / T-06 12 / T-07 16 / T-31 9）；0.1 全量 `run-all --with-verify` **20/20**；0.1 `examples/` 与 golden 未改动（DEC-04）。
+- 仍待：T-14-02（J3 离线重标）归 R5/RM-52；RM-32（golden/测试更新）未开始。
 
 ---
 
@@ -374,3 +377,4 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 | 2026-12-31 | R2/RM-21 勘误级修订 | §5.1 实现接触点落地为 `src/core/lang.js`（版本单一来源 + `--lang`/`CHALK_LANG`/`createHost({lang})`，默认 0.1）；§7 增补 T-14-06（版本选择入口）；§7.4 证据列回填 R2/RM-21 已建（T-14 18/18）；§7.5 证据现状更新；版本文件 [CHALK-SPEC-v0.2.md](../spec/CHALK-SPEC-v0.2.md) 与 `tests-v0.2/` 建立 |
 | 2026-12-31 | R2/RM-23 勘误级修订 | 边界函数（S-07）落 `src/sema/analyzer.js` + `src/interp/eval.js`（标量 MAX/MIN 2 参、CLAMP 3 参；类型/元数按 §4.4；仅 0.2 生效、0.1 契约不变）；§7.5 回填 T-07-01…11 16/16、T-06-12 12/12；conformance 514/514、r4 225/225、0.1 全量 20/20 |
 | 2026-12-31 | R2/RM-26 回填级修订 | 仅回填证据，不改条款：§7.5 记 0.2 套件 46/46、0.1 全量 20/20、09 主干 2 复跑与版本门控实测；附录/条款文本未动 |
+| 2026-12-31 | R3/RM-31 迁移落地 | `examples-v0.2/` 7 套迁移 + `tictactoe/` 新游戏（条件分支 IF/ELSE、HP 溢出 CLAMP/MAX、删除 HP 回滚约束；3 套原样兼容）；`tests-v0.2/t31-examples.js` T-31-01…09 9/9；0.2 套件 55/55、0.1 全量 20/20；§6 迁移要求示例层关闭 |

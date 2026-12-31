@@ -1,0 +1,4 @@
+CONTENT PACK "tictactoe" VERSION 1;
+
+Board: (3, 3);
+Cell: ;

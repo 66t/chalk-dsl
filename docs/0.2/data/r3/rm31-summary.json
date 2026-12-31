@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-31",
+  "languageVersion": "0.2",
+  "sets": {
+    "buy-item": {
+      "validate": true,
+      "rules": 1,
+      "ruleRelations": 1,
+      "constraints": 2,
+      "operations": 1,
+      "commands": 1,
+      "strata": 1,
+      "tables": {
+        "static": 1,
+        "save": 2
+      }
+    },
+    "battle": {
+      "validate": true,
+      "rules": 7,
+      "ruleRelations": 5,
+      "constraints": 0,
+      "operations": 3,
+      "commands": 3,
+      "strata": 2,
+      "tables": {
+        "static": 3,
+        "save": 2
+      }
+    },
+    "quest": {
+      "validate": true,
+      "rules": 6,
+      "ruleRelations": 6,
+      "constraints": 3,
+      "operations": 2,
+      "commands": 2,
+      "strata": 2,
+      "tables": {
+        "static": 4,
+        "save": 4
+      }
+    },
+    "card": {
+      "validate": true,
+      "rules": 2,
+      "ruleRelations": 2,
+      "constraints": 1,
+      "operations": 2,
+      "commands": 2,
+      "strata": 1,
+      "tables": {
+        "static": 2,
+        "save": 2
+      }
+    },
+    "mud": {
+      "validate": true,
+      "rules": 4,
+      "ruleRelations": 3,
+      "constraints": 3,
+      "operations": 2,
+      "commands": 2,
+      "strata": 2,
+      "tables": {
+        "static": 4,
+        "save": 3
+      }
+    },
+    "pokemon": {
+      "validate": true,
+      "rules": 10,
+      "ruleRelations": 8,
+      "constraints": 2,
+      "operations": 4,
+      "commands": 4,
+      "strata": 1,
+      "tables": {
+        "static": 5,
+        "save": 3
+      }
+    },
+    "dnd": {
+      "validate": true,
+      "rules": 11,
+      "ruleRelations": 7,
+      "constraints": 4,
+      "operations": 11,
+      "commands": 11,
+      "strata": 2,
+      "tables": {
+        "static": 3,
+        "save": 4
+      }
+    },
+    "tictactoe": {
+      "validate": true,
+      "rules": 9,
+      "ruleRelations": 2,
+      "constraints": 0,
+      "operations": 1,
+      "commands": 1,
+      "strata": 1,
+      "tables": {
+        "static": 1,
+        "save": 1
+      }
+    }
+  }
+}

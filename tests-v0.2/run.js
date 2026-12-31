@@ -9,6 +9,7 @@
 //   T-14 版本策略（S-VER）—— R2/RM-21 已建
 //   T-06 条件糖（S-06）    —— R2/RM-22 已建（T-06-12 组合归 RM-23）
 //   T-07 边界函数（S-07）  —— R2/RM-23 已建
+//   T-31 示例迁移（R3/RM-31）—— 7 套示例 + 井字棋新游戏（examples-v0.2/）
 // 0.1 套件（tests/）不在此入口，由 `node scripts/run-all.js --with-verify` 跑（G-0.1）。
 
 const PENDING = [];
@@ -17,6 +18,7 @@ const SUITES = [
   { id: 'T-14', title: '版本策略（S-VER）', file: './t14-version.js' },
   { id: 'T-06', title: '条件糖（S-06）', file: './t06-cond.js' },
   { id: 'T-07', title: '边界函数（S-07）', file: './t07-boundary.js' },
+  { id: 'T-31', title: '示例迁移（R3/RM-31）', file: './t31-examples.js' },
 ];
 
 function main() {

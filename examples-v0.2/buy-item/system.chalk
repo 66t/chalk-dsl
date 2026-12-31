@@ -1,0 +1,54 @@
+# R1 案例一：购买物品（Item / Player / Inventory / BuyItem）
+# 语义依据：docs/research/09-THREE-CASE-SEMANTIC-DRAFTS.md §1
+# CHALK 0.2 示例：购买物品（迁移自 examples/buy-item；无 HP/分支改动）
+# 0.2 判定：NonNegativeGold / NonNegativeQuantity 为不变量（保护存档非法状态），购买守卫留在 REQUIRES。
+
+TABLE Item {
+    id     Int PRIMARY KEY
+    name   String
+    price  Int
+}
+
+SAVE TABLE Player {
+    id    Int PRIMARY KEY
+    level Int
+    gold  Int
+}
+
+SAVE TABLE Inventory {
+    player_id Int
+    item_id   Int
+    quantity  Int
+    KEY (player_id, item_id)
+}
+
+RULE Owned(player, item, quantity) {
+    Inventory(player, item, quantity)
+    quantity > 0
+}
+
+CONSTRAINT NonNegativeGold {
+    Player(p, _, gold), gold < 0
+}
+
+CONSTRAINT NonNegativeQuantity {
+    Inventory(p, i, q), q < 0
+}
+
+OPERATION BuyItem(player: Int, item: Int, quantity: Int) {
+    REQUIRES {
+        Player(player, _, gold)
+        Item(item, _, price)
+        quantity > 0
+        gold >= price * quantity
+    }
+    WHERE {
+        total = price * quantity
+    }
+    EFFECTS {
+        set Player(player).gold = gold - total
+        add Inventory(player, item, quantity)
+    }
+}
+
+COMMAND buy(player: Int, item: Int, quantity: Int) -> BuyItem(player, item, quantity)

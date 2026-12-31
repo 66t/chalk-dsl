@@ -1,0 +1,8 @@
+CONTENT PACK "dnd-campaign" VERSION 1;
+Hero: (1, "Hero", 3, 2, 2);
+Spell: (1, "Firebolt", 1, 13, 8), (2, "Arcane Bolt", 1, 11, 5), (3, "Frost Lance", 1, 24, 7);
+ConditionEffect: (@stunned, 0), (@poisoned, 3), (@blessed, 0);
+HeroState: (1, 28, 2, 3, 0, false);
+Monster: (1, "Goblin", 13);
+Condition: (1, @stunned, 0), (1, @poisoned, 2), (1, @blessed, 1);
+CheckDraw: ;
