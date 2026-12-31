@@ -1,10 +1,10 @@
 # 15 CHALK 0.3 规范增量草案：S-08 结构化字段块实参（R4-1）
 
-> 编号：15（R4 配套，0.3 规范增量草案）｜状态：**R4-1 工作稿 v1.0（2026-12-31；不是已发布规范，对外不得引作发布规范）**｜版本：v1.0
+> 编号：15（R4 配套，0.3 规范增量草案）｜状态：**R4 工作稿 v1.1（2026-12-31；R4-1 草案 + R4-2 实现 + R4-3 正式套件 `tests-v0.3/` T-40 12/12；不是已发布规范，对外不得引作发布规范）**｜版本：v1.1
 > 上游：[14 R4 元编程扩展立项书](14-R4-METAPROG-CHARTER.md) §5 / §8、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[10 研发路线图](10-ROADMAP.md) §6（R4）、[11 决策清单](11-DECISIONS.md)（DEC-10 / DEC-14 / DEC-13 / DEC-16 / DEC-04）、[03 核心原语](03-CORE-PRIMITIVES.md)（H1–H4、I1–I5、NB-01…16）、[08 架构影响报告](08-ARCHITECTURE-IMPACT.md)（RES-08-09）、[13 0.2 规范草案](13-SPEC-0.2-DRAFT.md) §5（版本与存档策略）
 > 基线：`docs/spec/CHALK-SPEC-v0.2.md` 与 v0.1 规范**冻结不动**（DEC-04）；本文件只描述 0.3 相对 0.2 的增量（S-08-01…06），未涉及部分沿用 v0.2 规范（= 卷 A 0.2 增补 + v0.1 全文）。
 > 状态标注：`R4-1 定稿草案` / `R4-2 已实现`。**R4-5 收口**时以单文件 `docs/spec/CHALK-SPEC-v0.3.md` 承载（卷 A 本文件 S-08 条款 + 卷 B v0.2 全文逐字内嵌），届时本文件保留为 R4 工作稿与变更记录。
-> 证据：`docs/0.2/data/r4/`（`rm40-probe.*` 基线、`rm42-summary.json` 实现摘要、`rm42-landing-map.md` 条款↔测试↔实现映射）。
+> 证据：`docs/0.2/data/r4/`（`rm40-probe.*` 基线、`rm42-summary.json` 摘要、`rm42-v03-suite.txt` 正式套件 12/12、`rm42-landing-map.md` 条款↔测试↔实现映射）。
 
 ---
 
@@ -157,19 +157,19 @@ APPLY StatsTable(BossStats, { id Int PRIMARY KEY, hp Int, max_hp Int, atk Int, d
 | 用例 | 断言要点 | 条款 |
 |---|---|---|
 | **T-40-01** | 语法正例：`TEMPLATE T($t,$f) BEGIN TABLE $t { $f } END` + `APPLY T(X,{ id Int PRIMARY KEY, hp Int, atk Int })` → valid，列序 `id,hp,atk`、键 `id`；`SELECT` 可读（0.3） | S-08-01 / 03 |
-| **T-40-02** | 键条目：块内 `KEY(a,b)` 与 `PRIMARY KEY`；`TABLE $t { id Int PRIMARY KEY, $f }` 混合形态列序 / 键顺序 | S-08-01 / 02 / 03 |
+| **T-40-02** | 键条目：块内 `KEY(a,b)` 与 `PRIMARY KEY`；`TABLE $t { id Int PRIMARY KEY, $f }` 与 `TABLE $t { id Int, $f, KEY(id) }` 混合形态列序 / 键顺序；`PRIMARY KEY` 与显式 `KEY` 并存仍 → `E_SEM_DUPLICATE`（既有 R1 规则，S-08 不改） | S-08-01 / 02 / 03 |
 | **T-40-03** | `SAVE TABLE $t { $f }` 生成存档表；Host 打开 / 存档保存-加载-重放一致（I3 / I4） | S-08-02 / 03 / 06 |
 | **T-40-04** | 多次 `APPLY`、同模板不同块、`ident` + `block` + 字面量实参混用；卫生序号独立 | S-08-03 / 04 |
 | **T-40-05** | 嵌套转发 `APPLY Inner($n,$f)`；外层 / 内层卫生改名独立；块只解析一次 | S-08-03 / 04 |
 | **T-40-06** | 结构化白盒：AST 含 `FieldBlock`（`items` = `ColumnDecl` / `KeyClause`）；无字符串拼接 / 二次解析路径；`$f` 用于名称 / 表达式 / `LIMIT` 位 → `E_TEMPLATE_ARG` | S-08-01 / 03 |
-| **T-40-07** | 参数形态错误：`ident` / 字面量传字段位 → `E_TEMPLATE_ARG`；块传名称位 → `E_TEMPLATE_ARG`；表体两处块条目 → `E_TEMPLATE_ARG`；消息含参数名 / 模板名；`related` 含 `expansion`（与 `template-decl`） | S-08-02 / 05 |
+| **T-40-07** | 参数形态错误：`ident` / 字面量传字段位 → `E_TEMPLATE_ARG`；块传名称位 → `E_TEMPLATE_ARG`；表体两处块条目 → `E_TEMPLATE_ARG`；位置/形态错误消息含参数名、模板名由 `related` 的 `expansion` 帧给出（模板级错误消息含「模板 T」与 `$p`）；`related` 含 `expansion`（语义错误另含 `template-decl`） | S-08-02 / 05 |
 | **T-40-08** | 限制边界：块 64 通过、65 → `E_TEMPLATE_LIMIT`（未使用块实参也检查）；体 200 / 201、声明 2000 / 2001、深度 16 / 17、环保持原码 | S-08-05 |
 | **T-40-09** | 语义错误透出：重复列 / 未知类型 / 无键 / 未声明键列 / 键列重复 → 对应 `E_SEM_*` / `E_TYPE_UNKNOWN`；`span` 与 `related` 符合 TPL-10 | S-08-03 / 04 / 05 |
-| **T-40-10** | 版本门控：同源 0.3 通过；0.1 / 0.2 被拒（`E_PARSE_EXPECTED`）；`tests/r3` 代表子集在 0.3 下仍通过（0.3 ⊇ 0.2） | S-08-01 / 02 / 06 |
+| **T-40-10** | 版本门控：同源 0.3 通过；0.1 / 0.2 被拒（`E_PARSE_EXPECTED`）；入口 `--lang` / `CHALK_LANG` / `createHost({lang})`；0.1 模板样本与 0.2 代表夹具（条件糖 `t06/sugar.chalk`、边界函数 `t07/hp.chalk`）在 0.3 下仍通过（0.3 ⊇ 0.2） | S-08-01 / 02 / 06 |
 | **T-40-11** | 统一识别 I1–I5：规则 / 否定 + 分层 / 视图 / 约束 `E_INVARIANT` / 操作与命令改表 / 宿主 API 信封 / `prove` / `workspace.open` 计数 | S-08-03 |
 | **T-40-12** | 确定性与等价：同模型两次装载 canonical 字节一致；字段块生成表与手写同字段表规范化结果逐项一致（去 `expandedFrom` / `span`） | S-08-03 / 04 |
 
-R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验证上述要点；正式用例与夹具在 R4-3 落 `tests-v0.3/run.js` + `tests-v0.3/t40-fieldblock.js`。
+R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验证上述要点；**R4-3 已落正式套件**：`tests-v0.3/run.js` + `tests-v0.3/t40-fieldblock.js`（12 用例）+ `fixtures/t40/`，结果 **12/12**（`data/r4/rm42-v03-suite.txt`），条款↔用例↔实现映射见 `data/r4/rm42-landing-map.md`。
 
 ---
 
@@ -188,7 +188,7 @@ R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验�
 
 ## 10. 未决与后续
 
-- **R4-3**：`tests-v0.3/` 正式套件（T-40-01…12）与夹具；`rm42-v03-suite.txt`。
+- **R4-3**（✅ 2026-12-31）：`tests-v0.3/` 正式套件（T-40-01…12）与夹具；`rm42-v03-suite.txt` **12/12**；落点映射 `rm42-landing-map.md`。
 - **R4-4**：RM-45 三臂对照（手写多表 / 多整表模板 / 字段块模板）+ 08 风格改动面统计；09 新节。
 - **R4-5**：`docs/spec/CHALK-SPEC-v0.3.md` 单文件收口（卷 A + 卷 B v0.2 逐字内嵌）；`RELEASE-NOTES-v0.3.md`（建议）；版本口径同步；Gate R4 达成。
 - **后续（非 Gate R4）**：Rider 插件对 0.3 语法支持；0.3 发布包 / 示例迁移（如需要）；J3 离线重标（R5/RM-52）。
@@ -200,3 +200,4 @@ R4-2 已用等价探针（`data/r4/rm42-probe.js` 与 `rm42-summary.json`）验�
 | 日期 | 版本 | 变更 |
 |---|---|---|
 | 2026-12-31 | v1.0 | R4-1 初稿：S-08-01…06 条款、T-40 互查、错误码表、版本与存档；R4-2 实现落点回填（4 文件，见 §9） |
+| 2026-12-31 | v1.1 | R4-3 正式套件落地：T-40-01…12 在 `tests-v0.3/` 12/12（`rm42-v03-suite.txt`）；§8 T-40-02/07/10 措辞与实现事实对齐（两个功能键仍 `E_SEM_DUPLICATE`、消息/related 口径、0.3 兼容样本）；`rm42-landing-map.md` 落盘 |

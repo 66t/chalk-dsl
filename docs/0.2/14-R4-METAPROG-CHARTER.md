@@ -1,6 +1,6 @@
 # 14 R4 元编程扩展立项书：结构化字段块实参（S-08）
 
-> 编号：14（R4 立项配套）｜状态：**已立项（2026-12-31，依 DEC-10 / DEC-14 执行；负责人已确认 §12 六项按建议默认；R4-1 S-08 草案与 R4-2 实现已落地）**｜版本：v1.0（立项定稿）
+> 编号：14（R4 立项配套）｜状态：**已立项（2026-12-31，依 DEC-10 / DEC-14 执行；负责人已确认 §12 六项按建议默认；R4-1 S-08 草案、R4-2 实现与 R4-3 正式套件 `tests-v0.3/` 12/12 已落地）**｜版本：v1.0（立项定稿，§11 证据随 R4-1…R4-3 回填）
 > 上游：[10 研发路线图](10-ROADMAP.md) §6（R4：RM-41…45、Gate R4）、§8（R6：0.3 候选）；[11 决策清单](11-DECISIONS.md) DEC-10（元编程轴与能力上限）、DEC-14（四条缺口扩展取舍）、DEC-13（`TYPE` 结构值维持 LIM-03）、DEC-23（`template.js` 不裁剪）、DEC-16（版本兼容 J1+J3）、DEC-04（0.1 冻结）；[03 核心原语](03-CORE-PRIMITIVES.md)（M-07/M-09/M-10/M-11、H1–H4、I1–I5、NB-01…16）；[04 分层](04-LAYERING.md) RES-04-04/15；[08 架构影响报告](08-ARCHITECTURE-IMPACT.md) RES-08-09（EXP-09 代价）；[13 0.2 规范草案](13-SPEC-0.2-DRAFT.md) §8 未纳入表；[GOALS](../CHALK-0.2-GOALS.md) §0/§4.3/§5.2；[VERSIONING](../VERSIONING.md) §3（先证据与 ADR，再规范草案与实现）
 > 配套 ADR：[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（**Accepted**，2026-12-31 负责人确认 §12 后转）；S-08 草案：[15-SPEC-0.3-S08-DRAFT.md](15-SPEC-0.3-S08-DRAFT.md)
 > 性质：**立项书**——锁定范围、目标版本、硬边界、验收与测试计划；R4-0 阶段只落文档，不改 `src/`、不加测试、不改现行规范正文；R4-1/R4-2 已按本文件与 [15 S-08 草案](15-SPEC-0.3-S08-DRAFT.md) 落地（2026-12-31），`tests-v0.3/` 正式套件与规范收口见 §3.1 的 R4-3…R4-5。
@@ -106,7 +106,7 @@
 | R4-0 | **立项**（2026-12-31，✅） | DEC-10/14 | 本文件、ADR-0026、状态同步、`data/r4/` | 文档门禁绿；负责人确认 §12（已确认，按建议默认） |
 | R4-1 | 立项确认 → ADR-0026 转 **Accepted**；S-08 规范草案（增量条款 + 测试骨架 T-40）（✅） | R4-0 | `ADR-0026 Accepted`；[15-SPEC-0.3-S08-DRAFT.md](15-SPEC-0.3-S08-DRAFT.md) v1.0 | 条款覆盖 §5–§8；无 `待研究` 占位 |
 | R4-2 | 实现：edition 0.3 + 字段块解析/展开（RM-42）（✅ 2026-12-31） | R4-1 | `src/` 4 文件 +130/−15 行（`lang.js` / `ast.js` / `parser.js` / `template.js`）；探针 `data/r4/rm42-probe.*` 23/23；摘要 `rm42-summary.json` | 0.1 全量 20/20、0.2 套件 78/78 不回归；0.3 冒烟通过（`rm42-probe.txt`） |
-| R4-3 | 测试套件 `tests-v0.3/`（T-40-01…12） | R4-2 | `tests-v0.3/run.js` + `t40-fieldblock.js` + 夹具 | T-40 12/12；0.1/0.2/0.3 三套全绿 |
+| R4-3 | 测试套件 `tests-v0.3/`（T-40-01…12）（✅ 2026-12-31） | R4-2 | `tests-v0.3/run.js` + `t40-fieldblock.js` + `lib/harness.js` + `fixtures/t40/{syntax,base-block}.chalk(c)` + `README.md`；证据 `rm42-v03-suite.txt`、`rm42-landing-map.md` | T-40 **12/12**；0.2 套件 78/78 复跑通过；0.1 未动 |
 | R4-4 | RM-45 表达成本对照 + 改动面统计 | R4-3 | 09 新节 + 08 风格统计表 + `data/r4/` 证据 | 新旧双实现；行数/概念/维护点/回归 |
 | R4-5 | 规范收口：`docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08 + 卷 B v0.2 全文逐字内嵌，照 RM-35 模式）+ 版本口径同步 | R4-4 | 规范文件、`RELEASE-NOTES-v0.3.md`（建议）、README/ROADMAP/DECISIONS/VERSIONING/GOALS 同步 | 逐字内嵌校验相等；Gate R4 达成；0.2 发布物料不变 |
 
@@ -349,8 +349,9 @@ APPLY StatsTable(BossStats, { id Int PRIMARY KEY, hp Int, max_hp Int, atk Int, d
 
 - 立项阶段（本轮）：本文件、ADR-0026、状态同步文档、`data/r4/README.md`、基线探针 `data/r4/rm40-probe.js` / `rm40-probe.txt`（0.1/0.2 双跑：字段块实参与表体块形参均 `E_PARSE_EXPECTED`，标识符实参模板通过与 §1.2 一致）；无代码证据（不触碰 `src/`/测试/规范正文）。
 - 实现与收口阶段（`docs/0.2/data/r4/`）：
-  - **已落盘（R4-1/R4-2，2026-12-31）**：[15 S-08 草案](15-SPEC-0.3-S08-DRAFT.md) v1.0、`rm42-summary.json`（改动文件/行数、探针与回归数字、限制常量、版本门控结论）、`rm42-probe.js` / `rm42-probe.txt`（实现冒烟 23/23）、`rm42-reg-v01.txt`（0.1 全量 **20/20**）、`rm42-reg-v02.txt`（0.2 套件 **78/78**）；
-  - **待落盘（R4-3…R4-5）**：`rm42-v03-suite.txt`（`tests-v0.3/` T-40-01…12）、`rm45-cost.md`（三臂对照 + 改动面统计，或并入 09 新节后留索引）、`rm42-landing-map.md`（S-08 条款 ↔ T-40 用例 ↔ 实现点，照 RM-32/33/35 模式）。
+  - **已落盘（R4-1/R4-2，2026-12-31）**：[15 S-08 草案](15-SPEC-0.3-S08-DRAFT.md) v1.1、`rm42-summary.json`（改动文件/行数、探针/套件与回归数字、限制常量、版本门控结论）、`rm42-probe.js` / `rm42-probe.txt`（实现冒烟 23/23）、`rm42-reg-v01.txt`（0.1 全量 **20/20**）、`rm42-reg-v02.txt`（0.2 套件 **78/78**）；
+  - **已落盘（R4-3，2026-12-31）**：`rm42-v03-suite.txt`（`node tests-v0.3/run.js`：**v0.3 SUITE suites=1 total=12 passed=12 failed=0**）、`rm42-landing-map.md`（S-08 条款 ↔ T-40 用例 ↔ 实现点 ↔ 夹具/证据）、`rm42-summary.json` 的 `suiteV03` 段；套件本体 `tests-v0.3/{run.js,t40-fieldblock.js,README.md,lib/harness.js}` + `tests-v0.3/fixtures/t40/{syntax,base-block}.chalk(c)`（独立于 0.1 `tests/` 与 0.2 `tests-v0.2/`）；
+  - **待落盘（R4-4 / R4-5）**：`rm45-cost.md`（三臂对照 + 改动面统计，或并入 09 新节后留索引）；规范收口 `docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08 + 卷 B v0.2 逐字内嵌）与 `RELEASE-NOTES-v0.3.md`（建议）。
 
 ---
 

@@ -96,7 +96,7 @@
 | 编号 | 任务 | 前置 | 交付物 | 验收标准 | 影响面 |
 |---|---|---|---|---|---|
 | **RM-41** | 模板片段参数（条件/效果/字段块，NB-03 结构化、非文本） | 11 DEC-10 | 设计 + 原型 + 新测试 | 片段在 AST 层替换、不拼字符串、不二次解析；过 H1–H4；模板限制常量（16/200/2000）仍生效 | M 机制（parser 模板语法 + template.js + analyzer 来源链）；规范；**R4 立项（2026-12-31）：部分做——仅字段块分支并入 RM-42（R4-2 已随 RM-42 实现），条件/效果/语句块片段挂账（14 §2.2）** |
-| **RM-42** | 类型模板 / 字段块（M-09 扩展） | RM-41 或并行 | 设计 + 原型 | 表/字段块可参数化生成；生成物被查询/规则识别（I1–I5） | M 机制；规范；**R4 主线：已立项（2026-12-31）；R4-2 已实现（0.3 edition + 字段块解析/展开，4 文件 +130/−15 行；探针 23/23；0.2 套件 78/78、0.1 全量 20/20；0 新关键字/错误码/API）；待 R4-3 `tests-v0.3/` 正式套件与 R4-5 规范收口** |
+| **RM-42** | 类型模板 / 字段块（M-09 扩展） | RM-41 或并行 | 设计 + 原型 | 表/字段块可参数化生成；生成物被查询/规则识别（I1–I5） | M 机制；规范；**R4 主线：已立项（2026-12-31）；R4-2 已实现（0.3 edition + 字段块解析/展开，4 文件 +130/−15 行；探针 23/23；0.2 套件 78/78、0.1 全量 20/20；0 新关键字/错误码/API）；R4-3 已完成（`tests-v0.3/` T-40-01…12 **12/12**，`rm42-v03-suite.txt`）；待 R4-4 RM-45 与 R4-5 规范收口** |
 | **RM-43** | 编译期条件/迭代生成（M-10 扩展，NB-02/NB-05 约束） | RM-41 | 设计 + 原型 | 静态上界（明确限制常量）、可判定、无运行期 eval；超限有确定错误码 | M 机制；规范；**R4 立项：不做、挂账（2026-12-31，复核条件见 14 §2.2）** |
 | **RM-44** | 宏（若 11 定引入；仅装载期结构化脱糖） | 11 DEC-10 | 设计 + 原型 | 过 H1–H4、NB-03（非文本宏）、NB-06（不改核心产生式语义）；有界可判定 | M 机制；规范；**R4 立项：不做、挂账（2026-12-31，复核条件见 14 §2.2）** |
 | **RM-45** | 元编程扩展的表达成本与回归对照（09 回填） | RM-41…44 | 对照报告 | 新旧双实现；行数/概念/维护点/回归；08 风格改动面统计 | 09/08 更新；**R4 立项：做（与 RM-42 同批；09 新节 + 08 风格改动面统计，三臂对照见 14 §2.1 / §1.3）** |
@@ -112,11 +112,12 @@
 ⑤ 任务拆分：**R4-0 立项（本轮，只落文档）** → R4-1 ADR-0026 转 Accepted + S-08 草案 → R4-2 实现（`lang.js`/`ast.js`/`parser.js`/`template.js` 4 文件，预计 +130…160 行）→ R4-3 `tests-v0.3/` T-40-01…12 → R4-4 RM-45 → R4-5 规范收口 `docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08 + 卷 B v0.2 逐字内嵌）+ `RELEASE-NOTES-v0.3.md`（建议）。
 ⑥ 负责人确认（2026-12-31「按这个清单进入 R4-1/R4-2，转 Accepted」）：14 §12 六项按建议默认全部通过（0.3 edition / 仅新建表 / 语法 / 64 条目 / 0 新码 / 默认仍 0.1）。
 
-**R4 进展（2026-12-31，R4-1 + R4-2 完成）**：
+**R4 进展（2026-12-31，R4-1 + R4-2 + R4-3 完成）**：
 - **R4-1**：[ADR-0026](../adr/0026-r4-structured-field-block-args.md) 转 **Accepted**；S-08 规范草案 [15-SPEC-0.3-S08-DRAFT.md](15-SPEC-0.3-S08-DRAFT.md) v1.0（S-08-01…06、T-40 互查、错误码映射、版本与存档）。
 - **R4-2**：实现 4 文件 **+130 / −15 行**——`src/core/lang.js`（edition 0.3 + `is02()` 语义 = 具备 0.2 语言面 + `is03()`）、`src/core/ast.js`（`FieldBlock`）、`src/core/parser.js`（`parseApplyArg`/`parseFieldBlock`/`parseTableDecl` 表体块形参）、`src/sema/template.js`（`MAX_FIELD_BLOCK_ITEMS=64`、绑定 block、`cloneDecl(TableDecl)` 结构化拼接、块实参非法位置 `E_TEMPLATE_ARG`）；**analyzer/eval/lexer/runtime/prove/canonical/save/host 零改动**。
 - 验证：冒烟探针 `docs/0.2/data/r4/rm42-probe.*` **23/23**；0.2 套件 **78/78**；0.1 全量 **20/20**（`docs/0.2/data/r4/rm42-reg-v01.txt`）；0.1/0.2 下字段块写法仍 `E_PARSE_EXPECTED`（版本门控）。
-- 下一步：**R4-3** `tests-v0.3/`（T-40-01…12）→ R4-4 RM-45 成本对照 → R4-5 规范收口 `CHALK-SPEC-v0.3.md`。
+- **R4-3**：正式套件 [tests-v0.3/](../../tests-v0.3/README.md) 落地——`run.js` + `t40-fieldblock.js`（T-40-01…12，一例一判）+ `lib/harness.js` + `fixtures/t40/{syntax,base-block}.chalk(c)`；结果 **v0.3 SUITE suites=1 total=12 passed=12 failed=0**（`docs/0.2/data/r4/rm42-v03-suite.txt`）；落点映射 `docs/0.2/data/r4/rm42-landing-map.md`；[15](15-SPEC-0.3-S08-DRAFT.md) 升 v1.1（T-40-02/07/10 措辞与实现事实对齐：两个功能键仍 `E_SEM_DUPLICATE`、位置错误消息含参数名/模板名在 `related`、0.3 兼容样本为 `t06/sugar.chalk` + `t07/hp.chalk`）；0.2 套件复跑 **78/78**；`src/` 与 0.1 套件零改动。
+- 下一步：R4-4 RM-45 成本对照（09 新节 + `rm45-cost.md`）→ R4-5 规范收口 `CHALK-SPEC-v0.3.md` + `RELEASE-NOTES-v0.3.md`（顺带同步 `src/cli.js` 用法文案 `--lang <0.1|0.2|0.3>`）。
 
 ---
 
@@ -222,3 +223,4 @@
 | 2026-12-31 | R3 / RM-35 完成 + Gate R3 达成（**0.2 内部发布**） | v0.2 规范收口为单文件 `docs/spec/CHALK-SPEC-v0.2.md`（卷 A 增补条款 + 卷 B v0.1 全文逐字内嵌；`SPEC-VERSION: 0.2` / `RELEASED: 2026-12-31`）；`docs/RELEASE-NOTES-v0.2.md`（内部发布口径 + 迁移指南 + 验证结论 + 限制）；`scripts/package-release.js`（`dist/chalk-0.2.0/` 265 文件 + `chalk-0.2.0.zip` + `MANIFEST.json`；`PACK PASS` + `PACK SMOKE` 4 步）；`tests-v0.2/t35-release.js` T-35-01…08 **8/8**；0.2 套件 **78/78**、0.1 全量 **20/20**；`VERSIONING.md` 记 0.2 内部发布；0.1 冻结面未改；证据 `docs/0.2/data/r3/rm35-*`；Gate R3 达成 → R3 收口 |
 | 2026-12-31 | R4 立项（R4-0） | 依 DEC-10/DEC-14 立项「结构化字段块实参」：[14 立项书](14-R4-METAPROG-CHARTER.md) + [ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Proposed）；建议新开 0.3 edition（默认仍 0.1，0.1/0.2 冻结）；RM-42 主线 + RM-45 做、RM-41 仅字段块分支（并入 RM-42）、RM-43/44 挂账；0 新关键字/错误码/Host API；`MAX_FIELD_BLOCK_ITEMS = 64`；T-40-01…12 测试骨架；本轮只落文档（不改 `src/`/测试/规范正文）；14 §12 六项要点待确认；证据索引 `docs/0.2/data/r4/README.md`；下一步 R4-1/R4-2 |
 | 2026-12-31 | R4-1 + R4-2 完成（ADR Accepted + S-08 草案 + 实现） | ADR-0026 转 **Accepted**（负责人确认 14 §12 六项按建议默认）；S-08 草案 [15-SPEC-0.3-S08-DRAFT.md](15-SPEC-0.3-S08-DRAFT.md) v1.0；实现 `lang.js`/`ast.js`/`parser.js`/`template.js` 4 文件 **+130/−15 行**（edition 0.3、`is02()`=具备 0.2 语言面、`is03()`；`FieldBlock`；`parseFieldBlock` 与表体块形参；`MAX_FIELD_BLOCK_ITEMS=64`、绑定/拼接/转发）；0 新关键字/错误码/API；analyzer/eval/lexer/runtime/prove/canonical/save/host 零改动；探针 `rm42-probe.*` **23/23**；0.2 套件 **78/78**、0.1 全量 **20/20**（`rm42-reg-v01.txt`）；下一步 R4-3 `tests-v0.3/` T-40-01…12 |
+| 2026-12-31 | R4-3 完成（`tests-v0.3/` T-40-01…12 正式套件） | 新增 `tests-v0.3/{run.js,t40-fieldblock.js,README.md,lib/harness.js}` + `fixtures/t40/{syntax,base-block}.chalk(c)`（独立于 `tests/`、`tests-v0.2/`）；`node tests-v0.3/run.js` **v0.3 SUITE suites=1 total=12 passed=12 failed=0**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md`；15 升 v1.1（T-40-02/07/10 措辞对齐实现）；0.2 套件复跑 **78/78**；`src/` 与 0.1 套件零改动；下一步 R4-4 RM-45 → R4-5 规范收口 |

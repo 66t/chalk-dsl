@@ -1,0 +1,4 @@
+CONTENT PACK "t40-base" VERSION 1;
+
+Hero: (1, 10, 5, 3);
+Bag: (1, 2);

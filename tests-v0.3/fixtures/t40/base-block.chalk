@@ -1,0 +1,52 @@
+# T-40 版本套件夹具（0.3）：字段块模板生成的表参与规则 / 否定 / 视图 / 约束 / 操作 / 命令 / 存档
+# 仅 0.3 可装载（字段块实参 S-08；0.1/0.2 下 E_PARSE_EXPECTED，见 T-40-10）。
+
+TEMPLATE Stats($t, $f) BEGIN
+  TABLE $t { $f }
+END
+
+TEMPLATE BagTable($t, $f) BEGIN
+  SAVE TABLE $t { $f }
+END
+
+APPLY Stats(Hero, { id Int PRIMARY KEY, hp Int, atk Int, mp Int });
+APPLY BagTable(Bag, { id Int PRIMARY KEY, count Int });
+
+RULE Strong(id, power) {
+  Hero(id, hp, atk, mp)
+  power = hp + atk + mp
+}
+
+RULE Weak(id) {
+  Hero(id, _, _, _)
+  NOT Strong(id, 100)
+}
+
+VIEW HeroView AS SELECT h.id AS id, h.hp AS hp FROM Hero AS h
+
+CONSTRAINT BagNonNegative {
+  Bag(b, c), c < 0
+}
+
+OPERATION Take(b: Int) {
+  REQUIRES {
+    Bag(b, count)
+    count > 0
+  }
+  EFFECTS {
+    set Bag(b).count = count - 1
+  }
+}
+
+OPERATION Drain(b: Int) {
+  REQUIRES {
+    Bag(b, count)
+    count > 0
+  }
+  EFFECTS {
+    set Bag(b).count = count - 5
+  }
+}
+
+COMMAND take(b: Int) -> Take(b)
+COMMAND drain(b: Int) -> Drain(b)

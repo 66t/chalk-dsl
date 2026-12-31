@@ -1,5 +1,5 @@
 {
-  "stage": "R4-1 + R4-2",
+  "stage": "R4-1 + R4-2 + R4-3",
   "date": "2026-12-31",
   "decision": "DEC-10 / DEC-14 -> ADR-0026 Accepted",
   "scope": "S-08 structured field block arguments (0.3 edition)",
@@ -50,6 +50,34 @@
     "passed": 23,
     "failed": 0
   },
+  "suiteV03": {
+    "runner": "tests-v0.3/run.js",
+    "tests": "tests-v0.3/t40-fieldblock.js",
+    "harness": "tests-v0.3/lib/harness.js",
+    "fixtures": [
+      "tests-v0.3/fixtures/t40/syntax.chalk",
+      "tests-v0.3/fixtures/t40/syntax.chalkc",
+      "tests-v0.3/fixtures/t40/base-block.chalk",
+      "tests-v0.3/fixtures/t40/base-block.chalkc"
+    ],
+    "command": "node tests-v0.3/run.js",
+    "suites": 1,
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "elapsedMs": 1969,
+    "cases": [
+      "T-40-01", "T-40-02", "T-40-03", "T-40-04", "T-40-05", "T-40-06",
+      "T-40-07", "T-40-08", "T-40-09", "T-40-10", "T-40-11", "T-40-12"
+    ],
+    "output": "docs/0.2/data/r4/rm42-v03-suite.txt",
+    "landingMap": "docs/0.2/data/r4/rm42-landing-map.md",
+    "docDeltas": [
+      "T-40-02 混写正例取 TABLE $t { id Int, $f, KEY(id) } / TABLE $t { id Int, $f }（块内 KEY(a,b)）；PRIMARY KEY 与显式 KEY 并存仍 E_SEM_DUPLICATE（既有 R1 规则，S-08 不改 analyzer）",
+      "T-40-07 位置/形态错误消息含参数名，模板名由 related 的 expansion 帧给出（template='T'）；模板级错误消息含「模板 T」与 $p；语义错误 related 另含 template-decl",
+      "T-40-10 的 0.3 兼容样本取 0.1 模板样本 + 0.2 代表夹具 tests-v0.2/fixtures/t06/sugar.chalk 与 t07/hp.chalk"
+    ]
+  },
   "regression": {
     "v01": {
       "command": "node scripts/run-all.js --with-verify",
@@ -57,15 +85,17 @@
       "passed": 20,
       "failed": 0,
       "elapsedMs": 179219,
-      "output": "docs/0.2/data/r4/rm42-reg-v01.txt"
+      "output": "docs/0.2/data/r4/rm42-reg-v01.txt",
+      "note": "R4-3 未改 src 与 0.1 套件，沿用 R4-2 全量回归结果"
     },
     "v02": {
       "command": "node tests-v0.2/run.js",
       "total": 78,
       "passed": 78,
       "failed": 0,
-      "elapsedMs": 35287,
-      "output": "docs/0.2/data/r4/rm42-reg-v02.txt"
+      "elapsedMs": 40614,
+      "output": "docs/0.2/data/r4/rm42-reg-v02.txt",
+      "note": "R4-3 文档同步后复跑，78/78"
     }
   },
   "versionGating": {
@@ -76,12 +106,12 @@
     "00_3_param_column_legacy": "pass (TABLE $t { $c $ty })"
   },
   "pending": {
-    "R4-3": "tests-v0.3/ T-40-01..12 + rm42-v03-suite.txt",
-    "R4-4": "RM-45 cost comparison + rm45-cost.md",
-    "R4-5": "docs/spec/CHALK-SPEC-v0.3.md + RELEASE-NOTES-v0.3.md + rm42-landing-map.md"
+    "R4-4": "RM-45 cost comparison + rm45-cost.md + 09 新节",
+    "R4-5": "docs/spec/CHALK-SPEC-v0.3.md 单文件 + RELEASE-NOTES-v0.3.md（建议）+ src/cli.js 用法文案 --lang <0.1|0.2|0.3> 同步"
   },
   "notes": [
-    "R4-2 实现探针 rm42-probe 覆盖 T-40 要点（冒烟）；正式用例待 R4-3。",
-    "0.1 全量回归在清理项目内遗留测试临时目录（.chalk-tmp/*-<pid>，gitignored）后 20/20；此前偶发失败为已知 OBS-26-01（夹具残留/临时目录 pid 复用），与本次改动无关。"
+    "R4-2 实现探针 rm42-probe 覆盖 T-40 要点（冒烟）；R4-3 正式用例落 tests-v0.3/，T-40-01…12 12/12。",
+    "0.1 全量回归在清理项目内遗留测试临时目录（.chalk-tmp/*-<pid>，gitignored）后 20/20；此前偶发失败为已知 OBS-26-01（夹具残留/临时目录 pid 复用），与本次改动无关。",
+    "R4-3 只新增 tests-v0.3/ 与文档/证据，不触碰 src/ 与 0.1/0.2 套件。"
   ]
 }

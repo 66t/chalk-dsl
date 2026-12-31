@@ -1,0 +1,6 @@
+# T-40-01 语法正例夹具（0.3）：TEMPLATE 表体含块形参 $f，APPLY 传字段块
+TEMPLATE T($t, $f) BEGIN
+  TABLE $t { $f }
+END
+
+APPLY T(X, { id Int PRIMARY KEY, hp Int, atk Int });

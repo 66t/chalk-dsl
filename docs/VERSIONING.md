@@ -47,6 +47,6 @@
 ## 5. 2026-12-31 补记：R4（0.3 edition 已实现、未发布）
 
 - **R4-0 立项（只落文档）**：[0.2/14-R4-METAPROG-CHARTER.md](0.2/14-R4-METAPROG-CHARTER.md)（立项书 v1.0）+ [ADR-0026](adr/0026-r4-structured-field-block-args.md)；**R4-1/R4-2（2026-12-31）**：负责人确认六项按建议默认 → ADR-0026 **Accepted**；S-08 草案 [0.2/15-SPEC-0.3-S08-DRAFT.md](0.2/15-SPEC-0.3-S08-DRAFT.md) v1.0；**0.3 edition 与结构化字段块实参已落入 `src/`**（`lang.js` / `ast.js` / `parser.js` / `template.js` 4 文件 +130/−15 行）；0.1 冻结面与 0.2 规范/发布物料均不变（0.2 套件 78/78、0.1 全量 20/20）。
-- **版本 0.3 edition**：**新开 0.3 edition**（`languageVersion: "0.3"`，0.3 为 0.2 超集；`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({lang:'0.3'})`；默认仍 0.1）承载「结构化字段块实参」（S-08）；0.1 / 0.2 下同一写法保持被拒（`E_PARSE_EXPECTED`）。**0.3 尚未发布**：R4-3 `tests-v0.3/` → R4-4 RM-45 → R4-5 `CHALK-SPEC-v0.3.md` 收口，规范正文未发布前不得对外引作规范。
+- **版本 0.3 edition**：**新开 0.3 edition**（`languageVersion: "0.3"`，0.3 为 0.2 超集；`--lang 0.3` / `CHALK_LANG=0.3` / `createHost({lang:'0.3'})`；默认仍 0.1）承载「结构化字段块实参」（S-08）；0.1 / 0.2 下同一写法保持被拒（`E_PARSE_EXPECTED`）。**0.3 尚未发布**：R4-3 `tests-v0.3/` 已完成（T-40-01…12 12/12，`rm42-v03-suite.txt`）→ R4-4 RM-45 成本对照 → R4-5 `CHALK-SPEC-v0.3.md` 收口，规范正文未发布前不得对外引作规范。
 - **版本线现状不变**：§1 表"当前版本"仍为 **0.2（内部发布）**；0.3 是实现中的下一语言版本，未成为产品版本；在 0.3 收口前，任何对外表述不得引用 0.3 为已发布版本。
 - **存档口径（已实现）**：0.3 引擎新写档 `languageVersion: "0.3"`；读 0.1/0.2 档 `E_SAVE_FORMAT`（J1，沿用 DEC-16，`persist/save.js` 读 `languageVersion()` 自动生效）；J3 离线重标工具归 R5/RM-52；不增存档信封字段。
