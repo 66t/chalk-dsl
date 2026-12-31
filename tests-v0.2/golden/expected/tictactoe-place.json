@@ -1,0 +1,676 @@
+{
+  "schema": "chalk-golden/1",
+  "lang": "0.2",
+  "id": "tictactoe-place",
+  "inputs": {
+    "example": "tictactoe",
+    "lang": "0.2",
+    "system": "examples-v0.2/tictactoe/system.chalk",
+    "contentPaths": [
+      "examples-v0.2/tictactoe/board.chalkc"
+    ],
+    "seed": 20261227
+  },
+  "validate": {
+    "ok": true,
+    "valid": true,
+    "code": null,
+    "summary": {
+      "systemVersion": "1.0",
+      "languageVersion": "0.2",
+      "types": 0,
+      "enums": 0,
+      "tables": {
+        "static": 1,
+        "save": 1
+      },
+      "rules": 9,
+      "ruleRelations": 2,
+      "views": 0,
+      "constraints": 0,
+      "operations": 1,
+      "commands": 1,
+      "strata": 1,
+      "contentPack": {
+        "name": "tictactoe",
+        "version": 1
+      }
+    }
+  },
+  "objects": [
+    {
+      "kind": "command",
+      "name": "place",
+      "module": "main",
+      "summary": "-> Place"
+    },
+    {
+      "kind": "operation",
+      "name": "Place",
+      "module": "main",
+      "summary": "(x:Int, y:Int, m:String)"
+    },
+    {
+      "kind": "rule",
+      "name": "Filled",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "rule",
+      "name": "Win",
+      "module": "main",
+      "summary": "8 条规则 · arity 1"
+    },
+    {
+      "kind": "save-table",
+      "name": "Cell",
+      "module": "main",
+      "summary": "3 列 · KEY(x,y)"
+    },
+    {
+      "kind": "table",
+      "name": "Board",
+      "module": "main",
+      "summary": "2 列 · KEY(w)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "q-win0",
+      "op": "query",
+      "sql": "SELECT m FROM Win",
+      "ok": true,
+      "columns": [
+        {
+          "name": "m",
+          "type": "String"
+        }
+      ],
+      "rows": [],
+      "total": 0,
+      "revision": 0
+    },
+    {
+      "id": "ex-m1",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "m": "X"
+      },
+      "ok": true,
+      "revision": 1,
+      "result": {
+        "status": "committed",
+        "command": "place",
+        "operation": "Place",
+        "revisionBefore": 0,
+        "revisionAfter": 1,
+        "diff": [
+          {
+            "table": "Cell",
+            "added": [
+              [
+                0,
+                0,
+                "X"
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-m1@golden-v02"
+      }
+    },
+    {
+      "id": "ex-m2",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 1,
+        "y": 0,
+        "m": "O"
+      },
+      "ok": true,
+      "revision": 2,
+      "result": {
+        "status": "committed",
+        "command": "place",
+        "operation": "Place",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "diff": [
+          {
+            "table": "Cell",
+            "added": [
+              [
+                1,
+                0,
+                "O"
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-m2@golden-v02"
+      }
+    },
+    {
+      "id": "ex-m3",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 0,
+        "y": 1,
+        "m": "X"
+      },
+      "ok": true,
+      "revision": 3,
+      "result": {
+        "status": "committed",
+        "command": "place",
+        "operation": "Place",
+        "revisionBefore": 2,
+        "revisionAfter": 3,
+        "diff": [
+          {
+            "table": "Cell",
+            "added": [
+              [
+                0,
+                1,
+                "X"
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-m3@golden-v02"
+      }
+    },
+    {
+      "id": "ex-m4",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 1,
+        "y": 1,
+        "m": "O"
+      },
+      "ok": true,
+      "revision": 4,
+      "result": {
+        "status": "committed",
+        "command": "place",
+        "operation": "Place",
+        "revisionBefore": 3,
+        "revisionAfter": 4,
+        "diff": [
+          {
+            "table": "Cell",
+            "added": [
+              [
+                1,
+                1,
+                "O"
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-m4@golden-v02"
+      }
+    },
+    {
+      "id": "ex-m5",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 0,
+        "y": 2,
+        "m": "X"
+      },
+      "ok": true,
+      "revision": 5,
+      "result": {
+        "status": "committed",
+        "command": "place",
+        "operation": "Place",
+        "revisionBefore": 4,
+        "revisionAfter": 5,
+        "diff": [
+          {
+            "table": "Cell",
+            "added": [
+              [
+                0,
+                2,
+                "X"
+              ]
+            ],
+            "removed": [],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-m5@golden-v02"
+      }
+    },
+    {
+      "id": "q-win1",
+      "op": "query",
+      "sql": "SELECT m FROM Win",
+      "ok": true,
+      "columns": [
+        {
+          "name": "m",
+          "type": "String"
+        }
+      ],
+      "rows": [
+        [
+          "X"
+        ]
+      ],
+      "total": 1,
+      "revision": 5
+    },
+    {
+      "id": "ex-m6-block",
+      "op": "execute",
+      "command": "place",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "m": "X"
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "NOT Filled(x, y)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 5
+    },
+    {
+      "id": "t-cell",
+      "op": "table",
+      "table": "Cell",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "x",
+          "type": "Int"
+        },
+        {
+          "name": "y",
+          "type": "Int"
+        },
+        {
+          "name": "mark",
+          "type": "String"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "X"
+        ],
+        [
+          0,
+          1,
+          "X"
+        ],
+        [
+          0,
+          2,
+          "X"
+        ],
+        [
+          1,
+          0,
+          "O"
+        ],
+        [
+          1,
+          1,
+          "O"
+        ]
+      ],
+      "total": 5,
+      "revision": 5
+    }
+  ],
+  "final": {
+    "revision": 5,
+    "saveTables": {
+      "Cell": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "x",
+            "type": "Int"
+          },
+          {
+            "name": "y",
+            "type": "Int"
+          },
+          {
+            "name": "mark",
+            "type": "String"
+          }
+        ],
+        "rows": [
+          [
+            0,
+            0,
+            "X"
+          ],
+          [
+            0,
+            1,
+            "X"
+          ],
+          [
+            0,
+            2,
+            "X"
+          ],
+          [
+            1,
+            0,
+            "O"
+          ],
+          [
+            1,
+            1,
+            "O"
+          ]
+        ]
+      }
+    },
+    "derived": {
+      "Filled": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "x",
+            "type": "Int"
+          },
+          {
+            "name": "y",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "Win": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "m",
+            "type": "String"
+          }
+        ],
+        "rows": [
+          [
+            "X"
+          ]
+        ]
+      }
+    }
+  },
+  "save": {
+    "checksum": "fnv1a:1f18e6c4",
+    "formatVersion": 1,
+    "bytes": 1439,
+    "sha256": "dcabe037a473f0ff547b360e398036b6d32dfb73ac8d15e16022127157a93bc9",
+    "actionLogCount": 5,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "document": {
+      "actionLog": [
+        {
+          "args": {
+            "m": "X",
+            "x": 0,
+            "y": 0
+          },
+          "command": "place",
+          "diff": [
+            {
+              "added": [
+                [
+                  0,
+                  0,
+                  "X"
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Cell"
+            }
+          ],
+          "requestId": "ex-m1@golden-v02",
+          "result": "committed",
+          "revisionAfter": 1,
+          "revisionBefore": 0,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "m": "O",
+            "x": 1,
+            "y": 0
+          },
+          "command": "place",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  0,
+                  "O"
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Cell"
+            }
+          ],
+          "requestId": "ex-m2@golden-v02",
+          "result": "committed",
+          "revisionAfter": 2,
+          "revisionBefore": 1,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "m": "X",
+            "x": 0,
+            "y": 1
+          },
+          "command": "place",
+          "diff": [
+            {
+              "added": [
+                [
+                  0,
+                  1,
+                  "X"
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Cell"
+            }
+          ],
+          "requestId": "ex-m3@golden-v02",
+          "result": "committed",
+          "revisionAfter": 3,
+          "revisionBefore": 2,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "m": "O",
+            "x": 1,
+            "y": 1
+          },
+          "command": "place",
+          "diff": [
+            {
+              "added": [
+                [
+                  1,
+                  1,
+                  "O"
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Cell"
+            }
+          ],
+          "requestId": "ex-m4@golden-v02",
+          "result": "committed",
+          "revisionAfter": 4,
+          "revisionBefore": 3,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "m": "X",
+            "x": 0,
+            "y": 2
+          },
+          "command": "place",
+          "diff": [
+            {
+              "added": [
+                [
+                  0,
+                  2,
+                  "X"
+                ]
+              ],
+              "changed": [],
+              "removed": [],
+              "table": "Cell"
+            }
+          ],
+          "requestId": "ex-m5@golden-v02",
+          "result": "committed",
+          "revisionAfter": 5,
+          "revisionBefore": 4,
+          "rngDraws": []
+        }
+      ],
+      "checksum": "fnv1a:1f18e6c4",
+      "contentPack": {
+        "name": "tictactoe",
+        "version": 1
+      },
+      "format": "chalk-save",
+      "formatVersion": 1,
+      "languageVersion": "0.2",
+      "revision": 5,
+      "rng": {
+        "seed": 20261227,
+        "state": 20261227
+      },
+      "schemaVersion": 1,
+      "systemVersion": "1.0",
+      "tables": {
+        "Cell": [
+          [
+            0,
+            0,
+            "X"
+          ],
+          [
+            0,
+            1,
+            "X"
+          ],
+          [
+            0,
+            2,
+            "X"
+          ],
+          [
+            1,
+            0,
+            "O"
+          ],
+          [
+            1,
+            1,
+            "O"
+          ]
+        ]
+      }
+    }
+  },
+  "replay": {
+    "steps": 5,
+    "revision": 5,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "tables": [
+      "Cell"
+    ],
+    "verified": {
+      "steps": 5,
+      "tables": [
+        "Cell"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}

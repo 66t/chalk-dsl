@@ -1,0 +1,960 @@
+{
+  "schema": "chalk-golden/1",
+  "lang": "0.2",
+  "id": "card-duel",
+  "inputs": {
+    "example": "card",
+    "lang": "0.2",
+    "system": "examples-v0.2/card/system.chalk",
+    "contentPaths": [
+      "examples-v0.2/card/duel.chalkc"
+    ],
+    "seed": 20261227
+  },
+  "validate": {
+    "ok": true,
+    "valid": true,
+    "code": null,
+    "summary": {
+      "systemVersion": "1.0",
+      "languageVersion": "0.2",
+      "types": 0,
+      "enums": 0,
+      "tables": {
+        "static": 2,
+        "save": 2
+      },
+      "rules": 2,
+      "ruleRelations": 2,
+      "views": 1,
+      "constraints": 1,
+      "operations": 2,
+      "commands": 2,
+      "strata": 1,
+      "contentPack": {
+        "name": "card-duel",
+        "version": 1
+      }
+    }
+  },
+  "objects": [
+    {
+      "kind": "command",
+      "name": "end_turn",
+      "module": "main",
+      "summary": "-> EndTurn"
+    },
+    {
+      "kind": "command",
+      "name": "play",
+      "module": "main",
+      "summary": "-> PlayCard"
+    },
+    {
+      "kind": "constraint",
+      "name": "ManaNonNegative",
+      "module": "main",
+      "summary": "2 个目标"
+    },
+    {
+      "kind": "operation",
+      "name": "EndTurn",
+      "module": "main",
+      "summary": "(duel:Int)"
+    },
+    {
+      "kind": "operation",
+      "name": "PlayCard",
+      "module": "main",
+      "summary": "(duel:Int, card:Int)"
+    },
+    {
+      "kind": "rule",
+      "name": "EnemyDown",
+      "module": "main",
+      "summary": "1 条规则 · arity 1"
+    },
+    {
+      "kind": "rule",
+      "name": "Playable",
+      "module": "main",
+      "summary": "1 条规则 · arity 2"
+    },
+    {
+      "kind": "save-table",
+      "name": "DuelState",
+      "module": "main",
+      "summary": "4 列 · KEY(duel)"
+    },
+    {
+      "kind": "save-table",
+      "name": "Hand",
+      "module": "main",
+      "summary": "1 列 · KEY(card)"
+    },
+    {
+      "kind": "table",
+      "name": "Card",
+      "module": "main",
+      "summary": "4 列 · KEY(id)"
+    },
+    {
+      "kind": "table",
+      "name": "RuleConfig",
+      "module": "main",
+      "summary": "2 列 · KEY(id)"
+    },
+    {
+      "kind": "view",
+      "name": "HandSize",
+      "module": "main",
+      "summary": "1 列 · 视图"
+    }
+  ],
+  "steps": [
+    {
+      "id": "q-hand0",
+      "op": "query",
+      "sql": "SELECT cards FROM HandSize",
+      "ok": true,
+      "columns": [
+        {
+          "name": "cards",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "total": 1,
+      "revision": 0
+    },
+    {
+      "id": "q-playable",
+      "op": "query",
+      "sql": "SELECT duel, card FROM Playable ORDER BY card",
+      "ok": true,
+      "columns": [
+        {
+          "name": "duel",
+          "type": "Int"
+        },
+        {
+          "name": "card",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "total": 3,
+      "revision": 0
+    },
+    {
+      "id": "ex-play1",
+      "op": "execute",
+      "command": "play",
+      "args": {
+        "duel": 1,
+        "card": 1
+      },
+      "ok": true,
+      "revision": 1,
+      "result": {
+        "status": "committed",
+        "command": "play",
+        "operation": "PlayCard",
+        "revisionBefore": 0,
+        "revisionAfter": 1,
+        "diff": [
+          {
+            "table": "DuelState",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  3,
+                  14,
+                  1
+                ],
+                "after": [
+                  1,
+                  2,
+                  10,
+                  1
+                ],
+                "changes": [
+                  {
+                    "column": "mana",
+                    "before": 3,
+                    "after": 2
+                  },
+                  {
+                    "column": "enemy_hp",
+                    "before": 14,
+                    "after": 10
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "Hand",
+            "added": [],
+            "removed": [
+              [
+                1
+              ]
+            ],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-play1@golden-v02"
+      }
+    },
+    {
+      "id": "t-state1",
+      "op": "table",
+      "table": "DuelState",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "duel",
+          "type": "Int"
+        },
+        {
+          "name": "mana",
+          "type": "Int"
+        },
+        {
+          "name": "enemy_hp",
+          "type": "Int"
+        },
+        {
+          "name": "turn",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          10,
+          1
+        ]
+      ],
+      "total": 1,
+      "revision": 1
+    },
+    {
+      "id": "ex-play2",
+      "op": "execute",
+      "command": "play",
+      "args": {
+        "duel": 1,
+        "card": 2
+      },
+      "ok": true,
+      "revision": 2,
+      "result": {
+        "status": "committed",
+        "command": "play",
+        "operation": "PlayCard",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "diff": [
+          {
+            "table": "DuelState",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  2,
+                  10,
+                  1
+                ],
+                "after": [
+                  1,
+                  0,
+                  9,
+                  1
+                ],
+                "changes": [
+                  {
+                    "column": "mana",
+                    "before": 2,
+                    "after": 0
+                  },
+                  {
+                    "column": "enemy_hp",
+                    "before": 10,
+                    "after": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "Hand",
+            "added": [],
+            "removed": [
+              [
+                2
+              ]
+            ],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-play2@golden-v02"
+      }
+    },
+    {
+      "id": "ex-play3-block",
+      "op": "execute",
+      "command": "play",
+      "args": {
+        "duel": 1,
+        "card": 3
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "Playable(duel, card)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 2
+    },
+    {
+      "id": "ex-endturn",
+      "op": "execute",
+      "command": "end_turn",
+      "args": {
+        "duel": 1
+      },
+      "ok": true,
+      "revision": 3,
+      "result": {
+        "status": "committed",
+        "command": "end_turn",
+        "operation": "EndTurn",
+        "revisionBefore": 2,
+        "revisionAfter": 3,
+        "diff": [
+          {
+            "table": "DuelState",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  0,
+                  9,
+                  1
+                ],
+                "after": [
+                  1,
+                  3,
+                  9,
+                  2
+                ],
+                "changes": [
+                  {
+                    "column": "mana",
+                    "before": 0,
+                    "after": 3
+                  },
+                  {
+                    "column": "turn",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-endturn@golden-v02"
+      }
+    },
+    {
+      "id": "ex-play3",
+      "op": "execute",
+      "command": "play",
+      "args": {
+        "duel": 1,
+        "card": 3
+      },
+      "ok": true,
+      "revision": 4,
+      "result": {
+        "status": "committed",
+        "command": "play",
+        "operation": "PlayCard",
+        "revisionBefore": 3,
+        "revisionAfter": 4,
+        "diff": [
+          {
+            "table": "DuelState",
+            "added": [],
+            "removed": [],
+            "changed": [
+              {
+                "key": [
+                  1
+                ],
+                "before": [
+                  1,
+                  3,
+                  9,
+                  2
+                ],
+                "after": [
+                  1,
+                  0,
+                  0,
+                  2
+                ],
+                "changes": [
+                  {
+                    "column": "mana",
+                    "before": 3,
+                    "after": 0
+                  },
+                  {
+                    "column": "enemy_hp",
+                    "before": 9,
+                    "after": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "table": "Hand",
+            "added": [],
+            "removed": [
+              [
+                3
+              ]
+            ],
+            "changed": []
+          }
+        ],
+        "rngDraws": [],
+        "requestId": "ex-play3@golden-v02"
+      }
+    },
+    {
+      "id": "q-enem",
+      "op": "query",
+      "sql": "SELECT duel FROM EnemyDown",
+      "ok": true,
+      "columns": [
+        {
+          "name": "duel",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "total": 1,
+      "revision": 4
+    },
+    {
+      "id": "q-hand1",
+      "op": "query",
+      "sql": "SELECT cards FROM HandSize",
+      "ok": true,
+      "columns": [
+        {
+          "name": "cards",
+          "type": "Int"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "total": 1,
+      "revision": 4
+    },
+    {
+      "id": "ex-endturn-block",
+      "op": "execute",
+      "command": "end_turn",
+      "args": {
+        "duel": 1
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "enemy_hp > 0",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 4
+    },
+    {
+      "id": "ex-play1-block",
+      "op": "execute",
+      "command": "play",
+      "args": {
+        "duel": 1,
+        "card": 1
+      },
+      "ok": false,
+      "kind": "unavailable",
+      "code": "UNAVAILABLE",
+      "message": "前置条件不满足",
+      "data": {
+        "status": "unavailable",
+        "failedStage": "requires",
+        "failedGoal": "Playable(duel, card)",
+        "wouldDrawRng": false
+      },
+      "phase": "command",
+      "revision": 4
+    },
+    {
+      "id": "t-hand",
+      "op": "table",
+      "table": "Hand",
+      "ok": true,
+      "kind": "save-table",
+      "columns": [
+        {
+          "name": "card",
+          "type": "Int"
+        }
+      ],
+      "rows": [],
+      "total": 0,
+      "revision": 4
+    }
+  ],
+  "final": {
+    "revision": 4,
+    "saveTables": {
+      "DuelState": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "duel",
+            "type": "Int"
+          },
+          {
+            "name": "mana",
+            "type": "Int"
+          },
+          {
+            "name": "enemy_hp",
+            "type": "Int"
+          },
+          {
+            "name": "turn",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1,
+            0,
+            0,
+            2
+          ]
+        ]
+      },
+      "Hand": {
+        "kind": "save-table",
+        "columns": [
+          {
+            "name": "card",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      }
+    },
+    "derived": {
+      "EnemyDown": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "duel",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            1
+          ]
+        ]
+      },
+      "HandSize": {
+        "kind": "view",
+        "columns": [
+          {
+            "name": "cards",
+            "type": "Int"
+          }
+        ],
+        "rows": [
+          [
+            0
+          ]
+        ]
+      },
+      "Playable": {
+        "kind": "relation",
+        "columns": [
+          {
+            "name": "duel",
+            "type": "Int"
+          },
+          {
+            "name": "card",
+            "type": "Int"
+          }
+        ],
+        "rows": []
+      }
+    }
+  },
+  "save": {
+    "checksum": "fnv1a:be3a6bd4",
+    "formatVersion": 1,
+    "bytes": 1912,
+    "sha256": "96bfcc65c0302024dafb5dd781df5ef7d2e87fa8f6ce6339bafd7e2b33c53f44",
+    "actionLogCount": 4,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "document": {
+      "actionLog": [
+        {
+          "args": {
+            "card": 1,
+            "duel": 1
+          },
+          "command": "play",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    2,
+                    10,
+                    1
+                  ],
+                  "before": [
+                    1,
+                    3,
+                    14,
+                    1
+                  ],
+                  "changes": [
+                    {
+                      "after": 2,
+                      "before": 3,
+                      "column": "mana"
+                    },
+                    {
+                      "after": 10,
+                      "before": 14,
+                      "column": "enemy_hp"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "DuelState"
+            },
+            {
+              "added": [],
+              "changed": [],
+              "removed": [
+                [
+                  1
+                ]
+              ],
+              "table": "Hand"
+            }
+          ],
+          "requestId": "ex-play1@golden-v02",
+          "result": "committed",
+          "revisionAfter": 1,
+          "revisionBefore": 0,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "card": 2,
+            "duel": 1
+          },
+          "command": "play",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    0,
+                    9,
+                    1
+                  ],
+                  "before": [
+                    1,
+                    2,
+                    10,
+                    1
+                  ],
+                  "changes": [
+                    {
+                      "after": 0,
+                      "before": 2,
+                      "column": "mana"
+                    },
+                    {
+                      "after": 9,
+                      "before": 10,
+                      "column": "enemy_hp"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "DuelState"
+            },
+            {
+              "added": [],
+              "changed": [],
+              "removed": [
+                [
+                  2
+                ]
+              ],
+              "table": "Hand"
+            }
+          ],
+          "requestId": "ex-play2@golden-v02",
+          "result": "committed",
+          "revisionAfter": 2,
+          "revisionBefore": 1,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "duel": 1
+          },
+          "command": "end_turn",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    3,
+                    9,
+                    2
+                  ],
+                  "before": [
+                    1,
+                    0,
+                    9,
+                    1
+                  ],
+                  "changes": [
+                    {
+                      "after": 3,
+                      "before": 0,
+                      "column": "mana"
+                    },
+                    {
+                      "after": 2,
+                      "before": 1,
+                      "column": "turn"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "DuelState"
+            }
+          ],
+          "requestId": "ex-endturn@golden-v02",
+          "result": "committed",
+          "revisionAfter": 3,
+          "revisionBefore": 2,
+          "rngDraws": []
+        },
+        {
+          "args": {
+            "card": 3,
+            "duel": 1
+          },
+          "command": "play",
+          "diff": [
+            {
+              "added": [],
+              "changed": [
+                {
+                  "after": [
+                    1,
+                    0,
+                    0,
+                    2
+                  ],
+                  "before": [
+                    1,
+                    3,
+                    9,
+                    2
+                  ],
+                  "changes": [
+                    {
+                      "after": 0,
+                      "before": 3,
+                      "column": "mana"
+                    },
+                    {
+                      "after": 0,
+                      "before": 9,
+                      "column": "enemy_hp"
+                    }
+                  ],
+                  "key": [
+                    1
+                  ]
+                }
+              ],
+              "removed": [],
+              "table": "DuelState"
+            },
+            {
+              "added": [],
+              "changed": [],
+              "removed": [
+                [
+                  3
+                ]
+              ],
+              "table": "Hand"
+            }
+          ],
+          "requestId": "ex-play3@golden-v02",
+          "result": "committed",
+          "revisionAfter": 4,
+          "revisionBefore": 3,
+          "rngDraws": []
+        }
+      ],
+      "checksum": "fnv1a:be3a6bd4",
+      "contentPack": {
+        "name": "card-duel",
+        "version": 1
+      },
+      "format": "chalk-save",
+      "formatVersion": 1,
+      "languageVersion": "0.2",
+      "revision": 4,
+      "rng": {
+        "seed": 20261227,
+        "state": 20261227
+      },
+      "schemaVersion": 1,
+      "systemVersion": "1.0",
+      "tables": {
+        "DuelState": [
+          [
+            1,
+            0,
+            0,
+            2
+          ]
+        ],
+        "Hand": []
+      }
+    }
+  },
+  "replay": {
+    "steps": 4,
+    "revision": 4,
+    "rng": {
+      "seed": 20261227,
+      "state": 20261227
+    },
+    "tables": [
+      "DuelState",
+      "Hand"
+    ],
+    "verified": {
+      "steps": 4,
+      "tables": [
+        "DuelState",
+        "Hand"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  }
+}
