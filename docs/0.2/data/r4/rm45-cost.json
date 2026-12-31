@@ -1,0 +1,346 @@
+{
+  "stage": "R4-4",
+  "task": "RM-45 三臂表达成本对照 —— 竞技场数据层：4 张共享战斗属性组的实体表 + 2 张同构日志表，每张实体表配 Power 规则与 Hit 操作/命令",
+  "date": "2026-12-31",
+  "language": "0.3",
+  "content": "docs/0.2/data/r4/cost/content.chalkc",
+  "arms": [
+    {
+      "id": "A",
+      "label": "手写多表",
+      "system": "docs/0.2/data/r4/cost/arm-a-hand/system.chalk",
+      "metrics": {
+        "physicalLines": 125,
+        "effectiveLines": 104,
+        "nonWsChars": 1619,
+        "templates": 0,
+        "applies": 0,
+        "tables": 6,
+        "saveTables": 4,
+        "rules": 4,
+        "operations": 4,
+        "commands": 4,
+        "formulaCopies": 4,
+        "clampCopies": 4,
+        "sharedFieldCopies": 4
+      },
+      "validate": {
+        "ok": true,
+        "summary": {
+          "systemVersion": "1.0",
+          "languageVersion": "0.3",
+          "types": 0,
+          "enums": 0,
+          "tables": {
+            "static": 2,
+            "save": 4
+          },
+          "rules": 4,
+          "ruleRelations": 4,
+          "views": 0,
+          "constraints": 0,
+          "operations": 4,
+          "commands": 4,
+          "strata": 1,
+          "contentPack": {
+            "name": "rm45-cost",
+            "version": 1
+          }
+        }
+      },
+      "digest": "8693e8f12abc26ab70c3d09b773b8ec37b1f28b4fbf2062694cc37b86b39ae3f",
+      "maintenance": {
+        "experiment": "把源码中第一处 \"atk * 2 + def\" 改为 \"atk * 3 + def\"，查询 4 个实体的 Power 关系",
+        "tablesChanged": 1,
+        "ofTables": 4,
+        "changedTables": [
+          "Hero"
+        ],
+        "singlePointReach": "1/4",
+        "extension": {
+          "experiment": "新增第 5 张实体表 Pet（与 Hero 同构）：按各臂自身方式扩展后 validate",
+          "addedPhysicalLines": 28,
+          "addedEffectiveLines": 23,
+          "validateOk": true,
+          "tablesAfter": {
+            "static": 2,
+            "save": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "B",
+      "label": "多整表模板",
+      "system": "docs/0.2/data/r4/cost/arm-b-whole/system.chalk",
+      "metrics": {
+        "physicalLines": 121,
+        "effectiveLines": 113,
+        "nonWsChars": 1636,
+        "templates": 5,
+        "applies": 6,
+        "tables": 5,
+        "saveTables": 4,
+        "rules": 4,
+        "operations": 4,
+        "commands": 4,
+        "formulaCopies": 4,
+        "clampCopies": 4,
+        "sharedFieldCopies": 4
+      },
+      "validate": {
+        "ok": true,
+        "summary": {
+          "systemVersion": "1.0",
+          "languageVersion": "0.3",
+          "types": 0,
+          "enums": 0,
+          "tables": {
+            "static": 2,
+            "save": 4
+          },
+          "rules": 4,
+          "ruleRelations": 4,
+          "views": 0,
+          "constraints": 0,
+          "operations": 4,
+          "commands": 4,
+          "strata": 1,
+          "contentPack": {
+            "name": "rm45-cost",
+            "version": 1
+          }
+        }
+      },
+      "digest": "8693e8f12abc26ab70c3d09b773b8ec37b1f28b4fbf2062694cc37b86b39ae3f",
+      "maintenance": {
+        "experiment": "把源码中第一处 \"atk * 2 + def\" 改为 \"atk * 3 + def\"，查询 4 个实体的 Power 关系",
+        "tablesChanged": 1,
+        "ofTables": 4,
+        "changedTables": [
+          "Hero"
+        ],
+        "singlePointReach": "1/4",
+        "extension": {
+          "experiment": "新增第 5 张实体表 Pet（与 Hero 同构）：按各臂自身方式扩展后 validate",
+          "addedPhysicalLines": 27,
+          "addedEffectiveLines": 26,
+          "validateOk": true,
+          "tablesAfter": {
+            "static": 2,
+            "save": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "C",
+      "label": "字段块模板",
+      "system": "docs/0.2/data/r4/cost/arm-c-block/system.chalk",
+      "metrics": {
+        "physicalLines": 37,
+        "effectiveLines": 31,
+        "nonWsChars": 931,
+        "templates": 2,
+        "applies": 6,
+        "tables": 2,
+        "saveTables": 1,
+        "rules": 1,
+        "operations": 1,
+        "commands": 1,
+        "formulaCopies": 1,
+        "clampCopies": 1,
+        "sharedFieldCopies": 4
+      },
+      "validate": {
+        "ok": true,
+        "summary": {
+          "systemVersion": "1.0",
+          "languageVersion": "0.3",
+          "types": 0,
+          "enums": 0,
+          "tables": {
+            "static": 2,
+            "save": 4
+          },
+          "rules": 4,
+          "ruleRelations": 4,
+          "views": 0,
+          "constraints": 0,
+          "operations": 4,
+          "commands": 4,
+          "strata": 1,
+          "contentPack": {
+            "name": "rm45-cost",
+            "version": 1
+          }
+        }
+      },
+      "digest": "8693e8f12abc26ab70c3d09b773b8ec37b1f28b4fbf2062694cc37b86b39ae3f",
+      "maintenance": {
+        "experiment": "把源码中第一处 \"atk * 2 + def\" 改为 \"atk * 3 + def\"，查询 4 个实体的 Power 关系",
+        "tablesChanged": 4,
+        "ofTables": 4,
+        "changedTables": [
+          "Hero",
+          "Monster",
+          "Boss",
+          "Npc"
+        ],
+        "singlePointReach": "4/4",
+        "extension": {
+          "experiment": "新增第 5 张实体表 Pet（与 Hero 同构）：按各臂自身方式扩展后 validate",
+          "addedPhysicalLines": 2,
+          "addedEffectiveLines": 1,
+          "validateOk": true,
+          "tablesAfter": {
+            "static": 2,
+            "save": 5
+          }
+        }
+      }
+    }
+  ],
+  "behavior": {
+    "queries": 10,
+    "runs": 4,
+    "allValid": true,
+    "allArmsEquivalent": true,
+    "allRunsMatchExpected": true,
+    "digestsEqual": true,
+    "diff": null,
+    "samples": {
+      "power": {
+        "Hero": [
+          [
+            1,
+            45
+          ],
+          [
+            2,
+            34
+          ]
+        ],
+        "Monster": [
+          [
+            1,
+            26
+          ],
+          [
+            2,
+            42
+          ]
+        ],
+        "Boss": [
+          [
+            1,
+            92
+          ]
+        ],
+        "Npc": [
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "runs": [
+        {
+          "entity": "Hero",
+          "status": "committed",
+          "afterRows": [
+            [
+              1,
+              50
+            ],
+            [
+              2,
+              80
+            ]
+          ]
+        },
+        {
+          "entity": "Monster",
+          "status": "committed",
+          "afterRows": [
+            [
+              1,
+              60
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "entity": "Boss",
+          "status": "committed",
+          "afterRows": [
+            [
+              1,
+              290
+            ]
+          ]
+        },
+        {
+          "entity": "Npc",
+          "status": "committed",
+          "afterRows": [
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "ratios": {
+    "effectiveLines": {
+      "A": 104,
+      "B": 113,
+      "C": 31
+    },
+    "C_vs_A_effectivePct": -70.2,
+    "C_vs_B_effectivePct": -72.6,
+    "B_vs_A_effectivePct": 8.7,
+    "nonWsChars": {
+      "A": 1619,
+      "B": 1636,
+      "C": 931
+    },
+    "C_vs_A_charsPct": -42.5,
+    "C_vs_B_charsPct": -43.1,
+    "formulaCopies": {
+      "A": 4,
+      "B": 4,
+      "C": 1
+    },
+    "clampCopies": {
+      "A": 4,
+      "B": 4,
+      "C": 1
+    },
+    "sharedFieldCopies": {
+      "A": 4,
+      "B": 4,
+      "C": 4
+    },
+    "singlePointReach": {
+      "A": "1/4",
+      "B": "1/4",
+      "C": "4/4"
+    },
+    "extensionAddedEffectiveLines": {
+      "A": 23,
+      "B": 26,
+      "C": 1
+    },
+    "extensionValidateOk": {
+      "A": true,
+      "B": true,
+      "C": true
+    }
+  }
+}

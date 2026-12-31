@@ -413,3 +413,4 @@ node scripts/scan-no-game-terms.js
 | 日期 | 变更 | 说明 |
 |---|---|---|
 | 2026-12-31 | 初版 | 汇总 EXP-01…10 全部结果与 08 报告；基线 `604f5f6`；20 模块判定对账 01 §7.1；三个核心锚点；E-4a…d 复核；DoD 自检 |
+| 2026-12-31 | R4 回填（EXP-09 兑现） | 模板子系统按 EXP-09「需扩展（局部，元编程基线）」落地**结构化字段块实参**（0.3 edition，ADR-0026 / S-08）：实测 **4 文件 +130/−15 行**（`lang.js +10/−2`、`ast.js +2`、`parser.js +51`、`template.js +67/−13`）；触碰 parser 模板声明 + `template.js` 替换模型，**未触 `analyzer.js` 来源链**（复用既有 `stampProvenance`/`related`），核心锚点（eval 求解器 / runtime 流水线）保持 0 改动；0 新关键字/错误码/API；三臂成本对照见 [09 §12](09-EXPRESSION-COST.md) 与 [data/r4/rm45-cost.md](data/r4/rm45-cost.md) |
