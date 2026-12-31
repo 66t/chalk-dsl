@@ -1,7 +1,7 @@
 name: rider-plugin-ci
 
 # 0.2 F-7/F-8：Rider / IDEA 插件 0.2.0 独立 CI。
-# 与主 chalk-ci（零第三方依赖、Node 20 项回归）分离，避免 Gradle 下载 IDEA SDK 拖慢主回归。
+# 与主 chalk-ci（零第三方依赖、Node 全量回归：0.1 20 项 + 0.2/0.3/0.4/R5 四套套件 + 0.4 打包冒烟）分离，避免 Gradle 下载 IDEA SDK 拖慢主回归。
 # 触发：插件源码 / 0.1 CLI / 模式库示例 / 本工作流变更，或手动触发。
 on:
   push:

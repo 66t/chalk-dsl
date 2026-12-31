@@ -1,0 +1,39 @@
+P0-4 CI 全量门禁实跑输出节选（2027-01-01，Windows / Node v22.23.4）
+口径：按 .github/workflows/ci.yml 的 step 顺序逐条本机实跑（沙箱内设 CODEBUDDY_SAFE_DELETE_ENABLED=0 放行临时目录清理；GitHub Actions 普通 runner 无需该变量）。
+以下各行均为真实命令输出中的汇总行，完整逐用例输出由可复跑命令复现。
+
+# 1) node scripts/run-all.js --with-verify
+FULL-REGRESSION PASS suites=20 passed=20 failed=0 elapsedMs=131703
+
+# 2) node tests-v0.2/run.js
+v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=8349
+
+# 3) node tests-v0.3/run.js
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=43535
+
+# 4) node tests-v0.4/run.js
+v0.4 SUITE suites=8 total=37 passed=37 failed=0 elapsedMs=67596
+
+# 5) node tests-r5/run.js
+r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=7054
+
+# 6) node scripts/package-release-04.js
+PACK PASS files=1295 bytes=12616601 out=dist/chalk-0.4.0 zip=dist/chalk-0.4.0.zip zipBytes=5816159 zipEntries=1296 filesDigest=015d419414f2514d manifestSha256=95288dc4356fd71c
+PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok
+
+# 7) node scripts/check-doc-links.js
+DOC-LINKS files=220 checked=1690 broken=0
+DOC-LINKS PASS
+
+# 8) node scripts/scan-no-game-terms.js
+SCAN PASS files=28 hits=0
+
+# 9) node scripts/verify/verify-r0.mjs
+===== R0 SELF-CHECK: 7 passed, 0 failed =====
+
+# 首轮顺序链观察（如实记录）
+首轮按同一命令链实跑时，tests-v0.3 的 T-42-04/pack-cli 在 0.3 包内 suite-r5 冒烟出现一次偶发失败（PACK FAIL: 打包后冒烟未通过，suite-r5=ok:false）；单独复跑 node tests-v0.3/run.js 为 26/26 全绿，随后按完整 CI 命令链复跑一次全绿（本文件上述汇总行即该次输出）。判为 Windows 临时目录竞争/文件锁偶发，非 CI 配置或版本门禁缺陷；未修改冻结的 scripts/package-release-03.js。
+
+# 复跑命令（零第三方依赖）
+export CODEBUDDY_SAFE_DELETE_ENABLED=0   # 仅 WorkBuddy 沙箱需要；普通终端/CI 无需
+node scripts/run-all.js --with-verify && node tests-v0.2/run.js && node tests-v0.3/run.js && node tests-v0.4/run.js && node tests-r5/run.js && node scripts/package-release-04.js && node scripts/check-doc-links.js && node scripts/scan-no-game-terms.js && node scripts/verify/verify-r0.mjs

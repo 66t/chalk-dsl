@@ -1,12 +1,11 @@
 name: chalk-ci
 
-# 最小 CI（0.2 M0 · F-4）：
-# - 全量回归（run-all --with-verify，含 0.1 冻结套件 + 0.2 WP1 组合基准 + verify-r1..r5）
-# - 文档本地链接 0 断链
-# - 静态扫描（无游戏术语/引擎边界）
-# - R0 自验
-# 零第三方依赖：只用 Node 内置模块，无需 npm install。
-# 基线口径（2026-12-29）：run-all 15 套件；--with-verify 20 项。
+# 0.4 内部发布全量 CI 门禁（零第三方依赖：只用 Node 内置模块，无需 npm install）：
+# - 0.1 冻结回归：run-all（15 套件 + verify-r1..r5，--with-verify 共 20 项）
+# - 四套新版本套件：tests-v0.2 78/78、tests-v0.3 26/26、tests-v0.4 37/37、tests-r5 34/34
+# - 0.4 发布包：package-release-04.js 构建 + 14 步 zip 解压副本冒烟（含包内 0.2/R5/0.3 核心/0.4 核心套件与文档链接）
+# - 文档本地链接 0 断链、静态扫描（无游戏术语/引擎边界）、R0 自验
+# 口径：0.4 内部发布、非 1.0、未对外发布；默认语言版本仍为 0.1。
 
 on:
   push:
@@ -31,8 +30,23 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Full regression (run-all --with-verify, 20 items)
+      - name: Full regression (0.1 frozen, run-all --with-verify, 20 items)
         run: node scripts/run-all.js --with-verify
+
+      - name: Suite v0.2 (78/78)
+        run: node tests-v0.2/run.js
+
+      - name: Suite v0.3 (26/26)
+        run: node tests-v0.3/run.js
+
+      - name: Suite v0.4 (37/37)
+        run: node tests-v0.4/run.js
+
+      - name: Suite R5 visibility (34/34)
+        run: node tests-r5/run.js
+
+      - name: Package release 0.4 + 14-step unpacked smoke
+        run: node scripts/package-release-04.js
 
       - name: Doc links (0 broken)
         run: node scripts/check-doc-links.js
