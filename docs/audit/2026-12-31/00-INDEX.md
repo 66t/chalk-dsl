@@ -82,7 +82,7 @@
 ## 四、建议修复顺序
 
 1. ~~**修 0.3 发布包内容不完整（A4 P0）**~~ **已修（2026-12-31，第 1 项）**：扩大打包白名单（docs 全量（不含 `docs/audit`）+ `tests-r5` + `prototypes` + 手册页），让「解压后包内自验」成立；同步重跑 `package-release-03.js` 与 T-42 证据数字；修 Workbench 手册路径。关闭 A4-P0-1、A4-P0-2、A4-P1-1、A4-P1-2、A4-P1-3（见下「六、修复记录」）。
-2. **CLI 三个快修（半天）**：`explain` 文本渲染（A1-P1-3）；未知旗标报错（A3-P1-03，安全口径）；`--lang` 版本门控报错追加 hint 与当前版本（A1-P1-2）。
+2. ~~**CLI 三个快修（半天）**~~ **已修（2026-12-31，第 2 项）**：`explain` 文本渲染（A1-P1-3）；未知旗标报错（A3-P1-03，安全口径）；`--lang` 版本门控报错追加 hint 与当前版本（A1-P1-2）。关闭 A1-P1-2、A1-P1-3、A3-P1-03（见「六、修复记录」）。
 3. **P1 规范符合性（A3-P1-01/02 + A2 F-4）**：块内键条目补 `expandedFrom`、多键诊断补模板前缀与 `related`；`VIEWER` 错位错误码统一为 `E_SEM_UNDEFINED`。同时补「5 处有条款无测试」。
 4. **面向使用者的 0.3 材料**：新建 `examples-v0.3/`（至少一个最小闭环）、修教程 `--lang`/关键字表/`annotations.json`、收敛 README 与 `docs/README.md` 的「现行」口径、`validate` 文本输出显示语言版本。
 5. **排查 CONS-11 偶发**（A2 F-1）：连续多跑 `run-all --with-verify`，把断言从「目录不存在」改为「审计日志无写入」并用干净 `.chalk-tmp`。
@@ -105,3 +105,13 @@
 - 同步：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A / `docs/spec/CHALK-SPEC-v0.4.md` 卷 B 重建 / `docs/RELEASE-NOTES-v0.3.md` / `README.md` / `docs/README.md` / `docs/0.2/README.md` / `docs/CHALK-0.2-GOALS.md` / `docs/VERSIONING.md` / `docs/0.2/10-ROADMAP.md` / `tests-v0.3/README.md`。
 - 关闭：A4-P0-1、A4-P0-2、A4-P1-1、A4-P1-2、A4-P1-3。仍开放：P1 其余 8 条、P2 20 条；第 1 项修复只改交付物外壳，未触碰 0.1 冻结面与 0.2 发布物料。
 - 门禁：`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`。
+
+### 第 2 项：CLI 三快修（2026-12-31）
+
+- `explain` 文本渲染（A1-P1-3）：`src/cli.js` 新增 `printExplain`，按 Host 信封实际字段输出 `available: true|false` / `failedStage` / `failedGoal` / `bindings` / `wouldDrawRng`（与 `--json` 同源），不再打印 `available: undefined -> undefined`；不可用路径同样输出说明并以退出码 2 结束。
+- 未知旗标拒绝（A3-P1-03）：`src/cli.js` 增加已知选项白名单（36 个旗标）与 `checkKnownFlags`；未知选项一律 `E_ARG_TYPE` 退出 1（`--json` 输出 13 字段错误信封），并给出近似旗标提示（`--visiblity` → `是否想用 --visibility？`）；校验先于 Host/工作区创建，`--lang 0.4 --visiblity ...` 不再 fail-open。
+- `--lang` 版本门控提示（A1-P1-2）：`src/core/parser.js` 的 `versionHint` 统一输出「需要语言版本 x（当前 y）；请加 `--lang x` 或设置 `CHALK_LANG=x`」；用于 0.1/0.2 下的模板体表字段块形参、`APPLY` 字段块实参与 0.4 下的 `VISIBLE WHEN`；错误码仍为 `E_PARSE_EXPECTED`（104 码不变）。
+- 回归断言：`tests-v0.3/t40-fieldblock.js` T-40-10 增 hint / 当前版本断言（0.1 / 0.2 两条路径 + APPLY 块）；`tests-v0.3/t41-release.js` T-41-04 增 CLI 三快修断言（explain 可用/不可用文本无 `undefined`、未知旗标 `E_ARG_TYPE` 且提示 visibility、`--visiblity` 在 0.4 被拒、合法 `--visibility` 仍被识别、门控提示含当前版本与 `--lang 0.3`）。
+- 文档同步：`docs/spec/CHALK-SPEC-v0.3.md`（A.5.2、T-40-10、T-41-04 行）、`docs/spec/CHALK-SPEC-v0.4.md`（S-09 门控提示行 + 卷 B 逐字重建）、`docs/0.2/17-R5-VISIBILITY-LANG.md`、`tests-v0.3/README.md`。
+- 关闭：A1-P1-2、A1-P1-3、A3-P1-03。仍开放：P1 其余 5 条（A1-P1-1 教程命令、A1-P1-4 0.3 材料/叙事、A2-F-1 CONS-11 偶发、A3-P1-01 块内键诊断、A3-P1-02 VIEWER 错误码）与 P2 20 条。
+- 回归：`tests-v0.3` 26/26（T-40 12 + T-41 6 + T-42 8）、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20；`check-doc-links` `broken=0`、`scan-no-game-terms` `hits=0`。

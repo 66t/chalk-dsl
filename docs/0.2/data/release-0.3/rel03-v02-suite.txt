@@ -84,4 +84,4 @@ ok   T-35-06/version-sync - 版本口径与状态文档同步（VERSIONING/READM
 ok   T-35-07/v01-frozen - 0.1 冻结面保持：v0.1 规范 164 条款、battle-rollback 仍 E_INVARIANT/HpNonNegative、0.1 说明未改、examples/tests 在位
 ok   T-35-08/evidence-r3-closure - rm35 证据在位有内容；r3/README 记 RM-35；路线图有 Gate R3 三条判据
 [T-35] 0.2 发布校验（R3/RM-35）: total=8 passed=8 failed=0
-v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=30684
+v0.2 SUITE suites=7 total=78 passed=78 failed=0 elapsedMs=31043

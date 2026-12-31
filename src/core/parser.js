@@ -3,7 +3,13 @@
 const { tokenize } = require('./lexer');
 const { Ast, spanOf } = require('./ast');
 const { ChalkError } = require('./diagnostics');
-const { is03, is04 } = require('./lang');
+const { is03, is04, id: langId } = require('./lang');
+
+// 版本门控错误统一提示：写明需要/当前语言版本与启用方式（E_PARSE_EXPECTED，0 新错误码）。
+function versionHint(version, what) {
+  const cur = langId();
+  return `${what}需要语言版本 ${version}（当前 ${cur}）；请加 --lang ${version} 或设置 CHALK_LANG=${version}`;
+}
 
 const COMPARE_OPS = new Set(['=', '<>', '<', '<=', '>', '>=']);
 // 嵌套深度上限（§7 实现护栏）：解析期计数括号/一元运算/子查询每层 +1；解析后再按 AST 深度（左结合长链逐项 +1）复核。
@@ -292,6 +298,9 @@ class Parser {
       return Ast.ParamRef(t.value, spanOf(t), 'arg');
     }
     if (is03() && t.type === 'punct' && t.value === '{') return this.parseFieldBlock();
+    if (!is03() && t.type === 'punct' && t.value === '{') {
+      this.error('E_PARSE_EXPECTED', versionHint('0.3', 'APPLY 字段块实参（{ ... }）'), t);
+    }
     if ((t.type === 'kw' && (t.value === 'true' || t.value === 'false')) || t.type === 'int' || t.type === 'float' ||
         t.type === 'string' || t.type === 'enum' || (t.type === 'op' && t.value === '-')) {
       return this.parseLiteral();
@@ -374,7 +383,7 @@ class Parser {
       if (this.peek().type === 'ident' && this.peek().value === 'VISIBLE'
           && this.peek(1).type === 'ident' && this.peek(1).value === 'WHEN') {
         const vk = this.peek();
-        if (!is04()) this.error('E_PARSE_EXPECTED', 'VISIBLE WHEN 需要语言版本 0.4（当前版本不支持）', vk);
+        if (!is04()) this.error('E_PARSE_EXPECTED', versionHint('0.4', 'VISIBLE WHEN '), vk);
         if (this.inTemplate) this.error('E_PARSE_UNEXPECTED', 'VISIBLE WHEN 不允许出现在 TEMPLATE 体内', vk);
         if (visibleWhen) this.error('E_SEM_DUPLICATE', `表 ${typeof name === 'string' ? name : ''} 重复声明 VISIBLE WHEN`, vk);
         this.next();
@@ -398,9 +407,13 @@ class Parser {
       }
       // R4（0.3）：模板体内表字段列表的块形参条目（S-08-02）。
       // 仅当 $p 后面不是另一个名称（列名参数 $c $ty 的既有形态）时按块形参解析，保持 0.3 ⊇ 0.2。
-      if (is03() && this.inTemplate && this.peek().type === 'param' &&
+      if (this.inTemplate && this.peek().type === 'param' &&
           this.peek(1).type !== 'ident' && this.peek(1).type !== 'param') {
-        const pt = this.next();
+        const pt = this.peek();
+        if (!is03()) {
+          this.error('E_PARSE_EXPECTED', versionHint('0.3', '模板体表字段块形参（如 TABLE $t { $f }）'), pt);
+        }
+        this.next();
         columns.push(Ast.ParamRef(pt.value, spanOf(pt), 'block'));
         this.skipSeps();
         continue;

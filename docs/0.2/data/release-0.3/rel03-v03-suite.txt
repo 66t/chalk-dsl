@@ -8,14 +8,14 @@ ok   T-40-06/structured-whitebox - AST FieldBlock（ColumnDecl/KeyClause）；�
 ok   T-40-07/param-shape - ident/lit 传字段位、块传名称位、表体两处块条目、空块；消息含参数名，span/related 符合 TPL-10
 ok   T-40-08/limits - 块 64 通过/65 → E_TEMPLATE_LIMIT（未使用块也查）；体 200/201、生成 2000/2001、深度 16/17、环保持原码
 ok   T-40-09/semantic-errors - 块内重复列/未知类型/无键/未声明键列/键列重复 → 既有语义错误码；span 指向块内条目、related 含 expansion+template-decl
-ok   T-40-10/version-gate - 同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本
+ok   T-40-10/version-gate - 同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED，消息含 --lang 0.3 与当前版本）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本
 ok   T-40-11/unified-recognition - I1–I5：规则/否定分层/视图/约束回滚/操作命令改表/宿主信封/prove/对象与摘要计数
 ok   T-40-12/determinism-equivalence - 两次装载 canonical 一致；生成表/规则与手写同字段表逐项一致（去 span/expandedFrom）；CLI validate 两次字节一致
 [T-40] 结构化字段块实参（S-08，0.3）: total=12 passed=12 failed=0
 ok   T-41-01/spec-single-file - v0.3 规范为单文件：头部标记 + 卷 A/卷 B + 卷 B 与 v0.2 全文逐字相等
 ok   T-41-02/volume-a-clauses - 卷 A 含 A.1–A.9、S-08-01…06、EBNF、FieldBlock、64、0 新错误码、J1/J3、T-40/T-41 互查
 ok   T-41-03/release-notes - RELEASE-NOTES-v0.3：内部版本口径、交付、快速开始、迁移、验证结论、限制、证据索引；链接存在
-ok   T-41-04/version-sync - 版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1
+ok   T-41-04/version-sync - 版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1；CLI 三快修（explain 文本、未知旗标拒绝、--lang 提示）
 ok   T-41-05/frozen-surfaces - 冻结面保持：v0.1 164 条款、v0.2 卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、examples/tests 在位
 ok   T-41-06/evidence-gate-r4 - Gate R4 证据：summary.gateR4 全达成 + 14 §8.1 全勾 + 路线图达成判定 + 证据文件在位
 [T-41] 规范收口与发布校验（0.3，R4-5）: total=6 passed=6 failed=0
@@ -28,4 +28,4 @@ ok   T-42-06/frozen-surfaces - 冻结面保持：v0.1 规范 164 条款、v0.2 �
 ok   T-42-07/v02-package-rebuild - 0.2 发布物料可复建：package-release.js 仍产出 chalk-0.2.0（available 0.1/0.2，不含 v0.3 规范/说明，zip = 文件数 + 1）
 ok   T-42-08/evidence-release - 证据在位有内容：rel03-summary.json / rel03-pack.txt / rel03-v01-full-reg.txt / rel03-v02-suite.txt / rel03-landing-map.md / README；数字与发布一致
 [T-42] 0.3 发布包与发布校验（R4 后续：0.3 内部发布）: total=8 passed=8 failed=0
-v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=187451
+v0.3 SUITE suites=3 total=26 passed=26 failed=0 elapsedMs=187751

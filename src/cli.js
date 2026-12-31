@@ -35,6 +35,50 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 
                        0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER；R5-2/RM-55）。
 `;
 
+// 已知选项白名单（未知选项一律 E_ARG_TYPE 拒绝，避免 --visiblity 之类拼写错误让访问控制静默失效）。
+const KNOWN_FLAGS = new Set([
+  'root', 'lang', 'json', 'read-only', 'seed', 'help',
+  'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
+  'visibility', 'viewer', 'schema-version',
+  'name', 'kind', 'filter', 'limit', 'cursor', 'columns', 'order-by', 'query',
+  'command', 'args', 'dry-run', 'execute', 'expected-revision', 'request-id',
+  'to-version', 'target', 'queries', 'relation', 'tuple', 'module',
+]);
+
+function editDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i].concat(new Array(n).fill(0)));
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function suggestFlag(name) {
+  let best = null;
+  let bestD = 3;
+  for (const k of KNOWN_FLAGS) {
+    const d = editDistance(name, k);
+    if (d < bestD) { bestD = d; best = k; }
+  }
+  return best;
+}
+
+function checkKnownFlags(flags) {
+  const unknown = Object.keys(flags).filter((k) => !KNOWN_FLAGS.has(k));
+  if (!unknown.length) return;
+  const first = unknown[0];
+  const near = suggestFlag(first);
+  const tail = near ? `（是否想用 --${near}？）` : '（用 --help 查看可用选项）';
+  const more = unknown.length > 1 ? ` 等 ${unknown.length} 个` : '';
+  throw new Error(`未知选项: --${first}${more}${tail}`);
+}
+
 function parseArgv(argv) {
   const flags = {};
   const positional = [];
@@ -158,11 +202,23 @@ function printDiagnostic(d) {
   console.log(`  [${d.severity || 'error'}] ${d.code}: ${d.message}${loc ? ' @ ' + loc : ''}`);
 }
 
+function printExplain(data) {
+  const d = data || {};
+  console.log(`available: ${d.available === true}`);
+  if (d.failedStage) console.log(`failedStage: ${d.failedStage}`);
+  if (d.failedGoal) console.log(`failedGoal: ${d.failedGoal}`);
+  console.log(`bindings: ${JSON.stringify(d.bindings || {})}`);
+  console.log(`wouldDrawRng: ${d.wouldDrawRng === true}`);
+}
+
 function humanOutput(cmd, env, ctx) {
   if (!env.ok) {
     if (env.kind === 'unavailable') {
-      const goal = env.data && env.data.failedGoal ? ` (${env.data.failedGoal})` : '';
-      console.log(`UNAVAILABLE${goal}`);
+      if (cmd === 'explain') printExplain(env.data);
+      else {
+        const goal = env.data && env.data.failedGoal ? ` (${env.data.failedGoal})` : '';
+        console.log(`UNAVAILABLE${goal}`);
+      }
     } else {
       console.log(`ERROR ${env.code}: ${env.message}`);
       if (env.diagnostics && env.diagnostics.length) {
@@ -218,13 +274,7 @@ function humanOutput(cmd, env, ctx) {
     console.log(`saved: ${env.data.savePath}`);
     console.log(`revision=${env.data.revision} checksum=${env.data.checksum} formatVersion=${env.data.formatVersion}`);
   } else if (cmd === 'explain') {
-    if (env.ok) console.log(`available: ${env.data.command} -> ${env.data.operation}`);
-    else if (env.kind === 'unavailable') {
-      console.log(`UNAVAILABLE (${env.data && env.data.failedGoal ? env.data.failedGoal : env.data && env.data.failedStage || 'unknown'})`);
-      console.log(JSON.stringify(env.data, null, 2));
-    } else {
-      console.log(`ERROR ${env.code}: ${env.message}`);
-    }
+    printExplain(env.data);
   } else if (cmd === 'load') {
     console.log(`loaded: ${env.data.saveId} instance=${env.data.instanceId} revision=${env.data.revision}`);
     console.log(`tables: ${JSON.stringify(env.data.summary.tables)} actionLog=${env.data.summary.actionLogCount}`);
@@ -252,6 +302,7 @@ function main(argv) {
   let host = null;
   let wsId = null;
   try {
+    checkKnownFlags(flags);
     const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
     if (flags.lang != null) {
       if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');

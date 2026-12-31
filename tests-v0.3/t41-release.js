@@ -126,7 +126,7 @@ function run() {
   });
 
   // ---------- T-41-04 版本口径与状态同步 ----------
-  t('T-41-04/version-sync', '版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1', () => {
+  t('T-41-04/version-sync', '版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1；CLI 三快修（explain 文本、未知旗标拒绝、--lang 提示）', () => {
     const versioning = read('docs/VERSIONING.md');
     assert.ok(versioning.includes('CHALK-SPEC-v0.3.md') && versioning.includes('RELEASE-NOTES-v0.3.md'), 'VERSIONING 应链接 0.3 规范与发布说明');
     assert.ok(versioning.includes('R4-5') && versioning.includes('Gate R4 达成'), 'VERSIONING 应记 R4-5 与 Gate R4 达成');
@@ -184,6 +184,38 @@ function run() {
     const v03 = runCli(['validate', '--lang', '0.3', '--system', 'tests-v0.3/fixtures/t40/syntax.chalk', '--content', 'tests-v0.3/fixtures/t40/syntax.chalkc', '--json']);
     assert.strictEqual(v03.status, 0, `0.3 CLI 应退出 0: ${v03.stderr}`);
     assert.strictEqual(v03.json.data.summary.languageVersion, '0.3', '--lang 0.3 应得 "0.3"');
+
+    // ---- CLI 三快修（2026-12-31，审计 A1-P1-3 / A3-P1-03 / A1-P1-2）----
+    const buy = ['--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc'];
+    // 1) explain 文本渲染：成功与不可用均与 Host 同源，不出现 undefined
+    const exOk = runCli(['explain', ...buy, '--command', 'buy', '--args', '{"player":1,"item":1,"quantity":1}']);
+    assert.strictEqual(exOk.status, 0, `explain 可用应退出 0: ${exOk.stdout}${exOk.stderr}`);
+    assert.ok(!/undefined/.test(exOk.stdout), `explain 可用文本不应出现 undefined: ${exOk.stdout}`);
+    assert.ok(exOk.stdout.includes('available: true') && exOk.stdout.includes('bindings: {') && exOk.stdout.includes('wouldDrawRng: false'), `explain 可用文本形状: ${exOk.stdout}`);
+    const exUn = runCli(['explain', ...buy, '--command', 'buy', '--args', '{"player":1,"item":2,"quantity":1}']);
+    assert.strictEqual(exUn.status, 2, `explain 不可用应退出 2: ${exUn.stdout}${exUn.stderr}`);
+    assert.ok(!/undefined/.test(exUn.stdout), `explain 不可用文本不应出现 undefined: ${exUn.stdout}`);
+    assert.ok(exUn.stdout.includes('available: false') && exUn.stdout.includes('failedStage: requires') && exUn.stdout.includes('failedGoal:'), `explain 不可用文本形状: ${exUn.stdout}`);
+
+    // 2) 未知旗标拒绝（fail-closed）：--visibility 拼错不再被静默忽略
+    const badFlag = runCli(['validate', ...buy, '--visiblity', 'policy.json', '--json']);
+    assert.strictEqual(badFlag.status, 1, `未知旗标应退出 1: ${badFlag.stdout}${badFlag.stderr}`);
+    assert.ok(badFlag.json && badFlag.json.ok === false && badFlag.json.code === 'E_ARG_TYPE', `未知旗标应 E_ARG_TYPE: ${badFlag.stdout}`);
+    assert.ok(/未知选项: --visiblity/.test(badFlag.json.message) && /--visibility/.test(badFlag.json.message), `未知旗标消息应指明 --visiblity 并给出近似提示: ${badFlag.json.message}`);
+    const badVis04 = runCli(['table', ...buy, '--lang', '0.4', '--visiblity', 'policy.json', '--viewer', '1', '--name', 'Inventory', '--json']);
+    assert.strictEqual(badVis04.status, 1, `0.4 下 --visiblity 应退出 1: ${badVis04.stdout}${badVis04.stderr}`);
+    assert.ok(badVis04.json && badVis04.json.code === 'E_ARG_TYPE' && /未知选项: --visiblity/.test(badVis04.json.message), `0.4 下 --visiblity 应拒绝而非返回行: ${badVis04.stdout}`);
+    // 已知旗标不受影响（--visibility 仍生效：缺 --viewer 时应报 --viewer 而不是未知选项）
+    const goodVis = runCli(['table', ...buy, '--lang', '0.4', '--visibility', 'tests-r5/fixtures/visibility/policy.json', '--name', 'Inventory', '--json']);
+    assert.ok(goodVis.json && goodVis.json.code === 'E_ARG_TYPE' && /--viewer/.test(goodVis.json.message), `--visibility 应被识别并走到配对校验: ${goodVis.stdout.slice(0, 200)}`);
+    assert.ok(!/未知选项/.test(goodVis.stdout), `--visibility 不应报未知选项: ${goodVis.stdout.slice(0, 200)}`);
+
+    // 3) --lang 版本门控提示：0.1/0.2 写 0.3 字段块 → 消息含当前版本与 --lang 0.3
+    const gate01 = runCli(['validate', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
+    assert.strictEqual(gate01.status, 1, `默认 0.1 写 0.3 模型应退出 1: ${gate01.stdout}`);
+    assert.ok(gate01.stdout.includes('ERROR E_PARSE_EXPECTED') && gate01.stdout.includes('--lang 0.3') && gate01.stdout.includes('当前 0.1'), `默认 0.1 门控提示: ${gate01.stdout}`);
+    const gate02 = runCli(['validate', '--lang', '0.2', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
+    assert.ok(gate02.stdout.includes('--lang 0.3') && gate02.stdout.includes('当前 0.2'), `0.2 门控提示: ${gate02.stdout}`);
   });
 
   // ---------- T-41-05 冻结面保持 ----------

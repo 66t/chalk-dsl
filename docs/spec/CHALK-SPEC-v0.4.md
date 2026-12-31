@@ -67,7 +67,7 @@ PrimaryExpr   ::= ... | "VIEWER"                  (* 0.4 保留字；语义上�
 - 以上两处扩展**仅在 0.4 语言版本下**生效（`src/core/lang.js` 的 edition `0.4` 与 `is04()` 门控）。
 - **`VISIBLE` / `WHEN` 不是关键字**：词法表不变；解析器仅当表体内相邻两个标识符恰为 `VISIBLE` `WHEN` 时按子句解析。`VISIBLE` 未紧跟 `WHEN` 时仍按普通列名解析（0.1–0.4 均可作列名）。
 - **`VIEWER`（0.4 保留字）**：0.4 下词法层识别为关键字，表达式主位置解析为 `Actor` 节点；0.1 / 0.2 / 0.3 下仍是普通标识符（既有模型中的 `VIEWER` 名称不受影响）。
-- 0.1 / 0.2 / 0.3 写 `VISIBLE WHEN` → 既有 `E_PARSE_EXPECTED`（消息提示需要语言版本 0.4）；0.4 `TEMPLATE` 体内表体写 `VISIBLE WHEN` → 既有 `E_PARSE_UNEXPECTED`；同一表重复声明 → 既有 `E_SEM_DUPLICATE`。
+- 0.1 / 0.2 / 0.3 写 `VISIBLE WHEN` → 既有 `E_PARSE_EXPECTED`（消息含当前版本与「请加 `--lang 0.4` 或设置 `CHALK_LANG=0.4`」提示）；0.4 `TEMPLATE` 体内表体写 `VISIBLE WHEN` → 既有 `E_PARSE_UNEXPECTED`；同一表重复声明 → 既有 `E_SEM_DUPLICATE`。
 
 ### A.2.2 示例
 
@@ -363,7 +363,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 
 | 场景 | 错误码（沿用） | 阶段 / 定位 |
 |---|---|---|
-| 0.1 / 0.2 下写 `APPLY T(X, { ... })` 或模板体 `TABLE $t { $fields }` | `E_PARSE_EXPECTED` | load（解析）；现状不变（版本门控反证） |
+| 0.1 / 0.2 下写 `APPLY T(X, { ... })` 或模板体 `TABLE $t { $fields }` | `E_PARSE_EXPECTED` | load（解析）；现状不变（版本门控反证）；消息含当前版本与「请加 `--lang 0.3` 或设置 `CHALK_LANG=0.3`」提示（定位在块形参 / 块 `{`） |
 | 0.3 下块实参形态非法（空块、缺类型、`$param` / 字面量作字段名等） | `E_PARSE_EXPECTED` | load；`span` 指向块内违规位置（空块指向 `{`） |
 | 块实参用于名称位置（表名 / 类型名 / 规则名等） | `E_TEMPLATE_ARG` | load；定位 `APPLY` 调用点 + 展开帧；消息「名称位置需要标识符实参，实际是字段块」 |
 | 块实参用于表达式 / 目标位置 | `E_TEMPLATE_ARG` | load；定位 `APPLY` 调用点 + 展开帧（「表达式位置 / 目标位置需要标识符或字面量实参，实际是字段块」） |
@@ -447,7 +447,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **T-40-07** | 参数形态错误：`ident` / 字面量传字段位 → `E_TEMPLATE_ARG`；块传名称位 → `E_TEMPLATE_ARG`；表体两处块条目 → `E_TEMPLATE_ARG`；空块 → `E_PARSE_EXPECTED`；位置 / 形态错误消息含参数名、模板名由 `related` 的 `expansion` 帧给出，模板级错误消息含「模板 T」与 `$p`；`related` 含 `expansion`（语义错误另含 `template-decl`） | S-08-01 / 02 / 05 | 已建 |
 | **T-40-08** | 限制边界：块 64 通过、65 → `E_TEMPLATE_LIMIT`（未使用块实参也检查）；体 200 / 201、生成声明 2000 / 2001、深度 16 / 17、环保持原码 | S-08-05 | 已建 |
 | **T-40-09** | 语义错误透出：重复列 / 未知类型 / 无键 / 未声明键列 / 键列重复 → 对应 `E_SEM_*` / `E_TYPE_UNKNOWN`；`span` 与 `related` 符合 TPL-10 | S-08-03 / 04 / 05 | 已建 |
-| **T-40-10** | 版本门控：同源 0.3 通过；0.1 / 0.2 被拒（`E_PARSE_EXPECTED`）；入口 `--lang` / `CHALK_LANG` / `createHost({lang})`；0.1 模板样本与 0.2 代表夹具（条件糖 `t06/sugar.chalk`、边界函数 `t07/hp.chalk`）在 0.3 下仍通过（0.3 ⊇ 0.2） | S-08-01 / 02 / 06 | 已建 |
+| **T-40-10** | 版本门控：同源 0.3 通过；0.1 / 0.2 被拒（`E_PARSE_EXPECTED`，消息含 `--lang 0.3` 与当前版本 `0.1` / `0.2`；表体块形参与 `APPLY` 字段块两条路径均提示）；入口 `--lang` / `CHALK_LANG` / `createHost({lang})`；0.1 模板样本与 0.2 代表夹具（条件糖 `t06/sugar.chalk`、边界函数 `t07/hp.chalk`）在 0.3 下仍通过（0.3 ⊇ 0.2） | S-08-01 / 02 / 06 | 已建 |
 | **T-40-11** | 统一识别 I1–I5：规则引用生成物 / 否定 + 分层 / 视图 / 约束 `E_INVARIANT` / 操作与命令改表 / 宿主 API 信封 / `prove` / `workspace.open` 与摘要计数 | S-08-03 | 已建 |
 | **T-40-12** | 确定性与等价：同模型两次装载 canonical 字节一致；字段块生成表与手写同字段表规范化结果逐项一致（去 `span` / `expandedFrom`） | S-08-03 / 04 | 已建 |
 
@@ -470,7 +470,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **T-41-01** | 单文件规范：头部标记（`SPEC-VERSION: 0.3` / `RELEASED` / `LANGUAGE-VERSION: "0.3"`）+ 卷 A / 卷 B 标记唯一 + 卷 B 与 `CHALK-SPEC-v0.2.md` 全文逐字相等 | 本文件 | 已建 |
 | **T-41-02** | 卷 A 条款要点：A.1–A.9 齐备；S-08-01…06、EBNF、`FieldBlock`、`MAX_FIELD_BLOCK_ITEMS`、64、错误码映射、0 新错误码、J1 + J3、T-40 / T-41 互查 | S-08-01…06 | 已建 |
 | **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
-| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；默认仍 0.1 | S-08-06 | 已建 |
+| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；默认仍 0.1；CLI 三快修回归：`explain` 文本渲染（可用/不可用均无 `undefined`）、未知旗标拒绝（`--visiblity` → `E_ARG_TYPE`；`--visibility` 仍识别）、`--lang` 版本门控提示（0.1 / 0.2 含 `--lang 0.3` 与当前版本） | S-08-06 | 已建 |
 | **T-41-05** | 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范 `SPEC-VERSION: 0.2` 且卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`examples/`、`examples-v0.2/`、`tests/`、`tests-v0.2/`、`tests-v0.3/` 在位；默认语言版本 0.1 | DEC-04 | 已建 |
 | **T-41-06** | Gate R4 证据：`rm42-summary.json` 的 `gateR4` 判据全达成、`release` 记录与 `followUps`；`rm42-landing-map.md` / `rm42-v03-suite.txt` 在位；`14` §8.1 检查单全勾；路线图含 Gate R4 达成判定 | Gate R4 | 已建 |
 

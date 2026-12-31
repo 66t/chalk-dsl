@@ -341,13 +341,15 @@ function run() {
     });
 
     // ---------- T-40-10 版本门控 ----------
-    t('T-40-10/version-gate', '同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本', () => {
+    t('T-40-10/version-gate', '同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED，消息含 --lang 0.3 与当前版本）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本', () => {
       const r01 = cliJson(runCli(['validate', '--system', SYN, '--content', SYNC, '--json']), 'validate 默认(0.1)');
       assert.strictEqual(r01.ok, false);
       assert.strictEqual(r01.code, 'E_PARSE_EXPECTED');
+      assert.ok(/--lang 0\.3/.test(r01.message) && /当前 0\.1/.test(r01.message), `0.1 版本门控应提示 --lang 0.3 与当前版本: ${r01.message}`);
       const r02 = cliJson(runCli(['validate', '--system', SYN, '--content', SYNC, '--json'], { lang: '0.2' }), 'validate 0.2');
       assert.strictEqual(r02.ok, false);
       assert.strictEqual(r02.code, 'E_PARSE_EXPECTED');
+      assert.ok(/--lang 0\.3/.test(r02.message) && /当前 0\.2/.test(r02.message), `0.2 版本门控应提示 --lang 0.3 与当前版本: ${r02.message}`);
       const r03env = cliJson(runCli(['validate', '--system', SYN, '--content', SYNC, '--json'], { lang: '0.3' }), 'validate CHALK_LANG=0.3');
       assert.strictEqual(r03env.ok, true, `${r03env.code} ${r03env.message}`);
       assert.strictEqual(r03env.data.summary.languageVersion, '0.3');
@@ -367,6 +369,11 @@ function run() {
         assert.strictEqual(lang.languageVersion(), '0.9-r1');
         assert.strictEqual(lang.is02(), false);
         assert.strictEqual(lang.is03(), false);
+        // 块作 APPLY 实参在 0.1 下同样给出 0.3 提示（不是裸的「APPLY 实参只允许标识符或字面量」）
+        let blockErr = null;
+        try { loadMem('MODULE main\nTEMPLATE T($t) BEGIN TABLE $t { id Int } END\nAPPLY T(X, { id Int });\n'); } catch (e) { blockErr = e; }
+        assert.ok(blockErr && blockErr.code === 'E_PARSE_EXPECTED', '0.1 下 APPLY 字段块应 E_PARSE_EXPECTED');
+        assert.ok(/--lang 0\.3/.test(blockErr.message) && /当前 0\.1/.test(blockErr.message), `APPLY 字段块提示应含 --lang 0.3 / 当前 0.1: ${blockErr.message}`);
         lang.set('0.2');
         assert.strictEqual(lang.languageVersion(), '0.2');
         assert.strictEqual(lang.is02(), true);

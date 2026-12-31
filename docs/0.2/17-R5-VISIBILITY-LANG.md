@@ -34,7 +34,7 @@ Primary4       ::= ... | "VIEWER"                                     (* 0.4 保
 - `VISIBLE` / `WHEN` **不是关键字**（词法表不变），解析器在表体内按相邻两个标识符 `VISIBLE WHEN` 识别子句；`VISIBLE` 未紧跟 `WHEN` 时仍按普通列名解析（0.4 非破坏）。
 - `VIEWER` 在 0.4 为保留字（`lexer.isKeyword` 经 `lang.reserved()`），在表达式主位置解析为 `Ast.Actor`；在 0.1 / 0.2 / 0.3 中 `VIEWER` 只是普通标识符（既有可能用法不破坏）。
 - 语法门控：
-  - 0.1 / 0.2 / 0.3 遇 `VISIBLE WHEN` → `E_PARSE_EXPECTED`（`VISIBLE WHEN 需要语言版本 0.4（当前版本不支持）`）；
+  - 0.1 / 0.2 / 0.3 遇 `VISIBLE WHEN` → `E_PARSE_EXPECTED`（`VISIBLE WHEN 需要语言版本 0.4（当前 0.x）；请加 --lang 0.4 或设置 CHALK_LANG=0.4`）；
   - `TEMPLATE` 体内表体写 `VISIBLE WHEN` → `E_PARSE_UNEXPECTED`（`VISIBLE WHEN 不允许出现在 TEMPLATE 体内`）；
   - 同一表重复 `VISIBLE WHEN` → `E_SEM_DUPLICATE`。
 - AST：`TableDecl` 仅在存在谓词时挂 `visibleWhen`（0.1–0.3 AST 形状不变）；新增 `Actor` 节点。标准序列化（canonical）无格式变化。
