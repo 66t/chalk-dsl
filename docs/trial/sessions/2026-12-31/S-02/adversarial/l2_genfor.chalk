@@ -1,0 +1,10 @@
+# L2：模板体编译期 FOR 的版本门控（S-13-02）
+MODULE genfor
+
+TEMPLATE H($unused) BEGIN
+  FOR $p IN { A1, A2 } {
+    TABLE $p { id Int PRIMARY KEY }
+  };
+END
+
+APPLY H(0);

@@ -1,0 +1,5 @@
+# L4-A2（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk table --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --name Note --visibility adversarial/policy_vis.json
+chalk table --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --name Note --viewer 1
+chalk table --lang 0.3 --system model/warmup/system.chalk --content model/warmup/content.chalkc --name Ladder --viewer 1
+chalk table --lang 0.3 --system model/warmup/system.chalk --content model/warmup/content.chalkc --name Ladder --viewer 1 --visibility adversarial/policy_vis.json

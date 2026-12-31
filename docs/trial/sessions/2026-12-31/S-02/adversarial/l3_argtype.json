@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_TYPE",
+  "message": "参数 seat 期望 Int",
+  "data": {},
+  "revision": 5,
+  "workspaceId": "ws_1",
+  "phase": "command",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_ARG_TYPE",
+      "message": "参数 seat 期望 Int",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "command"
+    }
+  ],
+  "apiVersion": "1.0"
+}

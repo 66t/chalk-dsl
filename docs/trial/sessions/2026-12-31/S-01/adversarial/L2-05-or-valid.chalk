@@ -1,0 +1,7 @@
+TABLE A {
+  x Int PRIMARY KEY
+}
+TABLE B {
+  x Int PRIMARY KEY
+}
+RULE Both(x) { A(x) OR B(x) };

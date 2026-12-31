@@ -1,0 +1,7 @@
+# L2-03：规则体析取 OR（S-14）的版本门控与悬空 OR
+MODULE ortest
+
+TABLE A { x Int PRIMARY KEY }
+TABLE B { x Int PRIMARY KEY }
+
+RULE Choice(x) { A(x) OR B(x) };

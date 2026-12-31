@@ -1,0 +1,4 @@
+# L4-E7（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s00_initial.json --command pick --args '{"seat":1,"slot":1}' --execute --request-id R1 --viewer 1 --save-out adversarial/e7_a.json
+chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s00_initial.json --command pick --args '{"seat":1,"slot":1}' --execute --request-id R1 --viewer 2 --save-out adversarial/e7_b.json
+chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s00_initial.json --command pick --args '{"seat":1,"slot":1}' --execute --request-id R1 --viewer "*" --save-out adversarial/e7_c.json

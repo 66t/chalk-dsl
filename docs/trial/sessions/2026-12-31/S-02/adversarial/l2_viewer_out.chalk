@@ -1,0 +1,14 @@
+# L2-02：VIEWER 出现在 VISIBLE WHEN 之外（RULE 体 / 查询 WHERE）
+MODULE viewer_out
+
+SAVE TABLE Note {
+  owner Int
+  txt String
+  KEY (owner, txt)
+  VISIBLE WHEN owner = VIEWER
+}
+
+RULE Mine(txt) {
+  Note(owner, txt),
+  owner = VIEWER
+}

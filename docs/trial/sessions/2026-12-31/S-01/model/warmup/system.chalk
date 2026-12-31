@@ -1,0 +1,21 @@
+# 热身最小模型：议事记名表决（自建，非示例）
+MODULE warmup
+
+TABLE Motion {
+  id Int PRIMARY KEY
+  title String
+}
+
+SAVE TABLE Ballot {
+  motion Int
+  voter Int
+  choice String
+  KEY (motion, voter)
+}
+
+SAVE TABLE Tally {
+  motion Int PRIMARY KEY
+  ayes Int
+}
+
+RULE Aye(motion, voter) { Ballot(motion, voter, "yes") };

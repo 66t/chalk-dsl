@@ -1,0 +1,10 @@
+# L2-05（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+# 先在 /work 根放一份位于 --root adversarial 之外的策略 JSON：
+cp adversarial/policy_out.json policy_out.json
+chalk table --lang 0.4 --root adversarial --system vis.chalk --content vis.chalkc --name Score --viewer 1 --visibility ../policy_out.json
+# 对照（无策略=2 行）：
+chalk table --lang 0.4 --root adversarial --system vis.chalk --content vis.chalkc --name Score --viewer 1
+# 其他路径参数越界都被拒（对照）：
+chalk table --lang 0.4 --root adversarial --system ../model/system.chalk --content ../model/content.chalkc --name Pool --viewer 1
+# 越界文件被读取：策略文件内容被当 JSON 解析并把片段回显在报错里
+chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer 1 --visibility ../trial/lib/README.md --query "SELECT * FROM Note"

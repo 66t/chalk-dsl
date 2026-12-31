@@ -1,0 +1,29 @@
+# L1-04：想要「条件效果」——一次取牌后若手牌已满则自动弃掉最便宜的一张
+MODULE cond
+
+SAVE TABLE Seat {
+  id Int PRIMARY KEY
+  handSize Int
+}
+
+SAVE TABLE Hand {
+  owner Int
+  card Int
+  KEY (owner, card)
+}
+
+OPERATION SmartPick(seat: Int, card: Int) {
+  REQUIRES {
+    Seat(seat, n)
+    n < 6
+  }
+  EFFECTS {
+    add Hand(seat, card)
+    set Seat(seat).handSize = n + 1
+    IF n + 1 > 5 {
+      del Hand(seat, 1)
+    }
+  }
+}
+
+COMMAND smart_pick(seat: Int, card: Int) -> SmartPick(seat, card)

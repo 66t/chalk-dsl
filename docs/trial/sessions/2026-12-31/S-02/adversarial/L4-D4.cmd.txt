@@ -1,0 +1,2 @@
+# L4-D4（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk table --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --name Score --viewer '"1"' --visibility adversarial/policy_vis.json

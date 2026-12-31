@@ -1,0 +1,9 @@
+# L2：模板生成枚举值源名（S-10）0.4 保留源名；0.1–0.3 卫生改名
+MODULE entpl
+
+TEMPLATE G($t, $e) BEGIN
+  ENUM $e { On, Off };
+  TABLE $t { id Int PRIMARY KEY, m $e };
+END
+
+APPLY G(Dev, Mode);

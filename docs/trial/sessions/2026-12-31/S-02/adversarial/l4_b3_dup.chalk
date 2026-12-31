@@ -1,0 +1,10 @@
+# L4-B3a：同一表写两处 VISIBLE WHEN（S-09-01 应 E_SEM_DUPLICATE）
+MODULE pred_dup
+
+SAVE TABLE Note {
+  owner Int
+  txt String
+  KEY (owner, txt)
+  VISIBLE WHEN owner = VIEWER
+  VISIBLE WHEN owner <> 0
+}

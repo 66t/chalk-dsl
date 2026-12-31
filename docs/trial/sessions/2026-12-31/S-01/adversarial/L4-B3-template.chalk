@@ -1,0 +1,2 @@
+TEMPLATE T($t) BEGIN TABLE $t { id Int PRIMARY KEY, owner Int, VISIBLE WHEN owner = VIEWER } END
+APPLY T(Item);

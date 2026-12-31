@@ -1,0 +1,5 @@
+CONTENT PACK "vis" VERSION 1;
+
+# Score: viewer=1 按谓词可见 (1,1,1) 与 (2,1,9)；按策略 tag=1 可见 (1,1,1) 与 (3,2,1)
+Score: (1, 1, 1), (2, 1, 9), (3, 2, 1), (4, 2, 9);
+Note: (1, "alpha"), (2, "beta"), (1, "gamma");

@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "result": {
+      "status": "committed",
+      "diff": [
+        {
+          "table": "Gift",
+          "added": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "removed": [],
+          "changed": []
+        }
+      ],
+      "rngDraws": [],
+      "requestId": "cli_give_all_r0_5465b825",
+      "command": "give_all",
+      "operation": "GiveAll",
+      "revisionBefore": 0,
+      "revisionAfter": 1
+    }
+  },
+  "revision": 1,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

@@ -1,0 +1,3 @@
+# L4-C2（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk table --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --name Pool --viewer 2 --limit 5 --json
+chalk table --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --name Pool --viewer "*" --limit 5 --json

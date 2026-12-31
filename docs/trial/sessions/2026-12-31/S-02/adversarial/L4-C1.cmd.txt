@@ -1,0 +1,9 @@
+# L4-C1（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT * FROM Hand"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT COUNT(*) AS n FROM Hand"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT SUM(card) AS s, MIN(card) AS mn, MAX(card) AS mx FROM Hand"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT h.owner AS o, c.name AS nm FROM Hand AS h JOIN CardDef AS c ON h.card = c.id"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT * FROM HandSheet ORDER BY card"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT id FROM CardDef WHERE id IN (SELECT card FROM Hand)"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 2 --query "SELECT * FROM Target ORDER BY owner, card"
+chalk query --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer "*" --query "SELECT * FROM HandSheet ORDER BY owner, card"

@@ -1,0 +1,7 @@
+# L1-02：把「出价须高于当前最高价」写成带阈值参数的规则（期望被拒：规则头是输出变量，不能当输入参数）
+TABLE Item {
+  id Int PRIMARY KEY
+  price Int
+}
+RULE Outbids(item, amt) { Item(item, high), high >= amt };
+RULE Fine(item) { Outbids(item, 100) };

@@ -1,0 +1,5 @@
+# L4-E2（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk save --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --out adversarial/e2_no_viewer.json
+chalk save --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --out adversarial/e2_v1.json --viewer 1
+chalk save --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --out adversarial/e2_v2.json --viewer 2
+cmp adversarial/e2_no_viewer.json adversarial/e2_v1.json && cmp adversarial/e2_no_viewer.json adversarial/e2_v2.json && echo identical

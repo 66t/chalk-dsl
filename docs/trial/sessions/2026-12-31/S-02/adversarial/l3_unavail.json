@@ -1,0 +1,21 @@
+{
+  "ok": false,
+  "kind": "unavailable",
+  "code": "UNAVAILABLE",
+  "message": "前置条件不满足",
+  "data": {
+    "available": false,
+    "status": "unavailable",
+    "failedStage": "requires",
+    "failedGoal": "Pool(slot, card, 0)",
+    "wouldDrawRng": false
+  },
+  "revision": 5,
+  "workspaceId": "ws_1",
+  "phase": "command",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

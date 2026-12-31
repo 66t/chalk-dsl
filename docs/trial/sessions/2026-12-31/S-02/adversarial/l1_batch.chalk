@@ -1,0 +1,39 @@
+# L1-05 / L2-04：批量写（S-15）——全 add 的 GiveAll（应逐解提交）vs 含 set 的 RefillAll（应 E_AMBIGUOUS_BINDING）
+MODULE batch
+
+SAVE TABLE Pile {
+  id Int PRIMARY KEY
+  owner Int
+  n Int
+}
+
+SAVE TABLE Gift {
+  owner Int
+  id Int
+  KEY (owner, id)
+}
+
+# 含 set、REQUIRES 多解 → 0.4 仍应 E_AMBIGUOUS_BINDING
+OPERATION RefillAll() {
+  REQUIRES {
+    Pile(id, owner, n)
+    n < 3
+  }
+  EFFECTS {
+    set Pile(id).n = n + 1
+  }
+}
+
+# 全 add、REQUIRES 多解 → 0.4 逐解执行、一条 diff、一次提交
+OPERATION GiveAll() {
+  REQUIRES {
+    Pile(id, owner, n)
+    n < 3
+  }
+  EFFECTS {
+    add Gift(owner, id)
+  }
+}
+
+COMMAND refill_all() -> RefillAll()
+COMMAND give_all() -> GiveAll()

@@ -1,0 +1,4 @@
+# L4-F2（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer --query "SELECT * FROM Note"
+chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --query "SELECT * FROM Note" --viewer --json
+chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer --visibility --query "SELECT * FROM Note"

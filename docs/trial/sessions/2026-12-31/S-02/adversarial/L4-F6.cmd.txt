@@ -1,0 +1,7 @@
+# L4-F6（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+cp adversarial/policy_out.json policy_out.json   # 内容 {"tables":{"Score":"tag"}}，位于 --root adversarial 之外
+chalk table --lang 0.4 --root adversarial --system vis.chalk --content vis.chalkc --name Score --viewer 1 --visibility ../policy_out.json
+# 对照（无策略=2 行，有策略=1 行 → 越界策略真的生效了）：
+chalk table --lang 0.4 --root adversarial --system vis.chalk --content vis.chalkc --name Score --viewer 1
+# 对照：--system 越界被拒 E_HOST_PATH_OUTSIDE_WORKSPACE
+chalk table --lang 0.4 --root adversarial --system ../model/system.chalk --content ../model/content.chalkc --name Pool --viewer 1

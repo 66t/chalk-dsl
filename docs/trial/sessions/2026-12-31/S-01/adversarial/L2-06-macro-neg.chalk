@@ -1,0 +1,6 @@
+TABLE Item {
+  id Int PRIMARY KEY
+  v Int
+}
+MACRO Pos($x) = { $x > 0 };
+RULE Good(id) { Item(id, v), NOT Pos(v) };

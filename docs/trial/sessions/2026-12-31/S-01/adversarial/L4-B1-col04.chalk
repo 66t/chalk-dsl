@@ -1,0 +1,3 @@
+TABLE Viewer {
+  VIEWER Int PRIMARY KEY
+}

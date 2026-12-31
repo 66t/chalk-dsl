@@ -1,0 +1,23 @@
+# 约束在提交前拦截（CON-01 / E_INVARIANT）：Push 无上限守卫，n=2 后再 push 应整事务回滚
+MODULE inv
+
+SAVE TABLE Seat {
+  id Int PRIMARY KEY
+  n Int
+}
+
+CONSTRAINT Cap {
+  Seat(s, n),
+  n > 2
+}
+
+OPERATION Push(s: Int) {
+  REQUIRES {
+    Seat(s, n)
+  }
+  EFFECTS {
+    set Seat(s).n = n + 1
+  }
+}
+
+COMMAND push(s: Int) -> Push(s)

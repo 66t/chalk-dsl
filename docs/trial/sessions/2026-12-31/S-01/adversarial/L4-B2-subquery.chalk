@@ -1,0 +1,1 @@
+TABLE Item { id Int PRIMARY KEY, owner Int, VISIBLE WHEN owner IN (SELECT id FROM Item) }

@@ -1,0 +1,18 @@
+# 对抗用最小可见性模型（L4）：静态表 Score（谓词 who = VIEWER）+ 存档表 Note（谓词 owner = VIEWER）
+MODULE vis
+
+TABLE Score {
+  id Int PRIMARY KEY
+  who Int
+  tag Int
+  VISIBLE WHEN who = VIEWER
+}
+
+SAVE TABLE Note {
+  owner Int
+  txt String
+  KEY (owner, txt)
+  VISIBLE WHEN owner = VIEWER
+}
+
+RULE Owned(owner, txt) { Note(owner, txt) };

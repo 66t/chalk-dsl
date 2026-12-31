@@ -1,0 +1,3 @@
+# L4-B1（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk validate --lang 0.4 --system adversarial/l2_viewer_out.chalk --content adversarial/l2_viewer_out.chalkc
+chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer 1 --query "SELECT * FROM Note WHERE owner = VIEWER"

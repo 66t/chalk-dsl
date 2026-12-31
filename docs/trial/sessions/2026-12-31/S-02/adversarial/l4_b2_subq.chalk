@@ -1,0 +1,13 @@
+# L4-B2a：谓词内子查询（S-09-03.3 应 E_SEM_SUBQUERY）
+MODULE pred_subq
+
+SAVE TABLE Note {
+  owner Int
+  txt String
+  KEY (owner, txt)
+  VISIBLE WHEN owner IN (SELECT id FROM Peer)
+}
+
+TABLE Peer {
+  id Int PRIMARY KEY
+}

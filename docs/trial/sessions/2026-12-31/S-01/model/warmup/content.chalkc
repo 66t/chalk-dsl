@@ -1,0 +1,5 @@
+CONTENT PACK "warmup" VERSION 1;
+
+Motion: (1, "Bridge"), (2, "Library");
+Ballot: (1, 1, "yes"), (1, 2, "no"), (2, 1, "yes");
+Tally: ;

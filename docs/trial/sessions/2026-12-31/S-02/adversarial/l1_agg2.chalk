@@ -1,0 +1,13 @@
+# L1-01b: 用 COUNT(card) 形式的聚合写进 RULE / CONSTRAINT
+MODULE agg2
+
+SAVE TABLE Hand {
+  owner Int
+  card Int
+  KEY (owner, card)
+}
+
+RULE Overfull(owner, n) {
+  Hand(owner, card),
+  n = COUNT(card)
+}

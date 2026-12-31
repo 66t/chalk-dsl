@@ -1,0 +1,13 @@
+# L4-B3b / L4-F8：TEMPLATE 体内表体写 VISIBLE WHEN（S-09-01 应 E_PARSE_UNEXPECTED）
+MODULE pred_tpl
+
+TEMPLATE NoteTpl($t) BEGIN
+  SAVE TABLE $t {
+    owner Int
+    txt String
+    KEY (owner, txt)
+    VISIBLE WHEN owner = VIEWER
+  };
+END
+
+APPLY NoteTpl(Note);

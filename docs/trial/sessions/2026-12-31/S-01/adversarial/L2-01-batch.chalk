@@ -1,0 +1,14 @@
+# L2-01：S-15 受限批量写版本门控（EFFECTS 全为 add）
+SAVE TABLE Box {
+  id Int PRIMARY KEY
+  v Int
+}
+SAVE TABLE Log {
+  id Int PRIMARY KEY
+  v Int
+}
+OPERATION CopyAll(min: Int) {
+  REQUIRES { Box(id, v), v >= min }
+  EFFECTS { add Log(id, v) }
+}
+COMMAND copyAll(min: Int) -> CopyAll(min)

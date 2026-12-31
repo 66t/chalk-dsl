@@ -1,0 +1,2 @@
+# L4-E1（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --viewer 1 --command discard --args '{"seat":2,"card":3}' --execute --save-out adversarial/e1b_discard_hidden.json

@@ -1,0 +1,3 @@
+# L4-C5（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
+chalk explain --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --command discard --args '{"seat":2,"card":3}'
+chalk explain --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s04_wrap.json --command pick --args '{"seat":2,"slot":3}'

@@ -1,0 +1,6 @@
+{
+  "tables": {
+    "Score": "who",
+    "Note": "owner"
+  }
+}
