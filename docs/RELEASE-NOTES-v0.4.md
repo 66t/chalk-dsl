@@ -48,7 +48,7 @@
 ## 2. 快速开始
 
 ```bash
-# 1) R5 套件（宿主层可见性 H1 + 语言可见性 H2）—— 期望 r5 SUITE suites=2 total=27 passed=27 failed=0
+# 1) R5 套件（宿主层可见性 H1 + 语言可见性 H2 + J3 离线重标）—— 期望 r5 SUITE suites=3 total=34 passed=34 failed=0
 node tests-r5/run.js
 
 # 2) 0.3 套件（0.3 内部发布）—— 期望 26/26
@@ -115,15 +115,15 @@ SAVE TABLE Hand {
 
 | 验证项 | 结论 | 证据 |
 |---|---|---|
-| R5 套件 `node tests-r5/run.js` | **27/27**（T-51 15 + T-52 12） | `data/r5/rm55-suite.txt`（T-52 阶段证据） |
+| R5 套件 `node tests-r5/run.js` | **34/34**（T-51 15 + T-52 12 + T-53 7；R5-2 时 27/27） | `data/r5/rm55-suite.txt`（T-52 阶段证据）、`data/r5/rm52-suite.txt`（T-53 阶段证据） |
 | T-52 语言可见性谓词 | T-52-01…12 全部通过；0 新错误码 / 0 新 Host 方法 / 信封 13 字段 | `tests-r5/t52-visibility-lang.js`、`data/r5/rm55-summary.json` |
 | 0.3 套件 `node tests-v0.3/run.js` | **26/26**（T-40 12 + T-41 6 + T-42 8；R4 后续 0.3 发布包后；仅同步 0.4 列表与 CLI 文案断言） | `data/release-0.3/rel03-v03-suite.txt` |
 | 0.2 套件 `node tests-v0.2/run.js` | **78/78**（0.2 冻结面不动） | 回归基线 |
 | 0.1 全量 `node scripts/run-all.js --with-verify` | **20/20**（0.1 冻结面不动） | 回归基线 |
-| 规范逐字内嵌 | 卷 B === `CHALK-SPEC-v0.3.md` 全文（去掉末尾换行后逐字相等；T-52-12 断言文件在位与关键词） | 本文件 |
+| 规范逐字内嵌 | 卷 B 块内文本 === `CHALK-SPEC-v0.3.md` 全文（逐字相等；`BEGIN`/`END SPEC-V0.3 VERBATIM` 各恰 1 处；v0.4 标题/卷 A/卷 B 标题各只出现 1 次）；T-52-12 断言 | `tests-r5/t52-visibility-lang.js` T-52-12 |
 | 文档门禁 | `check-doc-links` 0 断链、`scan-no-game-terms` 0 命中 | `data/r5/README.md` |
 
-**R5-2 / RM-55 判据**（[10-ROADMAP.md](0.2/10-ROADMAP.md) §7）：0.4 edition（`VISIBLE WHEN` + `VIEWER`）语法/语义/求值边界/宿主门槛/三端/版本与存档条款（S-09-01…06，卷 A）；正式套件 T-52-01…12 12/12（R5 套件 27/27）；既有套件 0.1 20/20、0.2 78/78、0.3 26/26 保持；0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；默认语言版本仍 0.1、产品版本 0.3 内部发布（R4 后续发布包）；0.4 规范内部收口、未对外发布。
+**R5-2 / RM-55 判据**（[10-ROADMAP.md](0.2/10-ROADMAP.md) §7）：0.4 edition（`VISIBLE WHEN` + `VIEWER`）语法/语义/求值边界/宿主门槛/三端/版本与存档条款（S-09-01…06，卷 A）；正式套件 T-52-01…12 12/12（R5-2 时 R5 套件 27/27，R5-3 后 34/34）；既有套件 0.1 20/20、0.2 78/78、0.3 26/26 保持；0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；默认语言版本仍 0.1、产品版本 0.3 内部发布（R4 后续发布包）；0.4 规范内部收口、未对外发布。
 
 ## 5. 已知限制与残余
 

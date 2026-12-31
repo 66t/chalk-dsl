@@ -127,7 +127,7 @@ Primary4       ::= ... | "VIEWER"                                     (* 0.4 保
 | T-52-09/cli-adapter | CLI 适配 | `--lang 0.4 --viewer` 单给生效（table/query/prove/objects/save）；`CHALK_LANG=0.4` 等价；缺 viewer `E_ARG_MISSING`；非 0.4 仅 `--viewer` 仍 `E_ARG_TYPE`；与 `--visibility` 叠加；`--help` 含 `--lang <0.1|0.2|0.3|0.4>` |
 | T-52-10/mcp-adapter | MCP 适配 | `CHALK_LANG=0.4` + `CHALK_VIEWER` 固定 actor；9 工具 schema 无 `viewer`（传 `viewer` → `-32602`）；无 `CHALK_VIEWER` 读出口 `E_ARG_MISSING` 且不泄露；与 `CHALK_VISIBILITY` 叠加；非 0.4 仅 `CHALK_VIEWER` 启动失败 |
 | T-52-11/workbench-adapter | Workbench 适配 | `createWorkbenchServer({ lang:'0.4', viewer })` 单设 actor；`/api/invoke` 读出口过滤；逐请求 viewer 覆盖被拒；与 `visibility` 叠加；非 0.4 仍须成对；未知 lang 拒绝；CLI `--lang`/`--help` 文案与退出 2 |
-| T-52-12/invariants-docs-evidence | 不变量与文档证据 | 21 方法 / 13 字段信封 / 104 错误码；只读不改 revision；`CHALK-SPEC-v0.4.md`、17 号、ADR-0028、HOST-API §3.6、MCP/Workbench、ROADMAP、DEC-24、README/VERSIONING/RELEASE-NOTES、`rm55-summary.json`（12/12）与 `rm55-suite.txt` 在位 |
+| T-52-12/invariants-docs-evidence | 不变量与文档证据 | 21 方法 / 13 字段信封 / 104 错误码；只读不改 revision；`CHALK-SPEC-v0.4.md`（含卷 B 逐字内嵌 v0.3：`BEGIN`/`END` 各恰 1 处、块与 `CHALK-SPEC-v0.3.md` 全文逐字相等、无重复前置块）、17 号、ADR-0028、HOST-API §3.6、MCP/Workbench、ROADMAP、DEC-24、README/VERSIONING/RELEASE-NOTES、`rm55-summary.json`（12/12）与 `rm55-suite.txt` 在位 |
 
 ## 8. 风险、残余与后续
 

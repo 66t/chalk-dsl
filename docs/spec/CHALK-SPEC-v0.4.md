@@ -6,10 +6,10 @@ LANGUAGE-VERSION: "0.4"
 BASE: docs/spec/CHALK-SPEC-v0.3.md（0.3 规范内部收口 2026-12-31；卷 B 逐字内嵌）
 INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）
 
-> 状态：**v0.4 规范版本（R5-2 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.4 为已实现的下一语言版本，默认语言版本仍为 0.1）。
+> 状态：**v0.4 规范版本（R5-2 收口，2026-12-31；R4 后续卷 B 重建与逐字校验）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本记 **0.3 内部发布**；0.4 为已实现的下一语言版本、**未对外发布**，默认语言版本仍为 0.1）。
 > 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12，**27/27**）；0.3 套件 `node tests-v0.3/run.js`（**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
+> 机器校验：R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12 + T-53-01…07，**34/34**）；0.3 套件 `node tests-v0.3/run.js`（**26/26**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
 > 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）。
 
 ---
@@ -19,7 +19,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）
 | 卷 | 章节 | 内容 | 性质 |
 |---|---|---|---|
 | 卷 A | A.1–A.9 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录 | **规范性**；与卷 B 冲突处以卷 A 为准 |
-| 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，R4-5 收口 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（2026-12-31），不改 |
+| 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，0.3 内部发布 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（块与 `docs/spec/CHALK-SPEC-v0.3.md` 全文逐字相等；`BEGIN`/`END` 标记各恰 1 处，T-52-12 校验），不改 |
 
 ---
 
@@ -37,7 +37,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）
 
 **0.4 是 0.3 的超集**：0.3 语言面（字段块实参）与 0.2 语言面（条件糖、标量边界函数、版本策略）在 0.4 下全部保留并同样生效；0.4 保留字为 `IF` / `ELSE` / `VIEWER`（`VISIBLE` / `WHEN` 不是关键字；0.1 / 0.2 / 0.3 中 `VIEWER` 仍是普通标识符）。
 
-**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（R5 / RM-52）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持。
+**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（已由 R5-3 / RM-52 另行提供）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持。
 
 **协议面不变**：Host API v1（21 方法）、MCP 工具面（只读 9 + 写 4，schema 不暴露 `viewer`）、Workbench 路由与权限、错误码集合（104 码）在 0.4 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、信封 13 字段不变。
 
@@ -146,20 +146,20 @@ SAVE TABLE Hand {
 |---|---|---|---|
 | 0.1 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `"0.9-r1"` | 冻结基线 |
 | 0.2 | `CHALK-SPEC-v0.2.md`（内部发布） | `"0.2"` | 条件糖 / 边界函数 |
-| 0.3 | `CHALK-SPEC-v0.3.md`（内部收口） | `"0.3"` | 结构化字段块实参 |
+| 0.3 | `CHALK-SPEC-v0.3.md`（0.3 内部发布） | `"0.3"` | 结构化字段块实参 |
 | **0.4** | **本文件**（`SPEC-VERSION: 0.4`；卷 A S-09 + 卷 B v0.3 全文逐字内嵌） | `"0.4"` | 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`）；默认语言版本仍 0.1 |
 
 - 0.1 / 0.2 / 0.3 规范文本不动（DEC-04）；默认语言版本仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })` 显式启用；一个进程单语言版本（DEC-16）。
 
 ### A.6.2 存档兼容（J1）
 
-- 0.4 引擎新写档 `languageVersion: "0.4"`；读 0.1 / 0.2 / 0.3 档沿用 J1 策略（`E_SAVE_FORMAT`，不新增错误码）；J3 离线重标工具归 R5 / RM-52。
+- 0.4 引擎新写档 `languageVersion: "0.4"`；读 0.1 / 0.2 / 0.3 档沿用 J1 策略（`E_SAVE_FORMAT`，不新增错误码）；J3 离线重标工具已由 R5-3 / RM-52 另行提供（`scripts/save-relabel.js`），不属于 0.4 语言面。
 - 存档信封字段不增、不改；存档不记录策略/视角/谓词过滤结果，始终保存全量运行时；重放仍全量。
 
 ### A.6.3 版本纪律
 
-- 0.4 规范内部收口、**未对外发布**；产品版本仍记 0.2 内部发布；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持为后续任务。
-- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 18/18、R5-1 T-51 15/15 保持通过。
+- 0.4 规范内部收口、**未对外发布**；产品当前版本记 **0.3 内部发布**（0.3 发布包已完成）；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持为后续任务。
+- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 26/26、R5 34/34 保持通过。
 
 ---
 
@@ -178,7 +178,7 @@ SAVE TABLE Hand {
 | **T-52-09** | CLI `--lang 0.4` + 单 `--viewer`（/`CHALK_LANG=0.4`）、`--help` 文案、非 0.4 成对校验、与 `--visibility` 叠加 | S-09-05/06 | 已建 |
 | **T-52-10** | MCP `CHALK_LANG=0.4` + 单 `CHALK_VIEWER`、schema 无 `viewer`、缺 viewer `E_ARG_MISSING`、与 `CHALK_VISIBILITY` 叠加、非 0.4 启动失败 | S-09-05 | 已建 |
 | **T-52-11** | Workbench `lang`/`--lang` + 单 `viewer`、`/api/invoke` 过滤、逐请求覆盖拒绝、与 `visibility` 叠加、非法 lang 拒绝 | S-09-05 | 已建 |
-| **T-52-12** | 不变量（API 1.0 / 21 方法 / 13 字段信封 / 104 错误码）与规范/文档/证据同步（本文件、17 号、ADR-0028、HOST-API §3.6、`rm55-*`） | 全部 | 已建 |
+| **T-52-12** | 不变量（API 1.0 / 21 方法 / 13 字段信封 / 104 错误码）与规范/文档/证据同步（本文件结构：卷 B 逐字内嵌 v0.3、标记各恰 1 处、块内容与 v0.3 全文逐字相等；17 号、ADR-0028、HOST-API §3.6、`rm55-*`） | 全部 | 已建 |
 
 ---
 
@@ -189,7 +189,7 @@ SAVE TABLE Hand {
 - 行级/列级权限模型、密码学隔离、多视角并发服务；
 - `save.migrate` 的视角门槛；`workspace.source` 的源码级可见性；
 - 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持；
-- 条件效果、批量写、聚合、J2 双版本并存（DEC-16）、J3 离线重标工具（R5 / RM-52）。
+- 条件效果、批量写、聚合、J2 双版本并存（DEC-16）、J3 离线重标工具（已由 R5-3 / RM-52 另行提供）。
 
 ---
 
@@ -198,27 +198,28 @@ SAVE TABLE Hand {
 | 日期 | 变更 | 说明 |
 |---|---|---|
 | 2026-12-31 | **R5-2 0.4 规范收口（RM-55）** | 本文件建立：卷 A 承载 S-09-01…06（语法 / 语义与校验 / actor 与系统模式 / 宿主门槛与三端 / 版本与存档 / 测试互查）；卷 B 逐字内嵌 v0.3 规范全文（含其 v0.2 / v0.1 基线）；`RELEASE-NOTES-v0.4.md`；`17-R5-VISIBILITY-LANG.md`；`ADR-0028`（Accepted）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；`tests-r5/` 增 T-52-01…12（R5 套件 27/27）；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变 |
+| 2026-12-31 | **卷 B 重建与逐字校验（R4 后续同步）** | 卷 B 由当前 `CHALK-SPEC-v0.3.md` 全文严格重建：`BEGIN SPEC-V0.3 VERBATIM` / `END SPEC-V0.3 VERBATIM` 各恰 1 处，块内文本与 v0.3 全文逐字相等；清除内嵌块中的 2 份重复 v0.4 前置块（头部 + 卷 A + 卷 B 标题 + 标记）与 2 处断句（LEX-09 / LEX-11）；同步 0.3 内部发布状态与回归数字（0.3 套件 26/26、R5 34/34、0.1 20/20、0.2 78/78）；`tests-r5/t52-visibility-lang.js` T-52-12 增卷 B 逐字断言；0 条款变更 |
 
 ---
 
-# 卷 B · v0.3 规范全文（逐字内嵌，R4-5 收口 2026-12-31）
+# 卷 B · v0.3 规范全文（逐字内嵌，0.3 内部发布 2026-12-31）
 
-> 说明：以下为 [CHALK-SPEC-v0.3.md](CHALK-SPEC-v0.3.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
+> 说明：以下为 [CHALK-SPEC-v0.3.md](CHALK-SPEC-v0.3.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。`BEGIN SPEC-V0.3 VERBATIM` / `END SPEC-V0.3 VERBATIM` 各恰 1 处，块内文本与 `CHALK-SPEC-v0.3.md` 全文逐字相等（不改一字；由 `tests-r5/t52-visibility-lang.js` T-52-12 机器校验）。
 
 <!-- BEGIN SPEC-V0.3 VERBATIM -->
 # CHALK 语言与运行时规范 v0.3（0.3 规范版本）
 
 SPEC-VERSION: 0.3
-RELEASED: 2026-12-31（R4 收口）
+RELEASED: 2026-12-31（R4 收口；R4 后续 0.3 内部发布）
 LANGUAGE-VERSION: "0.3"
 BASE: docs/spec/CHALK-SPEC-v0.2.md（0.2 内部发布 2026-12-31；卷 B 逐字内嵌）
 INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口并入本文件）
 
-> 状态：**v0.3 规范版本（R4 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.3 为已实现并在 R4 收口的下一语言版本，默认语言版本仍为 0.1）。
+> 状态：**v0.3 规范版本（内部发布，2026-12-31）**：R4-5 规范收口 + R4 后续 0.3 发布包（`scripts/package-release-03.js`）。0.x 期间属**内部版本，未对外发布**，不是 1.0、不是正式发布；版本口径见 [VERSIONING.md](../VERSIONING.md)（默认语言版本仍为 0.1）。
 > 本文件是 CHALK 在 v0.3 的**单文件规范正文**：**卷 A** 为 0.3 增补条款（规范性、优先）；**卷 B** 为 v0.2 规范全文（逐字内嵌；卷 B 内含其卷 A 0.2 增补条款与其卷 B v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.3 增补）> 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06，**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)。
+> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06 + T-42-01…08，**26/26**）；R5 套件 `node tests-r5/run.js`（**34/34**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
+> 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)、[0.3 发布证据](../0.2/data/release-0.3/README.md)。
 
 ---
 
@@ -245,7 +246,7 @@ INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口
 
 **0.3 是 0.2 的超集**：0.2 语言面（卷 B 卷 A 的 S-06 条件糖、S-07 标量边界函数与边界语义三分、S-VER 版本标识与 J1 + J3 兼容策略）在 0.3 下全部保留并同样生效；0.3 不新增关键字（保留字沿用 `IF` / `ELSE`）。
 
-**不在 0.3 范围**（见 A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43，挂账）；通用宏（RM-44，挂账）；`TYPE` 结构值（DEC-13 / LIM-03 维持）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期求值 / `eval`（NB-01）；J2 双版本并存（DEC-16）；J3 离线重标工具（归 R5 / RM-52）；0.3 发布包 / 示例迁移 / Rider 插件对 0.3 语法的支持（后续任务，不在 Gate R4）。
+**不在 0.3 范围**（见 A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43，挂账）；通用宏（RM-44，挂账）；`TYPE` 结构值（DEC-13 / LIM-03 维持）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期求值 / `eval`（NB-01）；J2 双版本并存（DEC-16）；J3 离线重标工具（已由 R5-3 / RM-52 另行提供，不在 0.3 语言面）；0.3 示例迁移 / Rider 插件对 0.3 语法的支持（后续任务，不在 Gate R4）；0.3 发布包与发布说明属 R4 后续交付（已完成，见 A.7.5）。
 
 **协议面不变**：Host API v1（21 方法）、MCP 工具面、Workbench 路由与权限、错误码集合（104 码）在 0.3 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、关键字表保持 50 个（48 + `IF` / `ELSE`）。
 
@@ -391,14 +392,14 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|---|---|
 | `languageVersion`（存档顶层 / 工作区模型） | `"0.9-r1"` | `"0.2"` | **`"0.3"`** | 严格相等比对；`format`（`"chalk-save"`）、`formatVersion`（`1`）、`schemaVersion`（缺省 `1`）、`systemVersion` **不变**；存档信封**不增字段** |
 | 规范文件 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `CHALK-SPEC-v0.2.md`（内部发布） | **本文件**（SPEC-VERSION 0.3，单文件：卷 A S-08 + 卷 B v0.2 逐字内嵌） | 0.1 / 0.2 规范文本不动（DEC-04） |
-| 产品版本 | 0.1 | 0.2（内部发布） | 0.3（已实现、R4 收口的下一语言版本；未对外发布，见 [VERSIONING.md](../VERSIONING.md)） | 默认语言版本仍 **0.1** |
+| 产品版本 | 0.1 | 0.2（内部发布） | 0.3（**内部发布**，2026-12-31：R4-5 规范收口 + R4 后续 0.3 发布包；不是 1.0、不是正式发布，见 [VERSIONING.md](../VERSIONING.md)） | 默认语言版本仍 **0.1** |
 
 **实现接触点**：版本单一来源 `src/core/lang.js`（`EDITIONS['0.3'] = { id: '0.3', languageVersion: '0.3', reserved: ['IF', 'ELSE'] }`）；`is02()` 语义为「具备 0.2 语言面」（0.2 / 0.3 为真、0.1 为假），新增 `is03()`（仅 0.3 为真，用于字段块解析 / 展开门控）；`src/persist/save.js`、`src/sema/analyzer.js`、`src/core/loader.js`、`src/host/api.js` 均读它。选择入口：CLI `--lang 0.3`、环境变量 `CHALK_LANG=0.3`、Host `createHost({ lang: '0.3' })`；**默认 0.1**；一个进程只跑一个语言版本（**不做** J2 双版本并存，DEC-16）。
 
-### A.6.2 存档兼容（J1；J3 归 R5 / RM-52）
+### A.6.2 存档兼容（J1；J3 由 R5-3 / RM-52 提供）
 
 - **J1**：0.3 引擎读 `languageVersion` 为 `"0.9-r1"`（0.1 档）或 `"0.2"`（0.2 档）的存档 → `save.load` / `save.replay` 一律 `E_SAVE_FORMAT`（「不支持的 languageVersion」），位于 SAVE-02 固定校验顺序的「版本」步（先于契约 / 校验和）；不新增错误码。
-- **J3（离线重标工具）**：语义未变的 0.1 / 0.2 档离线重标为 `"0.3"` 并重算 `checksumOf` 后，0.3 引擎可读；工具归 **R5 / RM-52**，0.3 不提供。
+- **J3（离线重标工具）**：语义未变的 0.2 档离线重标为 `"0.3"` 并重算 `checksumOf` 后，0.3 引擎可读；工具由 **R5-3 / RM-52** 另行提供（`src/persist/relabel.js` + 独立离线脚本 `scripts/save-relabel.js`，不经 Host/CLI；允许表 `0.2→0.3`、`0.2→0.4`、`0.3→0.4`；`0.1→0.2+` 与降级 `E_MIGRATION_OP`），**不属于 0.3 语言面**。
 - **语义已变档不自动迁移**：改按 0.3 规则重建后新建档；`save.migrate` 只做 6 类表数据 op，不做语言版本迁移。
 - **新写档**：0.3 引擎写出的存档 `languageVersion` 恒为 `"0.3"`。
 - **内容包**：`.chalkc` 无 `languageVersion` 字段（PKG-01）；0.1 / 0.2 内容包是纯数据，0.3 引擎按 0.3 语言装载，无需版本处理。
@@ -415,7 +416,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 ### A.6.4 版本纪律
 
 - 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 冻结面（`docs/spec/CHALK-SPEC-v0.2.md`、`tests-v0.2/`、`examples-v0.2/`、0.2 发布物料、Rider 插件 0.2.1）均不动（DEC-04）；0.1 套件保持 20/20、0.2 套件保持 78/78 可复跑。
-- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 的示例迁移 / 发布包 / 插件支持为后续任务（A.8），不改动 0.1 / 0.2 物料。
+- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 发布包与发布说明由 R4 后续交付（`scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`docs/0.2/data/release-0.3/`）；0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务（A.8），不改动 0.1 / 0.2 物料。
 
 ---
 
@@ -431,7 +432,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足（见 [R4 证据索引](../0.2/data/r4/README.md) §6） |
 | **G-0.3** | conformance 514/514、r4 225/225 | 已满足（0.1 套件内复跑） |
 | **G-0.4** | 0.2 套件 `node tests-v0.2/run.js` 保持 **78/78**（0.2 冻结面不动） | 已满足（78/78） |
-| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12 与 T-41-01…06 全过 | 已满足（**18/18**：T-40 12 + T-41 6） |
+| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12、T-41-01…06 与 T-42-01…08 全过 | 已满足（**26/26**：T-40 12 + T-41 6 + T-42 8；T-42 为 R4 后续 0.3 发布包校验） |
 
 ### A.7.2 S-08 结构化字段块实参（T-40）
 
@@ -468,10 +469,25 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|---|
 | **T-41-01** | 单文件规范：头部标记（`SPEC-VERSION: 0.3` / `RELEASED` / `LANGUAGE-VERSION: "0.3"`）+ 卷 A / 卷 B 标记唯一 + 卷 B 与 `CHALK-SPEC-v0.2.md` 全文逐字相等 | 本文件 | 已建 |
 | **T-41-02** | 卷 A 条款要点：A.1–A.9 齐备；S-08-01…06、EBNF、`FieldBlock`、`MAX_FIELD_BLOCK_ITEMS`、64、错误码映射、0 新错误码、J1 + J3、T-40 / T-41 互查 | S-08-01…06 | 已建 |
-| **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部版本口径（不是 1.0 / 不是正式发布 / 未对外发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
-| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；默认仍 0.1 | S-08-06 | 已建 |
+| **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
+| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；默认仍 0.1 | S-08-06 | 已建 |
 | **T-41-05** | 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范 `SPEC-VERSION: 0.2` 且卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`examples/`、`examples-v0.2/`、`tests/`、`tests-v0.2/`、`tests-v0.3/` 在位；默认语言版本 0.1 | DEC-04 | 已建 |
 | **T-41-06** | Gate R4 证据：`rm42-summary.json` 的 `gateR4` 判据全达成、`release` 记录与 `followUps`；`rm42-landing-map.md` / `rm42-v03-suite.txt` 在位；`14` §8.1 检查单全勾；路线图含 Gate R4 达成判定 | Gate R4 | 已建 |
+
+### A.7.5 0.3 发布包与发布校验（T-42，R4 后续）
+
+> 用例文件 `tests-v0.3/t42-package.js`（R4 后续：0.3 内部发布，照 RM-35 的 T-35 模式）。
+
+| 编号 | 断言要点 | 条款 / 对象 | 状态 |
+|---|---|---|---|
+| **T-42-01** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部发布 / 内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
+| **T-42-02** | 发布包：`scripts/package-release-03.js --out <tmp> --no-smoke --json` 退出 0；MANIFEST `schema: chalk-release-package/1` / `name: chalk` / `version: 0.3.0` / `releaseVersion: 0.3` / `releaseStatus: internal-release` / `languageVersions.default: 0.1` / `available: ["0.1","0.2","0.3"]` / `layout` / `verify`；逐文件 SHA-256 与 `filesDigest` 重算；必含与排除（证据目录 / 构建产物 / `.tmp-`）；zip 条目 = 文件数 + MANIFEST（前缀 `chalk-0.3.0/`） | 发布包 | 已建 |
+| **T-42-03** | 包内冒烟：0.1 validate（`"0.9-r1"`）、0.2 validate（battle rules 7 / constraints 0 / `"0.2"`）、0.3 validate（`base-block` 字段块夹具：静态表 1 / 存档表 1 / 规则 2 / 约束 1 / 操作 2 / 命令 2）、0.3 `execute take`（`Bag.count 2→1`，`committed`）、`demo-boundary-02` 通过 | 发布包 | 已建 |
+| **T-42-04** | 打包脚本 CLI：`--help` 用法含本脚本名；带冒烟实跑输出 `PACK PASS` + `PACK SMOKE` 5 步全 ok；拒绝覆盖非本脚本产物目录 | 脚本行为 | 已建 |
+| **T-42-05** | 版本口径与状态同步：`VERSIONING`（§9 0.3 内部发布）/ `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `GOALS` / `RELEASE-NOTES-v0.4` / `tests-v0.3/README` / `tests-r5/README`；默认仍 0.1 | S-08-06 / 发布物料 | 已建 |
+| **T-42-06** | 0.1 / 0.2 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`scripts/package-release.js` 仍不含 0.3 物料；0 新错误码（104 行）；既有套件与夹具在位 | DEC-04 | 已建 |
+| **T-42-07** | 0.2 发布物料可复建：`scripts/package-release.js` 仍产出 `chalk-0.2.0`（`available: ["0.1","0.2"]`、无 0.3 规范 / 说明、zip 条目 = 文件数 + 1） | 0.2 冻结物料 | 已建 |
+| **T-42-08** | 证据与发布收口：`docs/0.2/data/release-0.3/` 的 `rel03-summary.json` / `rel03-pack.txt` / `rel03-v01-full-reg.txt` / `rel03-v02-suite.txt` / `rel03-landing-map.md` / `README.md` 在位有内容；summary 记 0.3 套件 26/26（12 / 6 / 8）、0.2 78/78、0.1 全量 20/20、R5 34/34 | 证据 | 已建 |
 
 ---
 
@@ -488,9 +504,10 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 运行期求值 / `eval` | 不做 | NB-01 |
 | 图灵完备 / 无界展开 | 不做 | NB-02 / NB-05；静态有界（64 / 200 / 2000 / 16） |
 | J2 双版本并存 | 不做 | DEC-16（单进程单版本） |
-| J3 离线重标工具 | 未纳入 0.3 | 归 R5 / RM-52 |
-| 可见性 / 隐藏信息 | 未纳入（归宿主） | R5（H1） |
-| 0.3 发布包 / 示例迁移 / Rider 插件 0.3 语法支持 | 后续任务 | 不在 Gate R4（14 §2.2 / §7）；0.3 语法暂仅 CLI / Host 核心支持 |
+| J3 离线重标工具 | 不在 0.3 语言面（已另行提供） | R5-3 / RM-52：`src/persist/relabel.js` + `scripts/save-relabel.js`（仅 `0.2→0.3` / `0.2→0.4` / `0.3→0.4` 语义未变升档） |
+| 可见性 / 隐藏信息 | 未纳入 0.3 | R5-1 H1 宿主读时过滤已落地（语言层零改动）；R5-2 H2 语言谓词为 0.4 edition（0.3 不含） |
+| 0.3 发布包 | 已完成（R4 后续，0.3 内部发布） | `scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`RELEASE-NOTES-v0.3.md`；T-42 8/8；证据 `docs/0.2/data/release-0.3/` |
+| 0.3 示例迁移 / Rider 插件 0.3 语法支持 | 后续任务 | 不在 Gate R4（14 §2.2 / §7）；0.3 语法暂仅 CLI / Host 核心支持 |
 | 0.1 / 0.2 冻结面文本或行为修改 | 禁止 | DEC-04 |
 
 ---
@@ -504,6 +521,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 2026-12-31 | R4-3 | `tests-v0.3/` 正式套件 T-40-01…12：**12/12**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md` |
 | 2026-12-31 | R4-4 | RM-45 三臂成本对照（[09 §12](../0.2/09-EXPRESSION-COST.md)、[rm45-cost.md](../0.2/data/r4/rm45-cost.md)）；08 风格改动面统计回填 |
 | 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；`RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/` 增 T-41 发布校验（6 用例），0.3 套件 **18/18**；15 号草案 v1.3 修正示例并标注收口；**Gate R4 达成** |
+| 2026-12-31 | **R4 后续：0.3 发布包（0.3 内部发布）** | 新增 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`，打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）与 `tests-v0.3/t42-package.js`（T-42-01…08），0.3 套件 **26/26**；`RELEASE-NOTES-v0.3.md` 改为**内部发布**口径；本文件头部 / A.1.1 / A.6.1–A.6.4 / A.7.1 / A.7.4 / A.7.5 / A.8 同步（卷 B 逐字内嵌不动）；J3 由 R5-3 / RM-52 提供；版本口径与状态同步（`VERSIONING.md` §9、README / docs README / 0.2 README / ROADMAP / GOALS / `RELEASE-NOTES-v0.4`）；证据 `docs/0.2/data/release-0.3/`；0.1 / 0.2 冻结面与 0.2 发布物料不变（0.2 套件 78/78、0.1 全量 20/20、R5 34/34） |
 
 ---
 
@@ -935,425 +953,9 @@ FROZEN: 2026-12-27
 - **LEX-06** 枚举值字面量写作 `@name`；其类型由声明中对应枚举决定，非法值 `E_TYPE_ENUM`。
 - **LEX-07** 注释三种：`#`、`//`、`--` 均到行尾；`--` 优先于减号（`5--3` 记为 `5` 加注释）。
 - **LEX-08** 比较运算符仅 `=`, `<>`, `<`, `<=`, `>`, `>=`；`==` 拆为两个 `=` 导致 `E_PARSE_UNEXPECTED`，`!` 为 `E_LEX_UNEXPECTED_CHAR`；`!=`/`==` 不属于本语言。
-- **LEX-09** `$name` 记号只在 `TEMPLATE` 体内合法；模块顶层或内容包中出现 → `E_PARSE_UNEXPECTED`；`# CHALK 语言与运行时规范 v0.4（0.4 规范版本）
-
-SPEC-VERSION: 0.4
-RELEASED: 2026-12-31（R5-2 规范收口）
-LANGUAGE-VERSION: "0.4"
-BASE: docs/spec/CHALK-SPEC-v0.3.md（0.3 规范内部收口 2026-12-31；卷 B 逐字内嵌）
-INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）
-
-> 状态：**v0.4 规范版本（R5-2 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.4 为已实现的下一语言版本，默认语言版本仍为 0.1）。
-> 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
-> 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12，**27/27**）；0.3 套件 `node tests-v0.3/run.js`（**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）。
-
----
-
-## 0. 本文件结构
-
-| 卷 | 章节 | 内容 | 性质 |
-|---|---|---|---|
-| 卷 A | A.1–A.9 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录 | **规范性**；与卷 B 冲突处以卷 A 为准 |
-| 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，R4-5 收口 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（2026-12-31），不改 |
-
----
-
-# 卷 A · 0.4 增补条款（规范性）
-
-## A.1 范围与变更摘要
-
-### A.1.1 范围
-
-0.4 相对 0.3 的新增语言表面与语义**仅限**：
-
-1. **语言可见性谓词（S-09）**：表声明（`TABLE` / `SAVE TABLE`）表体子句 `VISIBLE WHEN <Bool 谓词>`（每表至多一处）；
-2. **请求者标量保留字 `VIEWER`（S-09）**：仅在 `VISIBLE WHEN` 谓词内合法的标量表达式（AST `Actor`），表示本次读取请求的视角/操作者标量；
-3. 对应的**求值边界**（读路径 actor 模式 / 写、约束、存档、重放系统模式）、**宿主门槛与三端配置**、**版本与存档**条款。
-
-**0.4 是 0.3 的超集**：0.3 语言面（字段块实参）与 0.2 语言面（条件糖、标量边界函数、版本策略）在 0.4 下全部保留并同样生效；0.4 保留字为 `IF` / `ELSE` / `VIEWER`（`VISIBLE` / `WHEN` 不是关键字；0.1 / 0.2 / 0.3 中 `VIEWER` 仍是普通标识符）。
-
-**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（R5 / RM-52）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持。
-
-**协议面不变**：Host API v1（21 方法）、MCP 工具面（只读 9 + 写 4，schema 不暴露 `viewer`）、Workbench 路由与权限、错误码集合（104 码）在 0.4 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、信封 13 字段不变。
-
-### A.1.2 变更摘要
-
-| 编号 | 变更 | 0.3 现状 | 0.4 规范 | 实现 |
-|---|---|---|---|---|
-| **S-09-01** | 表体 `VISIBLE WHEN` 子句 | 表体只允许列声明与键子句；写 `VISIBLE WHEN` 报 `E_PARSE_EXPECTED` | 0.4 表体（静态表 / 存档表）可写至多一处 `VISIBLE WHEN <Expr>`；重复 `E_SEM_DUPLICATE`；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；0.1–0.3 仍 `E_PARSE_EXPECTED` | `parser.js` / `ast.js` |
-| **S-09-02** | 保留字 `VIEWER` | 普通标识符 | 0.4 保留字（`IF` / `ELSE` / `VIEWER`）；`VIEWER` 为谓词内请求者标量（AST `Actor`）；谓词外使用 `E_SEM_UNDEFINED` | `lang.js` / `parser.js` |
-| **S-09-03** | 谓词语义与校验 | 无 | 行级 Bool 谓词；裸列名绑定本表列；`Actor` 与任意标量可比较（运行时严格相等）；表限定列/未知列 → `E_SEM_UNDEFINED`；子查询 → `E_SEM_SUBQUERY`；非 Bool → `E_TYPE_MISMATCH`；`RANDOM` → `E_RANDOM_POSITION` | `analyzer.js` |
-| **S-09-04** | 求值：actor / 系统模式 | 无 | 仅 `phase:'query'` 的读路径按 actor 过滤（`table.read` / `query.run` / `analyze.prove` 与视图/规则/JOIN/聚合/`COUNT(*)`）；写、约束、`save.save`、`save.load` 运行时、`save.replay`、`save.verify` 完整性判定为系统模式（全量）；`"*"` 跳过谓词 | `eval.js` / `runtime.js` / `prove.js` |
-| **S-09-05** | 宿主门槛与三端 | H1：仅宿主策略 `visibility` | 宿主策略或模型含 `VISIBLE WHEN` 时，7 受约束读出口缺 `viewer` → `E_ARG_MISSING`；与 H1 取 AND；0.4 无策略/无谓词时 `viewer` 可单独作 actor；CLI `--lang 0.4` + 可单 `--viewer`；MCP `CHALK_LANG=0.4` + 可单 `CHALK_VIEWER`；Workbench `lang`/`--lang` + 可单 `viewer`；`objects.describe` 附 `visibleWhen` 文本 | `host/api.js` / `cli.js` / `mcp/server.js` / `workbench/server.js` |
-| **S-09-06** | 版本与存档 | `languageVersion: "0.3"` | 新增 edition `0.4`（`languageVersion: "0.4"`；`is02()/is03()/is04()`）；0.4 写档 `"0.4"`；读旧档沿用 J1（`E_SAVE_FORMAT`）；存档信封不增字段；存档始终全量；默认语言版本仍 0.1 | `lang.js` |
-
----
-
-## A.2 S-09-01 / S-09-02：语法（0.4 生效）
-
-### A.2.1 产生式
-
-```ebnf
-(* 在卷 B 表体产生式基础上增量；其余产生式不变 *)
-TableBodyItem ::= ... | "VISIBLE" "WHEN" Expr     (* 仅 0.4；每表至多一处 *)
-PrimaryExpr   ::= ... | "VIEWER"                  (* 0.4 保留字；语义上仅 VISIBLE WHEN 内合法 *)
-```
-
-- 以上两处扩展**仅在 0.4 语言版本下**生效（`src/core/lang.js` 的 edition `0.4` 与 `is04()` 门控）。
-- **`VISIBLE` / `WHEN` 不是关键字**：词法表不变；解析器仅当表体内相邻两个标识符恰为 `VISIBLE` `WHEN` 时按子句解析。`VISIBLE` 未紧跟 `WHEN` 时仍按普通列名解析（0.1–0.4 均可作列名）。
-- **`VIEWER`（0.4 保留字）**：0.4 下词法层识别为关键字，表达式主位置解析为 `Actor` 节点；0.1 / 0.2 / 0.3 下仍是普通标识符（既有模型中的 `VIEWER` 名称不受影响）。
-- 0.1 / 0.2 / 0.3 写 `VISIBLE WHEN` → 既有 `E_PARSE_EXPECTED`（消息提示需要语言版本 0.4）；0.4 `TEMPLATE` 体内表体写 `VISIBLE WHEN` → 既有 `E_PARSE_UNEXPECTED`；同一表重复声明 → 既有 `E_SEM_DUPLICATE`。
-
-### A.2.2 示例
-
-```chalk
-TABLE Deck {
-    slot Int PRIMARY KEY
-    card Int
-    holder Int
-    VISIBLE WHEN holder = VIEWER OR holder = 0
-}
-
-SAVE TABLE Hand {
-    owner Int
-    card  Int
-    KEY (owner, card)
-    VISIBLE WHEN owner = VIEWER
-}
-```
-
-要点：
-
-- `Deck` 的谓词含常量分支 `holder = 0`：公共牌对任意视角可见；
-- `Hand` 的谓词只允许 owner 为本次 `VIEWER` 的行可见；
-- 谓词只声明可见性，不改变写入、键约束、存档/重放语义（见 A.4）。
-
----
-
-## A.3 S-09-03：谓词语义与校验（规范性）
-
-1. **绑定与类型**：谓词是行级 Bool 表达式，按当前表列名直接绑定行值（裸列名）；合法构成：列名、字面量、枚举字面量、比较/逻辑/算术、标量函数、`VIEWER`（`Actor`）。谓词整体类型必须为 `Bool`（`inferExpr` 结果非 `Bool` 且非未知 → `E_TYPE_MISMATCH`）。
-2. **`Actor` 可比较性**：`Actor` 可与 `Actor` 或任意标量类型（`Int` / `Float` / `String` / `Bool`）比较（`isComparable` 扩展）；运行时严格相等（`valuesEqual`）：不同型即不等（列 `Int` 时 `VIEWER=1` 匹配，`VIEWER="1"`、`VIEWER=true` 不匹配）。
-3. **禁止形态**：
-   - 表限定列名（如 `Hand.owner`）→ `E_SEM_UNDEFINED`（消息含「表限定」）；
-   - 子查询（`ScalarSubquery` / `EXISTS` / `IN (SELECT ...)`）→ `E_SEM_SUBQUERY`；
-   - `RANDOM` → `E_RANDOM_POSITION`（`allowRandom:false`）；
-   - 未知列 / 模板参数 → `E_SEM_UNDEFINED`（模板内谓词已在解析期拒，见 A.2）；
-   - `VIEWER` 出现在 `VISIBLE WHEN` 之外（查询 WHERE、视图、规则等）→ `E_SEM_UNDEFINED`（`VIEWER 只能用于 VISIBLE WHEN 谓词`）。
-4. **元数据**：`objects.describe` 对声明了谓词的 `table` / `save-table` 附加 `visibleWhen` 字段（谓词表达式文本，如 `"(owner = VIEWER)"`、`"((holder = VIEWER) OR (holder = 0))"`）；无谓词表不带该字段；元数据不含行数据、不因视角改写。
-5. **0 新错误码**：全部复用既有错误码（`E_PARSE_EXPECTED` / `E_PARSE_UNEXPECTED` / `E_SEM_DUPLICATE` / `E_TYPE_MISMATCH` / `E_SEM_UNDEFINED` / `E_SEM_SUBQUERY` / `E_RANDOM_POSITION` / `E_ARG_MISSING` / `E_ARG_TYPE`）。
-
----
-
-## A.4 S-09-04：求值——actor 模式与系统模式（规范性）
-
-| 模式 | 触发条件 | 谓词行为 |
-|---|---|---|
-| **actor 模式** | 读路径构造的只读 `Runtime` 上下文 `phase:'query'` 且 `actor !== undefined`（`viewer` 非 `"*"`）；`proveTuple` 传 `actor` | `readRelation` 对含 `visibleWhen` 的表按谓词逐行过滤（`evalExpr(...) === true`），`ctx.visRows` 按表缓存 `{rows, out}`；未含谓词的表不受影响 |
-| **系统模式** | `actor === undefined`（`"*"` 裁判视角、未传 viewer、写路径/约束上下文 `phase:'command'`、`save.*` 校验与重放） | 不调用谓词；行全量可见 |
-
-1. **读路径**：`table.read`、`query.run`、`analyze.prove` 在 actor 模式下求值；视图、规则、JOIN、聚合、`COUNT(*)`、`filter`/`orderBy`/`columns`/分页均基于过滤后的可见行（与 H1 同一口径）。隐藏元组不可证：`proven:false`、`proof:null`、`nodes:0`，证明载荷不含他人行值。
-2. **写路径（系统模式）**：`command.dryRun` / `command.execute` 的绑定、约束检查、REQUIRES 求值、EFFECTS 与全量运行时一致；actor 不限制写操作（可见性只裁剪读语义）。
-3. **存档/重放（系统模式）**：`save.save` 写全量（含不可见行，不记录策略/视角）；`save.load` 运行时全量载入（载入后读路径再按 actor 裁剪），仅 `summary.tables` 计数按视角；`save.inspect` 的 `tables` 计数按视角并叠加语言谓词；`save.replay` 全量重放、输出无行数据、各视角一致；`save.verify` 完整性在完整存档上判定，非裁判视角仍脱敏 `diagnostics[].message`（保留 `code`）。
-4. **H1 ∧ H2 叠加**：宿主策略列过滤与语言谓词同时存在于读路径时取交集（先宿主归属列过滤，再语言谓词过滤；计数出口同理）；裁判视角 `"*"` 跳过两者（全量）。
-5. **只读**：actor 过滤不改写运行时、不推进 `revision`；游标绑定与过期语义不变。
-
----
-
-## A.5 S-09-05：宿主门槛与三端适配（规范性）
-
-1. **门槛**：宿主配置 `visibility` **或** 模型任一表声明了 `visibleWhen` 时，7 个受约束读出口（`table.read` / `query.run` / `analyze.prove` / `objects.describe` / `save.inspect` / `save.verify` / `save.load`）缺 `viewer` → `E_ARG_MISSING`（`phase:'host'`；模型谓词时消息为「模型声明了可见性谓词（VISIBLE WHEN），缺少 viewer（"*" 表示裁判视角）」；同时有策略时为策略消息）。
-2. **viewer 双角色**：`viewer` 同时作为宿主视角（H1）与语言谓词的 `VIEWER`（H2 actor）；标量范围与 H1 相同（非空字符串 / 有限数字 / 布尔；`"*"` 为裁判视角）；固定视角不可被逐调用覆盖（`E_ARG_TYPE`）。
-3. **0.4 可选 actor**：0.4 且无策略/无谓词时，`viewer` 可单独传入（作 actor，不裁剪）也可不传；`< 0.4` 且无策略时传 `viewer` 仍 `E_ARG_TYPE`（未配置可见性策略（visibility），viewer 不可用）。`0.4` 无策略也可构造 `createHost({ lang:'0.4', viewer })` 固定 actor。
-4. **三端**：
-   - CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`；非 0.4 仅 `--viewer` 仍报 `--viewer 需要同时提供 --visibility <策略文件>`；`--visibility` 仍须配 `--viewer`；
-   - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 actor）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`；
-   - Workbench：`createWorkbenchServer({ lang:'0.4', viewer })` / CLI `--lang 0.4 --viewer <v>` 允许单给 `viewer`；非 0.4 仍须成对；未知 `lang` 拒绝。
-5. **不要求视角**：`objects.list`、`workspace.validate/open/close/list/source`、`command.dryRun/execute`、`analyze.explainUnavailable/impact`、`save.save/replay/list/migrate`（与 H1 一致）。
-
----
-
-## A.6 S-09-06：版本与存档
-
-### A.6.1 版本标识
-
-| 语言版本 | 规范文件 | `languageVersion` | 说明 |
-|---|---|---|---|
-| 0.1 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `"0.9-r1"` | 冻结基线 |
-| 0.2 | `CHALK-SPEC-v0.2.md`（内部发布） | `"0.2"` | 条件糖 / 边界函数 |
-| 0.3 | `CHALK-SPEC-v0.3.md`（内部收口） | `"0.3"` | 结构化字段块实参 |
-| **0.4** | **本文件**（`SPEC-VERSION: 0.4`；卷 A S-09 + 卷 B v0.3 全文逐字内嵌） | `"0.4"` | 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`）；默认语言版本仍 0.1 |
-
-- 0.1 / 0.2 / 0.3 规范文本不动（DEC-04）；默认语言版本仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })` 显式启用；一个进程单语言版本（DEC-16）。
-
-### A.6.2 存档兼容（J1）
-
-- 0.4 引擎新写档 `languageVersion: "0.4"`；读 0.1 / 0.2 / 0.3 档沿用 J1 策略（`E_SAVE_FORMAT`，不新增错误码）；J3 离线重标工具归 R5 / RM-52。
-- 存档信封字段不增、不改；存档不记录策略/视角/谓词过滤结果，始终保存全量运行时；重放仍全量。
-
-### A.6.3 版本纪律
-
-- 0.4 规范内部收口、**未对外发布**；产品版本仍记 0.2 内部发布；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持为后续任务。
-- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 18/18、R5-1 T-51 15/15 保持通过。
-
----
-
-## A.7 测试互查（条款 ↔ 测试）
-
-| 用例 | 覆盖 | 对应条款 | 状态 |
-|---|---|---|---|
-| **T-52-01** | 0.4 edition 元信息（`list`/`languageVersion`/`reserved`/`is02`/`is03`/`is04`）、未知版本拒绝、打开 0.4 样本 `languageVersion: "0.4"` | S-09-06 | 已建（`t52-visibility-lang.js`） |
-| **T-52-02** | `VISIBLE WHEN` 语法门控：0.4 通过；0.1/0.2/0.3 `E_PARSE_EXPECTED`；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；重复 `E_SEM_DUPLICATE`；`VISIBLE` 作列名；0.4 ⊇ 0.3 | S-09-01 | 已建 |
-| **T-52-03** | 谓词语义校验：非 Bool / 未知列 / 表限定列 / 谓词外 `VIEWER` / 子查询 / `RANDOM` | S-09-02/03 | 已建 |
-| **T-52-04** | `table.read` 按 actor 过滤（存档表/静态表/视图/规则、裁判全量、严格相等、String/Bool 列、分页/信封） | S-09-03/04 | 已建 |
-| **T-52-05** | `query.run` 在可见行上求值（行/`COUNT(*)`/`MAX`/JOIN/视图/规则/静态表）、缺视角 `E_ARG_MISSING` | S-09-04/05 | 已建 |
-| **T-52-06** | `analyze.prove` 隐藏元组不可证（`proof:null`/`nodes:0`）、可见可证、裁判全量 | S-09-04 | 已建 |
-| **T-52-07** | 含谓词模型 7 受约束出口缺 viewer → `E_ARG_MISSING`；`objects.describe` `visibleWhen` 元数据；0.4 可单设 actor；`<0.4` 仍拒无策略 viewer | S-09-05 | 已建 |
-| **T-52-08** | 系统模式：`dryRun`/`execute` 操作他人行、`save.save` 全量、`inspect`/`load` 计数、`verify` 全量判定 + 脱敏、`replay` 一致、H1∧H2 交集 | S-09-04/05 | 已建 |
-| **T-52-09** | CLI `--lang 0.4` + 单 `--viewer`（/`CHALK_LANG=0.4`）、`--help` 文案、非 0.4 成对校验、与 `--visibility` 叠加 | S-09-05/06 | 已建 |
-| **T-52-10** | MCP `CHALK_LANG=0.4` + 单 `CHALK_VIEWER`、schema 无 `viewer`、缺 viewer `E_ARG_MISSING`、与 `CHALK_VISIBILITY` 叠加、非 0.4 启动失败 | S-09-05 | 已建 |
-| **T-52-11** | Workbench `lang`/`--lang` + 单 `viewer`、`/api/invoke` 过滤、逐请求覆盖拒绝、与 `visibility` 叠加、非法 lang 拒绝 | S-09-05 | 已建 |
-| **T-52-12** | 不变量（API 1.0 / 21 方法 / 13 字段信封 / 104 错误码）与规范/文档/证据同步（本文件、17 号、ADR-0028、HOST-API §3.6、`rm55-*`） | 全部 | 已建 |
-
----
-
-## A.8 未纳入 0.4 的项
-
-- 写路径/约束/存档/重放的视角裁剪（明确采用系统模式，见 A.4）；
-- 谓词内子查询、跨表引用、`RANDOM`、表限定列名、模板参数、`TEMPLATE` 体内表体谓词；
-- 行级/列级权限模型、密码学隔离、多视角并发服务；
-- `save.migrate` 的视角门槛；`workspace.source` 的源码级可见性；
-- 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持；
-- 条件效果、批量写、聚合、J2 双版本并存（DEC-16）、J3 离线重标工具（R5 / RM-52）。
-
----
-
-## A.9 变更记录
-
-| 日期 | 变更 | 说明 |
-|---|---|---|
-| 2026-12-31 | **R5-2 0.4 规范收口（RM-55）** | 本文件建立：卷 A 承载 S-09-01…06（语法 / 语义与校验 / actor 与系统模式 / 宿主门槛与三端 / 版本与存档 / 测试互查）；卷 B 逐字内嵌 v0.3 规范全文（含其 v0.2 / v0.1 基线）；`RELEASE-NOTES-v0.4.md`；`17-R5-VISIBILITY-LANG.md`；`ADR-0028`（Accepted）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；`tests-r5/` 增 T-52-01…12（R5 套件 27/27）；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变 |
-
----
-
-# 卷 B · v0.3 规范全文（逐字内嵌，R4-5 收口 2026-12-31）
-
-> 说明：以下为 [CHALK-SPEC-v0.3.md](CHALK-SPEC-v0.3.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
-
-<!-- BEGIN SPEC-V0.3 VERBATIM -->
- 后非标识符起始 → `E_LEX_UNEXPECTED_CHAR`。
+- **LEX-09** `$name` 记号只在 `TEMPLATE` 体内合法；模块顶层或内容包中出现 → `E_PARSE_UNEXPECTED`；`$` 后非标识符起始 → `E_LEX_UNEXPECTED_CHAR`。
 - **LEX-10** 语句分隔符 `;` 可选；引用项/目标之间的 `,` 可选处按各产生式处理；所有 token 携带 `file/line/col`（1 起）。
-- **LEX-11** `$p` 与相邻词法拼接（如 `Foo_$p`）不支持：`# CHALK 语言与运行时规范 v0.4（0.4 规范版本）
-
-SPEC-VERSION: 0.4
-RELEASED: 2026-12-31（R5-2 规范收口）
-LANGUAGE-VERSION: "0.4"
-BASE: docs/spec/CHALK-SPEC-v0.3.md（0.3 规范内部收口 2026-12-31；卷 B 逐字内嵌）
-INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）
-
-> 状态：**v0.4 规范版本（R5-2 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.4 为已实现的下一语言版本，默认语言版本仍为 0.1）。
-> 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
-> 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12，**27/27**）；0.3 套件 `node tests-v0.3/run.js`（**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）。
-
----
-
-## 0. 本文件结构
-
-| 卷 | 章节 | 内容 | 性质 |
-|---|---|---|---|
-| 卷 A | A.1–A.9 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录 | **规范性**；与卷 B 冲突处以卷 A 为准 |
-| 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，R4-5 收口 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（2026-12-31），不改 |
-
----
-
-# 卷 A · 0.4 增补条款（规范性）
-
-## A.1 范围与变更摘要
-
-### A.1.1 范围
-
-0.4 相对 0.3 的新增语言表面与语义**仅限**：
-
-1. **语言可见性谓词（S-09）**：表声明（`TABLE` / `SAVE TABLE`）表体子句 `VISIBLE WHEN <Bool 谓词>`（每表至多一处）；
-2. **请求者标量保留字 `VIEWER`（S-09）**：仅在 `VISIBLE WHEN` 谓词内合法的标量表达式（AST `Actor`），表示本次读取请求的视角/操作者标量；
-3. 对应的**求值边界**（读路径 actor 模式 / 写、约束、存档、重放系统模式）、**宿主门槛与三端配置**、**版本与存档**条款。
-
-**0.4 是 0.3 的超集**：0.3 语言面（字段块实参）与 0.2 语言面（条件糖、标量边界函数、版本策略）在 0.4 下全部保留并同样生效；0.4 保留字为 `IF` / `ELSE` / `VIEWER`（`VISIBLE` / `WHEN` 不是关键字；0.1 / 0.2 / 0.3 中 `VIEWER` 仍是普通标识符）。
-
-**不在 0.4 范围**（见 A.8）：写路径/约束/存档/重放的视角裁剪；跨表谓词、子查询、`RANDOM`、表限定列名、`TEMPLATE` 体内表体谓词；条件效果；批量写 / 聚合；J2 双版本并存（DEC-16）；J3 离线重标工具（R5 / RM-52）；0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持。
-
-**协议面不变**：Host API v1（21 方法）、MCP 工具面（只读 9 + 写 4，schema 不暴露 `viewer`）、Workbench 路由与权限、错误码集合（104 码）在 0.4 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、信封 13 字段不变。
-
-### A.1.2 变更摘要
-
-| 编号 | 变更 | 0.3 现状 | 0.4 规范 | 实现 |
-|---|---|---|---|---|
-| **S-09-01** | 表体 `VISIBLE WHEN` 子句 | 表体只允许列声明与键子句；写 `VISIBLE WHEN` 报 `E_PARSE_EXPECTED` | 0.4 表体（静态表 / 存档表）可写至多一处 `VISIBLE WHEN <Expr>`；重复 `E_SEM_DUPLICATE`；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；0.1–0.3 仍 `E_PARSE_EXPECTED` | `parser.js` / `ast.js` |
-| **S-09-02** | 保留字 `VIEWER` | 普通标识符 | 0.4 保留字（`IF` / `ELSE` / `VIEWER`）；`VIEWER` 为谓词内请求者标量（AST `Actor`）；谓词外使用 `E_SEM_UNDEFINED` | `lang.js` / `parser.js` |
-| **S-09-03** | 谓词语义与校验 | 无 | 行级 Bool 谓词；裸列名绑定本表列；`Actor` 与任意标量可比较（运行时严格相等）；表限定列/未知列 → `E_SEM_UNDEFINED`；子查询 → `E_SEM_SUBQUERY`；非 Bool → `E_TYPE_MISMATCH`；`RANDOM` → `E_RANDOM_POSITION` | `analyzer.js` |
-| **S-09-04** | 求值：actor / 系统模式 | 无 | 仅 `phase:'query'` 的读路径按 actor 过滤（`table.read` / `query.run` / `analyze.prove` 与视图/规则/JOIN/聚合/`COUNT(*)`）；写、约束、`save.save`、`save.load` 运行时、`save.replay`、`save.verify` 完整性判定为系统模式（全量）；`"*"` 跳过谓词 | `eval.js` / `runtime.js` / `prove.js` |
-| **S-09-05** | 宿主门槛与三端 | H1：仅宿主策略 `visibility` | 宿主策略或模型含 `VISIBLE WHEN` 时，7 受约束读出口缺 `viewer` → `E_ARG_MISSING`；与 H1 取 AND；0.4 无策略/无谓词时 `viewer` 可单独作 actor；CLI `--lang 0.4` + 可单 `--viewer`；MCP `CHALK_LANG=0.4` + 可单 `CHALK_VIEWER`；Workbench `lang`/`--lang` + 可单 `viewer`；`objects.describe` 附 `visibleWhen` 文本 | `host/api.js` / `cli.js` / `mcp/server.js` / `workbench/server.js` |
-| **S-09-06** | 版本与存档 | `languageVersion: "0.3"` | 新增 edition `0.4`（`languageVersion: "0.4"`；`is02()/is03()/is04()`）；0.4 写档 `"0.4"`；读旧档沿用 J1（`E_SAVE_FORMAT`）；存档信封不增字段；存档始终全量；默认语言版本仍 0.1 | `lang.js` |
-
----
-
-## A.2 S-09-01 / S-09-02：语法（0.4 生效）
-
-### A.2.1 产生式
-
-```ebnf
-(* 在卷 B 表体产生式基础上增量；其余产生式不变 *)
-TableBodyItem ::= ... | "VISIBLE" "WHEN" Expr     (* 仅 0.4；每表至多一处 *)
-PrimaryExpr   ::= ... | "VIEWER"                  (* 0.4 保留字；语义上仅 VISIBLE WHEN 内合法 *)
-```
-
-- 以上两处扩展**仅在 0.4 语言版本下**生效（`src/core/lang.js` 的 edition `0.4` 与 `is04()` 门控）。
-- **`VISIBLE` / `WHEN` 不是关键字**：词法表不变；解析器仅当表体内相邻两个标识符恰为 `VISIBLE` `WHEN` 时按子句解析。`VISIBLE` 未紧跟 `WHEN` 时仍按普通列名解析（0.1–0.4 均可作列名）。
-- **`VIEWER`（0.4 保留字）**：0.4 下词法层识别为关键字，表达式主位置解析为 `Actor` 节点；0.1 / 0.2 / 0.3 下仍是普通标识符（既有模型中的 `VIEWER` 名称不受影响）。
-- 0.1 / 0.2 / 0.3 写 `VISIBLE WHEN` → 既有 `E_PARSE_EXPECTED`（消息提示需要语言版本 0.4）；0.4 `TEMPLATE` 体内表体写 `VISIBLE WHEN` → 既有 `E_PARSE_UNEXPECTED`；同一表重复声明 → 既有 `E_SEM_DUPLICATE`。
-
-### A.2.2 示例
-
-```chalk
-TABLE Deck {
-    slot Int PRIMARY KEY
-    card Int
-    holder Int
-    VISIBLE WHEN holder = VIEWER OR holder = 0
-}
-
-SAVE TABLE Hand {
-    owner Int
-    card  Int
-    KEY (owner, card)
-    VISIBLE WHEN owner = VIEWER
-}
-```
-
-要点：
-
-- `Deck` 的谓词含常量分支 `holder = 0`：公共牌对任意视角可见；
-- `Hand` 的谓词只允许 owner 为本次 `VIEWER` 的行可见；
-- 谓词只声明可见性，不改变写入、键约束、存档/重放语义（见 A.4）。
-
----
-
-## A.3 S-09-03：谓词语义与校验（规范性）
-
-1. **绑定与类型**：谓词是行级 Bool 表达式，按当前表列名直接绑定行值（裸列名）；合法构成：列名、字面量、枚举字面量、比较/逻辑/算术、标量函数、`VIEWER`（`Actor`）。谓词整体类型必须为 `Bool`（`inferExpr` 结果非 `Bool` 且非未知 → `E_TYPE_MISMATCH`）。
-2. **`Actor` 可比较性**：`Actor` 可与 `Actor` 或任意标量类型（`Int` / `Float` / `String` / `Bool`）比较（`isComparable` 扩展）；运行时严格相等（`valuesEqual`）：不同型即不等（列 `Int` 时 `VIEWER=1` 匹配，`VIEWER="1"`、`VIEWER=true` 不匹配）。
-3. **禁止形态**：
-   - 表限定列名（如 `Hand.owner`）→ `E_SEM_UNDEFINED`（消息含「表限定」）；
-   - 子查询（`ScalarSubquery` / `EXISTS` / `IN (SELECT ...)`）→ `E_SEM_SUBQUERY`；
-   - `RANDOM` → `E_RANDOM_POSITION`（`allowRandom:false`）；
-   - 未知列 / 模板参数 → `E_SEM_UNDEFINED`（模板内谓词已在解析期拒，见 A.2）；
-   - `VIEWER` 出现在 `VISIBLE WHEN` 之外（查询 WHERE、视图、规则等）→ `E_SEM_UNDEFINED`（`VIEWER 只能用于 VISIBLE WHEN 谓词`）。
-4. **元数据**：`objects.describe` 对声明了谓词的 `table` / `save-table` 附加 `visibleWhen` 字段（谓词表达式文本，如 `"(owner = VIEWER)"`、`"((holder = VIEWER) OR (holder = 0))"`）；无谓词表不带该字段；元数据不含行数据、不因视角改写。
-5. **0 新错误码**：全部复用既有错误码（`E_PARSE_EXPECTED` / `E_PARSE_UNEXPECTED` / `E_SEM_DUPLICATE` / `E_TYPE_MISMATCH` / `E_SEM_UNDEFINED` / `E_SEM_SUBQUERY` / `E_RANDOM_POSITION` / `E_ARG_MISSING` / `E_ARG_TYPE`）。
-
----
-
-## A.4 S-09-04：求值——actor 模式与系统模式（规范性）
-
-| 模式 | 触发条件 | 谓词行为 |
-|---|---|---|
-| **actor 模式** | 读路径构造的只读 `Runtime` 上下文 `phase:'query'` 且 `actor !== undefined`（`viewer` 非 `"*"`）；`proveTuple` 传 `actor` | `readRelation` 对含 `visibleWhen` 的表按谓词逐行过滤（`evalExpr(...) === true`），`ctx.visRows` 按表缓存 `{rows, out}`；未含谓词的表不受影响 |
-| **系统模式** | `actor === undefined`（`"*"` 裁判视角、未传 viewer、写路径/约束上下文 `phase:'command'`、`save.*` 校验与重放） | 不调用谓词；行全量可见 |
-
-1. **读路径**：`table.read`、`query.run`、`analyze.prove` 在 actor 模式下求值；视图、规则、JOIN、聚合、`COUNT(*)`、`filter`/`orderBy`/`columns`/分页均基于过滤后的可见行（与 H1 同一口径）。隐藏元组不可证：`proven:false`、`proof:null`、`nodes:0`，证明载荷不含他人行值。
-2. **写路径（系统模式）**：`command.dryRun` / `command.execute` 的绑定、约束检查、REQUIRES 求值、EFFECTS 与全量运行时一致；actor 不限制写操作（可见性只裁剪读语义）。
-3. **存档/重放（系统模式）**：`save.save` 写全量（含不可见行，不记录策略/视角）；`save.load` 运行时全量载入（载入后读路径再按 actor 裁剪），仅 `summary.tables` 计数按视角；`save.inspect` 的 `tables` 计数按视角并叠加语言谓词；`save.replay` 全量重放、输出无行数据、各视角一致；`save.verify` 完整性在完整存档上判定，非裁判视角仍脱敏 `diagnostics[].message`（保留 `code`）。
-4. **H1 ∧ H2 叠加**：宿主策略列过滤与语言谓词同时存在于读路径时取交集（先宿主归属列过滤，再语言谓词过滤；计数出口同理）；裁判视角 `"*"` 跳过两者（全量）。
-5. **只读**：actor 过滤不改写运行时、不推进 `revision`；游标绑定与过期语义不变。
-
----
-
-## A.5 S-09-05：宿主门槛与三端适配（规范性）
-
-1. **门槛**：宿主配置 `visibility` **或** 模型任一表声明了 `visibleWhen` 时，7 个受约束读出口（`table.read` / `query.run` / `analyze.prove` / `objects.describe` / `save.inspect` / `save.verify` / `save.load`）缺 `viewer` → `E_ARG_MISSING`（`phase:'host'`；模型谓词时消息为「模型声明了可见性谓词（VISIBLE WHEN），缺少 viewer（"*" 表示裁判视角）」；同时有策略时为策略消息）。
-2. **viewer 双角色**：`viewer` 同时作为宿主视角（H1）与语言谓词的 `VIEWER`（H2 actor）；标量范围与 H1 相同（非空字符串 / 有限数字 / 布尔；`"*"` 为裁判视角）；固定视角不可被逐调用覆盖（`E_ARG_TYPE`）。
-3. **0.4 可选 actor**：0.4 且无策略/无谓词时，`viewer` 可单独传入（作 actor，不裁剪）也可不传；`< 0.4` 且无策略时传 `viewer` 仍 `E_ARG_TYPE`（未配置可见性策略（visibility），viewer 不可用）。`0.4` 无策略也可构造 `createHost({ lang:'0.4', viewer })` 固定 actor。
-4. **三端**：
-   - CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`；非 0.4 仅 `--viewer` 仍报 `--viewer 需要同时提供 --visibility <策略文件>`；`--visibility` 仍须配 `--viewer`；
-   - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 actor）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`；
-   - Workbench：`createWorkbenchServer({ lang:'0.4', viewer })` / CLI `--lang 0.4 --viewer <v>` 允许单给 `viewer`；非 0.4 仍须成对；未知 `lang` 拒绝。
-5. **不要求视角**：`objects.list`、`workspace.validate/open/close/list/source`、`command.dryRun/execute`、`analyze.explainUnavailable/impact`、`save.save/replay/list/migrate`（与 H1 一致）。
-
----
-
-## A.6 S-09-06：版本与存档
-
-### A.6.1 版本标识
-
-| 语言版本 | 规范文件 | `languageVersion` | 说明 |
-|---|---|---|---|
-| 0.1 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `"0.9-r1"` | 冻结基线 |
-| 0.2 | `CHALK-SPEC-v0.2.md`（内部发布） | `"0.2"` | 条件糖 / 边界函数 |
-| 0.3 | `CHALK-SPEC-v0.3.md`（内部收口） | `"0.3"` | 结构化字段块实参 |
-| **0.4** | **本文件**（`SPEC-VERSION: 0.4`；卷 A S-09 + 卷 B v0.3 全文逐字内嵌） | `"0.4"` | 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`）；默认语言版本仍 0.1 |
-
-- 0.1 / 0.2 / 0.3 规范文本不动（DEC-04）；默认语言版本仍 0.1；`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })` 显式启用；一个进程单语言版本（DEC-16）。
-
-### A.6.2 存档兼容（J1）
-
-- 0.4 引擎新写档 `languageVersion: "0.4"`；读 0.1 / 0.2 / 0.3 档沿用 J1 策略（`E_SAVE_FORMAT`，不新增错误码）；J3 离线重标工具归 R5 / RM-52。
-- 存档信封字段不增、不改；存档不记录策略/视角/谓词过滤结果，始终保存全量运行时；重放仍全量。
-
-### A.6.3 版本纪律
-
-- 0.4 规范内部收口、**未对外发布**；产品版本仍记 0.2 内部发布；0.4 发布包 / 示例迁移 / 插件 0.4 语法支持为后续任务。
-- 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 / 0.3 既有资产保持不动；既有套件 0.1 20/20、0.2 78/78、0.3 18/18、R5-1 T-51 15/15 保持通过。
-
----
-
-## A.7 测试互查（条款 ↔ 测试）
-
-| 用例 | 覆盖 | 对应条款 | 状态 |
-|---|---|---|---|
-| **T-52-01** | 0.4 edition 元信息（`list`/`languageVersion`/`reserved`/`is02`/`is03`/`is04`）、未知版本拒绝、打开 0.4 样本 `languageVersion: "0.4"` | S-09-06 | 已建（`t52-visibility-lang.js`） |
-| **T-52-02** | `VISIBLE WHEN` 语法门控：0.4 通过；0.1/0.2/0.3 `E_PARSE_EXPECTED`；`TEMPLATE` 体内 `E_PARSE_UNEXPECTED`；重复 `E_SEM_DUPLICATE`；`VISIBLE` 作列名；0.4 ⊇ 0.3 | S-09-01 | 已建 |
-| **T-52-03** | 谓词语义校验：非 Bool / 未知列 / 表限定列 / 谓词外 `VIEWER` / 子查询 / `RANDOM` | S-09-02/03 | 已建 |
-| **T-52-04** | `table.read` 按 actor 过滤（存档表/静态表/视图/规则、裁判全量、严格相等、String/Bool 列、分页/信封） | S-09-03/04 | 已建 |
-| **T-52-05** | `query.run` 在可见行上求值（行/`COUNT(*)`/`MAX`/JOIN/视图/规则/静态表）、缺视角 `E_ARG_MISSING` | S-09-04/05 | 已建 |
-| **T-52-06** | `analyze.prove` 隐藏元组不可证（`proof:null`/`nodes:0`）、可见可证、裁判全量 | S-09-04 | 已建 |
-| **T-52-07** | 含谓词模型 7 受约束出口缺 viewer → `E_ARG_MISSING`；`objects.describe` `visibleWhen` 元数据；0.4 可单设 actor；`<0.4` 仍拒无策略 viewer | S-09-05 | 已建 |
-| **T-52-08** | 系统模式：`dryRun`/`execute` 操作他人行、`save.save` 全量、`inspect`/`load` 计数、`verify` 全量判定 + 脱敏、`replay` 一致、H1∧H2 交集 | S-09-04/05 | 已建 |
-| **T-52-09** | CLI `--lang 0.4` + 单 `--viewer`（/`CHALK_LANG=0.4`）、`--help` 文案、非 0.4 成对校验、与 `--visibility` 叠加 | S-09-05/06 | 已建 |
-| **T-52-10** | MCP `CHALK_LANG=0.4` + 单 `CHALK_VIEWER`、schema 无 `viewer`、缺 viewer `E_ARG_MISSING`、与 `CHALK_VISIBILITY` 叠加、非 0.4 启动失败 | S-09-05 | 已建 |
-| **T-52-11** | Workbench `lang`/`--lang` + 单 `viewer`、`/api/invoke` 过滤、逐请求覆盖拒绝、与 `visibility` 叠加、非法 lang 拒绝 | S-09-05 | 已建 |
-| **T-52-12** | 不变量（API 1.0 / 21 方法 / 13 字段信封 / 104 错误码）与规范/文档/证据同步（本文件、17 号、ADR-0028、HOST-API §3.6、`rm55-*`） | 全部 | 已建 |
-
----
-
-## A.8 未纳入 0.4 的项
-
-- 写路径/约束/存档/重放的视角裁剪（明确采用系统模式，见 A.4）；
-- 谓词内子查询、跨表引用、`RANDOM`、表限定列名、模板参数、`TEMPLATE` 体内表体谓词；
-- 行级/列级权限模型、密码学隔离、多视角并发服务；
-- `save.migrate` 的视角门槛；`workspace.source` 的源码级可见性；
-- 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持；
-- 条件效果、批量写、聚合、J2 双版本并存（DEC-16）、J3 离线重标工具（R5 / RM-52）。
-
----
-
-## A.9 变更记录
-
-| 日期 | 变更 | 说明 |
-|---|---|---|
-| 2026-12-31 | **R5-2 0.4 规范收口（RM-55）** | 本文件建立：卷 A 承载 S-09-01…06（语法 / 语义与校验 / actor 与系统模式 / 宿主门槛与三端 / 版本与存档 / 测试互查）；卷 B 逐字内嵌 v0.3 规范全文（含其 v0.2 / v0.1 基线）；`RELEASE-NOTES-v0.4.md`；`17-R5-VISIBILITY-LANG.md`；`ADR-0028`（Accepted）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；`tests-r5/` 增 T-52-01…12（R5 套件 27/27）；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变 |
-
----
-
-# 卷 B · v0.3 规范全文（逐字内嵌，R4-5 收口 2026-12-31）
-
-> 说明：以下为 [CHALK-SPEC-v0.3.md](CHALK-SPEC-v0.3.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
-
-<!-- BEGIN SPEC-V0.3 VERBATIM -->
- 前必须是词法边界，自然报 `E_LEX_UNEXPECTED_CHAR` 或 `E_PARSE_UNEXPECTED`，不作验收点。
+- **LEX-11** `$p` 与相邻词法拼接（如 `Foo_$p`）不支持：`$` 前必须是词法边界，自然报 `E_LEX_UNEXPECTED_CHAR` 或 `E_PARSE_UNEXPECTED`，不作验收点。
 
 ---
 

@@ -47,7 +47,7 @@ node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12 + T-53-01�
 | T-52-09/cli-adapter | CLI `--lang` | `--lang 0.1|0.2|0.3|0.4`；`--lang 0.4` 可仅 `--viewer` 作 actor（table/query/prove/objects/save）；`CHALK_LANG=0.4` 等价；缺 viewer `E_ARG_MISSING`；非 0.4 仍须 `--visibility` 成对；与策略叠加 |
 | T-52-10/mcp-adapter | MCP `CHALK_LANG` | `CHALK_LANG=0.4` + `CHALK_VIEWER` 可单独设（固定 actor）；工具 schema 仍无 viewer（传 viewer → `-32602`）；无 `CHALK_VIEWER` 时读出口 `E_ARG_MISSING`；与 `CHALK_VISIBILITY` 叠加；非 0.4 仍须成对 |
 | T-52-11/workbench-adapter | Workbench `lang`/`--lang` | `createWorkbenchServer({ lang:'0.4', viewer })` 可单独设固定 actor；`/api/invoke` 读出口按谓词过滤；逐请求 viewer 覆盖被拒；与 visibility 叠加；非 0.4 仍须成对；CLI `--lang`/`--help` |
-| T-52-12/invariants-docs-evidence | 不变量 + 文档/证据 | API 1.0 / 21 方法 / 13 字段信封 / 错误码表 104 行不变；只读（含谓词过滤）不改 revision；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-24/VERSIONING/RELEASE-NOTES/`rm55-summary.json`/`rm55-suite.txt` 在位 |
+| T-52-12/invariants-docs-evidence | 不变量 + 文档/证据 | API 1.0 / 21 方法 / 13 字段信封 / 错误码表 104 行不变；只读（含谓词过滤）不改 revision；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-24/VERSIONING/RELEASE-NOTES/`rm55-summary.json`/`rm55-suite.txt` 在位；卷 B 逐字内嵌 v0.3（`BEGIN`/`END` 各恰 1 处，块内与 `CHALK-SPEC-v0.3.md` 全文逐字相等，v0.4 标题/卷 A/卷 B 标题各只 1 次） |
 
 ## 套件清单（T-53-01…07，R5-3 / J3 离线重标工具）
 

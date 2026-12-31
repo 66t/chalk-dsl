@@ -850,7 +850,7 @@ t('T-52-11/workbench-adapter', 'Workbench：createWorkbenchServer({lang:"0.4", v
 });
 
 // ---------- T-52-12 不变量 + 规范/文档/证据 ----------
-t('T-52-12/invariants-docs-evidence', '不变量：API 1.0/21 方法/13 字段信封/104 错误码不变；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-20/VERSIONING/RELEASE-NOTES/证据在位', () => {
+t('T-52-12/invariants-docs-evidence', '不变量：API 1.0/21 方法/13 字段信封/104 错误码不变；0.4 规范/S-09/17 号设计书/ADR-0028/HOST-API §3.6/MCP/Workbench/ROADMAP/DEC-20/VERSIONING/RELEASE-NOTES/证据在位；卷 B 逐字内嵌 v0.3（标记唯一 + 块与 v0.3 全文逐字相等 + 无重复前置块）', () => {
   assert.strictEqual(API_VERSION, '1.0');
   assert.strictEqual(METHODS.length, 21, 'Host 方法数应保持 21（0 新方法）');
   const host = host04();
@@ -878,6 +878,26 @@ t('T-52-12/invariants-docs-evidence', '不变量：API 1.0/21 方法/13 字段�
   const spec04 = read('docs/spec/CHALK-SPEC-v0.4.md');
   for (const kw of ['SPEC-VERSION: 0.4', 'S-09', 'VISIBLE WHEN', 'VIEWER', 'CHALK-SPEC-v0.3.md', 'RM-55']) {
     assert.ok(spec04.includes(kw), `CHALK-SPEC-v0.4.md 应含 ${kw}`);
+  }
+  // 卷 B · v0.3 逐字内嵌：标记各恰 1 处且成对；块内文本与 CHALK-SPEC-v0.3.md 全文逐字相等；
+  // v0.4 自身前置块（标题 / 卷 A / 卷 B 标题）各只出现 1 次（不得复制进卷 B）。
+  {
+    const countOf = (s, sub) => s.split(sub).length - 1;
+    const BEGIN_V03 = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
+    const END_V03 = '<!-- END SPEC-V0.3 VERBATIM -->';
+    const norm = (s) => s.replace(/\r\n/g, '\n');
+    const spec03 = norm(read('docs/spec/CHALK-SPEC-v0.3.md'));
+    const spec04n = norm(spec04);
+    assert.strictEqual(countOf(spec04n, BEGIN_V03), 1, 'v0.4 卷 B：BEGIN SPEC-V0.3 VERBATIM 应恰 1 处');
+    assert.strictEqual(countOf(spec04n, END_V03), 1, 'v0.4 卷 B：END SPEC-V0.3 VERBATIM 应恰 1 处');
+    const bIdx = spec04n.indexOf(BEGIN_V03 + '\n');
+    const eIdx = spec04n.indexOf('\n' + END_V03, bIdx);
+    assert.ok(bIdx >= 0 && eIdx > bIdx, 'v0.4 卷 B：BEGIN 与 END 应成对且顺序正确');
+    const block03 = spec04n.slice(bIdx + BEGIN_V03.length + 1, eIdx + 1);
+    assert.strictEqual(block03, spec03, 'v0.4 卷 B 块内文本应与 CHALK-SPEC-v0.3.md 全文逐字相等');
+    assert.strictEqual(countOf(spec04n, '# CHALK 语言与运行时规范 v0.4'), 1, 'v0.4 标题应只出现 1 次（卷 B 内不得复制前置块）');
+    assert.strictEqual(countOf(spec04n, '# 卷 A · 0.4 增补条款'), 1, 'v0.4 卷 A 标题应只出现 1 次');
+    assert.strictEqual(countOf(spec04n, '# 卷 B · v0.3 规范全文'), 1, '卷 B 标题应只出现 1 次');
   }
   // 17 号设计书 / ADR-0028
   const doc17 = read('docs/0.2/17-R5-VISIBILITY-LANG.md');
