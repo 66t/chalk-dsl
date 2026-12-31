@@ -61,7 +61,10 @@ object ChalkTokenTypes {
         "MODULE", "IMPORT", "EXPORT", "TEMPLATE", "APPLY", "BEGIN", "END",
         "add", "del", "set", "true", "false",
         // 0.2（S-06）：条件糖关键字。0.1 无 IF/ELSE 保留字，0.1 基线也无同名标识符。
-        "IF", "ELSE"
+        "IF", "ELSE",
+        // 0.4（S-09，R5-2）：可见性谓词关键字 VIEWER（IF/ELSE 沿用；VISIBLE/WHEN 是上下文词不是关键字）。
+        // 插件按各版本并集做语法高亮，保持对 0.1–0.4 文件的容错解析。
+        "VIEWER"
     )
 
     /** 内置聚合函数、随机函数与 0.2 标量边界函数（不是关键字）。 */

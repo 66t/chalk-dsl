@@ -116,6 +116,12 @@ class ChalkParser(private val b: PsiBuilder) {
             if (match(ChalkTokenTypes.SEMICOLON)) continue
             val before = b.currentOffset
             val kw = if (at(ChalkTokenTypes.KEYWORD)) tokenText() else null
+            // 0.4（S-12）：MACRO 是上下文关键字（不在关键字表）；顶层 ident "MACRO" 后跟名称按宏声明解析
+            if (kw == null && at(ChalkTokenTypes.IDENTIFIER) && tokenText() == "MACRO") {
+                parseMacroDecl()
+                if (b.currentOffset == before && !eof()) advance()
+                continue
+            }
             when (kw) {
                 "MODULE" -> parseModuleDecl()
                 "IMPORT" -> parseImportDecl()
@@ -191,31 +197,121 @@ class ChalkParser(private val b: PsiBuilder) {
         while (!eof() && !atKw("END")) {
             if (match(ChalkTokenTypes.SEMICOLON)) continue
             val before = b.currentOffset
-            val kw = if (at(ChalkTokenTypes.KEYWORD)) tokenText() else null
-            when (kw) {
-                "TYPE" -> parseTypeDecl()
-                "ENUM" -> parseEnumDecl()
-                "TABLE" -> parseTableDecl(save = false)
-                "SAVE" -> parseTableDecl(save = true)
-                "RULE" -> parseRuleDecl()
-                "VIEW" -> parseViewDecl()
-                "CONSTRAINT" -> parseConstraintDecl()
-                "OPERATION" -> parseOperationDecl()
-                "COMMAND" -> parseCommandDecl()
-                "APPLY" -> parseApplyDecl()
-                "TEMPLATE" -> {
-                    b.error("模板体内不允许嵌套 TEMPLATE")
-                    advance()
-                }
-                else -> {
-                    b.error("模板体不支持的语句 ${describeToken()}")
-                    advance()
-                }
-            }
+            parseTemplateStmt()
             if (b.currentOffset == before && !eof()) advance()
         }
         if (eof()) b.error("模板体缺少 END") else advance() // END
         m.done(ChalkElementTypes.TEMPLATE_DECL)
+    }
+
+    /** 0.4（S-13）：模板体单条语句——声明 / APPLY / 编译期 IF / 编译期 FOR（FOR 为上下文关键字）。 */
+    private fun parseTemplateStmt() {
+        if (atKw("IF")) { parseCompileIf(); return }
+        if (at(ChalkTokenTypes.IDENTIFIER) && tokenText() == "FOR") { parseCompileFor(); return }
+        val kw = if (at(ChalkTokenTypes.KEYWORD)) tokenText() else null
+        when (kw) {
+            "TYPE" -> parseTypeDecl()
+            "ENUM" -> parseEnumDecl()
+            "TABLE" -> parseTableDecl(save = false)
+            "SAVE" -> parseTableDecl(save = true)
+            "RULE" -> parseRuleDecl()
+            "VIEW" -> parseViewDecl()
+            "CONSTRAINT" -> parseConstraintDecl()
+            "OPERATION" -> parseOperationDecl()
+            "COMMAND" -> parseCommandDecl()
+            "APPLY" -> parseApplyDecl()
+            "TEMPLATE" -> {
+                b.error("模板体内不允许嵌套 TEMPLATE")
+                advance()
+            }
+            else -> {
+                b.error("模板体不支持的语句 ${describeToken()}")
+                advance()
+            }
+        }
+    }
+
+    /** 0.4（S-13）：`IF <静态条件> { 语句* } [ELSE { 语句* }]`（仅模板体）。 */
+    private fun parseCompileIf() {
+        advance() // IF
+        val before = b.currentOffset
+        parseExpression(columnMode = false)
+        if (b.currentOffset == before) b.error("IF 后需要静态条件，实际 ${describeToken()}")
+        parseTemplateStmtBlock()
+        if (atKw("ELSE")) {
+            advance()
+            if (at(ChalkTokenTypes.LBRACE)) {
+                parseTemplateStmtBlock()
+            } else {
+                b.error("ELSE 后需要 '{'，实际 ${describeToken()}")
+            }
+        }
+    }
+
+    /** 0.4（S-13）：`FOR $x IN { 项, ... } { 语句* }`（FOR 为上下文关键字）。 */
+    private fun parseCompileFor() {
+        advance() // FOR（上下文关键字）
+        if (at(ChalkTokenTypes.PARAM)) advance() else b.error("FOR 后需要循环变量 \$x，实际 ${describeToken()}")
+        if (at(ChalkTokenTypes.KEYWORD) && tokenText() == "IN") advance() else b.error("FOR 后需要 IN，实际 ${describeToken()}")
+        if (!match(ChalkTokenTypes.LBRACE)) {
+            b.error("FOR 列表需要 '{'，实际 ${describeToken()}")
+        } else {
+            var first = true
+            while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
+                if (match(ChalkTokenTypes.COMMA)) { first = true; continue }
+                val before = b.currentOffset
+                when {
+                    at(ChalkTokenTypes.IDENTIFIER) || at(ChalkTokenTypes.PARAM) -> advance()
+                    at(ChalkTokenTypes.ENUM_LITERAL) || at(ChalkTokenTypes.INT_LITERAL) ||
+                        at(ChalkTokenTypes.FLOAT_LITERAL) || at(ChalkTokenTypes.STRING) ||
+                        at(ChalkTokenTypes.MINUS) || atKw("true") || atKw("false") -> parseLiteralNode()
+                    else -> {
+                        b.error("FOR 列表项只允许标识符或字面量，实际 ${describeToken()}")
+                        advance()
+                    }
+                }
+                first = false
+                if (b.currentOffset == before && !eof()) advance()
+            }
+            if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
+        }
+        parseTemplateStmtBlock()
+    }
+
+    private fun parseTemplateStmtBlock() {
+        if (!match(ChalkTokenTypes.LBRACE)) {
+            b.error("期望 '{'，实际 ${describeToken()}")
+            return
+        }
+        while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
+            if (match(ChalkTokenTypes.SEMICOLON) || match(ChalkTokenTypes.COMMA)) continue
+            val before = b.currentOffset
+            parseTemplateStmt()
+            if (b.currentOffset == before && !eof()) advance()
+        }
+        if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
+    }
+
+    /** 0.4（S-12）：`MACRO Name($p, ...) = { 目标, ... };`（顶层上下文关键字）。 */
+    private fun parseMacroDecl() {
+        val m = b.mark()
+        advance() // MACRO
+        expectName("宏名", allowParam = false)
+        if (!match(ChalkTokenTypes.LPAREN)) {
+            b.error("期望 '('，实际 ${describeToken()}")
+        } else {
+            while (!at(ChalkTokenTypes.RPAREN) && !eof()) {
+                if (at(ChalkTokenTypes.PARAM)) advance() else b.error("宏形参必须是 \$name，实际 ${describeToken()}")
+                if (match(ChalkTokenTypes.COMMA)) continue
+                if (at(ChalkTokenTypes.RPAREN)) break
+                b.error("期望 ',' 或 ')'，实际 ${describeToken()}")
+                if (!at(ChalkTokenTypes.PARAM)) advance()
+            }
+            if (!match(ChalkTokenTypes.RPAREN)) b.error("期望 ')'")
+        }
+        if (!match(ChalkTokenTypes.EQ)) b.error("期望 '='，实际 ${describeToken()}")
+        parseGoalBlock()
+        m.done(ChalkElementTypes.RULE_DECL)
     }
 
     private fun parseTemplateParamList() {
@@ -250,6 +346,8 @@ class ChalkParser(private val b: PsiBuilder) {
         val m = b.mark()
         advance() // APPLY
         expectName("模板名")
+        // 0.4（S-11）：限定模板名 别名.模板名
+        if (match(ChalkTokenTypes.DOT)) expectName("模板名", allowParam = false)
         if (!match(ChalkTokenTypes.LPAREN)) {
             b.error("期望 '('，实际 ${describeToken()}")
         } else {
@@ -277,13 +375,32 @@ class ChalkParser(private val b: PsiBuilder) {
             advance()
             return
         }
+        // 0.3（S-08-01）：字段块实参 { 条目* }（列声明或 KEY(...)）
+        if (at(ChalkTokenTypes.LBRACE)) {
+            parseApplyFieldBlock()
+            return
+        }
         if (at(ChalkTokenTypes.MINUS) || at(ChalkTokenTypes.INT_LITERAL) || at(ChalkTokenTypes.FLOAT_LITERAL) ||
             at(ChalkTokenTypes.STRING) || at(ChalkTokenTypes.ENUM_LITERAL) || atKw("true") || atKw("false")
         ) {
             parseLiteralNode()
             return
         }
-        b.error("APPLY 实参只允许标识符或字面量，实际 ${describeToken()}")
+        b.error("APPLY 实参只允许标识符、字面量或字段块，实际 ${describeToken()}")
+    }
+
+    /** 0.3（S-08-01）：APPLY 字段块实参 `{ 列声明 | KEY(...) }`（条目与表体同形）。 */
+    private fun parseApplyFieldBlock() {
+        val m = b.mark()
+        advance() // {
+        while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
+            if (match(ChalkTokenTypes.COMMA) || match(ChalkTokenTypes.SEMICOLON)) continue
+            val before = b.currentOffset
+            if (atKw("KEY")) parseKeyClause() else parseColumnDecl()
+            if (b.currentOffset == before && !eof()) advance()
+        }
+        if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
+        m.done(ChalkElementTypes.APPLY_ARG)
     }
 
     private fun parseTypeDecl() {
@@ -303,13 +420,18 @@ class ChalkParser(private val b: PsiBuilder) {
             return
         }
         var first = true
+        var afterSep = false
         while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
-            if (match(ChalkTokenTypes.COMMA)) continue
-            if (!first) {
+            if (match(ChalkTokenTypes.COMMA)) {
+                afterSep = true
+                continue
+            }
+            if (!first && !afterSep) {
                 // 值之间缺少逗号：报错但继续解析，保持恢复能力
                 b.error("期望 ',' 或 '}'，实际 ${describeToken()}")
             }
             first = false
+            afterSep = false
             val before = b.currentOffset
             val ev = b.mark()
             if (at(ChalkTokenTypes.IDENTIFIER) || at(ChalkTokenTypes.PARAM)) {
@@ -343,11 +465,38 @@ class ChalkParser(private val b: PsiBuilder) {
         while (!at(ChalkTokenTypes.RBRACE) && !eof()) {
             if (match(ChalkTokenTypes.COMMA) || match(ChalkTokenTypes.SEMICOLON)) continue
             val before = b.currentOffset
-            if (atKw("KEY")) parseKeyClause() else parseColumnDecl()
+            // 0.4（S-09-01）：表体至多一处 `VISIBLE WHEN <Expr>`（VISIBLE/WHEN 是上下文词，不是关键字）
+            if (at(ChalkTokenTypes.IDENTIFIER) && tokenText() == "VISIBLE") {
+                parseVisibleWhenClause()
+            } else if (atKw("KEY")) {
+                parseKeyClause()
+            } else if (at(ChalkTokenTypes.PARAM) && b.lookAhead(1) !in setOf(ChalkTokenTypes.IDENTIFIER, ChalkTokenTypes.PARAM)) {
+                // 0.3（S-08-02）：模板体表字段块形参占位 `$fields`（后跟行/块终止符，而非列类型）
+                val pm = b.mark()
+                advance()
+                pm.done(ChalkElementTypes.COLUMN_DECL)
+            } else {
+                parseColumnDecl()
+            }
             if (b.currentOffset == before && !eof()) advance()
         }
         if (!match(ChalkTokenTypes.RBRACE)) b.error("期望 '}'")
         m.done(ChalkElementTypes.TABLE_DECL)
+    }
+
+    /** 0.4（S-09-01）：`VISIBLE WHEN <Expr>`（上下文词 VISIBLE / WHEN；表体子句）。 */
+    private fun parseVisibleWhenClause() {
+        val m = b.mark()
+        advance() // VISIBLE
+        if (at(ChalkTokenTypes.IDENTIFIER) && tokenText() == "WHEN") {
+            advance()
+        } else {
+            b.error("VISIBLE 后需要 WHEN，实际 ${describeToken()}")
+        }
+        val before = b.currentOffset
+        parseExpression(columnMode = false)
+        if (b.currentOffset == before) b.error("VISIBLE WHEN 后需要布尔谓词，实际 ${describeToken()}")
+        m.done(ChalkElementTypes.COLUMN_DECL)
     }
 
     private fun parseColumnDecl() {
@@ -932,6 +1081,13 @@ class ChalkParser(private val b: PsiBuilder) {
                     m.done(ChalkElementTypes.PAREN_EXPR)
                 }
                 if (!match(ChalkTokenTypes.RPAREN)) b.error("期望 ')'")
+                return
+            }
+            atKw("VIEWER") -> {
+                // 0.4（S-09-02）：VIEWER 谓词内请求者标量（显式分支，避免落入"期望表达式"）
+                val m = b.mark()
+                advance()
+                m.done(ChalkElementTypes.VAR_REF)
                 return
             }
             atKw("EXISTS") -> {

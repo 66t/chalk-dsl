@@ -1,0 +1,17 @@
+# T-58 规则体析取 OR（0.4 S-14）：装载期 DNF 脱糖为同名规则并集
+TABLE A { id Int PRIMARY KEY }
+TABLE B { id Int PRIMARY KEY }
+TABLE C { id Int PRIMARY KEY }
+
+RULE Choice(x) { A(x) OR B(x) }
+
+RULE Pos(x) {
+  IF x > 0 { A(x) OR B(x) } ELSE { C(x) }
+}
+
+RULE Nested(x) {
+  A(x)
+  IF x > 1 { B(x) } ELSE { C(x) }
+}
+
+RULE Cross(x, y) { A(x), B(y) OR B(x), A(y) }

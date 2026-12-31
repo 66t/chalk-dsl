@@ -1,0 +1,26 @@
+# lib/grid.chalk — CHALK L2 标准库：网格/坐标格子与邻接（R6/RM-62）
+# 网格用 (x, y) 复合键的存档表；邻接规则按固定偏移生成同名规则并集（可多次 APPLY 叠加多个方向）。
+MODULE grid
+EXPORT CellTemplate
+EXPORT AdjacentTemplate
+
+# 格子表：$cell = SAVE TABLE 名；$fields = 调用方字段块（如 state CellState, mine Bool）。
+TEMPLATE CellTemplate($cell, $fields) BEGIN
+  SAVE TABLE $cell {
+    x Int
+    y Int
+    $fields
+    KEY (x, y)
+  };
+END
+
+# 邻接规则：$near(x, y, nx, ny) 表示占用关系 $occupied 的两个格子按 ($dx, $dy) 相邻；
+# $near 由调用方给定名称，多次 APPLY（不同 $dx/$dy）生成同名规则并集，不新增关键字/核心原语。
+TEMPLATE AdjacentTemplate($near, $occupied, $dx, $dy) BEGIN
+  RULE $near(x, y, nx, ny) {
+    $occupied(x, y)
+    $occupied(nx, ny)
+    nx = x + $dx
+    ny = y + $dy
+  };
+END

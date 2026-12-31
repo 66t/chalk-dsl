@@ -1,0 +1,4 @@
+CONTENT PACK "t58-or" VERSION 1;
+A: (1), (2);
+B: (2), (3);
+C: (0), (1), (5);

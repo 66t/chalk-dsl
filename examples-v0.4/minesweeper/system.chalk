@@ -1,0 +1,108 @@
+# CHALK 0.4 示例：扫雷（Minesweeper）——第六个游戏接入回归（R6 / RM-65）
+# 需 --lang 0.4（或 CHALK_LANG=0.4）；演示 0.4 元编程不绑游戏：
+#   - 模块命名空间 + 限定模板名：IMPORT "lib/grid.chalk" AS grid / "lib/geo.chalk" AS geo
+#   - 字段块实参（0.3）：Cell 表坐标骨架上注入 state/mine
+#   - 目标宏 MACRO：InBoard 复用棋盘边界守卫
+#   - 枚举源名可见（0.4 S-10）：内容包与查询写 @Hidden/@Opened/@Flagged/@Playing/@Won/@Lost
+#   - 规则体析取 OR（0.4 S-14）：Occupied 也可写多选择；本样本用 4 方向邻接规则并集（TEMPLATE 多次 APPLY）
+#   - 0 新关键字 / 0 新错误码 / 0 宿主派生（棋盘与雷位由内容包给定）
+MODULE minesweeper
+
+IMPORT "../../lib/grid.chalk" AS grid;
+IMPORT "../../lib/geo.chalk" AS geo;
+
+ENUM CellState { Hidden, Opened, Flagged };
+ENUM Phase { Playing, Won, Lost };
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+SAVE TABLE Meta {
+  id Int PRIMARY KEY
+  phase Phase
+  moves Int
+}
+
+# 格子表：lib/grid 的 CellTemplate 注入字段块（state/mine）
+APPLY grid.CellTemplate(Cell, { state CellState, mine Bool });
+
+# 四方向邻接（多次 APPLY 同名规则并集；Near(x,y,nx,ny)）
+APPLY grid.AdjacentTemplate(Near, Occupied, 1, 0);
+APPLY grid.AdjacentTemplate(Near, Occupied, -1, 0);
+APPLY grid.AdjacentTemplate(Near, Occupied, 0, 1);
+APPLY grid.AdjacentTemplate(Near, Occupied, 0, -1);
+
+# 操作日志（lib/geo 的 LogTemplate + 字段块）
+APPLY geo.LogTemplate(Log, { x Int, y Int, action String });
+
+# 棋盘边界宏：0.4 S-12，展开为两个比较目标
+MACRO InBoard($x, $y) = { $x >= 0, $x < 5, $y >= 0, $y < 5 };
+
+RULE Occupied(x, y) { Cell(x, y, _, _) };
+RULE Mine(x, y) { Cell(x, y, _, true) };
+RULE Hidden(x, y) { Cell(x, y, @Hidden, _) };
+RULE SafeHidden(x, y) { Cell(x, y, @Hidden, false) };
+RULE Flagged(x, y) { Cell(x, y, @Flagged, _) };
+
+# 安全格翻开：未翻开且非雷 → Opened，步数 +1，写日志
+OPERATION OpenSafe(x: Int, y: Int) {
+  REQUIRES {
+    InBoard(x, y)
+    Cell(x, y, @Hidden, false)
+    Meta(1, @Playing, moves)
+  }
+  EFFECTS {
+    set Cell(x, y).state = @Opened
+    set Meta(1).moves = moves + 1
+    add Log(1, x, y, "open")
+  }
+}
+
+# 雷格翻开：未翻开且是雷 → Opened，阶段 Lost，写日志
+OPERATION OpenMine(x: Int, y: Int) {
+  REQUIRES {
+    InBoard(x, y)
+    Cell(x, y, @Hidden, true)
+    Meta(1, @Playing, _)
+  }
+  EFFECTS {
+    set Cell(x, y).state = @Opened
+    set Meta(1).phase = @Lost
+    add Log(1, x, y, "boom")
+  }
+}
+
+# 插旗 / 取消插旗
+OPERATION Flag(x: Int, y: Int) {
+  REQUIRES {
+    InBoard(x, y)
+    Cell(x, y, @Hidden, _)
+    Meta(1, @Playing, _)
+  }
+  EFFECTS { set Cell(x, y).state = @Flagged }
+}
+
+OPERATION Unflag(x: Int, y: Int) {
+  REQUIRES {
+    Cell(x, y, @Flagged, _)
+    Meta(1, @Playing, _)
+  }
+  EFFECTS { set Cell(x, y).state = @Hidden }
+}
+
+# 宣告胜利：仍在 Playing 且不存在未翻开的安全格
+OPERATION ClaimWin() {
+  REQUIRES {
+    Meta(1, @Playing, _)
+    NOT EXISTS(SELECT x, y FROM Cell WHERE state = @Hidden AND mine = false)
+  }
+  EFFECTS { set Meta(1).phase = @Won }
+}
+
+COMMAND open(x: Int, y: Int) -> OpenSafe(x, y)
+COMMAND open_mine(x: Int, y: Int) -> OpenMine(x, y)
+COMMAND flag(x: Int, y: Int) -> Flag(x, y)
+COMMAND unflag(x: Int, y: Int) -> Unflag(x, y)
+COMMAND claim_win() -> ClaimWin()

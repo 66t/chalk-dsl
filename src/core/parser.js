@@ -579,6 +579,18 @@ class Parser {
     while (!this.isPunct('}')) {
       this.skipSeps();
       if (this.isPunct('}')) break;
+      // 0.4 S-14（RM-63）：规则体析取 OR（仅 0.4；装载期脱糖为同名多规则并集）。
+      // 记一个临时 OrGoal 标记，由 expandRuleBranches 的 DNF 展开消费（不是持久 AST 节点）。
+      if (is04() && this.isKw('OR')) {
+        const t = this.next();
+        if (goals.length === 0 || goals[goals.length - 1].kind === 'OrGoal') {
+          this.error('E_PARSE_EXPECTED', 'OR 之前需要目标', t);
+        }
+        goals.push({ kind: 'OrGoal', span: spanOf(t) });
+        this.skipSeps();
+        if (this.isPunct('}')) this.error('E_PARSE_EXPECTED', 'OR 之后需要目标', t);
+        continue;
+      }
       goals.push(this.isKw('IF') ? this.parseIfGoal() : this.parseGoal());
       this.skipSeps();
     }
@@ -621,6 +633,11 @@ class Parser {
   //   ⇒ RULE R { P c1 B1 S }, RULE R { P ¬c1 c2 B2 S }, …, RULE R { P ¬c1…¬c(n-1) Bn S }
   // 无 ELSE 时最后一条不带补集条件。分支体内若仍含 IfGoal（嵌套），递归展开。
   expandRuleBranches(name, headArgs, body, k) {
+    // 0.4 S-14：体（或分支体）含析取标记时，先按 DNF 展开为若干合取目标列表（同名多规则）。
+    if (is04() && this.containsOrMarker(body)) {
+      const alternatives = this.expandDnf(body);
+      return alternatives.map(goals => Ast.RuleDecl(name, headArgs, goals, spanOf(k)));
+    }
     const idx = body.findIndex(g => g && g.kind === 'IfGoal');
     if (idx < 0) return [Ast.RuleDecl(name, headArgs, body, spanOf(k))];
     const before = body.slice(0, idx);
@@ -641,6 +658,62 @@ class Parser {
       } else {
         out.push(Ast.RuleDecl(name, headArgs, full, spanOf(k)));
       }
+    }
+    return out;
+  }
+
+  // 0.4 S-14：规则体析取（OR 最低优先级，合取（含 IF 条件糖）高于 OR）。
+  // expandDnf(body) ∈ goal[][]：顶层以 OR 分段，段内 IF 分支按分配律展开为合取。
+  containsOrMarker(goals) {
+    for (const g of goals || []) {
+      if (!g) continue;
+      if (g.kind === 'OrGoal') return true;
+      if (g.kind === 'IfGoal') {
+        if (this.containsOrMarker(g.thenGoals)) return true;
+        if (this.containsOrMarker(g.elseGoals)) return true;
+        if (g.elseIf && this.containsOrMarker([g.elseIf])) return true;
+      }
+    }
+    return false;
+  }
+
+  expandDnf(goals) {
+    const segments = [];
+    let cur = [];
+    for (const g of goals || []) {
+      if (g && g.kind === 'OrGoal') { segments.push(cur); cur = []; }
+      else cur.push(g);
+    }
+    segments.push(cur);
+    const out = [];
+    for (const seg of segments) out.push(...this.dnfSequence(seg));
+    return out;
+  }
+
+  dnfSequence(seq) {
+    let partials = [[]];
+    for (const g of seq) {
+      if (g && g.kind === 'IfGoal') {
+        const branches = this.ifAlternatives(g);
+        const next = [];
+        for (const p of partials) for (const b of branches) next.push(p.concat(b));
+        partials = next;
+      } else {
+        for (const p of partials) p.push(g);
+      }
+    }
+    return partials;
+  }
+
+  ifAlternatives(node) {
+    const cond = this.conditionToGoal(node.cond, false);
+    const neg = this.conditionToGoal(node.cond, true);
+    const out = [];
+    for (const alt of this.expandDnf(node.thenGoals)) out.push([cond].concat(alt));
+    if (node.elseIf) {
+      for (const alt of this.ifAlternatives(node.elseIf)) out.push([neg].concat(alt));
+    } else if (node.elseGoals) {
+      for (const alt of this.expandDnf(node.elseGoals)) out.push([neg].concat(alt));
     }
     return out;
   }

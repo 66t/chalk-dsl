@@ -1,0 +1,44 @@
+# CHALK 0.3 示例：井字棋（Tic-Tac-Toe）——字段块模板生成棋格表（R6 / RM-65 补 0.3 游戏样本）
+# 需 --lang 0.3（或 CHALK_LANG=0.3）；相对 0.2 样本仅把 Cell 表改由 0.3 字段块模板生成。
+MODULE tictactoe03
+
+TEMPLATE GridTable($t, $fields) BEGIN
+  SAVE TABLE $t { $fields }
+END
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+APPLY GridTable(Cell, {
+  x Int
+  y Int
+  mark String
+  KEY (x, y)
+})
+
+RULE Filled(x, y) { Cell(x, y, _) };
+
+# 三连（8 条同名规则并集：3 行 + 3 列 + 2 对角）
+RULE Win(m) { Cell(0, 0, m) Cell(1, 0, m) Cell(2, 0, m) }
+RULE Win(m) { Cell(0, 1, m) Cell(1, 1, m) Cell(2, 1, m) }
+RULE Win(m) { Cell(0, 2, m) Cell(1, 2, m) Cell(2, 2, m) }
+RULE Win(m) { Cell(0, 0, m) Cell(0, 1, m) Cell(0, 2, m) }
+RULE Win(m) { Cell(1, 0, m) Cell(1, 1, m) Cell(1, 2, m) }
+RULE Win(m) { Cell(2, 0, m) Cell(2, 1, m) Cell(2, 2, m) }
+RULE Win(m) { Cell(0, 0, m) Cell(1, 1, m) Cell(2, 2, m) }
+RULE Win(m) { Cell(2, 0, m) Cell(1, 1, m) Cell(0, 2, m) }
+
+OPERATION Place(x: Int, y: Int, m: String) {
+  REQUIRES {
+    Board(_, _)
+    NOT Filled(x, y)
+    m <> ""
+  }
+  EFFECTS {
+    add Cell(x, y, m)
+  }
+}
+
+COMMAND place(x: Int, y: Int, m: String) -> Place(x, y, m)

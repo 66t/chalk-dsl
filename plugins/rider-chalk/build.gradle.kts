@@ -8,8 +8,8 @@ plugins {
 }
 
 group = "dev.chalk"
-// 插件版本跟随 CHALK 产品版本：0.2（0.2 语言面：S-06 条件糖 IF/ELSE、S-07 标量边界函数 MAX/MIN/CLAMP，兼容 0.1 冻结语法；含规则数据模型 L1 标注支持）。
-version = "0.2.1"
+// 插件版本跟随 CHALK 语言能力：0.4.0 覆盖 0.1 冻结语法 + 0.2 条件糖/边界函数 + 0.3 字段块 + 0.4 可见性谓词/模板命名空间/宏/编译期 IF/FOR（并集容错解析，含规则数据模型 L1 标注支持）。
+version = "0.4.0"
 
 // 若工程所在路径含 `[` 或 `]`（URL 保留字符），IntelliJ 平台测试类加载器无法从该目录加载测试类
 // （表现为 java.lang.ClassNotFoundException）。此时把构建目录改到系统临时目录下的纯 ASCII 路径；
@@ -68,7 +68,7 @@ intellijPlatform {
         }
 
         description = """
-            <p>CHALK 语言（0.2）的编辑器支持：面向游戏规则与规则组合的声明式领域语言。语言面 = 0.1 冻结语法 + 0.2 的 S-06 条件糖（<code>IF / ELSE IF / ELSE</code>）与 S-07 标量边界函数（2 参 <code>MAX/MIN</code>、3 参 <code>CLAMP</code>）。</p>
+            <p>CHALK 语言（0.1–0.4）的编辑器支持：面向游戏规则与规则组合的声明式领域语言。语言面 = 0.1 冻结语法 + 0.2 条件糖/边界函数 + 0.3 结构化字段块 + 0.4 表级可见性谓词（<code>VISIBLE WHEN … VIEWER</code>）、模板命名空间与限定名、目标宏 <code>MACRO</code>、编译期 <code>IF</code>/<code>FOR</code>。</p>
             <ul>
               <li>文件类型：<code>.chalk</code>（系统模型）与 <code>.chalkc</code>（内容包）</li>
               <li>词法与语法高亮（含 0.2 关键字 <code>IF</code>/<code>ELSE</code> 与内置函数着色）、括号匹配、代码折叠、代码格式化、注释</li>
@@ -83,6 +83,7 @@ intellijPlatform {
 
         changeNotes = """
             <ul>
+              <li>0.4.0（R6/RM-64）：对齐 0.3/0.4 语言面——0.3 字段块实参（APPLY 实参 <code>{ … }</code>）与模板体表字段块形参 <code>${'$'}fields</code>；0.4 表体 <code>VISIBLE WHEN …</code> 与 <code>VIEWER</code> 关键字/谓词解析、限定模板名 <code>别名.模板名</code>、顶层上下文宏 <code>MACRO Name(${'$'}p) = { … }</code>、模板体编译期 <code>IF</code>/<code>FOR</code>；补全新增 <code>MACRO</code> / <code>IF</code> / <code>FOR</code>；新增 <code>Syntax040Test</code>（8 用例）。</li>
               <li>0.2.1（R3/RM-34）：对齐 0.2 语言面——<code>IF / ELSE IF / ELSE</code> 条件糖（仅 RULE 体顶层，分支可嵌套）高亮/解析/补全/缩进；标量边界函数 <code>MAX/MIN</code>（2 参）与 <code>CLAMP</code>（3 参）的补全、函数着色与静态校验（<code>E_SEM_ARITY</code>/<code>E_SEM_AGG_POSITION</code>/<code>E_TYPE_MISMATCH</code>）；插件样本 <code>chalk-demo/battle</code> 按 0.2 写法通过检查；新增 <code>Syntax02Test</code>（10 用例），JUnit 22/22。</li>
               <li>0.2.0：对齐 0.2 规则数据模型 L1（<code>annotations.json</code> 规则标注校验/补全/跳转）；补全插件注册（高亮、注解、引用、补全、折叠、格式化、注释、括号匹配、结构视图）；新增 CLI 校验动作与 JUnit 测试。</li>
               <li>0.1.0：首个版本。CHALK 词法/语法/PSI、高亮、补全、引用解析、语义注解、格式化、折叠、结构视图。</li>

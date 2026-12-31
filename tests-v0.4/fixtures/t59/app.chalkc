@@ -1,0 +1,6 @@
+CONTENT PACK "t59-lib" VERSION 1;
+Wallet: (1, "gold", 10), (1, "gem", 2);
+Cell: (0, 0, @Hidden, false), (1, 0, @Hidden, false), (0, 1, @Opened, true);
+Step: ("rook", 1, 0), ("rook", 0, 1);
+Turn: (1, "setup", 0, 7);
+Log: ;

@@ -1,0 +1,22 @@
+# T-59 L2 标准库调用样例（0.4：IMPORT AS + 限定 APPLY + 字段块）
+MODULE app
+IMPORT "../../../lib/geo.chalk" AS geo;
+IMPORT "../../../lib/grid.chalk" AS grid;
+IMPORT "../../../lib/stage.chalk" AS stage;
+IMPORT "../../../lib/resources.chalk" AS res;
+
+ENUM CellState { Hidden, Opened };
+
+APPLY geo.MoveTemplate(Step, StepRule);
+APPLY geo.LogTemplate(Log, { actor Int, px Int, py Int });
+APPLY grid.CellTemplate(Cell, { state CellState, mine Bool });
+APPLY grid.AdjacentTemplate(Near, Occupied, 1, 0);
+APPLY grid.AdjacentTemplate(Near, Occupied, -1, 0);
+APPLY grid.AdjacentTemplate(Near, Occupied, 0, 1);
+APPLY grid.AdjacentTemplate(Near, Occupied, 0, -1);
+APPLY stage.StageTable(Turn, { owner Int });
+APPLY res.ResourceTable(Wallet);
+APPLY res.ResourceRule(Wallet, WalletRule);
+APPLY res.SettleTemplate(Wallet, Pay, pay);
+
+RULE Occupied(x, y) { Cell(x, y, _, _) };

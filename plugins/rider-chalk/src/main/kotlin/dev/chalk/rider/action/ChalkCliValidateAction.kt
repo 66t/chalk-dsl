@@ -177,7 +177,7 @@ object CliValidator {
 
     /** 解析 CLI 人类可读输出中的 `valid:` 与诊断行。 */
     fun parseOutput(output: String): Result {
-        val valid = Regex("""^valid:\s*(true|false)\s*$""", RegexOption.MULTILINE)
+        val valid = Regex("""^valid:\s*(true|false)\b""", RegexOption.MULTILINE)
             .find(output)?.groupValues?.get(1) == "true"
         val diags = ArrayList<Diagnostic>()
         for (line in output.lineSequence()) {

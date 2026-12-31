@@ -1,0 +1,5 @@
+# Log 预置 (2, 99)：copyAll(min=10) 逐解写 (1,10) 后写 (2,20) 键冲突 → 整批回滚
+CONTENT PACK "t58-bulk-dup" VERSION 1;
+Box: (1, 10), (2, 20), (3, 5);
+Log: (2, 99);
+Pair: ;

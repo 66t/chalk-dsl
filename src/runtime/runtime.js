@@ -6,6 +6,7 @@ const {
   makeCtx, evaluateRules, checkConstraints, solveGoals, evalExpr, evalQuery, readRelation, compareRow,
 } = require('../interp/eval');
 const { Rng } = require('./rng');
+const { is04 } = require('../core/lang');
 const {
   cloneTables, cloneSaveTables, keyValues, keyOfValues, keyOf, diffTables,
 } = require('./diff');
@@ -281,17 +282,23 @@ class Runtime {
       const failed = info.failedGoal || (op.requires && op.requires.length ? op.requires[0] : null);
       return { available: false, failedGoal: failed ? goalText(failed) : null };
     }
-    // 唯一绑定检查：只看 WHERE/EFFECTS 引用到的命名变量
-    for (const ref of op.requiresRefs) {
-      const seen = new Set();
-      for (const b of solutions) seen.add(JSON.stringify(b[ref]));
-      if (seen.size > 1) {
-        throw new ChalkError('E_AMBIGUOUS_BINDING', `REQUIRES 对变量 ${ref} 产生多组不同绑定`, {
-          phase: 'command', data: { variable: ref },
-        });
+    // 0.4 S-15（RM-63，DEC-17 选项 B 的 E1 受限形态）：纯 add/del 效果允许按解逐条执行（批量写）；
+    // 含 set 的操作仍保持「REQUIRES 对 WHERE/EFFECTS 引用变量唯一绑定」守卫（E_AMBIGUOUS_BINDING）。
+    const effects = op.effects || [];
+    const batchAllowed = is04() && effects.length > 0 && effects.every(e => e.op === 'add' || e.op === 'del');
+    if (!batchAllowed) {
+      // 唯一绑定检查：只看 WHERE/EFFECTS 引用到的命名变量
+      for (const ref of op.requiresRefs) {
+        const seen = new Set();
+        for (const b of solutions) seen.add(JSON.stringify(b[ref]));
+        if (seen.size > 1) {
+          throw new ChalkError('E_AMBIGUOUS_BINDING', `REQUIRES 对变量 ${ref} 产生多组不同绑定`, {
+            phase: 'command', data: { variable: ref },
+          });
+        }
       }
     }
-    return { available: true, solution: solutions[0] };
+    return { available: true, solution: solutions[0], solutions: batchAllowed ? solutions : [solutions[0]] };
   }
 
   _summarizeBindings(op, solution) {
@@ -407,21 +414,22 @@ class Runtime {
     const req = this._checkRequires(resolved, ctx, initial);
     if (!req.available) return this._unavailable(req.failedGoal, op);
 
-    const bindings = Object.assign(Object.create(null), req.solution);
     const draftRng = this.rng.clone();
-    ctx.rng = draftRng;
-
-    // WHERE（顺序绑定；RANDOM 仅此处可用）
-    for (const b of op.where || []) {
-      const v = evalExpr(b.expr, bindings, ctx);
-      bindings[b.name] = v;
-    }
-
-    // EFFECTS：草稿表
     const beforeTables = cloneTables(this.saveTables);
     const draft = cloneTables(this.saveTables);
-    ctx.rng = null;
-    this._applyEffects(op, bindings, draft, ctx);
+    const sols = req.solutions && req.solutions.length ? req.solutions : [req.solution];
+    for (const sol of sols) {
+      const bindings = Object.assign(Object.create(null), sol);
+      // WHERE（顺序绑定；RANDOM 仅此处可用；0.4 批量写时逐解顺序抽取）
+      ctx.rng = draftRng;
+      for (const b of op.where || []) {
+        const v = evalExpr(b.expr, bindings, ctx);
+        bindings[b.name] = v;
+      }
+      // EFFECTS：草稿表（0.4 批量写时逐解叠加到同一草稿）
+      ctx.rng = null;
+      this._applyEffects(op, bindings, draft, ctx);
+    }
 
     // 提交前不变量（SPEC-SAVE-005）：全部存档表功能键唯一；任何重复立即回滚
     for (const name of Object.keys(draft)) {

@@ -1,0 +1,28 @@
+# T-58 受限批量写（0.4 S-15）：纯 add/del 逐解执行；含 set 仍要求唯一绑定
+SAVE TABLE Box { id Int PRIMARY KEY, v Int }
+SAVE TABLE Log { id Int PRIMARY KEY, v Int }
+SAVE TABLE Pair { id Int PRIMARY KEY, v Int }
+
+OPERATION CopyAll(min: Int) {
+  REQUIRES { Box(id, v), v >= min }
+  EFFECTS { add Log(id, v) }
+}
+COMMAND copyAll(min: Int) -> CopyAll(min)
+
+OPERATION RemoveAll(min: Int) {
+  REQUIRES { Box(id, v), v >= min }
+  EFFECTS { del Box(id) }
+}
+COMMAND removeAll(min: Int) -> RemoveAll(min)
+
+OPERATION MoveAll(min: Int) {
+  REQUIRES { Box(id, v), v >= min }
+  EFFECTS { add Pair(id, v), del Box(id) }
+}
+COMMAND moveAll(min: Int) -> MoveAll(min)
+
+OPERATION BumpAll(min: Int) {
+  REQUIRES { Box(id, v), v >= min }
+  EFFECTS { set Box(id).v = v + 1 }
+}
+COMMAND bumpAll(min: Int) -> BumpAll(min)

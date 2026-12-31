@@ -1,0 +1,26 @@
+# lib/geo.chalk — CHALK L2 标准库：走法/形状偏移与历史日志（R6/RM-62）
+# 约定：lib/<topic>.chalk；使用方显式 IMPORT "..." AS <alias>（0.4 起用 别名.模板名 限定 APPLY）；
+#       vendored：可把本文件复制进项目后随项目分发，不自动装载、不改变默认命名空间。
+MODULE geo
+EXPORT MoveTemplate
+EXPORT LogTemplate
+
+# 走法/形状偏移表 + 判定规则：
+#   $step 为静态偏移表（kind, dx, dy；复合键）；$rule 为对应规则（供求解/证明使用）。
+TEMPLATE MoveTemplate($step, $rule) BEGIN
+  TABLE $step {
+    kind String
+    dx Int
+    dy Int
+    KEY (kind, dx, dy)
+  };
+  RULE $rule(kind, dx, dy) { $step(kind, dx, dy) };
+END
+
+# 历史日志（存档表）：seq 自增主键 + 调用方字段块（如 actor/x/y 或 seat/card）。
+TEMPLATE LogTemplate($log, $fields) BEGIN
+  SAVE TABLE $log {
+    seq Int PRIMARY KEY
+    $fields
+  };
+END

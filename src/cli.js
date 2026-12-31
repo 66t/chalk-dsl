@@ -225,6 +225,61 @@ function printExplain(data) {
   console.log(`wouldDrawRng: ${d.wouldDrawRng === true}`);
 }
 
+// RM-64：analyze.prove 的文本证明树（只改人类可读输出；--json 载荷与 13 字段信封不变）。
+function proofNodeLine(node) {
+  const rel = node && node.relation != null ? node.relation : '?';
+  const tup = node && Array.isArray(node.tuple) ? JSON.stringify(node.tuple) : '[]';
+  if (!node) return '?(?)';
+  if (node.kind === 'fact') {
+    const sk = node.source && node.source.kind ? node.source.kind : 'fact';
+    return `fact ${rel} ${tup} [${sk}]`;
+  }
+  if (node.kind === 'rule') {
+    const r = node.rule || {};
+    const id = r.id != null ? `#${r.id}` : '#?';
+    const st = r.stratum != null ? ` stratum=${r.stratum}` : '';
+    return `rule ${rel} ${tup} (${id}${st})`;
+  }
+  if (node.kind === 'cycle') return `cycle ${rel} ${tup}`;
+  if (node.kind === 'truncated') return `truncated ${rel} ${tup}`;
+  return `${node.kind || 'node'} ${rel} ${tup}`;
+}
+
+function printProofTree(proof, maxLines = 200) {
+  if (!proof) return 0;
+  let lines = 0;
+  const emit = (s) => { if (lines < maxLines) { console.log(s); lines++; } };
+  const walk = (node, prefix, isLast, depth) => {
+    if (lines >= maxLines) return;
+    const branch = isLast ? '`- ' : '+- ';
+    const children = Array.isArray(node.children) ? node.children : [];
+    emit(prefix + branch + proofNodeLine(node) + (node.truncated ? ' (truncated)' : ''));
+    if (depth >= 64) {
+      if (children.length) emit(prefix + (isLast ? '   ' : '|  ') + `... (${children.length} children omitted: depth limit)`);
+      return;
+    }
+    const nextPrefix = prefix + (isLast ? '   ' : '|  ');
+    for (let i = 0; i < children.length; i++) {
+      walk(children[i], nextPrefix, i === children.length - 1, depth + 1);
+    }
+  };
+  walk(proof, '', true, 0);
+  return lines;
+}
+
+function printProve(data) {
+  const d = data || {};
+  const rel = d.relation != null ? d.relation : '?';
+  const tup = JSON.stringify(Array.isArray(d.tuple) ? d.tuple : []);
+  console.log(`proven: ${d.proven === true}  relation: ${rel}  tuple: ${tup}  nodes: ${d.nodes == null ? 0 : d.nodes}${d.truncated ? '  truncated: true' : ''}`);
+  if (d.proven === true && d.proof) {
+    const lines = printProofTree(d.proof);
+    if (d.truncated || (d.nodes != null && lines < d.nodes)) console.log(`proof tree: ${lines} lines shown${d.nextCursor ? `; nextCursor=${d.nextCursor}` : ''}`);
+  } else if (d.proven === true && d.truncated) {
+    console.log('proof tree: (truncated at node limit)');
+  }
+}
+
 function humanOutput(cmd, env, ctx) {
   if (!env.ok) {
     if (env.kind === 'unavailable') {
@@ -294,6 +349,8 @@ function humanOutput(cmd, env, ctx) {
     console.log(`tables: ${JSON.stringify(env.data.summary.tables)} actionLog=${env.data.summary.actionLogCount}`);
   } else if (cmd === 'replay') {
     console.log(`replay ok: steps=${env.data.steps} revision=${env.data.revision} rng=${env.data.rng.seed}->${env.data.rng.state}`);
+  } else if (cmd === 'prove') {
+    printProve(env.data);
   } else {
     console.log(JSON.stringify(env, null, 2));
   }

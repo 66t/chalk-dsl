@@ -1,0 +1,40 @@
+# lib/resources.chalk — CHALK L2 标准库：资源结算（R6/RM-62）
+# 资源用 (owner, kind) 复合键的存档表；SettleTemplate 生成带非负守卫与 CLAMP 式结算的
+# OPERATION/COMMAND（0.2 边界函数 + 0.4 限定模板名）；不引入汇总之类核心新原语。
+MODULE resources
+EXPORT ResourceTable
+EXPORT ResourceRule
+EXPORT SettleTemplate
+
+# 资源表：$res = SAVE TABLE 名（owner, kind, amount；KEY (owner, kind)）。
+TEMPLATE ResourceTable($res) BEGIN
+  SAVE TABLE $res {
+    owner Int
+    kind String
+    amount Int
+    KEY (owner, kind)
+  };
+END
+
+# 资源读取规则：$rule(owner, kind, amount) ← $res(...)。
+TEMPLATE ResourceRule($res, $rule) BEGIN
+  RULE $rule(owner, kind, amount) { $res(owner, kind, amount) };
+END
+
+# 资源结算：$op 为 OPERATION 名，$cmd 为 COMMAND 名；
+# REQUIRES amount + delta >= 0（不足则整命令不可用）；WHERE 计算 next；EFFECTS set amount = next。
+TEMPLATE SettleTemplate($res, $op, $cmd) BEGIN
+  OPERATION $op(owner: Int, kind: String, delta: Int) {
+    REQUIRES {
+      $res(owner, kind, amount)
+      amount + delta >= 0
+    }
+    WHERE {
+      next = amount + delta
+    }
+    EFFECTS {
+      set $res(owner, kind).amount = next
+    }
+  }
+  COMMAND $cmd(owner: Int, kind: String, delta: Int) -> $op(owner, kind, delta)
+END

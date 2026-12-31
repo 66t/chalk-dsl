@@ -263,6 +263,8 @@ class ChalkAnnotator : Annotator {
             return
         }
         val file = element.chalkFile() ?: return
+        // 0.4（S-12）：规则/约束/REQUIRES 体内的 `MacroName(…)` 是宏调用，不是关系原子
+        if (ChalkResolve.isMacroDeclared(file, name)) return
         if (ChalkResolve.findRelation(file, name) == null) {
             error(holder, first, "未声明的表或关系: $name")
         }

@@ -1,0 +1,48 @@
+# CHALK 0.4 示例：井字棋（Tic-Tac-Toe）——0.4 版本迁移（R6 / RM-65）
+# 需 --lang 0.4（或 CHALK_LANG=0.4）。相对 0.2/0.3 样本的增量：
+#   - 规则体析取 OR（0.4 S-14）：8 条三连写成单条 Win 规则的 8 个 OR 备选（装载期脱糖为同名规则并集）
+#   - 目标宏 MACRO（0.4 S-12）：Free(x, y) 复用棋盘范围与占位守卫
+#   - 0 新关键字 / 0 新错误码 / 0 宿主依赖；三连规则语义与 0.2 样本一致
+MODULE tictactoe
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+SAVE TABLE Cell {
+  x Int
+  y Int
+  mark String
+  KEY (x, y)
+}
+
+RULE Filled(x, y) { Cell(x, y, _) };
+
+# 宏：棋盘内且未占位
+MACRO Free($x, $y) = { $x >= 0, $x < 3, $y >= 0, $y < 3, NOT Filled($x, $y) };
+
+# 三连：8 个 OR 备选（3 行 + 3 列 + 2 对角）；每个备选是合取目标列
+RULE Win(m) {
+  Cell(0, 0, m) Cell(1, 0, m) Cell(2, 0, m)
+  OR Cell(0, 1, m) Cell(1, 1, m) Cell(2, 1, m)
+  OR Cell(0, 2, m) Cell(1, 2, m) Cell(2, 2, m)
+  OR Cell(0, 0, m) Cell(0, 1, m) Cell(0, 2, m)
+  OR Cell(1, 0, m) Cell(1, 1, m) Cell(1, 2, m)
+  OR Cell(2, 0, m) Cell(2, 1, m) Cell(2, 2, m)
+  OR Cell(0, 0, m) Cell(1, 1, m) Cell(2, 2, m)
+  OR Cell(2, 0, m) Cell(1, 1, m) Cell(0, 2, m)
+}
+
+OPERATION Place(x: Int, y: Int, m: String) {
+  REQUIRES {
+    Board(_, _)
+    Free(x, y)
+    m <> ""
+  }
+  EFFECTS {
+    add Cell(x, y, m)
+  }
+}
+
+COMMAND place(x: Int, y: Int, m: String) -> Place(x, y, m)

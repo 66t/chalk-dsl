@@ -190,6 +190,16 @@ object ChalkResolve {
         return null
     }
 
+    /** 0.4（S-12）上下文关键字 `MACRO Name($p) = { … }`：宏名是上下文词后的标识符，单独按文本识别。 */
+    fun isMacroDeclared(file: ChalkFile, name: String): Boolean {
+        for (f in modelFilesForLookup(file)) {
+            if (MACRO_DECL_RE.findAll(f.text).any { it.groupValues[1] == name }) return true
+        }
+        return false
+    }
+
+    private val MACRO_DECL_RE = Regex("""(?m)^\s*MACRO\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(""")
+
     fun findTable(file: ChalkFile, name: String): ChalkNamedElementImpl? {
         for (f in modelFilesForLookup(file)) {
             namedDeclarations(f).firstOrNull { it.elementType == ChalkElementTypes.TABLE_DECL && it.name == name }?.let { return it }

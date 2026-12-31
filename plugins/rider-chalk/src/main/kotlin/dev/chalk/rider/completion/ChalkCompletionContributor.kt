@@ -61,11 +61,15 @@ internal object ChalkCompletion {
 
     private val TOP_LEVEL_KEYWORDS = listOf(
         "MODULE", "IMPORT", "EXPORT", "TEMPLATE", "APPLY", "TYPE", "ENUM",
-        "TABLE", "SAVE", "RULE", "VIEW", "CONSTRAINT", "OPERATION", "COMMAND"
+        "TABLE", "SAVE", "RULE", "VIEW", "CONSTRAINT", "OPERATION", "COMMAND",
+        // 0.4（S-12）：上下文关键字 MACRO（仅作补全建议，不进入词法关键字表）
+        "MACRO"
     )
     private val TEMPLATE_BODY_KEYWORDS = listOf(
         "TABLE", "SAVE", "VIEW", "RULE", "CONSTRAINT", "ENUM", "TYPE",
-        "OPERATION", "COMMAND", "APPLY"
+        "OPERATION", "COMMAND", "APPLY",
+        // 0.4（S-13）：模板体编译期 IF / FOR（FOR 为上下文关键字）
+        "IF", "FOR"
     )
     private val CLAUSE_KEYWORDS = setOf("SELECT", "FROM", "JOIN", "ON", "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT", "UNION")
     private val QUERY_KEYWORDS_AFTER_TABLE = listOf("JOIN", "ON", "WHERE", "GROUP", "ORDER", "LIMIT", "UNION", "AS")
@@ -216,8 +220,12 @@ internal object ChalkCompletion {
                 ChalkTokenTypes.KEYWORD -> when (w) {
                     "TABLE", "ENUM", "RULE", "CONSTRAINT", "OPERATION" -> { pending = w; pendingName = null }
                     "REQUIRES", "EFFECTS" -> { pending = w; pendingName = null }
-                    // 0.2 条件糖：`IF cond {` / `ELSE IF cond {` / `ELSE {` 的块内仍是规则目标上下文
-                    "IF", "ELSE" -> { pending = "IF_BLOCK"; pendingName = null }
+                    // 0.2 条件糖：`IF cond {` / `ELSE IF cond {` / `ELSE {` 的块内仍是规则目标上下文；
+                    // 0.4（S-13）模板体内的 IF/ELSE 分支仍是模板语句上下文
+                    "IF", "ELSE" -> {
+                        pending = if (stack.last().kind == "TEMPLATE") "TEMPLATE" else "IF_BLOCK"
+                        pendingName = null
+                    }
                     "WHERE" -> if (stack.last().kind == "OPERATION") { pending = "WHERE"; pendingName = null }
                     "BEGIN" -> {
                         pending = null; pendingName = null
@@ -254,7 +262,10 @@ internal object ChalkCompletion {
             when (t.type) {
                 ChalkTokenTypes.LBRACE, ChalkTokenTypes.RBRACE, ChalkTokenTypes.SEMICOLON -> start = i + 1
                 ChalkTokenTypes.KEYWORD -> {
-                    if (t.tokenText(before) in ChalkTokenTypes.DECL_START_KEYWORDS) start = i
+                    val w = t.tokenText(before)
+                    // 0.4（S-13）：模板体 `BEGIN` 之后是新语句起点；`IF`/`ELSE` 的块在模板体内仍是模板语句上下文
+                    if (w == "BEGIN") start = i + 1
+                    else if (w in ChalkTokenTypes.DECL_START_KEYWORDS) start = i
                 }
             }
         }
