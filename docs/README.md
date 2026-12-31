@@ -27,6 +27,7 @@
 | R5 可见性（R5-1，2026-12-31） | **已完成 RM-51**：H1 宿主读时过滤（7 受约束出口 `table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`，缺视角 `E_ARG_MISSING`；`save.save`/`save.replay` 全量；`save.load` 幂等指纹含 `viewer`；`save.verify` 非裁判视角脱敏）+ CLI/MCP/Workbench 固定视角；0 新错误码/0 新 Host 方法/信封不变；语言层与 0.1/0.2/0.3 冻结面零改动；`tests-r5/` **T-51-01…15 = 15/15**；证据 `docs/0.2/data/r5/` | [16-R5-VISIBILITY-HOST.md](0.2/16-R5-VISIBILITY-HOST.md)、[ADR-0027](adr/0027-r5-visibility-host-read-filter.md)（Accepted）、[tests-r5/](../tests-r5/README.md) |
 | R5-2 可见性 H2（2026-12-31，RM-55，0.4 edition） | **已完成 RM-55**：依 DEC-19 选项 B 单独立项（DEC-24）实现语言可见性谓词 `VISIBLE WHEN <Bool 谓词>` + `VIEWER`（0.4 edition，4 层：表体谓词/DEC 立项/actor vs 系统模式/与 H1 叠加 AND）；0 新错误码/0 新 Host 方法/信封不变；0.1–0.3 拒绝新语法；0.1/0.2/0.3 冻结面零改动；`tests-r5/` **T-52-01…12 = 12/12**（R5 合计 27/27）；证据 `docs/0.2/data/r5/` | [17-R5-VISIBILITY-LANG.md](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)（Accepted）、[CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)、[RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) |
 | R5-3 J3 离线重标（2026-12-31，RM-52） | **已完成 RM-52**：J3 离线重标工具 `scripts/save-relabel.js`（`src/persist/relabel.js` + 独立离线脚本，不经 Host、不读模型）：仅语义未变升档 0.2→0.3、0.2→0.4、0.3→0.4，只改 `languageVersion`+`checksum`；0.1→0.2+ 与降级 `E_MIGRATION_OP`；0 新错误码/0 新 Host 方法/信封不变；`tests-r5/` **T-53-01…07 = 7/7**（R5 合计 34/34）；**Gate R5 达成**；证据 `docs/0.2/data/r5/` | [18-R5-SAVE-RELABEL.md](0.2/18-R5-SAVE-RELABEL.md)、[tests-r5/](../tests-r5/README.md) |
+| 0.3 发布包（R4 后续，2026-12-31） | **已完成（0.3 内部发布）**：发布包 `node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions`）+ `dist/chalk-0.3.0.zip`（打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）；[RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) 改为内部发布口径（内部版本，未对外发布）；`tests-v0.3/` 增 T-42 发布包校验（8）→ **26/26**（T-40 12 + T-41 6 + T-42 8）；J3 离线重标由 R5-3/RM-52 提供（`scripts/save-relabel.js`）；0.1 全量 20/20、0.2 78/78、R5 34/34；默认语言版本仍 0.1；0.4 发布包未做；证据 [data/release-0.3/](0.2/data/release-0.3/README.md) | [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)、[spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)、[tests-v0.3/](../tests-v0.3/README.md) |
 
 **已作废（禁止作为开发依据）**
 
@@ -53,12 +54,12 @@
 |---|---|
 | [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) | **0.1 唯一规范性总纲**：164 条款、勘误 E-01…E-14、LIM-01…LIM-12、19 个逐字示例块、条款↔测试互查表。⚠ §20.4 的 HP 约束示例属旧语义，由 0.2 新规范版本修正（不原地改冻结文本，见清理台账 §4） |
 | [spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md) | **0.2 规范（0.2 内部发布 2026-12-31）**：单文件，卷 A 0.2 增补条款 + 卷 B v0.1 冻结基线全文逐字内嵌；`languageVersion = "0.2"`、J1+J3、迁移与测试骨架；发布说明 [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md) |
-| [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) | **0.3 规范（0.3 规范内部收口 2026-12-31，未对外发布）**：单文件，卷 A 0.3 增补条款 S-08 结构化字段块实参 + 卷 B v0.2 规范全文逐字内嵌；`languageVersion = "0.3"`（0.3 ⊇ 0.2，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md) |
+| [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) | **0.3 规范（0.3 内部发布 2026-12-31）**：单文件，卷 A 0.3 增补条款 S-08 结构化字段块实参 + 卷 B v0.2 规范全文逐字内嵌；`languageVersion = "0.3"`（0.3 ⊇ 0.2，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)、发布包 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip`）、证据 [data/release-0.3/](0.2/data/release-0.3/README.md) |
 | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) | **0.4 规范（0.4 规范内部收口 2026-12-31，未对外发布）**：单文件，卷 A 0.4 增补条款 S-09 语言可见性谓词（`VISIBLE WHEN` / `VIEWER`，R5-2/RM-55）+ 卷 B v0.3 规范全文逐字内嵌；`languageVersion = "0.4"`（0.4 ⊇ 0.3，默认仍 0.1）、J1+J3；发布说明 [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) |
 | [spec/CHALK-R1-SUBSET.md](spec/CHALK-R1-SUBSET.md) · [R2](spec/CHALK-R2-SUBSET.md) · [R3](spec/CHALK-R3-SUBSET.md) · [R4](spec/CHALK-R4-SUBSET.md) | 各阶段冻结子集（增量覆盖，被规范总纲与一致性测试引用） |
 | [HOST-API-V1.md](HOST-API-V1.md) | Host API v1 契约：21 方法、13 字段信封、诊断、游标、写约束、幂等 |
 | [ERROR-CODES.md](ERROR-CODES.md) | 错误码全集 104 码矩阵（由 `tests/conformance/error-codes.js --write-doc` 生成） |
-| [VERSIONING.md](VERSIONING.md) | 版本口径：产品 0.1 / 0.2（0.2 内部发布；0.3 规范内部收口、0.4 规范内部收口，均未对外发布）、规范 `SPEC-VERSION: 0.1 / 0.2 / 0.3 / 0.4`、Host API v1（`API_VERSION='1.0'`）、契约字段、版本纪律 |
+| [VERSIONING.md](VERSIONING.md) | 版本口径：产品 0.1 / 0.2 / 0.3（0.3 内部发布；0.2 此前内部发布；0.4 规范内部收口、未对外发布）、规范 `SPEC-VERSION: 0.1 / 0.2 / 0.3 / 0.4`、Host API v1（`API_VERSION='1.0'`）、契约字段、版本纪律 |
 
 ## 3. 理念与决策
 

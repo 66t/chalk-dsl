@@ -126,7 +126,7 @@
 ③ 全量回归＝0.1 `run-all --with-verify` **20/20**、0.2 `tests-v0.2` **78/78**、0.3 `tests-v0.3` **18/18**，`check-doc-links` 0 断链、`scan-no-game-terms` 0 命中＝**达成**；
 ④ 成本对照＝RM-45 三臂对照（有效行 31 vs 104/113；行为等价 sha256 一致；改一处 4/4 vs 1/4；新增表 +1 vs +23/+26）+ 08 风格改动面统计（4 文件 +130/−15）＝**达成**；
 ⑤ 其余项决策记录＝RM-43（编译期条件/迭代）、RM-44（宏）不做 + 复核条件（14 §2.2）＝**达成**。
-**结论：Gate R4 达成，R4 收口。** 0.3 规范版本内部收口（规范单文件 + 发布说明），默认语言版本仍 0.1、产品版本仍记 0.2 内部发布（0.3 未对外发布）；后续 R5 宿主能力（可见性 H1、J3 工具 RM-52）与非 Gate 后续项（0.3 发布包 / 示例迁移 / 插件 0.3 语法支持）。
+**结论：Gate R4 达成，R4 收口。** 0.3 规范版本内部收口（规范单文件 + 发布说明），默认语言版本仍 0.1、产品版本仍记 0.2 内部发布；后续 R5 宿主能力（可见性 H1、J3 工具 RM-52）与非 Gate 后续项（0.3 发布包 / 示例迁移 / 插件 0.3 语法支持）。**R4 后续（2026-12-31）**：0.3 发布包完成 → **0.3 内部发布**（见 §7.2）；默认语言版本仍 0.1。
 
 ---
 
@@ -147,6 +147,14 @@
 - **RM-52 / R5-3 完成（J3 离线重标工具，DEC-16）**：`src/persist/relabel.js`（`EQUIVALENT_TRANSITIONS` 三对语义未变升档 `0.2→0.3`、`0.2→0.4`、`0.3→0.4`；`relabelSave` 信封校验→版本表判定→仅改 `languageVersion`+`checksum`→复校验；`relabelSaveFile` 读入/写出于 `scripts/save-relabel.js`）+ `scripts/save-relabel.js` 独立离线脚本（不进 `src/cli.js`；不经 Host，不要求 `--system`/`--content`；`--out`/`--in-place`/`--dry-run`/`--root`/`--json`/`--help`）+ `src/persist/save.js` `validateSaveEnvelope({anyLanguage})` 兼容选项；0.1→0.2+ 语义变化档与降级拒绝 `E_MIGRATION_OP`；0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；0.1/0.2/0.3 冻结面与 0.4 规范文本零改动；正式套件 `tests-r5/t53-save-relabel.js` **T-53-01…07 = 7/7**（R5 合计 **34/34**，`data/r5/rm52-suite.txt`）；见 [18-R5-SAVE-RELABEL.md](18-R5-SAVE-RELABEL.md)、`data/r5/rm52-summary.json`。
 - **R5 其余任务（已结清）**：RM-53 双版本并存不立项（DEC-16 选 A，J2 不做）；RM-54 批量写/聚合复核由 DEC-17/18/20 决议关闭（0.2/0.3 不做，转 R6/RM-63 挂账），不阻塞收口。
 - **Gate R5 达成（2026-12-31）**：可见性宿主过滤（R5-1/RM-51）+ 语言可见性谓词（R5-2/RM-55）+ 版本兼容策略 J1+J3 落地（R5-3/RM-52）——R5 收口。
+
+### 7.2 R4 后续：0.3 发布包（2026-12-31，0.3 内部发布）
+
+- **0.3 发布包完成**（R4-5 规范收口后的 0.3 发布物料；非 Gate 后续项）：`scripts/package-release-03.js`（独立于 0.2 的 `scripts/package-release.js`）→ `dist/chalk-0.3.0/`（`MANIFEST.json`：`schema: chalk-release-package/1`、逐文件 SHA-256、`filesDigest`、`languageVersions`、`layout`、`verify`）+ `dist/chalk-0.3.0.zip`（zip 条目 = 文件数 + MANIFEST）；打包后冒烟 5 步 `PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok`。
+- **发布说明**：[RELEASE-NOTES-v0.3.md](../RELEASE-NOTES-v0.3.md) 改为**内部发布**口径（内部版本，未对外发布；不是 1.0 / 不是正式发布）。
+- **正式套件**：`tests-v0.3/t42-package.js` T-42-01…08 = **8/8**（发布说明 / 打包 / 包内冒烟 / 打包脚本 CLI / 版本口径同步 / 冻结面 / 0.2 物料可复建 / 证据）；0.3 套件 **26/26**（T-40 12 + T-41 6 + T-42 8）；回归 0.1 全量 20/20、0.2 78/78、R5 34/34。
+- **规范同步**：`docs/spec/CHALK-SPEC-v0.3.md` 卷 A 头部 / A.1.1 / A.6 / A.7.1 / A.7.4 / 新增 A.7.5 / A.8 / A.9（卷 B v0.2 逐字内嵌不动）；版本口径 `VERSIONING.md` §9；证据 [data/release-0.3/](data/release-0.3/README.md)。
+- **余项**：0.4 发布包 / 0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务；0.2 发布物料保持原样可复建。
 
 ---
 
@@ -244,3 +252,4 @@
 | 2026-12-31 | R4-3 完成（`tests-v0.3/` T-40-01…12 正式套件） | 新增 `tests-v0.3/{run.js,t40-fieldblock.js,README.md,lib/harness.js}` + `fixtures/t40/{syntax,base-block}.chalk(c)`（独立于 `tests/`、`tests-v0.2/`）；`node tests-v0.3/run.js` **v0.3 SUITE suites=1 total=12 passed=12 failed=0**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md`；15 升 v1.1（T-40-02/07/10 措辞对齐实现）；0.2 套件复跑 **78/78**；`src/` 与 0.1 套件零改动；下一步 R4-4 RM-45 → R4-5 规范收口 |
 | 2026-12-31 | R4-5 完成 + Gate R4 达成（0.3 规范收口） | `docs/spec/CHALK-SPEC-v0.3.md` 单文件（卷 A S-08-01…06 + 卷 B v0.2 全文逐字内嵌）；`docs/RELEASE-NOTES-v0.3.md`（内部版本、未对外发布）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/t41-release.js` T-41-01…06（0.3 套件 **18/18** = T-40 12 + T-41 6）；版本口径与状态同步（VERSIONING/README/docs README/0.2 README/11/14/15/GOALS/`data/r4/`，`rm42-summary.json` 增 `release`/`gateR4`）；0.1 全量 **20/20**、0.2 **78/78**、0.3 **18/18**；0.1/0.2 冻结面保持；**Gate R4 达成，R4 收口** |
 | 2026-12-31 | R5-2 完成（RM-55：H2 语言可见性谓词，0.4 edition） | 依 DEC-19 选项 B 单独立项（DEC-24）：表体 `VISIBLE WHEN <Bool 谓词>`（至多一处）+ 保留字 `VIEWER`；新开 0.4 edition（0.4 ⊇ 0.3，默认仍 0.1；0.1–0.3 → `E_PARSE_EXPECTED`）；actor 模式 vs 系统模式（写/约束/存档/重放/完整性全量）；与 H1 叠加取 AND；Host `viewer` 兼作 actor 透传只读 Runtime；CLI `--lang`/`--viewer`、MCP `CHALK_LANG`/`CHALK_VIEWER`、Workbench `lang`/`--lang` 适配；0 新错误码/0 新 Host 方法/信封不变；0.1/0.2/0.3 冻结面零改动；`tests-r5/` T-52-01…12 **12/12**（R5 合计 **27/27**）、0.3 套件 18/18、0.2 78/78、0.1 全量 20/20；规范 [CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)（S-09）+ [RELEASE-NOTES-v0.4.md](../RELEASE-NOTES-v0.4.md）+ [17 号设计书](17-R5-VISIBILITY-LANG.md) + [ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted）+ `data/r5/` |
+| 2026-12-31 | R4 后续：0.3 发布包完成（**0.3 内部发布**） | `scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `dist/chalk-0.3.0.zip` + `MANIFEST.json`（`PACK PASS` + `PACK SMOKE` 5 步：0.1/0.2/0.3 validate + 0.3 字段块执行 + demo-boundary-02）；[RELEASE-NOTES-v0.3.md](../RELEASE-NOTES-v0.3.md) 改为内部发布口径（内部版本，未对外发布）；`tests-v0.3/t42-package.js` T-42-01…08 **8/8**（0.3 套件 **26/26** = T-40 12 + T-41 6 + T-42 8）；规范卷 A 同步（A.7.5 / A.8 / A.9，卷 B 不动）；`VERSIONING.md` §9；0.1 全量 20/20、0.2 78/78、R5 34/34；0.1/0.2 冻结面与 0.2 发布物料不变；证据 `docs/0.2/data/release-0.3/`；余项：0.4 发布包 / 示例迁移 / 插件 0.3 语法支持 |

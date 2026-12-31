@@ -1,17 +1,17 @@
-# CHALK — 面向游戏规则的声明式语言（0.2 内部发布）
+# CHALK — 面向游戏规则的声明式语言（0.3 内部发布）
 
 **CHALK 是描述「游戏规则」的声明式语言**：人把游戏规则写成规则声明，唯一的解释器把它变成确定的数据结构与计算过程；再由统一的 Host API 支撑 CLI、类 Navicat 的 Workbench 与 AI 友好的 MCP Server。类比 SQL：`CREATE TABLE` 建出的是表，CHALK 的规则声明建出的是游戏规则——语义唯一，给定输入与种子行为确定可复现。
 
 > 立项理念与术语口径见 **[docs/CHARTER.md](docs/CHARTER.md)**（⚠ 其中 §4/§8 已按 2026-12-30 方向修订挂起）；**现行 0.2 方向与目标见 [docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md) §0（一页纸）**；完整文档地图见 [docs/README.md](docs/README.md)（旧方向文档已物理归档到 `docs/archive/superseded/2026-12-30/`，历史评审/快照移到根 `archive/`）。
 
-> **当前版本：0.2（内部发布，R3 收口，2026-12-31；不是 1.0、不是正式发布）** — 0.1 为冻结基线（2026-12-27，`languageVersion: "0.9-r1"`）原样保留可复跑；默认语言版本仍为 0.1，0.2（`languageVersion: "0.2"`）经 `--lang 0.2` / `CHALK_LANG=0.2` 启用（版本口径见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
+> **当前版本：0.3（内部发布，R4-5 规范收口 + R4 后续 0.3 发布包，2026-12-31；不是 1.0、不是正式发布、未对外发布）** — 0.1 为冻结基线（2026-12-27，`languageVersion: "0.9-r1"`）原样保留可复跑，0.2 为前一内部发布版本（R3 收口）；默认语言版本仍为 0.1，0.2（`languageVersion: "0.2"`）与 0.3（`languageVersion: "0.3"`）分别经 `--lang 0.2` / `--lang 0.3`（或 `CHALK_LANG`）启用（版本口径见 [docs/VERSIONING.md](docs/VERSIONING.md)）。
 >
 > **0.2 方向校正（2026-12-30）**：旧 0.2 计划（「规则数据模型 + 规则组合」为主轴）与 ADR-0024（「0.2 不新增语言语法」）**已作废**，不再作为依据。现行 **0.2 目标**：把 CHALK 校准为贴合游戏设计思维的**游戏规则元语言**——修正 HP/边界语义（`MAX(0, HP−Damage)`，不回滚）、解决 IF/ELSE 条件表达繁琐、以俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花五类游戏验证通用性，并完成核心最小化与架构评估。
 > 入口：[反馈分析](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md) · [0.2 目标](docs/CHALK-0.2-GOALS.md) · [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)
 >
 > **0.2 内部发布（2026-12-31，R3 收口）**：0.2 规范版本由 R1 定稿（[13](docs/0.2/13-SPEC-0.2-DRAFT.md) v1.0）→ R2 实现（版本门控 + `IF/ELSE` 条件糖 + 标量 `MAX/MIN/CLAMP`）→ R3 迁移收口——[单文件规范 v0.2](docs/spec/CHALK-SPEC-v0.2.md)（卷 A 增补条款 + 卷 B v0.1 全文逐字内嵌）、[发布说明 RELEASE-NOTES-v0.2.md](docs/RELEASE-NOTES-v0.2.md)、`examples-v0.2/`（7 套迁移 + 井字棋）、`tests-v0.2/` **78/78**（T-14 / T-06 / T-07 / T-31 / T-32 / T-33 / T-35）、0.2 golden 13 用例 / 127 步、Rider 插件 **0.2.1**（JUnit 22/22）、发布包 `node scripts/package-release.js`（`dist/chalk-0.2.0/` + `.zip`）；0.1 冻结面与 `run-all --with-verify` 20/20 保持；**Gate R3 达成**。
 >
-> **R4 元编程扩展（2026-12-31；R4-1/R4-2 已完成，0.3 edition 已实现、未发布）**：按 DEC-10（元编程轴与能力上限）/ DEC-14（四条缺口取舍）立项并落地**元编程扩展第一波：结构化字段块实参**——`APPLY` 可传字段块 `{ id Int PRIMARY KEY, hp Int, ... }`，模板体 `TABLE $t { $fields }`（可与字面列混写），展开期在 AST 层把块拼入表列与键；只用于新建表（不追加已定义表）。**新开 0.3 edition**（`languageVersion: "0.3"`，0.3 ⊇ 0.2，默认仍 0.1；0.1 / 0.2 冻结面零改动），0 新关键字 / 0 新错误码 / 0 新 Host API，`MAX_FIELD_BLOCK_ITEMS = 64`。范围：RM-42 主线 + RM-45 成本对照；RM-43（编译期条件/迭代）、RM-44（宏）不做挂账。立项书 [docs/0.2/14-R4-METAPROG-CHARTER.md](docs/0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](docs/adr/0026-r4-structured-field-block-args.md)（**Accepted**）、S-08 草案 [docs/0.2/15-SPEC-0.3-S08-DRAFT.md](docs/0.2/15-SPEC-0.3-S08-DRAFT.md)；实现 `lang.js`/`ast.js`/`parser.js`/`template.js` 4 文件 +130/−15 行；探针 `docs/0.2/data/r4/rm42-probe.*` 23/23、0.2 套件 78/78、0.1 全量 20/20；**R4-3 完成**：正式套件 [tests-v0.3/README.md](tests-v0.3/README.md)（`node tests-v0.3/run.js`，T-40-01…12 **12/12**，证据 `docs/0.2/data/r4/rm42-v03-suite.txt`，落点映射 `rm42-landing-map.md`）；**R4-4 完成**：RM-45 三臂成本对照——字段块模板 31 有效行 vs 手写 104（−70.2%）/ 多整表模板 113（−72.6%），行为副本 4→1、改一处 4/4 vs 1/4、新增实体表 +1 vs +23/+26、共享字段 4/4/4 持平，三臂行为等价 sha256 一致 `8693e8f1…`，08 风格改动面统计 4 文件 +130/−15 / analyzer 零改动（证据 `docs/0.2/data/r4/rm45-cost.{md,json}` + `cost/` 三臂样本，09 §12）。**R4-5 完成 / Gate R4 达成**：规范收口 [CHALK-SPEC-v0.3.md](docs/spec/CHALK-SPEC-v0.3.md) 单文件（卷 A S-08 + 卷 B v0.2 全文逐字内嵌）与 [RELEASE-NOTES-v0.3.md](docs/RELEASE-NOTES-v0.3.md)（内部版本、未对外发布）；`tests-v0.3/` 增 T-41-01…06 发布校验 → **18/18**（T-40 12 + T-41 6）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；0.1 全量 20/20、0.2 78/78、0.3 18/18；默认语言版本仍 0.1、产品版本仍 0.2 内部发布；**Gate R4 达成**。
+> **R4 元编程扩展（2026-12-31；R4-1…R4-5 完成，0.3 edition 已实现并收口，R4 后续内部发布）**：按 DEC-10（元编程轴与能力上限）/ DEC-14（四条缺口取舍）立项并落地**元编程扩展第一波：结构化字段块实参**——`APPLY` 可传字段块 `{ id Int PRIMARY KEY, hp Int, ... }`，模板体 `TABLE $t { $fields }`（可与字面列混写），展开期在 AST 层把块拼入表列与键；只用于新建表（不追加已定义表）。**新开 0.3 edition**（`languageVersion: "0.3"`，0.3 ⊇ 0.2，默认仍 0.1；0.1 / 0.2 冻结面零改动），0 新关键字 / 0 新错误码 / 0 新 Host API，`MAX_FIELD_BLOCK_ITEMS = 64`。范围：RM-42 主线 + RM-45 成本对照；RM-43（编译期条件/迭代）、RM-44（宏）不做挂账。立项书 [docs/0.2/14-R4-METAPROG-CHARTER.md](docs/0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](docs/adr/0026-r4-structured-field-block-args.md)（**Accepted**）、S-08 草案 [docs/0.2/15-SPEC-0.3-S08-DRAFT.md](docs/0.2/15-SPEC-0.3-S08-DRAFT.md)；实现 `lang.js`/`ast.js`/`parser.js`/`template.js` 4 文件 +130/−15 行；探针 `docs/0.2/data/r4/rm42-probe.*` 23/23、0.2 套件 78/78、0.1 全量 20/20；**R4-3 完成**：正式套件 [tests-v0.3/README.md](tests-v0.3/README.md)（`node tests-v0.3/run.js`，T-40-01…12 **12/12**，证据 `docs/0.2/data/r4/rm42-v03-suite.txt`，落点映射 `rm42-landing-map.md`）；**R4-4 完成**：RM-45 三臂成本对照——字段块模板 31 有效行 vs 手写 104（−70.2%）/ 多整表模板 113（−72.6%），行为副本 4→1、改一处 4/4 vs 1/4、新增实体表 +1 vs +23/+26、共享字段 4/4/4 持平，三臂行为等价 sha256 一致 `8693e8f1…`，08 风格改动面统计 4 文件 +130/−15 / analyzer 零改动（证据 `docs/0.2/data/r4/rm45-cost.{md,json}` + `cost/` 三臂样本，09 §12）。**R4-5 完成 / Gate R4 达成**：规范收口 [CHALK-SPEC-v0.3.md](docs/spec/CHALK-SPEC-v0.3.md) 单文件（卷 A S-08 + 卷 B v0.2 全文逐字内嵌）与 [RELEASE-NOTES-v0.3.md](docs/RELEASE-NOTES-v0.3.md)（内部版本、未对外发布）；`tests-v0.3/` 增 T-41-01…06 发布校验 → **18/18**（T-40 12 + T-41 6）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；0.1 全量 20/20、0.2 78/78、0.3 18/18；默认语言版本仍 0.1（R4 收口当时产品版本记 0.2 内部发布）；**Gate R4 达成**。**R4 后续 · 0.3 发布包（2026-12-31，0.3 内部发布）**：`node scripts/package-release-03.js` → `dist/chalk-0.3.0/`（`MANIFEST.json`：逐文件 SHA-256 + `filesDigest` + `languageVersions`）+ `dist/chalk-0.3.0.zip`（打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）；[RELEASE-NOTES-v0.3.md](docs/RELEASE-NOTES-v0.3.md) 改为内部发布口径（内部版本，未对外发布）；`tests-v0.3/` 增 T-42 发布包校验（8）→ **26/26**（T-40 12 + T-41 6 + T-42 8）；J3 离线重标由 R5-3/RM-52 提供（`scripts/save-relabel.js`）；证据 [docs/0.2/data/release-0.3/](docs/0.2/data/release-0.3/README.md)；0.1 全量 20/20、0.2 78/78、R5 34/34、0.3 26/26；0.4 发布包未做。
 >
 > **R5-1 可见性 H1（2026-12-31，RM-51 完成）**：按 DEC-07 / DEC-19 实现**宿主层读时过滤**（H1）——Host 构造 `visibility`（`{ tables: { 表名: 归属列 } }`）+ `viewer`（`"*"` 为裁判视角），配置策略后 7 个受约束读出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`）缺视角报 `E_ARG_MISSING`；过滤在派生只读 Runtime 快照上完成，**语言层零改动**；`save.save` 永远写全量、`save.replay` 全量重放、`save.load` 幂等指纹含 `viewer`、`save.verify` 对非裁判视角脱敏诊断；CLI `--visibility`/`--viewer`、MCP `CHALK_VISIBILITY`/`CHALK_VIEWER`（工具 schema 不暴露 viewer）、Workbench `createWorkbenchServer({ visibility, viewer })` / `--visibility` / `--viewer` 固定视角。**0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变**；0.1 / 0.2 / 0.3 冻结面零改动；正式套件 [tests-r5/](tests-r5/README.md) **T-51-01…15 = 15/15**（独立于 0.1/0.2/0.3）、0.1 全量 20/20、0.2 78/78、0.3 18/18；设计书 [docs/0.2/16-R5-VISIBILITY-HOST.md](docs/0.2/16-R5-VISIBILITY-HOST.md)、[ADR-0027](docs/adr/0027-r5-visibility-host-read-filter.md)（**Accepted**）、证据 `docs/0.2/data/r5/`；后续 R5 = RM-52 J3 迁移工具等。
 >
@@ -46,13 +46,14 @@ node scripts/run-all.js --with-verify
 
 # 0.2 新版本套件（独立于 0.1 tests/）→ v0.2 SUITE suites=7 total=78 passed=78 failed=0
 node tests-v0.2/run.js
-# 0.3 套件（独立于 0.1 tests/ 与 0.2 tests-v0.2/）→ v0.3 SUITE suites=2 total=18 passed=18 failed=0
+# 0.3 套件（独立于 0.1 tests/ 与 0.2 tests-v0.2/）→ v0.3 SUITE suites=3 total=26 passed=26 failed=0
 node tests-v0.3/run.js
-# R5 宿主层可见性套件（独立于 0.1/0.2/0.3 套件）→ r5 SUITE suites=2 total=27 passed=27 failed=0
+# R5 宿主层可见性套件（独立于 0.1/0.2/0.3 套件）→ r5 SUITE suites=3 total=34 passed=34 failed=0
 node tests-r5/run.js
-# 0.2 边界演示 / 发布包
+# 0.2 边界演示 / 0.2 发布包（0.2 冻结物料）/ 0.3 发布包（0.3 内部发布）
 node scripts/demo-boundary-02.js
 node scripts/package-release.js
+node scripts/package-release-03.js
 
 # 分项入口
 node tests/run.js                       # R1 核心：58/58
@@ -75,7 +76,7 @@ node docs/archive/superseded/2026-12-30/research/comparison/run.js    # ⛔已�
 CODEBUDDY_SAFE_DELETE_ENABLED=0 node docs/archive/superseded/2026-12-30/research/comparison/execution/probe.js # ⛔已作废：旧 F-5 执行 harness 自测（仅历史记录）
 node tests/workbench/first-open-smoke.js # F-6 浏览器级首次打开冒烟：12/12（需本机 Chrome/Edge）
 node tests/perf-bench.js                # 性能基准
-node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=25 hits=0
+node scripts/scan-no-game-terms.js      # 静态扫描：SCAN PASS files=27 hits=0
 node scripts/demo-three-cases.js        # 三案例演示：48 步 / 291 断言（seed=20261227）
 node tests/book/verify-book.js          # 《CHALK 语言之书》示例校验：BOOK-VERIFY pass=22 fail=0
 node scripts/check-doc-links.js         # 文档链接检查：DOC-LINKS PASS（0 断链）
@@ -156,7 +157,7 @@ video/                纪录片成片 + 可复现工程源码（构建物不入�
 | [docs/CHARTER.md](docs/CHARTER.md)                                                                        | **立项理念与术语**：五条公理、三层划分、术语表、冲突登记（⚠ §4/§8 旧方向已挂起待重写）                                                                 |
 | [docs/CHALK-0.2-PLAN.md](docs/CHALK-0.2-PLAN.md)                                                          | ⛔ **已作废**：旧 0.2 计划（仅占位；正文见 [归档](docs/archive/superseded/2026-12-30/CHALK-0.2-PLAN.md)，禁止作为依据）                                   |
 | [docs/spec/CHALK-SPEC-v0.1.md](docs/spec/CHALK-SPEC-v0.1.md)                                              | **0.1 唯一规范性总纲**（164 条款 / E-01…E-14 / LIM-01…LIM-12 / 互查表）                                                       |
-| [docs/spec/CHALK-SPEC-v0.2.md](docs/spec/CHALK-SPEC-v0.2.md) · [docs/spec/CHALK-SPEC-v0.3.md](docs/spec/CHALK-SPEC-v0.3.md) · [docs/spec/CHALK-SPEC-v0.4.md](docs/spec/CHALK-SPEC-v0.4.md) · [docs/RELEASE-NOTES-v0.3.md](docs/RELEASE-NOTES-v0.3.md) · [docs/RELEASE-NOTES-v0.4.md](docs/RELEASE-NOTES-v0.4.md) | 0.2 规范（0.2 内部发布）、0.3 规范（0.3 规范内部收口，未对外发布；卷 A S-08 + 卷 B v0.2 逐字内嵌）与 0.4 规范（0.4 规范内部收口，未对外发布；卷 A S-09 语言可见性谓词 + 卷 B v0.3 逐字内嵌）单文件；版本说明 |
+| [docs/spec/CHALK-SPEC-v0.2.md](docs/spec/CHALK-SPEC-v0.2.md) · [docs/spec/CHALK-SPEC-v0.3.md](docs/spec/CHALK-SPEC-v0.3.md) · [docs/spec/CHALK-SPEC-v0.4.md](docs/spec/CHALK-SPEC-v0.4.md) · [docs/RELEASE-NOTES-v0.3.md](docs/RELEASE-NOTES-v0.3.md) · [docs/RELEASE-NOTES-v0.4.md](docs/RELEASE-NOTES-v0.4.md) | 0.2 规范（0.2 内部发布）、0.3 规范（0.3 内部发布 2026-12-31；卷 A S-08 + 卷 B v0.2 逐字内嵌）与 0.4 规范（0.4 规范内部收口，未对外发布；卷 A S-09 语言可见性谓词 + 卷 B v0.3 逐字内嵌）单文件；版本说明 |
 | [docs/HOST-API-V1.md](docs/HOST-API-V1.md)                                                                | Host API v1 契约（21 方法、13 字段信封、错误码、分页、路径沙箱）                                                                       |
 | [docs/ERROR-CODES.md](docs/ERROR-CODES.md)                                                                | 错误码全集 104 码矩阵                                                                                                   |
 | [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)                                                                  | 验收记录 A1–A18 逐条实测（A1–A17 通过、A18 部分通过）                                                                            |

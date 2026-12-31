@@ -87,6 +87,8 @@
 | `docs/ERROR-CODES.md` 表行 | **104** | 0 新错误码（T-52-12 断言） |
 | `check-doc-links` / `scan-no-game-terms` | 0 断链 / 0 命中 | `DOC-LINKS files=198 checked=1475 broken=0`；`SCAN PASS files=27 hits=0` |
 
+> 注：上表为 R5-3 收口时快照。R4 后续 0.3 发布包（2026-12-31，0.3 内部发布）为 0.3 套件增 T-42 8 项后 0.3 套件为 **26/26**（T-40 12 + T-41 6 + T-42 8），见 [release-0.3/README.md](../release-0.3/README.md)；0.1/0.2/R5 数字不变。
+
 ## 6. 待落盘证据
 
 无（R5-1、R5-2、R5-3 均已落盘）。R5 收口：RM-51/RM-55/RM-52 完成；RM-53 不立项（DEC-16 选 A，J2 不做）、RM-54 按 DEC-17/18/20 关闭（0.2/0.3 不做，转 R6/RM-63）；Gate R5 达成。

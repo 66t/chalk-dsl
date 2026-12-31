@@ -4,7 +4,7 @@
 //   T-41-01 v0.3 单文件规范：头部标记 + 卷 A/卷 B + 卷 B 与 v0.2 全文逐字相等
 //   T-41-02 卷 A 条款要点：A.1–A.9、S-08-01…06、EBNF、FieldBlock、64、0 新错误码、J1/J3、T-40/T-41 互查
 //   T-41-03 RELEASE-NOTES-v0.3：内部版本口径、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、限制、证据索引；关键链接目标存在
-//   T-41-04 版本口径与状态同步：VERSIONING / README / docs README / 0.2 README / 10-ROADMAP / 14 / 15 / GOALS / data/r4 README / rm42-summary；cli 用法 --lang <0.1|0.2|0.3>；默认仍 0.1
+//   T-41-04 版本口径与状态同步：VERSIONING / README / docs README / 0.2 README / 10-ROADMAP / 14 / 15 / GOALS / data/r4 README / rm42-summary；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1
 //   T-41-05 冻结面保持：v0.1 规范 164 条款、v0.2 规范卷 B 与 v0.1 逐字相等、RELEASE-NOTES-v0.2 未改、examples/tests 套件在位
 //   T-41-06 Gate R4 证据：rm42-summary.json gateR4 全达成 + release + followUps；landing map、14 §8.1 检查单全勾、路线图 Gate R4 达成判定
 
@@ -105,7 +105,7 @@ function run() {
     for (const kw of [
       '结构化字段块实参', 'S-08-01', 'MAX_FIELD_BLOCK_ITEMS', 'E_SAVE_FORMAT', 'RM-52',
       'CHALK-SPEC-v0.3', 'node tests-v0.3/run.js', 'node scripts/run-all.js --with-verify',
-      '78/78', '20/20', '18/18', 'Gate R4', '--lang 0.3',
+      '78/78', '20/20', '26/26', 'Gate R4', '--lang 0.3',
     ]) {
       assert.ok(rn.includes(kw), `发布说明应包含 ${kw}`);
     }
@@ -126,7 +126,7 @@ function run() {
   });
 
   // ---------- T-41-04 版本口径与状态同步 ----------
-  t('T-41-04/version-sync', '版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3>；默认仍 0.1', () => {
+  t('T-41-04/version-sync', '版本口径与状态同步（VERSIONING/README/docs README/0.2 README/ROADMAP/14/15/GOALS/data r4）；cli 用法 --lang <0.1|0.2|0.3|0.4>；默认仍 0.1', () => {
     const versioning = read('docs/VERSIONING.md');
     assert.ok(versioning.includes('CHALK-SPEC-v0.3.md') && versioning.includes('RELEASE-NOTES-v0.3.md'), 'VERSIONING 应链接 0.3 规范与发布说明');
     assert.ok(versioning.includes('R4-5') && versioning.includes('Gate R4 达成'), 'VERSIONING 应记 R4-5 与 Gate R4 达成');

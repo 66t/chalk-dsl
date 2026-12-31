@@ -1,16 +1,16 @@
 # CHALK 语言与运行时规范 v0.3（0.3 规范版本）
 
 SPEC-VERSION: 0.3
-RELEASED: 2026-12-31（R4 收口）
+RELEASED: 2026-12-31（R4 收口；R4 后续 0.3 内部发布）
 LANGUAGE-VERSION: "0.3"
 BASE: docs/spec/CHALK-SPEC-v0.2.md（0.2 内部发布 2026-12-31；卷 B 逐字内嵌）
 INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口并入本文件）
 
-> 状态：**v0.3 规范版本（R4 收口，2026-12-31）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本仍记 0.2 内部发布；0.3 为已实现并在 R4 收口的下一语言版本，默认语言版本仍为 0.1）。
+> 状态：**v0.3 规范版本（内部发布，2026-12-31）**：R4-5 规范收口 + R4 后续 0.3 发布包（`scripts/package-release-03.js`）。0.x 期间属**内部版本，未对外发布**，不是 1.0、不是正式发布；版本口径见 [VERSIONING.md](../VERSIONING.md)（默认语言版本仍为 0.1）。
 > 本文件是 CHALK 在 v0.3 的**单文件规范正文**：**卷 A** 为 0.3 增补条款（规范性、优先）；**卷 B** 为 v0.2 规范全文（逐字内嵌；卷 B 内含其卷 A 0.2 增补条款与其卷 B v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.3 增补）> 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
-> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06，**18/18**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)。
+> 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06 + T-42-01…08，**26/26**）；R5 套件 `node tests-r5/run.js`（**34/34**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
+> 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)、[0.3 发布证据](../0.2/data/release-0.3/README.md)。
 
 ---
 
@@ -37,7 +37,7 @@ INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口
 
 **0.3 是 0.2 的超集**：0.2 语言面（卷 B 卷 A 的 S-06 条件糖、S-07 标量边界函数与边界语义三分、S-VER 版本标识与 J1 + J3 兼容策略）在 0.3 下全部保留并同样生效；0.3 不新增关键字（保留字沿用 `IF` / `ELSE`）。
 
-**不在 0.3 范围**（见 A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43，挂账）；通用宏（RM-44，挂账）；`TYPE` 结构值（DEC-13 / LIM-03 维持）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期求值 / `eval`（NB-01）；J2 双版本并存（DEC-16）；J3 离线重标工具（归 R5 / RM-52）；0.3 发布包 / 示例迁移 / Rider 插件对 0.3 语法的支持（后续任务，不在 Gate R4）。
+**不在 0.3 范围**（见 A.8）：条件 / 效果 / 语句块片段；编译期条件 / 迭代（RM-43，挂账）；通用宏（RM-44，挂账）；`TYPE` 结构值（DEC-13 / LIM-03 维持）；已定义表追加字段组（NB-08）；文本宏 / 二次解析（NB-03）；运行期求值 / `eval`（NB-01）；J2 双版本并存（DEC-16）；J3 离线重标工具（已由 R5-3 / RM-52 另行提供，不在 0.3 语言面）；0.3 示例迁移 / Rider 插件对 0.3 语法的支持（后续任务，不在 Gate R4）；0.3 发布包与发布说明属 R4 后续交付（已完成，见 A.7.5）。
 
 **协议面不变**：Host API v1（21 方法）、MCP 工具面、Workbench 路由与权限、错误码集合（104 码）在 0.3 **均不新增、不修改**；**0 新错误码**、**0 新 Host API 方法**、关键字表保持 50 个（48 + `IF` / `ELSE`）。
 
@@ -183,14 +183,14 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|---|---|
 | `languageVersion`（存档顶层 / 工作区模型） | `"0.9-r1"` | `"0.2"` | **`"0.3"`** | 严格相等比对；`format`（`"chalk-save"`）、`formatVersion`（`1`）、`schemaVersion`（缺省 `1`）、`systemVersion` **不变**；存档信封**不增字段** |
 | 规范文件 | `CHALK-SPEC-v0.1.md`（FROZEN 2026-12-27） | `CHALK-SPEC-v0.2.md`（内部发布） | **本文件**（SPEC-VERSION 0.3，单文件：卷 A S-08 + 卷 B v0.2 逐字内嵌） | 0.1 / 0.2 规范文本不动（DEC-04） |
-| 产品版本 | 0.1 | 0.2（内部发布） | 0.3（已实现、R4 收口的下一语言版本；未对外发布，见 [VERSIONING.md](../VERSIONING.md)） | 默认语言版本仍 **0.1** |
+| 产品版本 | 0.1 | 0.2（内部发布） | 0.3（**内部发布**，2026-12-31：R4-5 规范收口 + R4 后续 0.3 发布包；不是 1.0、不是正式发布，见 [VERSIONING.md](../VERSIONING.md)） | 默认语言版本仍 **0.1** |
 
 **实现接触点**：版本单一来源 `src/core/lang.js`（`EDITIONS['0.3'] = { id: '0.3', languageVersion: '0.3', reserved: ['IF', 'ELSE'] }`）；`is02()` 语义为「具备 0.2 语言面」（0.2 / 0.3 为真、0.1 为假），新增 `is03()`（仅 0.3 为真，用于字段块解析 / 展开门控）；`src/persist/save.js`、`src/sema/analyzer.js`、`src/core/loader.js`、`src/host/api.js` 均读它。选择入口：CLI `--lang 0.3`、环境变量 `CHALK_LANG=0.3`、Host `createHost({ lang: '0.3' })`；**默认 0.1**；一个进程只跑一个语言版本（**不做** J2 双版本并存，DEC-16）。
 
-### A.6.2 存档兼容（J1；J3 归 R5 / RM-52）
+### A.6.2 存档兼容（J1；J3 由 R5-3 / RM-52 提供）
 
 - **J1**：0.3 引擎读 `languageVersion` 为 `"0.9-r1"`（0.1 档）或 `"0.2"`（0.2 档）的存档 → `save.load` / `save.replay` 一律 `E_SAVE_FORMAT`（「不支持的 languageVersion」），位于 SAVE-02 固定校验顺序的「版本」步（先于契约 / 校验和）；不新增错误码。
-- **J3（离线重标工具）**：语义未变的 0.1 / 0.2 档离线重标为 `"0.3"` 并重算 `checksumOf` 后，0.3 引擎可读；工具归 **R5 / RM-52**，0.3 不提供。
+- **J3（离线重标工具）**：语义未变的 0.2 档离线重标为 `"0.3"` 并重算 `checksumOf` 后，0.3 引擎可读；工具由 **R5-3 / RM-52** 另行提供（`src/persist/relabel.js` + 独立离线脚本 `scripts/save-relabel.js`，不经 Host/CLI；允许表 `0.2→0.3`、`0.2→0.4`、`0.3→0.4`；`0.1→0.2+` 与降级 `E_MIGRATION_OP`），**不属于 0.3 语言面**。
 - **语义已变档不自动迁移**：改按 0.3 规则重建后新建档；`save.migrate` 只做 6 类表数据 op，不做语言版本迁移。
 - **新写档**：0.3 引擎写出的存档 `languageVersion` 恒为 `"0.3"`。
 - **内容包**：`.chalkc` 无 `languageVersion` 字段（PKG-01）；0.1 / 0.2 内容包是纯数据，0.3 引擎按 0.3 语言装载，无需版本处理。
@@ -207,7 +207,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 ### A.6.4 版本纪律
 
 - 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden）与 0.2 冻结面（`docs/spec/CHALK-SPEC-v0.2.md`、`tests-v0.2/`、`examples-v0.2/`、0.2 发布物料、Rider 插件 0.2.1）均不动（DEC-04）；0.1 套件保持 20/20、0.2 套件保持 78/78 可复跑。
-- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 的示例迁移 / 发布包 / 插件支持为后续任务（A.8），不改动 0.1 / 0.2 物料。
+- 0.3 使用独立测试套件 `tests-v0.3/`；0.3 发布包与发布说明由 R4 后续交付（`scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`docs/0.2/data/release-0.3/`）；0.3 示例迁移 / Rider 插件 0.3 语法支持仍为后续任务（A.8），不改动 0.1 / 0.2 物料。
 
 ---
 
@@ -223,7 +223,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足（见 [R4 证据索引](../0.2/data/r4/README.md) §6） |
 | **G-0.3** | conformance 514/514、r4 225/225 | 已满足（0.1 套件内复跑） |
 | **G-0.4** | 0.2 套件 `node tests-v0.2/run.js` 保持 **78/78**（0.2 冻结面不动） | 已满足（78/78） |
-| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12 与 T-41-01…06 全过 | 已满足（**18/18**：T-40 12 + T-41 6） |
+| **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12、T-41-01…06 与 T-42-01…08 全过 | 已满足（**26/26**：T-40 12 + T-41 6 + T-42 8；T-42 为 R4 后续 0.3 发布包校验） |
 
 ### A.7.2 S-08 结构化字段块实参（T-40）
 
@@ -260,10 +260,25 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 |---|---|---|---|
 | **T-41-01** | 单文件规范：头部标记（`SPEC-VERSION: 0.3` / `RELEASED` / `LANGUAGE-VERSION: "0.3"`）+ 卷 A / 卷 B 标记唯一 + 卷 B 与 `CHALK-SPEC-v0.2.md` 全文逐字相等 | 本文件 | 已建 |
 | **T-41-02** | 卷 A 条款要点：A.1–A.9 齐备；S-08-01…06、EBNF、`FieldBlock`、`MAX_FIELD_BLOCK_ITEMS`、64、错误码映射、0 新错误码、J1 + J3、T-40 / T-41 互查 | S-08-01…06 | 已建 |
-| **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部版本口径（不是 1.0 / 不是正式发布 / 未对外发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
-| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；默认仍 0.1 | S-08-06 | 已建 |
+| **T-41-03** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
+| **T-41-04** | 版本口径与状态同步：`VERSIONING` / `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `14` / `15` / `GOALS` / `data/r4/README` / `rm42-summary.json`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；默认仍 0.1 | S-08-06 | 已建 |
 | **T-41-05** | 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范 `SPEC-VERSION: 0.2` 且卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`examples/`、`examples-v0.2/`、`tests/`、`tests-v0.2/`、`tests-v0.3/` 在位；默认语言版本 0.1 | DEC-04 | 已建 |
 | **T-41-06** | Gate R4 证据：`rm42-summary.json` 的 `gateR4` 判据全达成、`release` 记录与 `followUps`；`rm42-landing-map.md` / `rm42-v03-suite.txt` 在位；`14` §8.1 检查单全勾；路线图含 Gate R4 达成判定 | Gate R4 | 已建 |
+
+### A.7.5 0.3 发布包与发布校验（T-42，R4 后续）
+
+> 用例文件 `tests-v0.3/t42-package.js`（R4 后续：0.3 内部发布，照 RM-35 的 T-35 模式）。
+
+| 编号 | 断言要点 | 条款 / 对象 | 状态 |
+|---|---|---|---|
+| **T-42-01** | `RELEASE-NOTES-v0.3.md`：内部发布口径（内部发布 / 内部版本 / 未对外发布 / 不是 1.0 / 不是正式发布）、交付、快速开始、0.2 → 0.3 启用与迁移、验证结论、已知限制、证据索引；关键链接目标存在 | 发布说明 | 已建 |
+| **T-42-02** | 发布包：`scripts/package-release-03.js --out <tmp> --no-smoke --json` 退出 0；MANIFEST `schema: chalk-release-package/1` / `name: chalk` / `version: 0.3.0` / `releaseVersion: 0.3` / `releaseStatus: internal-release` / `languageVersions.default: 0.1` / `available: ["0.1","0.2","0.3"]` / `layout` / `verify`；逐文件 SHA-256 与 `filesDigest` 重算；必含与排除（证据目录 / 构建产物 / `.tmp-`）；zip 条目 = 文件数 + MANIFEST（前缀 `chalk-0.3.0/`） | 发布包 | 已建 |
+| **T-42-03** | 包内冒烟：0.1 validate（`"0.9-r1"`）、0.2 validate（battle rules 7 / constraints 0 / `"0.2"`）、0.3 validate（`base-block` 字段块夹具：静态表 1 / 存档表 1 / 规则 2 / 约束 1 / 操作 2 / 命令 2）、0.3 `execute take`（`Bag.count 2→1`，`committed`）、`demo-boundary-02` 通过 | 发布包 | 已建 |
+| **T-42-04** | 打包脚本 CLI：`--help` 用法含本脚本名；带冒烟实跑输出 `PACK PASS` + `PACK SMOKE` 5 步全 ok；拒绝覆盖非本脚本产物目录 | 脚本行为 | 已建 |
+| **T-42-05** | 版本口径与状态同步：`VERSIONING`（§9 0.3 内部发布）/ `README` / `docs/README` / `docs/0.2/README` / `10-ROADMAP` / `GOALS` / `RELEASE-NOTES-v0.4` / `tests-v0.3/README` / `tests-r5/README`；默认仍 0.1 | S-08-06 / 发布物料 | 已建 |
+| **T-42-06** | 0.1 / 0.2 冻结面保持：v0.1 规范 164 条款 / `FROZEN`；v0.2 规范卷 B 与 v0.1 逐字相等；`RELEASE-NOTES-v0.2.md` 未改；`scripts/package-release.js` 仍不含 0.3 物料；0 新错误码（104 行）；既有套件与夹具在位 | DEC-04 | 已建 |
+| **T-42-07** | 0.2 发布物料可复建：`scripts/package-release.js` 仍产出 `chalk-0.2.0`（`available: ["0.1","0.2"]`、无 0.3 规范 / 说明、zip 条目 = 文件数 + 1） | 0.2 冻结物料 | 已建 |
+| **T-42-08** | 证据与发布收口：`docs/0.2/data/release-0.3/` 的 `rel03-summary.json` / `rel03-pack.txt` / `rel03-v01-full-reg.txt` / `rel03-v02-suite.txt` / `rel03-landing-map.md` / `README.md` 在位有内容；summary 记 0.3 套件 26/26（12 / 6 / 8）、0.2 78/78、0.1 全量 20/20、R5 34/34 | 证据 | 已建 |
 
 ---
 
@@ -280,9 +295,10 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 运行期求值 / `eval` | 不做 | NB-01 |
 | 图灵完备 / 无界展开 | 不做 | NB-02 / NB-05；静态有界（64 / 200 / 2000 / 16） |
 | J2 双版本并存 | 不做 | DEC-16（单进程单版本） |
-| J3 离线重标工具 | 未纳入 0.3 | 归 R5 / RM-52 |
-| 可见性 / 隐藏信息 | 未纳入（归宿主） | R5（H1） |
-| 0.3 发布包 / 示例迁移 / Rider 插件 0.3 语法支持 | 后续任务 | 不在 Gate R4（14 §2.2 / §7）；0.3 语法暂仅 CLI / Host 核心支持 |
+| J3 离线重标工具 | 不在 0.3 语言面（已另行提供） | R5-3 / RM-52：`src/persist/relabel.js` + `scripts/save-relabel.js`（仅 `0.2→0.3` / `0.2→0.4` / `0.3→0.4` 语义未变升档） |
+| 可见性 / 隐藏信息 | 未纳入 0.3 | R5-1 H1 宿主读时过滤已落地（语言层零改动）；R5-2 H2 语言谓词为 0.4 edition（0.3 不含） |
+| 0.3 发布包 | 已完成（R4 后续，0.3 内部发布） | `scripts/package-release-03.js` → `dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`；`RELEASE-NOTES-v0.3.md`；T-42 8/8；证据 `docs/0.2/data/release-0.3/` |
+| 0.3 示例迁移 / Rider 插件 0.3 语法支持 | 后续任务 | 不在 Gate R4（14 §2.2 / §7）；0.3 语法暂仅 CLI / Host 核心支持 |
 | 0.1 / 0.2 冻结面文本或行为修改 | 禁止 | DEC-04 |
 
 ---
@@ -296,6 +312,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 2026-12-31 | R4-3 | `tests-v0.3/` 正式套件 T-40-01…12：**12/12**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md` |
 | 2026-12-31 | R4-4 | RM-45 三臂成本对照（[09 §12](../0.2/09-EXPRESSION-COST.md)、[rm45-cost.md](../0.2/data/r4/rm45-cost.md)）；08 风格改动面统计回填 |
 | 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；`RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/` 增 T-41 发布校验（6 用例），0.3 套件 **18/18**；15 号草案 v1.3 修正示例并标注收口；**Gate R4 达成** |
+| 2026-12-31 | **R4 后续：0.3 发布包（0.3 内部发布）** | 新增 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`，打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）与 `tests-v0.3/t42-package.js`（T-42-01…08），0.3 套件 **26/26**；`RELEASE-NOTES-v0.3.md` 改为**内部发布**口径；本文件头部 / A.1.1 / A.6.1–A.6.4 / A.7.1 / A.7.4 / A.7.5 / A.8 同步（卷 B 逐字内嵌不动）；J3 由 R5-3 / RM-52 提供；版本口径与状态同步（`VERSIONING.md` §9、README / docs README / 0.2 README / ROADMAP / GOALS / `RELEASE-NOTES-v0.4`）；证据 `docs/0.2/data/release-0.3/`；0.1 / 0.2 冻结面与 0.2 发布物料不变（0.2 套件 78/78、0.1 全量 20/20、R5 34/34） |
 
 ---
 

@@ -2,13 +2,13 @@
 
 | 项 | 值 |
 |---|---|
-| 版本 | **0.4**（0.4 规范版本在 R5-2 收口，2026-12-31；0.x 期间属**内部版本**，**不是 1.0、不是正式发布**；产品当前版本仍记 **0.2 内部发布**，0.4 为已实现并在 R5-2 收口的下一语言版本，版本口径见 [VERSIONING.md](VERSIONING.md)） |
+| 版本 | **0.4**（0.4 规范版本在 R5-2 收口，2026-12-31；0.x 期间属**内部版本**，**不是 1.0、不是正式发布**；产品当前版本记 **0.3 内部发布**（0.3 发布包已完成），0.4 为已实现并在 R5-2 收口的下一语言版本，版本口径见 [VERSIONING.md](VERSIONING.md)） |
 | 语言版本字段 | `languageVersion = "0.4"`（0.1 为 `"0.9-r1"`、0.2 为 `"0.2"`、0.3 为 `"0.3"`；`format` / `formatVersion` / `schemaVersion` / `systemVersion` 不变，存档信封不增字段） |
 | 规范 | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（`SPEC-VERSION: 0.4`、`RELEASED: 2026-12-31`；**单文件**：卷 A 0.4 增补条款 S-09 + 卷 B v0.3 规范全文逐字内嵌，卷 B 内含 v0.2 与 v0.1 基线全文） |
 | 立项/设计 | [0.2/17-R5-VISIBILITY-LANG.md](0.2/17-R5-VISIBILITY-LANG.md)（R5-2 设计书）、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)（**Accepted**，2026-12-31）、[11 DEC-19 / DEC-24](0.2/11-DECISIONS.md)、[10 §7 RM-55](0.2/10-ROADMAP.md) |
-| 基线 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)（R4-5 收口）、[spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（0.2 内部发布）与 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)（FROZEN 2026-12-27）**冻结面零改动**（DEC-04） |
+| 基线 | [spec/CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md)（0.3 内部发布，R4-5 收口 + R4 后续发布包）、[spec/CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md)（0.2 内部发布）与 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md)（FROZEN 2026-12-27）**冻结面零改动**（DEC-04） |
 | 默认语言版本 | **仍为 0.1**（`--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })` 显式启用；一个进程只跑一个版本） |
-| 发布状态 | **未对外发布**：0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持为后续任务；0.2 / 0.3 既有物料保持原样 |
+| 发布状态 | **未对外发布**：0.4 发布包 / 示例迁移 / Rider 插件 0.4 语法支持为后续任务；0.2 / 0.3 既有物料保持原样（0.3 内部发布：发布包 `scripts/package-release-03.js` 可复建） |
 | 运行环境 | Node.js 22 LTS 及以上；零第三方依赖、无根 `package.json` / `node_modules`、CommonJS；测试为自建零依赖 runner |
 | 实测平台 | Windows 10；Linux / macOS 未实测（LIM-12） |
 
@@ -51,7 +51,7 @@
 # 1) R5 套件（宿主层可见性 H1 + 语言可见性 H2）—— 期望 r5 SUITE suites=2 total=27 passed=27 failed=0
 node tests-r5/run.js
 
-# 2) 0.3 套件（0.3 冻结面）—— 期望 18/18
+# 2) 0.3 套件（0.3 内部发布）—— 期望 26/26
 node tests-v0.3/run.js
 
 # 3) 0.2 套件（0.2 冻结面）—— 期望 78/78
@@ -117,20 +117,20 @@ SAVE TABLE Hand {
 |---|---|---|
 | R5 套件 `node tests-r5/run.js` | **27/27**（T-51 15 + T-52 12） | `data/r5/rm55-suite.txt`（T-52 阶段证据） |
 | T-52 语言可见性谓词 | T-52-01…12 全部通过；0 新错误码 / 0 新 Host 方法 / 信封 13 字段 | `tests-r5/t52-visibility-lang.js`、`data/r5/rm55-summary.json` |
-| 0.3 套件 `node tests-v0.3/run.js` | **18/18**（T-40 12 + T-41 6；仅同步 0.4 列表与 CLI 文案断言） | `data/r4/rm42-v03-suite.txt` |
+| 0.3 套件 `node tests-v0.3/run.js` | **26/26**（T-40 12 + T-41 6 + T-42 8；R4 后续 0.3 发布包后；仅同步 0.4 列表与 CLI 文案断言） | `data/release-0.3/rel03-v03-suite.txt` |
 | 0.2 套件 `node tests-v0.2/run.js` | **78/78**（0.2 冻结面不动） | 回归基线 |
 | 0.1 全量 `node scripts/run-all.js --with-verify` | **20/20**（0.1 冻结面不动） | 回归基线 |
 | 规范逐字内嵌 | 卷 B === `CHALK-SPEC-v0.3.md` 全文（去掉末尾换行后逐字相等；T-52-12 断言文件在位与关键词） | 本文件 |
 | 文档门禁 | `check-doc-links` 0 断链、`scan-no-game-terms` 0 命中 | `data/r5/README.md` |
 
-**R5-2 / RM-55 判据**（[10-ROADMAP.md](0.2/10-ROADMAP.md) §7）：0.4 edition（`VISIBLE WHEN` + `VIEWER`）语法/语义/求值边界/宿主门槛/三端/版本与存档条款（S-09-01…06，卷 A）；正式套件 T-52-01…12 12/12（R5 套件 27/27）；既有套件 0.1 20/20、0.2 78/78、0.3 18/18 保持；0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；默认语言版本仍 0.1、产品版本仍 0.2 内部发布；0.4 规范内部收口、未对外发布。
+**R5-2 / RM-55 判据**（[10-ROADMAP.md](0.2/10-ROADMAP.md) §7）：0.4 edition（`VISIBLE WHEN` + `VIEWER`）语法/语义/求值边界/宿主门槛/三端/版本与存档条款（S-09-01…06，卷 A）；正式套件 T-52-01…12 12/12（R5 套件 27/27）；既有套件 0.1 20/20、0.2 78/78、0.3 26/26 保持；0 新错误码（104 行）/0 新 Host 方法（21）/信封 13 字段不变；默认语言版本仍 0.1、产品版本 0.3 内部发布（R4 后续发布包）；0.4 规范内部收口、未对外发布。
 
 ## 5. 已知限制与残余
 
 | 项 | 说明 |
 |---|---|
-| 0.4 未对外发布 | 0.4 为已实现并在 R5-2 收口的内部语言版本；产品当前版本仍记 0.2 内部发布，默认语言版本仍 0.1；0.x 期间不得称 1.0 / 正式发布 / 已发布 |
-| 0.4 发布物料 | 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持均为后续任务；0.2 / 0.3 物料保持原样 |
+| 0.4 未对外发布 | 0.4 为已实现并在 R5-2 收口的内部语言版本；产品当前版本记 0.3 内部发布（0.4 未对外发布），默认语言版本仍 0.1；0.x 期间不得称 1.0 / 正式发布 / 已发布 |
+| 0.4 发布物料 | 0.4 发布包、示例迁移、Rider 插件 0.4 语法支持均为后续任务；0.2 / 0.3 物料保持原样（0.3 发布包见 [RELEASE-NOTES-v0.3.md](RELEASE-NOTES-v0.3.md)） |
 | 谓词范围 | 仅行级 Bool 表达式；不支持跨表引用、子查询、`RANDOM`、表限定列名、模板参数；`TEMPLATE` 体内表体不支持 `VISIBLE WHEN` |
 | 语义边界 | 可见性裁剪仅作用于读路径（`phase:'query'`）；写/约束/存档/重放始终全量；读路径过滤不是密码学隔离，多视角并发服务应由部署方固定单一视角 |
 | 存储与迁移 | 0.4 新写档 `languageVersion: "0.4"`；J1 拒读旧档；J3 离线重标工具已实现（R5-3/RM-52，见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)）；`save.migrate` 未纳入视角门槛 |

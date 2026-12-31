@@ -1,0 +1,58 @@
+{
+  "schema": "chalk-rel03-evidence/1",
+  "task": "R4 后续 · 0.3 发布包（0.3 内部发布）",
+  "date": "2026-12-31",
+  "releaseStatus": "internal-release",
+  "package": {
+    "name": "chalk",
+    "version": "0.3.0",
+    "releaseVersion": "0.3",
+    "releaseStatus": "internal-release",
+    "files": 282,
+    "bytes": 4071582,
+    "zipEntries": 283,
+    "zipBytes": 1281008,
+    "filesDigest": "d04d559199c52441b8d705776d775a6d06da3ca0d1c3e7e2ad6d46de7806ea40",
+    "manifestSchema": "chalk-release-package/1",
+    "languageVersions": {
+      "default": "0.1",
+      "available": ["0.1", "0.2", "0.3"],
+      "sourceEditions": ["0.1", "0.2", "0.3", "0.4"],
+      "saveField": { "0.1": "0.9-r1", "0.2": "0.2", "0.3": "0.3", "0.4": "0.4" }
+    }
+  },
+  "tests": {
+    "v03Suite": {
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "breakdown": { "T-40": 12, "T-41": 6, "T-42": 8 }
+    },
+    "v02Suite": { "suites": 7, "total": 78, "passed": 78, "failed": 0 },
+    "v01FullReg": { "suites": 20, "passed": 20, "failed": 0 },
+    "r5Suite": { "suites": 3, "total": 34, "passed": 34, "failed": 0 }
+  },
+  "gateR4": {
+    "status": "达成",
+    "note": "Gate R4 判定时 0.3 套件 18/18（T-40 12 + T-41 6）；R4 后续增 T-42 发布包 8 项后为 26/26。"
+  },
+  "scope": {
+    "inScope": [
+      "scripts/package-release-03.js（dist/chalk-0.3.0/ + MANIFEST.json + chalk-0.3.0.zip + 打包后冒烟 5 步）",
+      "docs/RELEASE-NOTES-v0.3.md（内部发布口径）",
+      "tests-v0.3/t42-package.js（T-42-01…08）",
+      "文档同步：CHALK-SPEC-v0.3 卷 A、VERSIONING §9、README、docs README、0.2 README、ROADMAP §7.2、GOALS、RELEASE-NOTES-v0.4、测试 README"
+    ],
+    "outOfScope": [
+      "0.4 发布包（等 R5 结清后单独立项）",
+      "0.3 示例迁移（examples-v0.3）",
+      "Rider 插件 0.3/0.4 语法支持",
+      "0.1 冻结面、0.2 发布物料（保持原样）"
+    ]
+  },
+  "notes": [
+    "默认语言版本仍 0.1；0.3 为 0.3 内部发布（internal-release），不是 1.0、不是正式发布、未对外发布。",
+    "0 新错误码（错误码表 104 行）；0 新 Host 方法（21）；信封 13 字段不变。",
+    "dist/ 不入库，发布包可由 scripts/package-release-03.js 复建；包内冒烟 5 步全部 ok。"
+  ]
+}

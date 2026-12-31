@@ -10,7 +10,7 @@ node tests-r5/run.js            # 全量 T-51-01…15 + T-52-01…12 + T-53-01�
 
 期望输出末行：`r5 SUITE suites=3 total=34 passed=34 failed=0 elapsedMs=…`。
 
-0.1 套件仍由 `node scripts/run-all.js --with-verify` 跑（20/20）；0.2 套件仍由 `node tests-v0.2/run.js` 跑（78/78）；0.3 套件仍由 `node tests-v0.3/run.js` 跑（18/18）；三者不受本目录影响。
+0.1 套件仍由 `node scripts/run-all.js --with-verify` 跑（20/20）；0.2 套件仍由 `node tests-v0.2/run.js` 跑（78/78）；0.3 套件仍由 `node tests-v0.3/run.js` 跑（26/26，含 R4 后续 T-42 发布包 8 项）；三者不受本目录影响。
 
 ## 套件清单（T-51-01…15）
 
