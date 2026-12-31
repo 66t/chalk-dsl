@@ -1,0 +1,87 @@
+{
+  "stage": "R4-1 + R4-2",
+  "date": "2026-12-31",
+  "decision": "DEC-10 / DEC-14 -> ADR-0026 Accepted",
+  "scope": "S-08 structured field block arguments (0.3 edition)",
+  "version": {
+    "edition": "0.3",
+    "languageVersion": "0.3",
+    "defaultEdition": "0.1",
+    "is02": "0.2 || 0.3 (has 0.2 language surface)",
+    "is03": "0.3 only (field block gate)",
+    "reserved": ["IF", "ELSE"],
+    "frozen": ["0.1", "0.2"]
+  },
+  "srcChanges": {
+    "files": 4,
+    "insertions": 130,
+    "deletions": 15,
+    "perFile": {
+      "src/core/lang.js": { "insertions": 10, "deletions": 2 },
+      "src/core/ast.js": { "insertions": 2, "deletions": 0 },
+      "src/core/parser.js": { "insertions": 51, "deletions": 0 },
+      "src/sema/template.js": { "insertions": 67, "deletions": 13 }
+    },
+    "untouched": [
+      "src/core/lexer.js",
+      "src/sema/analyzer.js",
+      "src/interp/eval.js",
+      "src/interp/prove.js",
+      "src/core/canonical.js",
+      "src/core/loader.js",
+      "src/persist/save.js",
+      "src/host/api.js",
+      "src/mcp/",
+      "workbench/"
+    ]
+  },
+  "constants": {
+    "MAX_FIELD_BLOCK_ITEMS": 64,
+    "MAX_TEMPLATE_DEPTH": 16,
+    "MAX_TEMPLATE_BODY": 200,
+    "MAX_GENERATED_DECLS": 2000
+  },
+  "newErrorCodes": 0,
+  "newKeywords": 0,
+  "newHostApiMethods": 0,
+  "probe": {
+    "script": "docs/0.2/data/r4/rm42-probe.js",
+    "output": "docs/0.2/data/r4/rm42-probe.txt",
+    "passed": 23,
+    "failed": 0
+  },
+  "regression": {
+    "v01": {
+      "command": "node scripts/run-all.js --with-verify",
+      "suites": 20,
+      "passed": 20,
+      "failed": 0,
+      "elapsedMs": 179219,
+      "output": "docs/0.2/data/r4/rm42-reg-v01.txt"
+    },
+    "v02": {
+      "command": "node tests-v0.2/run.js",
+      "total": 78,
+      "passed": 78,
+      "failed": 0,
+      "elapsedMs": 35287,
+      "output": "docs/0.2/data/r4/rm42-reg-v02.txt"
+    }
+  },
+  "versionGating": {
+    "00_1_fieldBlock": "E_PARSE_EXPECTED",
+    "00_2_fieldBlock": "E_PARSE_EXPECTED",
+    "00_3_fieldBlock": "pass",
+    "00_3_superset_0_2_features": "pass (IF/ELSE, MAX/MIN/CLAMP)",
+    "00_3_param_column_legacy": "pass (TABLE $t { $c $ty })"
+  },
+  "pending": {
+    "R4-3": "tests-v0.3/ T-40-01..12 + rm42-v03-suite.txt",
+    "R4-4": "RM-45 cost comparison + rm45-cost.md",
+    "R4-5": "docs/spec/CHALK-SPEC-v0.3.md + RELEASE-NOTES-v0.3.md + rm42-landing-map.md"
+  },
+  "notes": [
+    "R4-2 实现探针 rm42-probe 覆盖 T-40 要点（冒烟）；正式用例待 R4-3。",
+    "0.1 全量回归在清理项目内遗留测试临时目录（.chalk-tmp/*-<pid>，gitignored）后 20/20；此前偶发失败为已知 OBS-26-01（夹具残留/临时目录 pid 复用），与本次改动无关。"
+  ]
+}

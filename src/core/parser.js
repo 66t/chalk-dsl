@@ -3,6 +3,7 @@
 const { tokenize } = require('./lexer');
 const { Ast, spanOf } = require('./ast');
 const { ChalkError } = require('./diagnostics');
+const { is03 } = require('./lang');
 
 const COMPARE_OPS = new Set(['=', '<>', '<', '<=', '>', '>=']);
 // 嵌套深度上限（§7 实现护栏）：解析期计数括号/一元运算/子查询每层 +1；解析后再按 AST 深度（左结合长链逐项 +1）复核。
@@ -290,11 +291,52 @@ class Parser {
       this.next();
       return Ast.ParamRef(t.value, spanOf(t), 'arg');
     }
+    if (is03() && t.type === 'punct' && t.value === '{') return this.parseFieldBlock();
     if ((t.type === 'kw' && (t.value === 'true' || t.value === 'false')) || t.type === 'int' || t.type === 'float' ||
         t.type === 'string' || t.type === 'enum' || (t.type === 'op' && t.value === '-')) {
       return this.parseLiteral();
     }
     this.error('E_PARSE_EXPECTED', `APPLY 实参只允许标识符或字面量，实际 ${this.describe(t)}`);
+  }
+
+  // ---------- R4（0.3）：结构化字段块实参（S-08-01） ----------
+  // 只在 0.3 下生效；块内条目与表体条目同形（列声明 / PRIMARY KEY / KEY(...)），
+  // 标识符位置不接受 $param（调用点无模板作用域）。PRIMARY KEY 的键条目在展开期由
+  // ColumnDecl.primary 生成，块条目计数只数书写条目（列 + 显式 KEY 子句）。
+  parseFieldBlock() {
+    const k = this.expectPunct('{');
+    const items = [];
+    while (!this.isPunct('}')) {
+      this.skipSeps();
+      if (this.isPunct('}')) break;
+      if (this.isKw('KEY')) {
+        const kk = this.next();
+        this.expectPunct('(');
+        const cols = [];
+        while (!this.isPunct(')')) {
+          cols.push(this.expectIdent('键列名').value);
+          if (!this.matchPunct(',')) break;
+        }
+        this.expectPunct(')');
+        items.push({ kind: 'KeyClause', columns: cols, span: spanOf(kk) });
+        this.skipSeps();
+        continue;
+      }
+      const colTok = this.peek();
+      const colName = this.expectIdent('字段名').value;
+      const typeName = this.expectIdent('字段类型').value;
+      let primary = false;
+      if (this.isKw('PRIMARY')) {
+        this.next();
+        this.expectKw('KEY');
+        primary = true;
+      }
+      items.push(Ast.ColumnDecl(colName, typeName, spanOf(colTok), primary));
+      this.skipSeps();
+    }
+    this.expectPunct('}');
+    if (items.length === 0) this.error('E_PARSE_EXPECTED', '字段块至少需要一个字段或 KEY', k);
+    return Ast.FieldBlock(items, spanOf(k));
   }
 
   parseTypeDecl() {
@@ -337,6 +379,15 @@ class Parser {
         }
         this.expectPunct(')');
         keys.push({ columns: cols, span: spanOf(kk) });
+        this.skipSeps();
+        continue;
+      }
+      // R4（0.3）：模板体内表字段列表的块形参条目（S-08-02）。
+      // 仅当 $p 后面不是另一个名称（列名参数 $c $ty 的既有形态）时按块形参解析，保持 0.3 ⊇ 0.2。
+      if (is03() && this.inTemplate && this.peek().type === 'param' &&
+          this.peek(1).type !== 'ident' && this.peek(1).type !== 'param') {
+        const pt = this.next();
+        columns.push(Ast.ParamRef(pt.value, spanOf(pt), 'block'));
         this.skipSeps();
         continue;
       }

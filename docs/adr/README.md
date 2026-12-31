@@ -2,7 +2,7 @@
 
 > 状态说明：`Accepted` = 项目方已确认；`Proposed` = R0 建议结论，待项目方批准确认；`Pending` = 尚未形成结论。
 > 规则：每个 ADR 记录 问题 / 选项 / 决定 / 理由 / 代价与风险 / 验证方式 / 变更影响。
-> **当前状态（2026-12-30 方向校正 + 物理归档后）**：`docs/adr/` 现行 **22 项 = 21 项 Accepted**（ADR-0001…0018、0020、0023、0025）**+ 1 项 Proposed**（ADR-0019 MCP 协议一致性）。另有 **3 项旧方向决策已移入归档** `docs/archive/superseded/2026-12-30/adr/`：ADR-0021/0022（**Suspended**，待 08 号复核）、ADR-0024（**Superseded**，「0.2 不新增语言语法」被反馈否定）。其中 ADR-0020 仅 0.1 复盘事实有效、其「v0.2 以规则组合为主题」的方向表述被 2026-12-30 反馈取代；ADR-0025（命名绑定）作为已实现的语言表面减负样例保留。变更依据见 [CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md) 与 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
+> **当前状态（2026-12-31，R4-1 ADR-0026 转 Accepted 后）**：`docs/adr/` 现行 **23 项 = 22 项 Accepted**（ADR-0001…0018、0020、0023、0025、0026）**+ 1 项 Proposed**（ADR-0019 MCP 协议一致性）。另有 **3 项旧方向决策已移入归档** `docs/archive/superseded/2026-12-30/adr/`：ADR-0021/0022（**Suspended**，待 08 号复核）、ADR-0024（**Superseded**，「0.2 不新增语言语法」被反馈否定）。其中 ADR-0020 仅 0.1 复盘事实有效、其「v0.2 以规则组合为主题」的方向表述被 2026-12-30 反馈取代；ADR-0025（命名绑定）作为已实现的语言表面减负样例保留。ADR-0026（R4 元编程扩展：结构化字段块实参）2026-12-31 依 DEC-10/DEC-14 立项，同日负责人确认 14 号 §12 六项后转 **Accepted**（R4-1/R4-2）。变更依据见 [CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md) 与 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)。R0 门禁口径：项目方明确「不需要外部签字，以可复跑自验跑通为准」，R0 报告状态为**自验通过（2026-12-27）**，`verify-r0.mjs` 实测 7/7；外部独立评审未进行（见 `docs/archive/phase-reports/R0.md`）。
 
 | ADR | 决策 | 状态 | 备注 |
 |---|---|---|---|
@@ -31,6 +31,7 @@
 | 0023 | 存档版本契约（D9）：维持 fail-closed；仅 `schemaVersion` 可走 `save.migrate`；跨 `systemVersion`/`languageVersion` 不迁移（`E_SAVE_CONTRACT`/`E_SAVE_FORMAT`）；同版本改规则有语义漂移风险（靠升 `systemVersion`/后续页指纹） | Accepted | 2026-12-29 经 D-05 批准；6 格实测矩阵 A–F；3 跳样例 `migrations/samples/three-hop/`；见 `0023-save-version-contract.md` |
 | 0024 | P-6 决策门：修饰/组合语义留**模式库 + 静态检查器**，0.2 不新增语言语法 | **Superseded（已作废，2026-12-30）** | 「0.2 不新增语言语法」被反馈直接否定；已归入 [归档](../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)，三套模式库/检查器产物挂起 |
 | 0025 | 规则原子命名绑定：按列名取值、未列列缺省 `_`，编译期 desugar 为位置原子 | Accepted（保留，纳入 0.2 审计） | 已实现（`parser.js`/`analyzer.js`/`template.js` + `tests/named-binding`）；作为语言表面减负样例保留 |
+| 0026 | R4 元编程扩展：结构化字段块实参（0.3 edition，AST 层替换） | Accepted（2026-12-31 负责人确认 14 §12） | 依 DEC-10/DEC-14 立项（2026-12-31）；`APPLY` 传字段块 `{ ... }`、模板体 `TABLE $t { $fields }`；新开 0.3 edition（默认仍 0.1，0.1/0.2 冻结）；0 新关键字/错误码/Host API；R4-2 已实现（4 文件），S-08 草案见 [15](../0.2/15-SPEC-0.3-S08-DRAFT.md)；见 [0026](0026-r4-structured-field-block-args.md) 与 [14 立项书](../0.2/14-R4-METAPROG-CHARTER.md) |
 
 ## 变更流程
 

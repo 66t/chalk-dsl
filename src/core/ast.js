@@ -55,6 +55,8 @@ const Ast = {
   TemplateDecl: (name, params, body, span) => node('TemplateDecl', span, { name, params, body }),
   ImportDecl: (path, alias, span) => node('ImportDecl', span, { path, alias }),
   ExportDecl: (names, span) => node('ExportDecl', span, { names }),
+  // ---- R4（0.3）：结构化字段块实参（S-08）；items = ColumnDecl 与 KeyClause 条目 ----
+  FieldBlock: (items, span) => node('FieldBlock', span, { items }),
 };
 
 module.exports = { Ast, spanOf, node };

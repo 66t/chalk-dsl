@@ -5,16 +5,23 @@
 // 0.1 = 冻结基线（默认；languageVersion "0.9-r1"）：词法/语法/语义/存档按 v0.1 规范。
 // 0.2 = 13 定稿增量（languageVersion "0.2"）：新增保留字 IF/ELSE（13 §3.1），
 //       以及 RM-22/23 的条件糖与边界函数；其余沿用 v0.1。
+// 0.3 = R4/RM-42 增量（languageVersion "0.3"）：结构化字段块实参（S-08）；
+//       0.3 是 0.2 的超集（保留字沿用 IF/ELSE，不新增关键字）。
 //
 // 一个进程只运行一个语言版本（DEC-16：J2 双版本并存不做）。
 // 选择顺序：显式 set()（CLI --lang / createHost({lang})）> 环境变量 CHALK_LANG > 默认 0.1。
 // 0.1 套件不设 --lang / CHALK_LANG，恒走 0.1（G-0.1 的 20/20 不因 0.2 实现而变）。
+//
+// 门控语义（R4）：is02() =「具备 0.2 语言面」（0.2 / 0.3 均为真；0.1 恒假），
+// 故 analyzer/eval 无需改名即可让条件糖与标量 MAX/MIN/CLAMP 在 0.3 下生效；
+// is03() 仅供字段块解析/展开门控（0.1 / 0.2 保持既有 E_PARSE_EXPECTED）。
 
 const { ChalkError } = require('./diagnostics');
 
 const EDITIONS = {
   '0.1': { id: '0.1', languageVersion: '0.9-r1', reserved: [] },
   '0.2': { id: '0.2', languageVersion: '0.2', reserved: ['IF', 'ELSE'] },
+  '0.3': { id: '0.3', languageVersion: '0.3', reserved: ['IF', 'ELSE'] },
 };
 const DEFAULT_EDITION = '0.1';
 const ENV_VAR = 'CHALK_LANG';
@@ -40,7 +47,8 @@ function current() {
 }
 
 function id() { return current().id; }
-function is02() { return current().id === '0.2'; }
+function is02() { const id = current().id; return id === '0.2' || id === '0.3'; }
+function is03() { return current().id === '0.3'; }
 function languageVersion() { return current().languageVersion; }
 function reserved() { return current().reserved; }
 
@@ -56,5 +64,5 @@ function list() { return Object.keys(EDITIONS); }
 
 module.exports = {
   EDITIONS, ENV_VAR, DEFAULT_EDITION,
-  current, id, is02, languageVersion, reserved, set, reset, list,
+  current, id, is02, is03, languageVersion, reserved, set, reset, list,
 };

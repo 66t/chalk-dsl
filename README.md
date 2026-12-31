@@ -10,6 +10,8 @@
 > 入口：[反馈分析](docs/CHALK-0.2-FEEDBACK-ANALYSIS.md) · [0.2 目标](docs/CHALK-0.2-GOALS.md) · [清理台账](docs/CHALK-0.2-CLEANUP-LEDGER.md)
 >
 > **0.2 内部发布（2026-12-31，R3 收口）**：0.2 规范版本由 R1 定稿（[13](docs/0.2/13-SPEC-0.2-DRAFT.md) v1.0）→ R2 实现（版本门控 + `IF/ELSE` 条件糖 + 标量 `MAX/MIN/CLAMP`）→ R3 迁移收口——[单文件规范 v0.2](docs/spec/CHALK-SPEC-v0.2.md)（卷 A 增补条款 + 卷 B v0.1 全文逐字内嵌）、[发布说明 RELEASE-NOTES-v0.2.md](docs/RELEASE-NOTES-v0.2.md)、`examples-v0.2/`（7 套迁移 + 井字棋）、`tests-v0.2/` **78/78**（T-14 / T-06 / T-07 / T-31 / T-32 / T-33 / T-35）、0.2 golden 13 用例 / 127 步、Rider 插件 **0.2.1**（JUnit 22/22）、发布包 `node scripts/package-release.js`（`dist/chalk-0.2.0/` + `.zip`）；0.1 冻结面与 `run-all --with-verify` 20/20 保持；**Gate R3 达成**。
+>
+> **R4 元编程扩展（2026-12-31；R4-1/R4-2 已完成，0.3 edition 已实现、未发布）**：按 DEC-10（元编程轴与能力上限）/ DEC-14（四条缺口取舍）立项并落地**元编程扩展第一波：结构化字段块实参**——`APPLY` 可传字段块 `{ id Int PRIMARY KEY, hp Int, ... }`，模板体 `TABLE $t { $fields }`（可与字面列混写），展开期在 AST 层把块拼入表列与键；只用于新建表（不追加已定义表）。**新开 0.3 edition**（`languageVersion: "0.3"`，0.3 ⊇ 0.2，默认仍 0.1；0.1 / 0.2 冻结面零改动），0 新关键字 / 0 新错误码 / 0 新 Host API，`MAX_FIELD_BLOCK_ITEMS = 64`。范围：RM-42 主线 + RM-45 成本对照；RM-43（编译期条件/迭代）、RM-44（宏）不做挂账。立项书 [docs/0.2/14-R4-METAPROG-CHARTER.md](docs/0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](docs/adr/0026-r4-structured-field-block-args.md)（**Accepted**）、S-08 草案 [docs/0.2/15-SPEC-0.3-S08-DRAFT.md](docs/0.2/15-SPEC-0.3-S08-DRAFT.md)；实现 `lang.js`/`ast.js`/`parser.js`/`template.js` 4 文件 +130/−15 行；探针 `docs/0.2/data/r4/rm42-probe.*` 23/23、0.2 套件 78/78、0.1 全量 20/20。下一步：R4-3 `tests-v0.3/`（T-40-01…12）→ R4-4 RM-45 → R4-5 `CHALK-SPEC-v0.3.md` 收口。
 
 
 

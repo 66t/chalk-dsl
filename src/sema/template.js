@@ -9,6 +9,16 @@ const { node } = require('../core/ast');
 const MAX_TEMPLATE_DEPTH = 16;
 const MAX_TEMPLATE_BODY = 200;
 const MAX_GENERATED_DECLS = 2000;
+const MAX_FIELD_BLOCK_ITEMS = 64; // R4（0.3）S-08-05：每块条目数上限（含显式 KEY 条目）
+
+// 实参绑定种类的中文标签（仅用于诊断消息）
+function specLabel(spec) {
+  if (!spec) return '未声明';
+  if (spec.kind === 'block') return '字段块';
+  if (spec.kind === 'ident') return '标识符';
+  if (spec.kind === 'lit') return '字面量';
+  return String(spec.kind);
+}
 
 function tplErr(code, message, span, related = []) {
   const s = span || {};
@@ -113,8 +123,8 @@ function expandModules(modGraph) {
       const spec = env.bindings.get(n.name);
       if (!spec) throw errArg(`模板 ${env.tplName} 使用了未声明的参数 $${n.name}`, n, env.frames);
       if (spec.kind !== 'ident') {
-        // 实参形态不符：定位到 APPLY 调用点（调用方在此传了字面量），related 带完整展开帧
-        throw errArg(`模板参数 $${n.name} 在名称位置需要标识符实参，实际是字面量`, env.callSpan, env.frames);
+        // 实参形态不符：定位到 APPLY 调用点（调用方在此传了字面量/字段块），related 带完整展开帧
+        throw errArg(`模板参数 $${n.name} 在名称位置需要标识符实参，实际是${spec.kind === 'lit' ? '字面量' : specLabel(spec)}`, env.callSpan, env.frames);
       }
       return spec.name;
     }
@@ -150,6 +160,9 @@ function expandModules(modGraph) {
         const spec = env.bindings.get(e.name);
         if (!spec) throw errArg(`模板 ${env.tplName} 使用了未声明的参数 $${e.name}`, e, env.frames);
         if (spec.kind === 'lit') return cloneArgLit(spec.node, env);
+        if (spec.kind === 'block') {
+          throw errArg(`模板参数 $${e.name} 在表达式位置需要标识符或字面量实参，实际是字段块`, env.callSpan, env.frames);
+        }
         if (e.mode === 'column') return node('Column', env.callSpan, { table: null, name: spec.name });
         return node('Var', env.callSpan, { name: spec.name });
       }
@@ -192,6 +205,9 @@ function expandModules(modGraph) {
       const spec = env.bindings.get(t.name);
       if (!spec) throw errArg(`模板 ${env.tplName} 使用了未声明的参数 $${t.name}`, t, env.frames);
       if (spec.kind === 'lit') return cloneArgLit(spec.node, env);
+      if (spec.kind === 'block') {
+        throw errArg(`模板参数 $${t.name} 在目标位置需要标识符或字面量实参，实际是字段块`, env.callSpan, env.frames);
+      }
       return node('Var', env.callSpan, { name: spec.name });
     }
     return cloneExpr(t, env);
@@ -279,20 +295,52 @@ function expandModules(modGraph) {
           name: resolveTopName(d.name, env),
           values: d.values.map(v => resolveTopName(v, env)),
         });
-      case 'TableDecl':
-        return mk('TableDecl', {
-          storage: d.storage,
-          name: resolveTopName(d.name, env),
-          columns: d.columns.map(c => mk('ColumnDecl', {
+      case 'TableDecl': {
+        // R4（0.3）S-08-03：表字段列表条目可为普通列或块形参（ParamRef mode='block'）。
+        // 块形参按书写位置结构化拼入块内列克隆与键条目（不拼字符串、不二次解析）；
+        // 块内列名/键名/类型名原样注入（调用方作用域），不参与模板卫生改名。
+        const columns = [];
+        const keys = [];
+        let blockSeen = false;
+        const mkAt = (kind, span, props) => Object.assign(node(kind, span, props), { expandedFrom: ef });
+        for (const c of d.columns) {
+          if (c && c.kind === 'ParamRef' && c.mode === 'block') {
+            if (blockSeen) {
+              throw errArg(`模板 ${env.tplName} 的表字段列表只能出现一处字段块形参（$${c.name}）`, env.callSpan, env.frames);
+            }
+            blockSeen = true;
+            const spec = env.bindings.get(c.name);
+            if (!spec) throw errArg(`模板 ${env.tplName} 使用了未声明的参数 $${c.name}`, c, env.frames);
+            if (spec.kind !== 'block') {
+              throw errArg(`模板参数 $${c.name} 在表字段位置需要字段块实参，实际是${specLabel(spec)}`, env.callSpan, env.frames);
+            }
+            for (const it of spec.items) {
+              if (it.kind === 'KeyClause') {
+                keys.push({ columns: it.columns.slice(), span: it.span });
+              } else {
+                columns.push(mkAt('ColumnDecl', it.span, { name: it.name, type: it.type, primary: Boolean(it.primary) }));
+                if (it.primary) keys.push({ columns: [it.name], span: it.span });
+              }
+            }
+            continue;
+          }
+          columns.push(mk('ColumnDecl', {
             name: resolvePlainName(c.name, env),
             type: resolveTopName(c.type, env),
             primary: Boolean(c.primary),
-          })),
-          keys: d.keys.map(k => ({
-            columns: k.columns.map(x => resolvePlainName(x, env)),
-            span: env.callSpan,
-          })),
+          }));
+        }
+        // 模板体字面声明的键：全部按原序保留（与 R3 行为一致）
+        for (const k of d.keys) {
+          keys.push({ columns: k.columns.map(x => resolvePlainName(x, env)), span: env.callSpan });
+        }
+        return mk('TableDecl', {
+          storage: d.storage,
+          name: resolveTopName(d.name, env),
+          columns,
+          keys,
         });
+      }
       case 'RuleDecl':
         return mk('RuleDecl', {
           name: resolveTopName(d.name, env),
@@ -400,6 +448,12 @@ function expandModules(modGraph) {
         const s = parentEnv && parentEnv.bindings.get(a.name);
         if (!s) throw errArg(`未声明的模板参数 $${a.name}`, a, frames);
         spec = s;
+      } else if (a.kind === 'FieldBlock') {
+        // R4（0.3）S-08-01/05：块实参绑定（未使用也检查条目上限）
+        if (a.items.length > MAX_FIELD_BLOCK_ITEMS) {
+          throw tplErr('E_TEMPLATE_LIMIT', `字段块实参条目数 ${a.items.length} 超过上限 ${MAX_FIELD_BLOCK_ITEMS}`, a.span, relatedOuter);
+        }
+        spec = { kind: 'block', items: a.items };
       } else spec = { kind: 'lit', node: a };
       bindings.set(tpl.params[i], spec);
     }
@@ -482,4 +536,4 @@ function expandModules(modGraph) {
   return { decls: allDecls, modules: moduleInfo, templateCount: templates.size };
 }
 
-module.exports = { expandModules, MAX_TEMPLATE_DEPTH, MAX_TEMPLATE_BODY, MAX_GENERATED_DECLS };
+module.exports = { expandModules, MAX_TEMPLATE_DEPTH, MAX_TEMPLATE_BODY, MAX_GENERATED_DECLS, MAX_FIELD_BLOCK_ITEMS };

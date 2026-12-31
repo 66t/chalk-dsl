@@ -1,0 +1,29 @@
+# R4-2 实现探针（S-08 结构化字段块实参；0.3 edition）
+# 复跑：node docs/0.2/data/r4/rm42-probe.js > docs/0.2/data/r4/rm42-probe.txt
+# 常量：MAX_FIELD_BLOCK_ITEMS=64 MAX_TEMPLATE_DEPTH=16 MAX_TEMPLATE_BODY=200 MAX_GENERATED_DECLS=2000
+
+ok   version/0.1: 字段块被拒 E_PARSE_EXPECTED
+ok   version/0.2: 字段块被拒 E_PARSE_EXPECTED
+ok   version/0.3: edition 元信息（languageVersion=0.3, is02=true, is03=true）
+ok   version/0.3: 0.2 语言面在 0.3 生效（IF/ELSE 条件糖 + CLAMP）
+ok   T-40-01: 字段块生成表（列序 id,hp,atk；键 id）
+ok   T-40-02: 块内 KEY(a,b) 与 PRIMARY KEY
+ok   T-40-02: 混合 TABLE $t { id Int PRIMARY KEY, $f } 列序与键
+ok   T-40-03: SAVE TABLE $t { $f } 生成存档表
+ok   T-40-04: 同模板多次 APPLY 不同块（字段不同、卫生序号独立）
+ok   T-40-04: ident + block + 字面量实参混用
+ok   T-40-05: 嵌套 APPLY Inner($n, $f) 块转发
+ok   T-40-06: AST 含 FieldBlock（items = ColumnDecl / KeyClause）；无字符串拼接路径
+ok   T-40-07: 块传名称位 → E_TEMPLATE_ARG（含"字段块"与 related）
+ok   T-40-07: 块传表达式位 / LIMIT 位 → E_TEMPLATE_ARG
+ok   T-40-07: ident / 字面量传字段位 → E_TEMPLATE_ARG
+ok   T-40-07: 表体两处块条目 → E_TEMPLATE_ARG
+ok   T-40-07: 空块 → E_PARSE_EXPECTED
+ok   T-40-08: 块条目 64 通过 / 65 → E_TEMPLATE_LIMIT
+ok   T-40-08: 未使用的块实参也检查 64 上限
+ok   T-40-08: 既有 16/200/2000 限制保持（体 201 → E_TEMPLATE_LIMIT；深度 17 → E_TEMPLATE_DEPTH）
+ok   T-40-09: 重复列 / 未知类型 / 无键 / 未声明键列 / 键列重复
+ok   T-40-10: 0.3 下 $c $ty 参数列名/类型形态仍合法
+ok   T-40-12: 字段块生成表与手写表规范化结果一致；两次装载字节一致
+
+R4-2 PROBE pass=23 fail=0
