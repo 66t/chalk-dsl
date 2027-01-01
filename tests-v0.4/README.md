@@ -1,14 +1,14 @@
-# tests-v0.4 — CHALK 0.4 版本套件（S-10 枚举值源名 · S-11 模板命名空间 · S-12 目标宏 · S-13 编译期 IF/FOR · S-14 规则体析取 · S-15 受限批量写 · S-16 标准库 · RM-64/65 工具链与样本 · T-61 0.4 发布包与对外包边界 · T-62 G3 五类游戏 0.4 复核）；默认语言版本自 2027-01-01 起为 0.4
+# tests-v0.4 — CHALK 0.4 版本套件（S-10 枚举值源名 · S-11 模板命名空间 · S-12 目标宏 · S-13 编译期 IF/FOR · S-14 规则体析取 · S-15 受限批量写 · S-16 标准库 · RM-64/65 工具链与样本 · T-61 0.4 发布包与对外包边界 · T-62 G3 五类游戏 0.4 复核 · T-63 MCP legacy `initialize` 适配层）；默认语言版本自 2027-01-01 起为 0.4
 
-独立于 0.1 `tests/`、0.2 `tests-v0.2/`、0.3 `tests-v0.3/`、R5 `tests-r5/` 与阶段 1 `tests-p2/`（既有套件不动）；本目录为 0.4 语言面建立的独立套件：T-54 对应 [0.2/11 DEC-12](../docs/0.2/11-DECISIONS.md#dec-12-模板生成枚举值卫生改名外泄-ongen_1-ongen_1) 与卷 A S-10（A.10），T-55/T-56/T-57 对应 [11 DEC-25/26/27](../docs/0.2/11-DECISIONS.md) 与卷 A S-11/S-12/S-13（A.11/A.12/A.13），T-58 对应 DEC-28 与卷 A S-14/S-15（A.14/A.15），T-59 对应 DEC-29 与卷 A S-16（A.16），T-60 对应 DEC-30（RM-64/65 工具链与第六样本），T-61 对应 0.4 发布包/发布校验与对外分包边界（ADR-0032），T-62 对应 G3 五类游戏 0.4 复核（ADR-0032）；规范见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md)。
+独立于 0.1 `tests/`、0.2 `tests-v0.2/`、0.3 `tests-v0.3/`、R5 `tests-r5/` 与阶段 1 `tests-p2/`（既有套件不动）；本目录为 0.4 语言面建立的独立套件：T-54 对应 [0.2/11 DEC-12](../docs/0.2/11-DECISIONS.md#dec-12-模板生成枚举值卫生改名外泄-ongen_1-ongen_1) 与卷 A S-10（A.10），T-55/T-56/T-57 对应 [11 DEC-25/26/27](../docs/0.2/11-DECISIONS.md) 与卷 A S-11/S-12/S-13（A.11/A.12/A.13），T-58 对应 DEC-28 与卷 A S-14/S-15（A.14/A.15），T-59 对应 DEC-29 与卷 A S-16（A.16），T-60 对应 DEC-30（RM-64/65 工具链与第六样本），T-61 对应 0.4 发布包/发布校验与对外分包边界（ADR-0032），T-62 对应 G3 五类游戏 0.4 复核（ADR-0032），T-63 对应 MCP legacy `initialize` 适配层（ADR-0033，opt-in `--legacy-init`，规范卷 A A.17-07）；规范见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md)。
 
 ## 运行
 
 ```bash
-node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4) + T-59(3) + T-60(5) + T-61(9) + T-62(5) = 43 用例（9 套件）；退出码 0 = 全过；1 = 有失败
+node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4) + T-59(3) + T-60(5) + T-61(9) + T-62(5) + T-63(10) = 53 用例（10 套件）；退出码 0 = 全过；1 = 有失败
 ```
 
-期望输出末行：`v0.4 SUITE suites=9 total=43 passed=43 failed=0 elapsedMs=…`（核心 T-54…T-60 = 29/29，发布校验 T-61 = 9/9，G3 复核 T-62 = 5/5；2026-12-31 时点为 `suites=8 total=37 passed=37 failed=0`）。
+期望输出末行：`v0.4 SUITE suites=10 total=53 passed=53 failed=0 elapsedMs=…`（核心 T-54…T-60 = 29/29，发布校验 T-61 = 9/9，G3 复核 T-62 = 5/5，MCP legacy 适配层 T-63 = 10/10；2026-12-31 时点为 `suites=8 total=37 passed=37 failed=0`，2027-01-01 整改后为 `suites=9 total=43 passed=43 failed=0`）。
 
 其余套件不变：0.1 `node scripts/run-all.js --with-verify`（20/20）；0.2 `node tests-v0.2/run.js`（78/78）；0.3 `node tests-v0.3/run.js`（26/26）；R5 `node tests-r5/run.js`（34/34）；阶段 1 `node tests-p2/run.js`（6/6）；Workbench `node tests/workbench/e2e.js`（37/37）与 `node tests/workbench/structure-edit.js`（7/7）。0.4 发布物料：内部构建/测试包 `node scripts/package-release-04.js` → `dist/chalk-0.4.0/` + `dist/chalk-0.4.0.zip`（15 步冒烟，含 `suite-p2`；证据 [docs/0.2/data/release-0.4/](../docs/0.2/data/release-0.4/README.md) 与 [docs/0.2/data/round2-fix/](../docs/0.2/data/round2-fix/README.md)）；对外分发包 `node scripts/package-release-04-external.js` → `dist/chalk-0.4.0-external/` + `.zip`（4 步冒烟，`release-0.4` / `round2-fix`）。
 
@@ -96,6 +96,25 @@ node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4
 
 `examples-v0.4/five-games/` 下的 `chess` / `doudizhu` / `tetris` / `xiangqi` / `zhajinhua` 各含 `system.chalk` + `content.chalkc`，均以 0.4 写法表达核心规则片段（零改解释器、零游戏专用关键字）；T-62-01…05 每项对应一个游戏，断言 0.4 validate 通过、关键查询结果、`prove` 可证、合法命令提交（revision 0 → 1）与不合法行动失败分支不改状态；证据见 [docs/0.2/data/round2-fix/](../docs/0.2/data/round2-fix/README.md)。
 
+### T-63 MCP legacy `initialize` 适配层（ADR-0033 / 阶段 3 S3-4）— 10 用例
+
+`tests-v0.4/t63-mcp-legacy-init.js` 用 `tests-v0.4/lib/mcp-stdio.js`（零依赖极简 stdio 客户端）以真实子进程 `node src/mcp/server.js` 验证 opt-in 适配层；夹具为 `examples-v0.4/tictactoe` 的临时副本（不污染示例目录；审计 JSONL 落在临时目录 `.audit/`）。默认关闭时 2026-07-28 行为不变。
+
+| 用例 | 覆盖 | 关键断言 |
+|---|---|---|
+| T-63-01/default-off | 默认关闭 | 不带 `--legacy-init`：`initialize` → `-32601`（`data.supported:["2026-07-28"]`）；无 `_meta` 的 `tools/list` → `-32602` |
+| T-63-02/handshake | 握手形状与错误 | `initialize` → `protocolVersion=2025-11-25`、`capabilities.tools/resources`、`serverInfo={chalk-mcp,0.1.0}`，无 `resultType`/`ttlMs`/`cacheScope`/`_meta`；重复 `initialize` → `-32600`（`reason:"already_initialized"`）；缺 `protocolVersion` → `-32602`（`field:"protocolVersion"`） |
+| T-63-03/negotiation | 版本协商 | 请求 `2024-11-05` 原样回显；未知 `2024-10-07` 回落 `2025-11-25` |
+| T-63-04/legacy-read | legacy 只读全链路 | 通知不回帧；`tools/list` 9 工具且无现代缓存字段；`ping` → `{}`；`chalk_open` 成功、`chalk_query` 3 行；`resources/list`/`read` 裁剪；未知方法 `-32601`；无多余帧 |
+| T-63-05/old-shape | `2024-11-05` 结果形状 | 工具结果仅 `content`、`isError`（无 `structuredContent`/`resultType`/`ttlMs`/`cacheScope`；`content[0].text === JSON.stringify(structuredContent)` 语义保持） |
+| T-63-06/write-accept | 写 accept | `--enable-write`：13 工具、写工具 `description` 含 `Legacy session:`；`execute_command place` 期间服务端发 1 次 `elicitation/create`（`id` 匹配 `/^srv-\d+$/`、无 `mode`、`message="Confirm write: COMMAND place at revision 0"`、`requestedSchema.required=["decision"]`）；accept → `committed`、revision 0→1、`approvalId` 16 hex、Cell 5→6 行；审计 `approval_requested` + `executed` 同 `approvalId`（`before=0`/`after=1`） |
+| T-63-07/write-decline | 写 decline（`2025-06-18`） | `isError:true`、`E_APPROVAL_REQUIRED`、`data.reason:"declined"`；revision 0、Cell 5 行；审计 `approval_requested` → `declined` |
+| T-63-08/no-capability | 未声明 elicitation | 不发 `elicitation/create`；`isError:true`、`data.reason:"client_capability_missing"`；审计 `approval_rejected` |
+| T-63-09/timeout | 超时 | `CHALK_MCP_APPROVAL_TTL_MS=400`，客户端不回复 → `isError:true`、`data.reason:"timeout"`；审计 `approval_requested` → `approval_rejected` |
+| T-63-10/dual-era | 双代际共存 | 同进程：现代 `server/discover` `ttlMs=3600000`、现代 `tools/list` `ttlMs=300000` + `resultType:"complete"`；legacy 握手后 legacy `tools/list` 无 `ttlMs`；再发现代 `tools/list` 仍 `ttlMs=300000` |
+
+证据见 [docs/0.2/data/mcp-legacy-init/](../docs/0.2/data/mcp-legacy-init/README.md)（`t63.txt`）与 [docs/0.2/data/mcp-interop/](../docs/0.2/data/mcp-interop/README.md)（官方 SDK legacy 会话，29/29）；会话记录 [docs/MCP-SESSION-LOG.md](../docs/MCP-SESSION-LOG.md) §9。
+
 ## 夹具
 
 ### `fixtures/t54/`（S-10）
@@ -144,5 +163,5 @@ node tests-v0.4/run.js          # T-54(4) + T-55(5) + T-56(4) + T-57(4) + T-58(4
   - S-14：`OR` 仅 `RULE` 体目标间（`CONSTRAINT` / `OPERATION REQUIRES` 体不做）；装载期 DNF 脱糖为同名多条规则（并集语义）；悬空 `OR` 报 `E_PARSE_EXPECTED`。
   - S-15：仅 `EFFECTS` 非空且全为 `add`/`del`（无 `set`）的操作逐解执行；含 `set` 仍 `E_AMBIGUOUS_BINDING`；整批一次提交 / 一条 diff / 幂等 / 任一失败整批回滚；`dryRun` 报首解摘要。
   - S-16：`lib/<topic>.chalk` 只导出 `TEMPLATE`；不自动装载；vendored；四主题 `geo`/`grid`/`stage`/`resources`（见 [lib/README.md](../lib/README.md)）。
-- **0 新增协议面**：0 新错误码（104 行，全部复用 `E_TEMPLATE_*` / `E_SEM_*` / `E_PARSE_*` / `E_EFFECT_*`）、0 新保留字（`MACRO` / `FOR` 为上下文关键字；0.4 保留字仍为 `IF` / `ELSE` / `VIEWER`）、0 新 Host 方法（21）、信封 13 字段不变。
+- **0 新增协议面**：0 新错误码（104 行，全部复用 `E_TEMPLATE_*` / `E_SEM_*` / `E_PARSE_*` / `E_EFFECT_*`；T-63 的 `data.reason` 为既有 `E_APPROVAL_REQUIRED` 的 `data` 字符串字段）、0 新保留字（`MACRO` / `FOR` 为上下文关键字；0.4 保留字仍为 `IF` / `ELSE` / `VIEWER`）、0 新 Host 方法（21）、信封 13 字段不变。T-63 为 MCP 服务端 opt-in 适配层（`--legacy-init` / `CHALK_MCP_LEGACY_INIT=1`），不改 2026-07-28 默认响应形状（`tests/mcp/run.js` 33/33、`tests/conformance` 514/514 零改动）；T-63 夹具为临时副本，不在 `fixtures/` 落盘。
 - **实现落点**：`src/core/lang.js`（`is04()`）；`src/core/ast.js`（`QualifiedName`、`MacroDecl`）；`src/core/parser.js`（限定模板名、`MACRO`/`FOR` 上下文关键字与 `IF`/`FOR` 模板体解析、`inMacro`、S-14 的 `OR` 标记与 `expandRuleBranches` DNF 脱糖）；`src/sema/modules.js`（`imp.resolvedRel`）；`src/sema/template.js`（模块级模板命名空间与解析、静态条件与编译期迭代、宏声明收集）；`src/sema/macro.js`（新增：宏展开与上限）；`src/core/loader.js`（模板展开后接宏展开）；`src/runtime/runtime.js`（S-15 `_checkRequires` 的 `batchAllowed` / `solutions` 与 `_executeResolved` 逐解叠加）；`src/cli.js`（RM-64 `prove` 文本证明树）；`plugins/rider-chalk`（0.4.0 语法支持，`Syntax040Test` 8 用例）；`lib/`（S-16 四主题）；`examples-v0.4/` 与 `examples-v0.3/tictactoe/`（RM-65）。

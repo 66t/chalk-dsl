@@ -1,0 +1,1139 @@
+{
+  "schema": "chalk-mcp-client-interop/1",
+  "generatedAt": "2027-01-01T05:12:21.178Z",
+  "node": "v22.23.4",
+  "platform": "win32 10.0.19045",
+  "sdk": {
+    "name": "@modelcontextprotocol/client",
+    "version": "2.6.0",
+    "license": "Apache-2.0",
+    "description": "Model Context Protocol implementation for TypeScript - Client package",
+    "specLine": "v2；实现 MCP 2026-07-28（无状态 / server/discover / MRTR）"
+  },
+  "fixture": "examples-v0.4/tictactoe",
+  "server": "src/mcp/server.js",
+  "driver": "scripts/mcp-client-interop.mjs",
+  "sessions": {
+    "readOnly": {
+      "era": "modern",
+      "negotiatedProtocol": "2026-07-28",
+      "serverVersion": {
+        "name": "chalk-mcp",
+        "version": "0.1.0"
+      },
+      "discover": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "ttlMs": 3600000,
+        "cacheScope": "public",
+        "serverInfoMeta": {
+          "name": "chalk-mcp",
+          "version": "0.1.0"
+        },
+        "capabilities": {
+          "resources": {
+            "subscribe": false,
+            "listChanged": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "instructionsPrefix": "CHALK declarative game-rule service: 9 read-only tools by de"
+      },
+      "toolsList": {
+        "count": 9,
+        "names": [
+          "chalk_validate",
+          "chalk_open",
+          "chalk_list_objects",
+          "chalk_describe_object",
+          "chalk_read_table",
+          "chalk_query",
+          "chalk_dry_run",
+          "chalk_impact",
+          "chalk_workspace_list"
+        ],
+        "ttlMs": 300000,
+        "cacheScope": "public",
+        "hasNextCursor": false,
+        "hasWriteTools": false
+      },
+      "validate": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "valid": true,
+        "summaryKeys": [
+          "systemVersion",
+          "languageVersion",
+          "types",
+          "enums",
+          "tables",
+          "rules",
+          "ruleRelations",
+          "views",
+          "constraints",
+          "operations",
+          "commands",
+          "strata",
+          "contentPack"
+        ]
+      },
+      "open": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "workspaceId": "ws_1"
+      },
+      "readTable": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "rowCount": 5
+      },
+      "query": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "rowCount": 5,
+        "columnNames": [
+          "x",
+          "y",
+          "mark"
+        ]
+      },
+      "dryRun": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "status": "available",
+        "wouldDrawRng": false
+      },
+      "impact": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "dataKeys": [
+          "target",
+          "directlyAffected",
+          "transitivelyAffected",
+          "affectedRules",
+          "affectedViews",
+          "affectedOperations",
+          "affectedCommands",
+          "upstream",
+          "affectedConstraints",
+          "queries"
+        ]
+      },
+      "resourcesList": {
+        "count": 9,
+        "firstUri": "chalk://workspace/ws_1/summary",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "hasNextCursor": false
+      },
+      "resourceRead": {
+        "uri": "chalk://workspace/ws_1/summary",
+        "mimeType": "application/json",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "parsedKeys": [
+          "workspaceId",
+          "revision",
+          "systemFile",
+          "contentFile",
+          "modules",
+          "summary",
+          "contentTrust"
+        ],
+        "contentTrust": "untrusted-data"
+      },
+      "businessError": {
+        "threw": false,
+        "isError": true,
+        "resultType": null,
+        "ok": false,
+        "code": "E_HOST_UNKNOWN_WORKSPACE",
+        "message": "未知工作区: ws_does_not_exist",
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true
+      },
+      "unknownTool": {
+        "returned": false,
+        "error": {
+          "name": "ProtocolError",
+          "code": -32602,
+          "message": "Unknown tool: shell_exec",
+          "data": {
+            "code": "E_MCP_UNKNOWN_TOOL",
+            "tool": "shell_exec"
+          }
+        }
+      },
+      "ping": {
+        "returned": false,
+        "error": {
+          "name": "SdkError",
+          "code": "METHOD_NOT_SUPPORTED_BY_PROTOCOL_VERSION",
+          "message": "Method 'ping' is not supported by the negotiated protocol version (wire era 2026-07-28)",
+          "data": {
+            "method": "ping",
+            "era": "2026-07-28"
+          }
+        }
+      }
+    },
+    "write": {
+      "toolsList": {
+        "count": 13,
+        "names": [
+          "chalk_validate",
+          "chalk_open",
+          "chalk_list_objects",
+          "chalk_describe_object",
+          "chalk_read_table",
+          "chalk_query",
+          "chalk_dry_run",
+          "chalk_impact",
+          "chalk_workspace_list",
+          "execute_command",
+          "save_snapshot",
+          "load_save",
+          "migrate_save"
+        ],
+        "writeTools": [
+          "execute_command",
+          "save_snapshot",
+          "load_save",
+          "migrate_save"
+        ]
+      },
+      "open": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "workspaceId": "ws_1"
+      },
+      "elicitAccept": {
+        "elicitationRequestCount": 1,
+        "elicitation": {
+          "mode": "form",
+          "message": "Confirm write: COMMAND place at revision 0 (command=place args={m=\"O\", x=2, y=1}). dry-run available (operation=Place, wouldDrawRng=false); state changes atomically only after approval.",
+          "requestedSchema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "decisionReturned": "accept"
+        },
+        "result": {
+          "isError": false,
+          "resultType": null,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "revision": 1,
+          "envelopeKeys": [
+            "ok",
+            "kind",
+            "code",
+            "message",
+            "data",
+            "revision",
+            "workspaceId",
+            "phase",
+            "truncated",
+            "nextCursor",
+            "citations",
+            "diagnostics",
+            "apiVersion",
+            "tool",
+            "contentTrust",
+            "approvalId"
+          ],
+          "contentTextMatchesStructured": true
+        },
+        "approvalId": "54b91a7770e70070",
+        "writeResultStatus": "committed",
+        "revisionAfter": 1,
+        "rowCountAfter": 6,
+        "placeCommitted": true
+      },
+      "elicitDecline": {
+        "elicitation": {
+          "mode": "form",
+          "message": "Confirm write: COMMAND place at revision 1 (command=place args={m=\"O\", x=0, y=2}). dry-run available (operation=Place, wouldDrawRng=false); state changes atomically only after approval.",
+          "requestedSchema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "decisionReturned": "decline"
+        },
+        "result": {
+          "isError": true,
+          "resultType": null,
+          "ok": false,
+          "code": "E_APPROVAL_REQUIRED",
+          "message": "写操作未获用户确认: declined（写操作未执行）",
+          "revision": 1,
+          "envelopeKeys": [
+            "ok",
+            "kind",
+            "code",
+            "message",
+            "data",
+            "revision",
+            "workspaceId",
+            "phase",
+            "truncated",
+            "nextCursor",
+            "citations",
+            "diagnostics",
+            "apiVersion",
+            "tool",
+            "contentTrust"
+          ],
+          "contentTextMatchesStructured": true
+        },
+        "data": {
+          "reason": "declined",
+          "tool": "execute_command"
+        },
+        "revisionAfter": 1,
+        "rowCountAfter": 6,
+        "stateUnchanged": true
+      },
+      "audit": {
+        "lineCount": 4,
+        "actions": [
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined"
+        ],
+        "fileInsideRoot": true
+      }
+    },
+    "missingCapability": {
+      "error": {
+        "name": "MissingRequiredClientCapabilityError",
+        "code": -32021,
+        "message": "Server requires the elicitation capability for this request",
+        "data": {
+          "requiredCapabilities": {
+            "elicitation": {
+              "form": {}
+            }
+          }
+        }
+      },
+      "returned": null,
+      "revisionAfter": 0,
+      "rowCountAfter": 5
+    },
+    "legacyRead": {
+      "era": "legacy",
+      "negotiatedProtocol": "2025-11-25",
+      "serverVersion": {
+        "name": "chalk-mcp",
+        "version": "0.1.0"
+      },
+      "toolsList": {
+        "count": 9,
+        "names": [
+          "chalk_validate",
+          "chalk_open",
+          "chalk_list_objects",
+          "chalk_describe_object",
+          "chalk_read_table",
+          "chalk_query",
+          "chalk_dry_run",
+          "chalk_impact",
+          "chalk_workspace_list"
+        ],
+        "hasWriteTools": false
+      },
+      "open": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "workspaceId": "ws_1"
+      },
+      "query": {
+        "isError": false,
+        "resultType": null,
+        "ok": true,
+        "code": null,
+        "message": null,
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true,
+        "rowCount": 5
+      },
+      "resourcesList": {
+        "count": 9,
+        "firstUri": "chalk://workspace/ws_1/summary"
+      },
+      "resourceRead": {
+        "contentTrust": "untrusted-data"
+      },
+      "pingOk": true
+    },
+    "legacyWrite": {
+      "era": "legacy",
+      "toolsList": {
+        "count": 13,
+        "writeTools": [
+          "execute_command",
+          "save_snapshot",
+          "load_save",
+          "migrate_save"
+        ]
+      },
+      "elicitAccept": {
+        "elicitationRequestCount": 1,
+        "elicitation": {
+          "hasMode": false,
+          "message": "Confirm write: COMMAND place at revision 0 (command=place args={m=\"O\", x=2, y=1}). dry-run available (operation=Place, wouldDrawRng=false); state changes atomically only after approval.",
+          "requestedSchema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          }
+        },
+        "result": {
+          "isError": false,
+          "resultType": null,
+          "ok": true,
+          "code": null,
+          "message": null,
+          "revision": 1,
+          "envelopeKeys": [
+            "ok",
+            "kind",
+            "code",
+            "message",
+            "data",
+            "revision",
+            "workspaceId",
+            "phase",
+            "truncated",
+            "nextCursor",
+            "citations",
+            "diagnostics",
+            "apiVersion",
+            "tool",
+            "contentTrust",
+            "approvalId"
+          ],
+          "contentTextMatchesStructured": true
+        },
+        "approvalId": "906bc6c2dd85a9f8",
+        "writeResultStatus": "committed",
+        "revisionAfter": 1,
+        "rowCountAfter": 6,
+        "placeCommitted": true
+      },
+      "elicitDecline": {
+        "elicitation": {
+          "hasMode": false,
+          "message": "Confirm write: COMMAND place at revision 1 (command=place args={m=\"O\", x=0, y=2}). dry-run available (operation=Place, wouldDrawRng=false); state changes atomically only after approval.",
+          "requestedSchema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          }
+        },
+        "result": {
+          "isError": true,
+          "resultType": null,
+          "ok": false,
+          "code": "E_APPROVAL_REQUIRED",
+          "message": "写操作未获用户确认: declined（写操作未执行）",
+          "revision": 1,
+          "envelopeKeys": [
+            "ok",
+            "kind",
+            "code",
+            "message",
+            "data",
+            "revision",
+            "workspaceId",
+            "phase",
+            "truncated",
+            "nextCursor",
+            "citations",
+            "diagnostics",
+            "apiVersion",
+            "tool",
+            "contentTrust"
+          ],
+          "contentTextMatchesStructured": true
+        },
+        "data": {
+          "reason": "declined",
+          "tool": "execute_command"
+        },
+        "revisionAfter": 1,
+        "rowCountAfter": 6,
+        "stateUnchanged": true
+      },
+      "audit": {
+        "lineCount": 9,
+        "actions": [
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined",
+          "approval_rejected",
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined"
+        ]
+      }
+    },
+    "legacyNoCap": {
+      "result": {
+        "isError": true,
+        "resultType": null,
+        "ok": false,
+        "code": "E_APPROVAL_REQUIRED",
+        "message": "legacy 会话未声明 elicitation 能力，写操作未执行",
+        "revision": 0,
+        "envelopeKeys": [
+          "ok",
+          "kind",
+          "code",
+          "message",
+          "data",
+          "revision",
+          "workspaceId",
+          "phase",
+          "truncated",
+          "nextCursor",
+          "citations",
+          "diagnostics",
+          "apiVersion",
+          "tool",
+          "contentTrust"
+        ],
+        "contentTextMatchesStructured": true
+      },
+      "data": {
+        "reason": "client_capability_missing",
+        "tool": "execute_command"
+      },
+      "revisionAfter": 0,
+      "rowCountAfter": 5
+    },
+    "modernOnLegacyInit": {
+      "era": "modern",
+      "negotiatedProtocol": "2026-07-28",
+      "discoverSupportedVersions": [
+        "2026-07-28"
+      ],
+      "discoverTtlMs": 3600000,
+      "toolsCount": 9,
+      "toolsTtlMs": 300000,
+      "toolsCacheScope": "public"
+    }
+  },
+  "checks": [
+    {
+      "name": "readonly.era-modern",
+      "ok": true,
+      "detail": {
+        "era": "modern",
+        "protocol": "2026-07-28"
+      }
+    },
+    {
+      "name": "readonly.discover-cache-fields",
+      "ok": true,
+      "detail": {
+        "ttlMs": 3600000,
+        "cacheScope": "public",
+        "supportedVersions": [
+          "2026-07-28"
+        ]
+      }
+    },
+    {
+      "name": "readonly.tools-list-9",
+      "ok": true,
+      "detail": {
+        "count": 9,
+        "ttlMs": 300000,
+        "cacheScope": "public"
+      }
+    },
+    {
+      "name": "readonly.validate-ok",
+      "ok": true,
+      "detail": {
+        "isError": false,
+        "valid": true
+      }
+    },
+    {
+      "name": "readonly.open-ok",
+      "ok": true,
+      "detail": {
+        "workspaceId": "ws_1",
+        "revision": 0
+      }
+    },
+    {
+      "name": "readonly.read-table-5-rows",
+      "ok": true,
+      "detail": {
+        "rowCount": 5
+      }
+    },
+    {
+      "name": "readonly.query-5-rows",
+      "ok": true,
+      "detail": {
+        "rowCount": 5,
+        "columns": [
+          "x",
+          "y",
+          "mark"
+        ]
+      }
+    },
+    {
+      "name": "readonly.dry-run-ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "available"
+      }
+    },
+    {
+      "name": "readonly.impact-ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "dataKeys": [
+          "target",
+          "directlyAffected",
+          "transitivelyAffected",
+          "affectedRules",
+          "affectedViews",
+          "affectedOperations",
+          "affectedCommands",
+          "upstream",
+          "affectedConstraints",
+          "queries"
+        ]
+      }
+    },
+    {
+      "name": "readonly.resources-cache-fields",
+      "ok": true,
+      "detail": {
+        "count": 9,
+        "listTtl": 0,
+        "readTtl": 0
+      }
+    },
+    {
+      "name": "readonly.resource-summary-untrusted",
+      "ok": true,
+      "detail": {
+        "parsedKeys": [
+          "workspaceId",
+          "revision",
+          "systemFile",
+          "contentFile",
+          "modules",
+          "summary",
+          "contentTrust"
+        ],
+        "contentTrust": "untrusted-data"
+      }
+    },
+    {
+      "name": "readonly.business-error-isError-true",
+      "ok": true,
+      "detail": {
+        "isError": true,
+        "code": "E_HOST_UNKNOWN_WORKSPACE"
+      }
+    },
+    {
+      "name": "readonly.unknown-tool-jsonrpc-error",
+      "ok": true,
+      "detail": {
+        "returned": false,
+        "error": {
+          "name": "ProtocolError",
+          "code": -32602,
+          "message": "Unknown tool: shell_exec",
+          "data": {
+            "code": "E_MCP_UNKNOWN_TOOL",
+            "tool": "shell_exec"
+          }
+        }
+      }
+    },
+    {
+      "name": "readonly.ping-not-supported-by-client",
+      "ok": true,
+      "detail": {
+        "returned": false,
+        "error": {
+          "name": "SdkError",
+          "code": "METHOD_NOT_SUPPORTED_BY_PROTOCOL_VERSION",
+          "message": "Method 'ping' is not supported by the negotiated protocol version (wire era 2026-07-28)",
+          "data": {
+            "method": "ping",
+            "era": "2026-07-28"
+          }
+        }
+      }
+    },
+    {
+      "name": "write.tools-list-13",
+      "ok": true,
+      "detail": {
+        "count": 13,
+        "writeTools": [
+          "execute_command",
+          "save_snapshot",
+          "load_save",
+          "migrate_save"
+        ]
+      }
+    },
+    {
+      "name": "write.mrtr-elicit-accept",
+      "ok": true,
+      "detail": {
+        "elicits": 2,
+        "status": "committed",
+        "revisionAfter": 1,
+        "rowCountAfter": 6
+      }
+    },
+    {
+      "name": "write.mrtr-elicit-decline",
+      "ok": true,
+      "detail": {
+        "isError": true,
+        "code": "E_APPROVAL_REQUIRED",
+        "reason": "declined",
+        "revisionAfter": 1
+      }
+    },
+    {
+      "name": "write.audit-jsonl-written",
+      "ok": true,
+      "detail": {
+        "lineCount": 4,
+        "actions": [
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined"
+        ]
+      }
+    },
+    {
+      "name": "nocap.elicitation-capability-required",
+      "ok": true,
+      "detail": {
+        "error": {
+          "name": "MissingRequiredClientCapabilityError",
+          "code": -32021,
+          "message": "Server requires the elicitation capability for this request",
+          "data": {
+            "requiredCapabilities": {
+              "elicitation": {
+                "form": {}
+              }
+            }
+          }
+        },
+        "revisionAfter": 0,
+        "rowCountAfter": 5
+      }
+    },
+    {
+      "name": "legacy.era-legacy",
+      "ok": true,
+      "detail": {
+        "era": "legacy",
+        "negotiated": "2025-11-25",
+        "serverVersion": {
+          "name": "chalk-mcp",
+          "version": "0.1.0"
+        }
+      }
+    },
+    {
+      "name": "legacy.read-tools-9",
+      "ok": true,
+      "detail": {
+        "count": 9
+      }
+    },
+    {
+      "name": "legacy.read-flow",
+      "ok": true,
+      "detail": {
+        "workspaceId": "ws_1",
+        "queryRows": 5,
+        "openIsError": false
+      }
+    },
+    {
+      "name": "legacy.resources-and-ping",
+      "ok": true,
+      "detail": {
+        "resources": 9,
+        "contentTrust": "untrusted-data",
+        "pingOk": true
+      }
+    },
+    {
+      "name": "legacy.write-tools-13",
+      "ok": true,
+      "detail": {
+        "era": "legacy",
+        "count": 13
+      }
+    },
+    {
+      "name": "legacy.write-elicit-accept",
+      "ok": true,
+      "detail": {
+        "elicits": 2,
+        "status": "committed",
+        "revisionAfter": 1,
+        "rows": 6
+      }
+    },
+    {
+      "name": "legacy.write-elicit-decline",
+      "ok": true,
+      "detail": {
+        "isError": true,
+        "code": "E_APPROVAL_REQUIRED",
+        "reason": "declined"
+      }
+    },
+    {
+      "name": "legacy.audit-jsonl",
+      "ok": true,
+      "detail": {
+        "actions": [
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined",
+          "approval_rejected",
+          "approval_requested",
+          "executed",
+          "approval_requested",
+          "declined"
+        ]
+      }
+    },
+    {
+      "name": "legacy.write-without-elicitation",
+      "ok": true,
+      "detail": {
+        "isError": true,
+        "code": "E_APPROVAL_REQUIRED",
+        "reason": "client_capability_missing",
+        "revisionAfter": 0
+      }
+    },
+    {
+      "name": "modern.pin-on-legacy-init-server",
+      "ok": true,
+      "detail": {
+        "era": "modern",
+        "negotiatedProtocol": "2026-07-28",
+        "discoverSupportedVersions": [
+          "2026-07-28"
+        ],
+        "discoverTtlMs": 3600000,
+        "toolsCount": 9,
+        "toolsTtlMs": 300000,
+        "toolsCacheScope": "public"
+      }
+    }
+  ],
+  "ok": true,
+  "serverStderr": [
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=false tools=9 legacyInit=false audit=off",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=true tools=13 legacyInit=false audit=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe\\.tmp-mcp-interop-cEZWaJ\\mcp-audit.jsonl",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=true tools=13 legacyInit=false audit=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe\\.tmp-mcp-interop-cEZWaJ\\mcp-audit.jsonl",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=false tools=9 legacyInit=true audit=off",
+    "[chalk-mcp] legacy initialize: requested=2025-11-25 negotiated=2025-11-25",
+    "[chalk-mcp] 忽略通知: notifications/initialized",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=true tools=13 legacyInit=true audit=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe\\.tmp-mcp-interop-cEZWaJ\\mcp-audit.jsonl",
+    "[chalk-mcp] legacy initialize: requested=2025-11-25 negotiated=2025-11-25",
+    "[chalk-mcp] 忽略通知: notifications/initialized",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=true tools=13 legacyInit=true audit=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe\\.tmp-mcp-interop-cEZWaJ\\mcp-audit.jsonl",
+    "[chalk-mcp] legacy initialize: requested=2025-11-25 negotiated=2025-11-25",
+    "[chalk-mcp] 忽略通知: notifications/initialized",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出",
+    "[chalk-mcp] 启动 protocol=2026-07-28 hostApi=1.0 rootDir=E:\\秘契资料\\研究课题\\[引擎]DRPG\\examples-v0.4\\tictactoe allowWrite=false tools=9 legacyInit=true audit=off",
+    "[chalk-mcp] stdin 已关闭（EOF），正常退出"
+  ]
+}

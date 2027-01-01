@@ -2,7 +2,9 @@
 // CHALK MCP 官方客户端 SDK 联调驱动（2027-01-01，阶段 3 / S3-2）
 //
 // 作用：用官方 @modelcontextprotocol/client（v2，实现 MCP 2026-07-28）通过真实 stdio
-// 子进程连接 src/mcp/server.js，跑只读 / 受控写 / 缺少 elicitation 能力三组会话，
+// 子进程连接 src/mcp/server.js，跑只读 / 受控写 / 缺少 elicitation 能力三组现代会话，
+// 以及 legacy 2025-era 会话（ADR-0033 适配层：--legacy-init 下 initialize 握手 + 服务端发起
+// elicitation/create 的受控写；另含现代 pinned 客户端连 --legacy-init 服务器的共存检查），
 // 输出可复核的 JSON 报告与可读日志。本脚本自身零依赖，第三方 SDK 由 --sdk 指向
 // 仓库外部已安装的 node_modules 目录（仓库保持零第三方依赖，不生成 package.json）。
 //
@@ -520,6 +522,226 @@ async function main() {
         && sC.revisionAfter === 0 && sC.rowCountAfter === 5,
         { error, revisionAfter: sC.revisionAfter, rowCountAfter: sC.rowCountAfter });
       log(`[nocap] threw=${error ? error.name + '(' + error.code + ')' : 'no'} revisionAfter=${sC.revisionAfter} rows=${sC.rowCountAfter}`);
+    }
+
+    // ------------------------------------------------------------------
+    // 会话 D：legacy 2025-era 客户端（GET 官方 SDK versionNegotiation.mode='legacy'）
+    // 服务器以 --legacy-init 启用 ADR-0033 适配层；客户端走 initialize 握手 + 无 _meta 请求。
+    // ------------------------------------------------------------------
+    {
+      const client = new Client({ name: 'chalk-mcp-interop-legacy-read', version: '1.0.0' }, {
+        versionNegotiation: { mode: 'legacy' },
+      });
+      await client.connect(makeTransport(['--legacy-init']));
+      const era = client.getProtocolEra();
+      const negotiated = client.getNegotiatedProtocolVersion();
+      const serverVersion = client.getServerVersion();
+      const tools = await client.listTools();
+      const names = tools.tools.map((t) => t.name);
+      const open = await client.callTool({ name: 'chalk_open', arguments: { systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'] } });
+      const workspaceId = open.structuredContent && open.structuredContent.workspaceId;
+      const query = await client.callTool({
+        name: 'chalk_query',
+        arguments: { workspaceId, query: 'SELECT c.x AS x, c.y AS y, c.mark AS mark FROM Cell AS c ORDER BY c.x ASC, c.y ASC' },
+      });
+      const resources = await client.listResources();
+      const firstUri = resources.resources[0] ? resources.resources[0].uri : null;
+      const read = await client.readResource({ uri: firstUri });
+      let doc = null;
+      try { doc = JSON.parse(read.contents[0].text); } catch (e) { doc = null; }
+      let pingOk = false;
+      try { await client.ping(); pingOk = true; } catch (e) { pingOk = false; }
+      await client.close();
+
+      const sD = {
+        era,
+        negotiatedProtocol: negotiated,
+        serverVersion,
+        toolsList: { count: names.length, names, hasWriteTools: names.includes('execute_command') },
+        open: { ...envelopeSummary(open), workspaceId },
+        query: {
+          ...envelopeSummary(query),
+          rowCount: query.structuredContent && query.structuredContent.data && Array.isArray(query.structuredContent.data.rows)
+            ? query.structuredContent.data.rows.length : null,
+        },
+        resourcesList: { count: resources.resources.length, firstUri },
+        resourceRead: { contentTrust: doc ? doc.contentTrust : null },
+        pingOk,
+      };
+      report.sessions.legacyRead = sD;
+
+      makeCheck(checks, 'legacy.era-legacy', era === 'legacy' && negotiated === '2025-11-25'
+        && serverVersion && serverVersion.name === 'chalk-mcp',
+        { era, negotiated, serverVersion });
+      makeCheck(checks, 'legacy.read-tools-9', names.length === 9 && !sD.toolsList.hasWriteTools,
+        { count: names.length });
+      makeCheck(checks, 'legacy.read-flow', open.isError === false && sD.open.ok === true && workspaceId === 'ws_1'
+        && query.isError === false && sD.query.ok === true && sD.query.rowCount === 5,
+        { workspaceId, queryRows: sD.query.rowCount, openIsError: open.isError });
+      makeCheck(checks, 'legacy.resources-and-ping', resources.resources.length > 0
+        && read.contents.length === 1 && sD.resourceRead.contentTrust === 'untrusted-data' && pingOk === true,
+        { resources: resources.resources.length, contentTrust: sD.resourceRead.contentTrust, pingOk });
+
+      log(`[legacy-read] era=${era} negotiated=${negotiated} tools=${names.length} rows=${sD.query.rowCount} resources=${resources.resources.length} ping=${pingOk}`);
+    }
+
+    // ------------------------------------------------------------------
+    // 会话 E：legacy 写模式客户端（声明 elicitation 能力 + 注册 elicitation/create 处理器）
+    // 服务端在 tools/call 期间发 elicitation/create（2025-era 服务端发起），accept 才提交，decline 不改状态。
+    // ------------------------------------------------------------------
+    {
+      const client = new Client({ name: 'chalk-mcp-interop-legacy-write', version: '1.0.0' }, {
+        capabilities: { elicitation: { form: {} } },
+        versionNegotiation: { mode: 'legacy' },
+      });
+      const elicitationRequests = [];
+      let decision = 'accept';
+      client.setRequestHandler('elicitation/create', async (request) => {
+        elicitationRequests.push({
+          hasMode: !!(request.params && Object.prototype.hasOwnProperty.call(request.params, 'mode')),
+          message: request.params ? request.params.message : null,
+          requestedSchema: request.params ? request.params.requestedSchema : null,
+        });
+        return { action: decision === 'accept' ? 'accept' : 'decline', content: { decision } };
+      });
+      await client.connect(makeTransport(['--enable-write', '--legacy-init']));
+      const era = client.getProtocolEra();
+      const tools = await client.listTools();
+      const names = tools.tools.map((t) => t.name);
+      const open = await client.callTool({ name: 'chalk_open', arguments: { systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'] } });
+      const workspaceId = open.structuredContent.workspaceId;
+
+      const acceptResult = await client.callTool({
+        name: 'execute_command',
+        arguments: { workspaceId, command: 'place', args: { x: 2, y: 1, m: 'O' }, expectedRevision: 0, requestId: 'interop-legacy-accept-1' },
+      });
+      const afterAccept = await client.callTool({ name: 'chalk_read_table', arguments: { workspaceId, name: 'Cell', limit: 50 } });
+      const acceptRows = afterAccept.structuredContent.data.rows;
+      const placeCommitted = acceptRows.some((r) => r[0] === 2 && r[1] === 1 && r[2] === 'O');
+
+      decision = 'decline';
+      const declineResult = await client.callTool({
+        name: 'execute_command',
+        arguments: { workspaceId, command: 'place', args: { x: 0, y: 2, m: 'O' }, expectedRevision: 1, requestId: 'interop-legacy-decline-1' },
+      });
+      const afterDecline = await client.callTool({ name: 'chalk_read_table', arguments: { workspaceId, name: 'Cell', limit: 50 } });
+      const declineRows = afterDecline.structuredContent.data.rows;
+      await client.close();
+
+      const auditLines = fs.existsSync(auditPath)
+        ? fs.readFileSync(auditPath, 'utf8').split('\n').filter(Boolean).map((line) => {
+          try { return JSON.parse(line); } catch (e) { return { raw: line }; }
+        })
+        : [];
+      const auditActions = auditLines.map((e) => e.action || null);
+
+      const sE = {
+        era,
+        toolsList: { count: names.length, writeTools: names.filter((n) => ['execute_command', 'save_snapshot', 'load_save', 'migrate_save'].includes(n)) },
+        elicitAccept: {
+          elicitationRequestCount: elicitationRequests.length >= 1 ? 1 : 0,
+          elicitation: elicitationRequests[0] || null,
+          result: envelopeSummary(acceptResult),
+          approvalId: acceptResult.structuredContent ? acceptResult.structuredContent.approvalId : null,
+          writeResultStatus: acceptResult.structuredContent && acceptResult.structuredContent.data && acceptResult.structuredContent.data.result
+            ? acceptResult.structuredContent.data.result.status : null,
+          revisionAfter: afterAccept.structuredContent.revision,
+          rowCountAfter: acceptRows.length,
+          placeCommitted,
+        },
+        elicitDecline: {
+          elicitation: elicitationRequests[1] || null,
+          result: envelopeSummary(declineResult),
+          data: declineResult.structuredContent ? declineResult.structuredContent.data : null,
+          revisionAfter: afterDecline.structuredContent.revision,
+          rowCountAfter: declineRows.length,
+          stateUnchanged: declineRows.length === acceptRows.length,
+        },
+        audit: { lineCount: auditLines.length, actions: auditActions },
+      };
+      report.sessions.legacyWrite = sE;
+
+      makeCheck(checks, 'legacy.write-tools-13', era === 'legacy' && names.length === 13 && sE.toolsList.writeTools.length === 4,
+        { era, count: names.length });
+      makeCheck(checks, 'legacy.write-elicit-accept', elicitationRequests.length === 2
+        && elicitationRequests[0].hasMode === false
+        && elicitationRequests[0].requestedSchema && elicitationRequests[0].requestedSchema.required.includes('decision')
+        && acceptResult.isError === false && acceptResult.structuredContent && acceptResult.structuredContent.ok === true
+        && sE.elicitAccept.writeResultStatus === 'committed'
+        && sE.elicitAccept.revisionAfter === 1 && acceptRows.length === 6 && placeCommitted,
+        { elicits: elicitationRequests.length, status: sE.elicitAccept.writeResultStatus, revisionAfter: sE.elicitAccept.revisionAfter, rows: sE.elicitAccept.rowCountAfter });
+      makeCheck(checks, 'legacy.write-elicit-decline', declineResult.isError === true
+        && declineResult.structuredContent && declineResult.structuredContent.ok === false
+        && declineResult.structuredContent.code === 'E_APPROVAL_REQUIRED'
+        && sE.elicitDecline.data && sE.elicitDecline.data.reason === 'declined'
+        && sE.elicitDecline.revisionAfter === 1 && declineRows.length === 6,
+        { isError: declineResult.isError, code: sE.elicitDecline.result.code, reason: sE.elicitDecline.data ? sE.elicitDecline.data.reason : null });
+      makeCheck(checks, 'legacy.audit-jsonl', auditActions.includes('approval_requested')
+        && auditActions.includes('executed') && auditActions.includes('declined'),
+        { actions: auditActions });
+
+      log(`[legacy-write] era=${era} tools=${names.length} elicits=${elicitationRequests.length} accept.rev=${sE.elicitAccept.revisionAfter} rows=${acceptRows.length} decline.reason=${sE.elicitDecline.data ? sE.elicitDecline.data.reason : null}`);
+    }
+
+    // ------------------------------------------------------------------
+    // 会话 F：legacy 写模式但客户端未声明 elicitation → 工具结果错误 E_APPROVAL_REQUIRED，不执行
+    // ------------------------------------------------------------------
+    {
+      const client = new Client({ name: 'chalk-mcp-interop-legacy-nocap', version: '1.0.0' }, {
+        versionNegotiation: { mode: 'legacy' },
+      });
+      await client.connect(makeTransport(['--enable-write', '--legacy-init']));
+      const open = await client.callTool({ name: 'chalk_open', arguments: { systemPaths: ['system.chalk'], contentPaths: ['content.chalkc'] } });
+      const workspaceId = open.structuredContent.workspaceId;
+      const res = await client.callTool({
+        name: 'execute_command',
+        arguments: { workspaceId, command: 'place', args: { x: 2, y: 1, m: 'O' }, expectedRevision: 0, requestId: 'interop-legacy-nocap-1' },
+      });
+      const after = await client.callTool({ name: 'chalk_read_table', arguments: { workspaceId, name: 'Cell', limit: 50 } });
+      await client.close();
+      const sF = {
+        result: envelopeSummary(res),
+        data: res.structuredContent ? res.structuredContent.data : null,
+        revisionAfter: after.structuredContent.revision,
+        rowCountAfter: after.structuredContent.data.rows.length,
+      };
+      report.sessions.legacyNoCap = sF;
+      makeCheck(checks, 'legacy.write-without-elicitation', res.isError === true
+        && res.structuredContent && res.structuredContent.ok === false
+        && res.structuredContent.code === 'E_APPROVAL_REQUIRED'
+        && sF.data && sF.data.reason === 'client_capability_missing'
+        && sF.revisionAfter === 0 && sF.rowCountAfter === 5,
+        { isError: res.isError, code: sF.result.code, reason: sF.data ? sF.data.reason : null, revisionAfter: sF.revisionAfter });
+      log(`[legacy-nocap] isError=${res.isError} code=${sF.result.code} reason=${sF.data ? sF.data.reason : null} revisionAfter=${sF.revisionAfter}`);
+    }
+
+    // ------------------------------------------------------------------
+    // 会话 G：现代 pinned 客户端连 --legacy-init 服务器 → 仍按 2026-07-28 现代路径（适配层不改变现代行为）
+    // ------------------------------------------------------------------
+    {
+      const client = makeClient('chalk-mcp-interop-modern-on-legacy-server');
+      await client.connect(makeTransport(['--legacy-init']));
+      const era = client.getProtocolEra();
+      const protocol = client.getNegotiatedProtocolVersion();
+      const discover = await client.discover();
+      const tools = await client.listTools();
+      await client.close();
+      const sG = {
+        era,
+        negotiatedProtocol: protocol,
+        discoverSupportedVersions: discover.supportedVersions,
+        discoverTtlMs: discover.ttlMs,
+        toolsCount: tools.tools.length,
+        toolsTtlMs: tools.ttlMs,
+        toolsCacheScope: tools.cacheScope,
+      };
+      report.sessions.modernOnLegacyInit = sG;
+      makeCheck(checks, 'modern.pin-on-legacy-init-server', era === 'modern' && protocol === '2026-07-28'
+        && Array.isArray(discover.supportedVersions) && discover.supportedVersions.includes('2026-07-28')
+        && discover.ttlMs === 3600000 && tools.tools.length === 9
+        && tools.ttlMs === 300000 && tools.cacheScope === 'public',
+        sG);
+      log(`[modern-on-legacy] era=${era} protocol=${protocol} tools=${tools.tools.length} ttlMs=${tools.ttlMs}`);
     }
 
     report.serverStderr = stderrChunks.join('').split('\n').filter(Boolean);

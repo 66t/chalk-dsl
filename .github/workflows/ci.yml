@@ -2,7 +2,7 @@ name: chalk-ci
 
 # 0.4 内部发布全量 CI 门禁（零第三方依赖：只用 Node 内置模块，无需 npm install）：
 # - 0.1 冻结回归：run-all（15 套件 + verify-r1..r5，--with-verify 共 20 项）
-# - 新版本套件：tests-v0.2 78/78、tests-v0.3 26/26、tests-v0.4 43/43（9 套件：核心 29 + T-61 9 + T-62 5）、tests-r5 34/34
+# - 新版本套件：tests-v0.2 78/78、tests-v0.3 26/26、tests-v0.4 53/53（10 套件：核心 29 + T-61 9 + T-62 5 + T-63 10）、tests-r5 34/34
 # - 阶段 1 / P2 收口套件：tests-p2 6/6（P2-01…P2-06；2027-01-01 阶段 1，P2-1…P2-6）
 # - Workbench：e2e 37/37 + 结构编辑（写 .chalk）7/7
 # - 0.4 内部构建/测试包：package-release-04.js 构建 + 15 步 zip 解压副本冒烟（含包内 0.2/R5/0.3 核心/0.4 核心/阶段 1 套件与文档链接）
@@ -42,7 +42,7 @@ jobs:
       - name: Suite v0.3 (26/26)
         run: node tests-v0.3/run.js
 
-      - name: Suite v0.4 (43/43)
+      - name: Suite v0.4 (53/53)
         run: node tests-v0.4/run.js
 
       - name: Suite R5 visibility (34/34)

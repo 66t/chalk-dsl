@@ -3,7 +3,7 @@
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md` LIM-09。
 > 接入说明：[MCP-INTEGRATION.md](MCP-INTEGRATION.md)。
 > 本文件 §1–§4 为 **2026-12-27 真实 stdio 子进程会话**的实测记录（非手写示意）；§5 如实记录真实第三方 AI 客户端的尝试结果与边界；§7 为同日 R5 严查后按官方 2026-07-28 规范（勘误 E-11 / ADR-0019）复测的差异记录。
-> **2027-01-01 更新**：§8 记录官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`，v2）真实 stdio 联调（三组会话 19/19 检查通过）；证据与复跑脚本在 `docs/0.2/data/mcp-interop/` 与 `scripts/mcp-client-interop.mjs`。§1–§7 为历史快照，保留不改。
+> **2027-01-01 更新**：§8 记录官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`，v2）真实 stdio 联调（S3-2 时点三组会话 19/19 检查；S3-4 后脚本扩展为现代 19 + legacy 10 = 29 项）；§9 记录 legacy `initialize` 适配层（ADR-0033，`--legacy-init` opt-in）实测（T-63 10/10 + 官方 SDK legacy 模式 + 同服务器双代际共存）。证据与复跑脚本在 `docs/0.2/data/mcp-interop/`、`docs/0.2/data/mcp-legacy-init/` 与 `scripts/mcp-client-interop.mjs`。§1–§7 为历史快照，保留不改。
 > **历史记录说明**：§2–§3 的逐帧文本保留 R5 交付当时的原始响应（当时把版本不符记作 `-32602`、`initialize` 未列支持版本、缺 elicitation 能力为 `E_APPROVAL_REQUIRED` 信封）。E-11 之后这些场景的响应已变化，以 §7 为准。
 
 ## 1. 概览
@@ -262,3 +262,51 @@ node scripts/mcp-client-interop.mjs --sdk "$TEMP/chalk-mcp-interop/node_modules"
 
 - **结论**：官方 2026-07-28 参考客户端 SDK 经真实 stdio 子进程完成「发现 → 只读排查 → 送审 → 确认/拒绝 → 未声明能力拒绝」全链路；客户端按协议自动附加 `_meta` 并自动完成 MRTR 重试，驱动脚本不手写协议帧。
 - **边界（如实）**：这是官方**客户端库**（v2）的联调，审批由驱动注册的处理器模拟用户接受/拒绝，不是 Claude Desktop / Cursor / VS Code 等桌面 AI 宿主；这些宿主仍按 2024/2025 协议发 `initialize`，因本服务只实现 2026-07-28 无状态协议而无法直接握手（`NEXT-STEPS.md` 阶段 3 S3-4 待决策）。LIM-09 的只读工具缺口（`explainUnavailable`/`workspace.source`/存档只读族）不变。
+
+## 9. 2027-01-01 legacy `initialize` 适配层实测（阶段 3 / S3-4，ADR-0033）
+
+> 性质：**新时点追加记录**；§1–§8 保留不改（§8 中 `checks=19` 为 S3-2 时点快照；S3-4 扩展脚本后为 29 项）。默认关闭时 2026-07-28 行为不变；本节全部在 `--legacy-init`（或 `CHALK_MCP_LEGACY_INIT=1`）下取得。证据目录 `docs/0.2/data/mcp-legacy-init/`（`t63.txt`、`interop.log`、`interop-report.json`），完整报告另见 `docs/0.2/data/mcp-interop/interop-report.json`。
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2027-01-01 |
+| 环境 | Windows 10.0.19045；Node.js v22.23.4 |
+| 被测服务 | `node src/mcp/server.js --legacy-init`（写会话追加 `--enable-write`；`CHALK_ROOT` 指向 `examples-v0.4/tictactoe` 的临时副本） |
+| 零依赖 raw 帧客户端 | `tests-v0.4/lib/mcp-stdio.js`（测试内极简 stdio 客户端）驱动 T-63 10 项 |
+| 官方 SDK 客户端 | `@modelcontextprotocol/client@2.6.0`，`versionNegotiation: { mode: 'legacy' }`（会话 D/E/F）；pinned `2026-07-28`（会话 G） |
+| 结果 | `tests-v0.4/t63-mcp-legacy-init.js` → `t63 total=10 passed=10 failed=0`；`tests-v0.4/run.js` → `suites=10 total=53 passed=53 failed=0`；`scripts/mcp-client-interop.mjs` → `[interop] checks=29 failed=0 ok=true` |
+
+### 9.1 T-63 用例（raw 帧，`tests-v0.4/t63-mcp-legacy-init.js`）
+
+| 用例 | 观测 |
+|---|---|
+| T-63-01 默认关闭 | 不带 `--legacy-init`：`initialize` → `-32601`（`data.supported:["2026-07-28"]`）；无 `_meta` 请求 → `-32602`（默认路径逐字段不变） |
+| T-63-02 握手形状 | `initialize` 返回 `protocolVersion=2025-11-25`、`capabilities.tools/resources`、`serverInfo={chalk-mcp,0.1.0}`，无 `resultType`/`ttlMs`/`cacheScope`/`_meta`；重复 `initialize` → `-32600`（`reason:"already_initialized"`）；缺 `protocolVersion` → `-32602`（`field:"protocolVersion"`） |
+| T-63-03 版本协商 | 请求 `2024-11-05` 原样回显 `2024-11-05`；请求未知 `2024-10-07` 回落 `2025-11-25` |
+| T-63-04 legacy 只读 | 通知不回帧；`tools/list` 9 工具且无现代缓存字段；`ping` → `{}`；`chalk_open`/`chalk_query`（3 行）/资源读取正常；未知方法 `-32601`；无多余帧 |
+| T-63-05 `2024-11-05` 结果形状 | 工具结果键仅 `content`、`isError`（裁剪 `structuredContent`/`resultType`/`ttlMs`/`cacheScope`；`content[0].text` 仍为完整 Host 信封 JSON） |
+| T-63-06 写 accept | 13 工具；写工具 `description` 含 `Legacy session:`；服务端发 1 次 `elicitation/create`（`id` 匹配 `/^srv-\d+$/`、无 `mode`、`message="Confirm write: COMMAND place at revision 0"`、`requestedSchema.required=["decision"]`）；accept 后 `committed`、revision 0→1、`approvalId` 16 位 hex、Cell 5→6 行；审计 `approval_requested` + `executed` 同 `approvalId`（`before=0`/`after=1`） |
+| T-63-07 decline（`2025-06-18`） | `isError:true`、`E_APPROVAL_REQUIRED`、`data.reason:"declined"`；revision 仍 0、Cell 仍 5 行；审计 `approval_requested` → `declined` |
+| T-63-08 未声明 elicitation | 服务端不发 `elicitation/create`（`serverRequests.length===0`）；`isError:true`、`data.reason:"client_capability_missing"`；审计 `approval_rejected` |
+| T-63-09 超时 | `CHALK_MCP_APPROVAL_TTL_MS=400`，客户端不回复 → 约 ≥300 ms 后 `isError:true`、`data.reason:"timeout"`；审计 `approval_requested` → `approval_rejected` |
+| T-63-10 双代际共存 | 同进程：现代 `server/discover` `ttlMs=3600000`、现代 `tools/list` `ttlMs=300000` + `resultType:"complete"`；legacy 握手后 legacy `tools/list` 无 `ttlMs`；再发现代 `tools/list` 仍 `ttlMs=300000` |
+
+### 9.2 官方 SDK legacy 模式（`scripts/mcp-client-interop.mjs` 会话 D–G）
+
+| 会话 | 客户端配置 | 实测 |
+|---|---|---|
+| D `legacyRead` | `versionNegotiation:{mode:'legacy'}`，`--legacy-init`，未声明 elicitation | `getProtocolEra()=legacy`；协商 `2025-11-25`；`tools/list` 9 工具；`chalk_open` + `chalk_query` 5 行；资源与 `ping` 可用（`ping → {}`） |
+| E `legacyWrite` | 同 D + `capabilities:{elicitation:{form:{}}}` + `elicitation/create` 处理器，`--enable-write --legacy-init` | 13 工具；`execute_command` 触发服务端 `elicitation/create`（无 `mode`）；accept → `committed`、revision 0→1、Cell 6 行；再调 decline → `isError:true`、`E_APPROVAL_REQUIRED`/`declined`；审计 JSONL 含 `approval_requested`/`executed`/`declined` |
+| F `legacyNoCap` | `versionNegotiation:{mode:'legacy'}`，`--enable-write --legacy-init`，不声明 elicitation | `execute_command` → `isError:true`、`E_APPROVAL_REQUIRED`、`client_capability_missing`；revision 仍 0、Cell 5 行 |
+| G `modernOnLegacyInit` | pinned `2026-07-28`，连 `--legacy-init` 服务器 | 仍为 `modern`、`2026-07-28`、`tools/list` 9 工具且 `ttlMs=300000`（现代客户端不受影响） |
+
+### 9.3 复跑
+
+```bash
+node tests-v0.4/t63-mcp-legacy-init.js          # 期望 t63 total=10 passed=10 failed=0
+node tests-v0.4/run.js                          # 期望 suites=10 total=53 passed=53 failed=0
+node scripts/mcp-client-interop.mjs --sdk "$TEMP/chalk-mcp-interop/node_modules" \
+  --out docs/0.2/data/mcp-interop/interop-report.json   # 期望 [interop] checks=29 failed=0 ok=true
+```
+
+- **边界（如实）**：验证对象是官方客户端 SDK 的 legacy 模式（2025-11-25 为主；raw 帧覆盖 2024-11-05 / 2025-06-18 / 2025-03-26 握手）与自建 raw 帧；**未取得桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等）实测**，宿主会话人工验收属 `NEXT-STEPS.md` S3-5。LIM-09 只读工具缺口不变；0 新错误码 / 保留字 / Host 方法 / 信封字段。

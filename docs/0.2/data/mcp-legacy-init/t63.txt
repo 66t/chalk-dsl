@@ -1,0 +1,11 @@
+ok   T-63-01/default-off - 默认关闭：initialize 仍 -32601（supported=[2026-07-28]），无 _meta 请求仍 -32602
+ok   T-63-02/handshake - --legacy-init 握手形状与参数校验；重复 initialize 拒绝
+ok   T-63-03/version-negotiation - 受支持版本原样回显；未知版本回落到最新支持版本
+ok   T-63-04/readonly-flow - legacy 只读全链路：9 工具/裁剪字段/ping/工具调用/资源/未知方法/无脏帧
+ok   T-63-05/old-version-shape - 2024-11-05 工具结果不带 structuredContent，content 文本仍是完整信封
+ok   T-63-06/write-accept - legacy 受控写 accept：服务端 elicitation/create → 提交 place（rev 0→1，Cell 5→6），审计完整
+ok   T-63-07/write-decline - legacy 受控写 decline：E_APPROVAL_REQUIRED/declined，状态不变，审计 declined
+ok   T-63-08/write-without-elicitation - legacy 写但客户端未声明 elicitation：不发请求，E_APPROVAL_REQUIRED/client_capability_missing
+ok   T-63-09/write-timeout - legacy 写审批超时：未收到响应 → E_APPROVAL_REQUIRED/timeout，状态不变
+ok   T-63-10/modern-coexists - 双代际共存：同一进程内现代 _meta 请求仍走 2026-07-28 路径，legacy 请求走裁剪路径
+t63 total=10 passed=10 failed=0

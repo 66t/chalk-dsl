@@ -19,7 +19,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 
 | 卷 | 章节 | 内容 | 性质 |
 |---|---|---|---|
-| 卷 A | A.1–A.17 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12）、模板命名空间与限定名（S-11-01…03，DEC-25）、目标宏 `MACRO`（S-12-01…02，DEC-26）、编译期 `IF` / `FOR`（S-13-01…03，DEC-27）、规则体析取 `OR`（S-14-01…03，DEC-28）、受限批量写 E1（S-15-01…02，DEC-28）、L2 标准库约定（S-16-01，DEC-29）、MCP 2026-07-28 协议合规修正（A.17，ADR-0031） | **规范性**；与卷 B 冲突处以卷 A 为准 |
+| 卷 A | A.1–A.17 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12）、模板命名空间与限定名（S-11-01…03，DEC-25）、目标宏 `MACRO`（S-12-01…02，DEC-26）、编译期 `IF` / `FOR`（S-13-01…03，DEC-27）、规则体析取 `OR`（S-14-01…03，DEC-28）、受限批量写 E1（S-15-01…02，DEC-28）、L2 标准库约定（S-16-01，DEC-29）、MCP 2026-07-28 协议合规修正（A.17，ADR-0031）与可选 legacy `initialize` 适配层（A.17-07，ADR-0033） | **规范性**；与卷 B 冲突处以卷 A 为准 |
 | 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，0.3 内部发布 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（块与 `docs/spec/CHALK-SPEC-v0.3.md` 全文逐字相等；`BEGIN`/`END` 标记各恰 1 处，T-52-12 校验），不改 |
 
 ---
@@ -541,10 +541,16 @@ RULE Occupied(x, y) { Cell(x, y, _, _) };
 4. **A.17-04（MRTR 映射形状）**：`input_required` 的 `inputRequests` 为对象映射 `{ "elicit_<nonce12>": { "method": "elicitation/create", "params": { "mode": "form", "message": "…", "requestedSchema": { … } } } }`；重试的 `inputResponses` 为同键对象映射 `{ "elicit_<nonce12>": { "action": "accept", "content": { "decision": "accept" } } }`。客户端重试的 JSON-RPC `id` 必须与首调不同。
 5. **A.17-05（缺失输入重发）**：重试未提供 `inputResponses` 或缺少对应键时，服务端消费旧 nonce 并**重新返回** `resultType:"input_required"`（新 `requestState` 与新 `inputRequests` 键），不返回错误；`inputResponses` 为非对象/数组等畸形结构返回 JSON-RPC `-32602`（`data.code:"E_MCP_INVALID_PARAMS"`、`data.field:"inputResponses"`、`data.reason:"invalid_type"`）；`decline`/`cancel`/不匹配仍返回 `E_APPROVAL_REQUIRED`（`data.reason:"declined"`/`"response_mismatch"`）。
 6. **A.17-06（不变量）**：0 新错误码（104 行）、0 新保留字（`IF`/`ELSE`/`VIEWER`）、0 新 Host 方法（21）、13 字段信封、工具清单（只读 9 + 写 4）不变。
+7. **A.17-07（可选 legacy `initialize` 适配层，opt-in，ADR-0033）**：默认关闭时行为同 A.17-01…06，逐字段不变（`initialize` 仍 `-32601`、缺 `_meta` 仍 `-32602`）。仅当启动参数 `--legacy-init` 或环境变量 `CHALK_MCP_LEGACY_INIT=1` 时启用：
+   - `initialize` 在单个 stdio 连接内处理一次；支持版本列表 `2025-11-25`、`2025-06-18`、`2025-03-26`、`2024-11-05`，客户端请求其一则原样协商，否则回落到 `2025-11-25`；结果不带 `resultType` / `ttlMs` / `cacheScope` / `_meta`；重复 `initialize` → JSON-RPC `-32600`（`data.reason:"already_initialized"`）；`protocolVersion` 缺失/非字符串 → `-32602`。
+   - legacy 会话内、未携带 2026-07-28 `_meta.protocolVersion` 的请求无需现代 `_meta`：`tools/list`、`tools/call`、`resources/list`、`resources/read` 复用现代处理器并裁剪 `resultType` / `ttlMs` / `cacheScope`；版本为 `2025-03-26` 或 `2024-11-05` 时再裁剪 `structuredContent`（`content[0].text` 仍为完整 Host 信封 JSON）；`ping` 返回 `{}`；其它方法 `-32601`。
+   - legacy 受控写不弱化：写工具仍仅在 `--enable-write` 时注册；每次写调用复用前置检查与审计，客户端在 `initialize` 的 `capabilities.elicitation` 声明能力时，服务端在 `tools/call` 期间发 2025-era 服务端→客户端请求 `elicitation/create`（`id` 形如 `srv-N`，`params` 含 `message` 与 `requestedSchema`（`decision ∈ {accept,decline}`），不带 2026-07-28 的 `mode` 字段），仅 `action:"accept"` 且 `content.decision:"accept"` 且未超时/未过期才执行 Host 写方法；`declined` / `cancelled` / `timeout` / `elicitation_error` / `response_mismatch` / `expired` 及未声明能力（`client_capability_missing`）均返回工具结果 `isError:true`、`E_APPROVAL_REQUIRED`（`data.reason` 取对应值），状态不变。
+   - 双代际共存：同一 `--legacy-init` 进程内携带现代 `_meta.protocolVersion` 的请求仍走 2026-07-28 现代路径（含 `server/discover`、缓存字段、MRTR），legacy 握手不影响现代客户端。
+   - 不变量：0 新错误码（`data.reason` 为既有错误 `data` 的字符串字段，不新增错误码行）、0 新保留字、0 新 Host 方法、13 字段信封不变。
 
 ### A.17.2 测试与证据
 
-`tests/mcp/run.js` 33/33（断言官方映射、缓存字段、`ping` 拒绝、`isError:true`、缺失输入重发与畸形 `inputResponses`）、`tests/consistency/run.js` 18/18、`tests/conformance/run.js` 514/514；独立探针 `docs/audit/2027-01-01/round2-mcp-probe-after.js` → `round2-mcp-probe-after.json`（官方映射重试执行成功、`ping` 返回 `-32601`、四类结果均带缓存字段、业务错误 `isError:true`）。
+`tests/mcp/run.js` 33/33（断言官方映射、缓存字段、`ping` 拒绝、`isError:true`、缺失输入重发与畸形 `inputResponses`；默认路径）、`tests/consistency/run.js` 18/18、`tests/conformance/run.js` 514/514；`tests-v0.4/t63-mcp-legacy-init.js` 10/10（T-63-01…10：默认关闭、握手与版本协商、legacy 只读全链路与裁剪、受控写 accept/decline/未声明能力/超时、双代际共存；`node tests-v0.4/run.js` 合计 53/53）；官方客户端 SDK 联调 `scripts/mcp-client-interop.mjs` 29/29（`docs/0.2/data/mcp-interop/interop-report.json`，legacy 证据 `docs/0.2/data/mcp-legacy-init/`）；独立探针 `docs/audit/2027-01-01/round2-mcp-probe-after.js` → `round2-mcp-probe-after.json`（官方映射重试执行成功、`ping` 返回 `-32601`、四类结果均带缓存字段、业务错误 `isError:true`）。
 
 ---
 

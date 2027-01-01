@@ -15,6 +15,7 @@
 //   T-60 R6 工具链与第六样本（RM-64/65 / DEC-30）—— T-60-01…05
 //   T-61 0.4 发布包与发布校验（0.4 内部发布；含对外包边界）—— T-61-01…09
 //   T-62 五类游戏 0.4 示例（G3 复核）—— T-62-01…05
+//   T-63 MCP legacy `initialize` 适配层（ADR-0033）—— T-63-01…10
 
 const SUITES = [
   { id: 'T-54', title: '模板生成枚举值源名可见（DEC-12 / 0.4 S-10）', file: './t54-enum-source.js' },
@@ -26,9 +27,10 @@ const SUITES = [
   { id: 'T-60', title: 'R6 工具链与第六样本（RM-64/65 / DEC-30）', file: './t60-r6.js' },
   { id: 'T-61', title: '0.4 发布包与发布校验（0.4 内部发布；含对外包边界）', file: './t61-package04.js' },
   { id: 'T-62', title: '五类游戏 0.4 示例（G3 复核）', file: './t62-five-games.js' },
+  { id: 'T-63', title: 'MCP legacy initialize 适配层（ADR-0033）', file: './t63-mcp-legacy-init.js' },
 ];
 
-function main() {
+async function main() {
   const t0 = Date.now();
   let total = 0;
   let passed = 0;
@@ -37,7 +39,7 @@ function main() {
   console.log(`CHALK 0.4 版本套件（tests-v0.4，独立于 0.1/0.2/0.3/R5 套件）  套件 ${SUITES.length} 项`);
   for (const s of SUITES) {
     const mod = require(s.file);
-    const results = mod.run();
+    const results = await mod.run();
     const bad = results.filter(r => !r.ok);
     total += results.length;
     passed += results.length - bad.length;
@@ -53,4 +55,7 @@ function main() {
   process.exit(failed ? 1 : 0);
 }
 
-main();
+main().catch((e) => {
+  console.error(e && e.stack ? e.stack : e);
+  process.exit(1);
+});

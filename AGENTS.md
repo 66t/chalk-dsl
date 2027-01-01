@@ -35,7 +35,7 @@ node src/cli.js validate --lang 0.4 --system examples-v0.4/tictactoe/system.chal
 node scripts/run-all.js --with-verify        # 0.1 全量回归 20/20
 node tests-v0.2/run.js                       # 0.2 套件 78/78
 node tests-v0.3/run.js                       # 0.3 套件 26/26（含发布包校验）
-node tests-v0.4/run.js                       # 0.4 套件 43/43（9 套件：核心 29 + T-61 9 + T-62 5）
+node tests-v0.4/run.js                       # 0.4 套件 53/53（10 套件：核心 29 + T-61 9 + T-62 5 + T-63 10）
 node tests-r5/run.js                         # R5 可见性套件 34/34
 node tests-p2/run.js                         # 阶段 1 / P2 收口套件 6/6（P2-01…P2-06）
 node tests/workbench/e2e.js                  # Workbench E2E 37/37
@@ -45,7 +45,8 @@ node scripts/scan-no-game-terms.js           # 禁游戏术语 28/0
 node scripts/package-workbench.js            # Workbench 0.4.0 独立包（dist/chalk-workbench-v0.4）
 node scripts/package-release-04.js           # 0.4 内部构建/测试包 + 15 步 zip 解压冒烟
 node scripts/package-release-04-external.js  # 0.4 对外分发包（不含 tests*/prototypes 等；4 步冒烟）
-node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>  # MCP 官方 2026-07-28 客户端 SDK 联调（19 项检查；SDK 装在仓库外，仓库零依赖）
+node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>  # MCP 官方客户端 SDK 联调（29 项检查：现代 19 + legacy 10；SDK 装在仓库外，仓库零依赖）
+node tests-v0.4/t63-mcp-legacy-init.js       # MCP legacy initialize 适配层 T-63 10/10（--legacy-init opt-in，ADR-0033）
 ```
 
 在 WorkBuddy 沙箱内跑测试若留 `.tmp-*` 残留，设 `CODEBUDDY_SAFE_DELETE_ENABLED=0`（普通终端 / CI 无需）。

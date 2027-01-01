@@ -25,7 +25,7 @@ node src/cli.js validate --lang 0.4 \
 node scripts/run-all.js --with-verify   # 0.1 全量 20/20
 node tests-v0.2/run.js                  # 0.2 套件 78/78
 node tests-v0.3/run.js                  # 0.3 套件 26/26
-node tests-v0.4/run.js                  # 0.4 套件 43/43（9 套件）
+node tests-v0.4/run.js                  # 0.4 套件 53/53（10 套件：含 T-63 MCP legacy 适配层）
 node tests-r5/run.js                    # R5 可见性 34/34
 node tests-p2/run.js                    # 阶段 1 套件 6/6
 node tests/workbench/structure-edit.js  # Workbench 结构编辑 7/7
@@ -33,7 +33,7 @@ node scripts/package-release-04.js      # 0.4 内部构建/测试包 + 15 步 zi
 node scripts/package-release-04-external.js  # 0.4 对外分发包（4 步冒烟；口径「对外发行准备中」）
 ```
 
-四件交付物：**CHALK 语言规范**（0.1 冻结规范 + 0.2/0.3/0.4 增补）、**解释器**（含 Host API v1、CLI、MCP Server：默认只读 9 工具，写工具显式开启并逐次审批；第三方客户端联调尚未完成）、**JetBrains Rider 插件**（`plugins/rider-chalk/`，0.4.0）、**类 Navicat 可视化工具**（`workbench/`，0.4.0；已实现结构编辑写 `.chalk` 源文件——写模式 + 确认 + 语言层校验，`/api/source*`；数据写入只走 `COMMAND`——决策 D-DEL-2）。
+四件交付物：**CHALK 语言规范**（0.1 冻结规范 + 0.2/0.3/0.4 增补）、**解释器**（含 Host API v1、CLI、MCP Server：默认只读 9 工具，写工具显式开启并逐次审批；官方 MCP 客户端 SDK 联调 29/29，旧协议客户端可显式 `--legacy-init` 启用 legacy 握手适配层；桌面 AI 宿主人工验收仍待阶段 3 S3-5）、**JetBrains Rider 插件**（`plugins/rider-chalk/`，0.4.0）、**类 Navicat 可视化工具**（`workbench/`，0.4.0；已实现结构编辑写 `.chalk` 源文件——写模式 + 确认 + 语言层校验，`/api/source*`；数据写入只走 `COMMAND`——决策 D-DEL-2）。
 
 ## 目录一眼看清
 
