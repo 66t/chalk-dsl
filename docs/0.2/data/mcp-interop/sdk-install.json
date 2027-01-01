@@ -1,0 +1,10 @@
+{
+  "package": "@modelcontextprotocol/client",
+  "version": "2.6.0",
+  "license": "Apache-2.0",
+  "resolved": "https://registry.npmjs.org/@modelcontextprotocol/client/-/client-2.6.0.tgz",
+  "integrity": "sha512-I7lOxh0EitQQ8NkzuA7uQ5iF2adnJerxi0TVoLm5ARl7SnlrzpxeO6oH5QjedITWgndGT/j1gJJeUDLbqPOY3A==",
+  "installCommand": "npm install --prefix <temp-dir> @modelcontextprotocol/client@2.6.0",
+  "installedOutsideRepo": true,
+  "entries": 101
+}

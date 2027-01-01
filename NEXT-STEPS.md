@@ -12,7 +12,7 @@
 | **阶段 0 基线封存** | P0-2：提交全部变更 + 标签；MANIFEST 增 `gitRevisionFull` / `dirty` / `sourceDigest`；修复本文件基线 | **已完成**（封存提交见上；证据 `baseline.txt`） |
 | **阶段 1 对外硬门槛** | P0-1 MCP 合规、P1-2 双包边界、P1-6 许可证、P2-1 文档口径、P2-2 ADR-0019 转 Accepted、P2-3 阶段 1 套件入包 | **已完成** |
 | **阶段 2 交付物能力** | P1-1 本文件重写、P1-3 Rider 去旧模型、P1-4 G3 五类游戏 0.4 复核、P1-5 Workbench 结构编辑与 0.4 化 | **已完成** |
-| **阶段 3 对外发布** | BL-40 外部评审签字、真实 MCP 客户端联调（或降级口径）、第 3 场试用、旧客户端 `initialize` 决策、发布说明定稿 | **未开始**（对外口径不得前移） |
+| **阶段 3 对外发布** | BL-40 外部评审签字、真实 MCP 客户端联调（S3-2 已完成）、第 3 场试用、旧客户端 `initialize` 决策、发布说明定稿 | **进行中**：S3-2 已完成（2027-01-01），S3-1 / S3-3 / S3-4 / S3-5 未开始；对外口径不得前移 |
 
 ## 已完成关闭记录（全部绑 2027-01-01 本轮实跑输出；汇总见 `docs/0.2/data/round2-fix/suites.txt`）
 
@@ -33,14 +33,14 @@
 
 **本轮全量门禁实测（2027-01-01，`docs/0.2/data/round2-fix/suites.txt`）**：`run-all --with-verify` 20/20；`tests-v0.2` 78/78；`tests-v0.3` 26/26；`tests-v0.4` 43/43（9 套件：核心 29 + T-61 9 + T-62 5）；`tests-r5` 34/34；`tests-p2` 6/6；`tests/mcp` 33/33；`tests/consistency` 18/18；`tests/conformance` 514/514；`check-doc-links` PASS；`scan-no-game-terms` files=28 hits=0；Workbench e2e 37/37；结构编辑 7/7；Rider JUnit 20/20；内部包 15 步、对外包 4 步全 ok。
 
-## 阶段 3 — 对外发布（未开始；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
+## 阶段 3 — 对外发布（进行中：S3-2 已完成；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
 
 | # | 任务 | 为什么 / 现状 | 验收判据 | 主要涉及 |
 |---|---|---|---|---|
 | **S3-1** | BL-40 外部评审签字 | 审计与发布说明均标注未签字；未签字前只能写「0.4（内部发布，对外发行准备中）」 | 签字记录入档；`RELEASE-NOTES-v0.4` / `README` / `AGENTS` 口径同步更新 | `docs/RELEASE-NOTES-v0.4.md`、`docs/0.2/R6.md` 或新时点记录 |
-| **S3-2** | 真实第三方 MCP 2026-07-28 客户端 stdio 联调（或明确降级） | P0-1 已合规，但联调仅官方 schema 比对 + 独立探针；LIM-09 / BL-35 仍未闭环 | 一次真实客户端会话日志入档；或把 LIM-09 / A18 明确降级为「未验证」 | `docs/MCP-INTEGRATION.md`、`docs/RELEASE-NOTES-v0.4.md` |
+| **S3-2（已完成，2027-01-01）** | 真实第三方 MCP 客户端 stdio 联调 | 官方 2026-07-28 客户端 SDK `@modelcontextprotocol/client@2.6.0`（v2，Apache-2.0）经 `StdioClientTransport` 真实子进程联调 `src/mcp/server.js`：只读会话（9 工具 / discover 缓存字段 / validate-open-read_table-query-dry_run-impact / 资源 / 业务错误 `isError:true` / 未知工具 `-32602` / 客户端拒绝 `ping`）、写会话（13 工具，SDK 自动 MRTR：`elicitation/create` → `accept` → 新 id 重试提交 `place` revision 0→1；`decline` → `isError:true` + `E_APPROVAL_REQUIRED`/`declined` 状态不变；审计 JSONL 落盘）、未声明 elicitation 会话（`-32021` `MissingRequiredClientCapabilityError`，状态不变） | 实跑 `node scripts/mcp-client-interop.mjs --sdk <外部 node_modules> --out docs/0.2/data/mcp-interop/interop-report.json` → `[interop] checks=19 failed=0 ok=true`，退出码 0；证据 `docs/0.2/data/mcp-interop/{README.md,interop.log,interop-report.json,sdk-install.json}`；`docs/MCP-INTEGRATION.md` §11/§12 与 `docs/MCP-SESSION-LOG.md` §8 已记录。**边界**：这是官方客户端库联调（审批由驱动处理器模拟用户 accept/decline），桌面 AI 宿主（Claude Desktop / Cursor / VS Code，2024/2025 协议）仍因不实现 `initialize` 无法直接握手（S3-4）；LIM-09 只读工具缺口不变；仓库保持零第三方依赖（SDK 装在仓库外） | `scripts/mcp-client-interop.mjs`、`docs/0.2/data/mcp-interop/`、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` |
 | **S3-3** | 第 3 场试用（题目 2 · 方格战棋） | 试点判据建议 ≥3 场，现仅 `docs/trial/sessions/2026-12-31/` | 新会话归档；对照本轮封存基线复验 | `docs/trial/` |
-| **S3-4** | 旧客户端 `initialize` 适配层决策 | §5-① 待确认；ADR-0032 已采纳「本轮不做」，维持 2026-07-28 无状态协议 | 项目方书面决策（做/不做）；若做需新 ADR 且不得破坏现有 33/33 与 514/514 | `docs/adr/`、`src/mcp/server.js`、`tests/mcp/` |
+| **S3-4** | 旧客户端 `initialize` 适配层决策 | 第二轮报告 §5-① 与桌面宿主兼容问题；ADR-0032 已采纳「本轮不做」，维持 2026-07-28 无状态协议 | 项目方书面决策（做/不做）；若做需新 ADR 且不得破坏现有 33/33 与 514/514 | `docs/adr/`、`src/mcp/server.js`、`tests/mcp/` |
 | **S3-5** | 对外发布材料定稿与验收 | 对外包已可产出（4 步冒烟）但未作正式交付；需补安装/快速开始人工验收记录与发布说明终稿 | 对外包在干净环境按 `MANIFEST.verify` 复跑通过；发布说明标注「非 1.0、BL-40 已签字（S3-1 后）」；`dist/` 时点证据入 `docs/0.2/data/` | `docs/RELEASE-NOTES-v0.4.md`、`docs/CHALK-TUTORIAL.md`、`docs/0.2/data/` |
 
 ## 明确不要做的事

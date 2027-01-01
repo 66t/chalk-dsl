@@ -214,6 +214,7 @@ RULE Win(m) {
 | 语义边界 | 可见性裁剪仅作用于读路径（`phase:'query'`）；写/约束/存档/重放始终全量；读路径过滤不是密码学隔离，多视角并发服务应由部署方固定单一视角 |
 | 存储与迁移 | 0.4 新写档 `languageVersion: "0.4"`；J1 拒读旧档；J3 离线重标工具已实现（R5-3/RM-52，见 [18 号设计书](0.2/18-R5-SAVE-RELABEL.md)）；`save.migrate` 未纳入视角门槛 |
 | 平台与工具 | 仅在 Windows 10 + Node 22 实测（LIM-12）；Rider 插件 0.4.0 按「版本并集容错」覆盖 0.1–0.4 语法（0.3 字段块、0.4 `VISIBLE WHEN`/`VIEWER`/限定模板名/`MACRO`/编译期 `IF`/`FOR`），语义校验仍以 CLI / Host 核心为准；`prove` 文本树最多 200 行（超出标记截断，游标见 `--json`） |
+| MCP 客户端兼容 | 官方 2026-07-28 客户端 SDK `@modelcontextprotocol/client@2.6.0`（v2，真实 stdio）已实测三组会话 19/19 检查（只读 / 写 MRTR 确认与拒绝 / 未声明 elicitation `-32021`；证据 [data/mcp-interop/README.md](0.2/data/mcp-interop/README.md)，记录 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §8）；桌面 AI 宿主（Claude Desktop / Cursor / VS Code 等）仍按 2024/2025 协议 `initialize` 握手，当前无法直接接入（阶段 3 S3-4 待项目方决策）；LIM-09 只读工具缺口不变 |
 | 生成枚举值源名（S-10） | 0.4 起模板生成枚举值保留源名（DEC-12）；**0.1–0.3 仍为改名值**（0.2 已发布冻结，DEC-12 原定 R2 落地未做，0.4 补落）；0.4 下枚举值全局唯一，重复源值按既有 `E_SEM_DUPLICATE` 拒绝；不提供「源名 + 内部唯一后缀映射」 |
 | 模板命名空间（S-11） | 0.4 只隔离**模板**命名空间（每个模块独立）；普通声明（表/规则/类型等）仍按 MOD-08 全局命名空间（DEC-11 不改）；限定名仅支持 `IMPORT ... AS alias` 已绑定别名，不支持链式/模块路径限定；**0.1–0.3 仍全图唯一**（跨模块同名 `E_SEM_DUPLICATE`） |
 | 目标宏（S-12） | 0.4 宏为模块内局部、不导出、不进顶层命名空间；仅可在 `RULE` 体、`CONSTRAINT` 体、`OPERATION` `REQUIRES` 体内调用；**不得取反**（`NOT M(...)` → `E_TEMPLATE_ARG`）；有界（体 ≤ 200、深度 ≤ 16、单声明展开目标 ≤ 2000）；**0.1–0.3 不识别 `MACRO`**（可作普通标识符） |
@@ -243,5 +244,6 @@ RULE Win(m) {
 | 0.2 / 0.1 基线 | [RELEASE-NOTES-v0.2.md](RELEASE-NOTES-v0.2.md) · [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md) |
 | 0.4 套件（S-10…S-16 / RM-61·62·63·64·65 / T-61） | [tests-v0.4/README.md](../tests-v0.4/README.md)（T-54-01…04、T-55-01…05、T-56-01…04、T-57-01…04、T-58-01…04、T-59-01…03、T-60-01…05、T-61-01…09、T-62-01…05 = 43/43；2026-12-31 时点 37/37） |
 | 2027-01-01 第二轮整改证据 | [data/round2-fix/README.md](0.2/data/round2-fix/README.md)（`pack04-internal.txt`、`pack04-external.txt`、`suites.txt`、`rider-gradle.txt`、`workbench-structure-edit.txt`） |
+| MCP 官方客户端 SDK 联调（2027-01-01，阶段 3 S3-2） | [data/mcp-interop/README.md](0.2/data/mcp-interop/README.md)（`@modelcontextprotocol/client@2.6.0` 三组会话 19/19 检查；`interop.log`、`interop-report.json`、`sdk-install.json`；驱动 `scripts/mcp-client-interop.mjs`） |
 | 0.4 发布证据（2026-12-31） | [data/release-0.4/README.md](0.2/data/release-0.4/README.md)（`rel04-summary.json`、`rel04-pack.txt`、`rel04-v04-suite.txt`、`rel04-v03-suite.txt`、`rel04-v02-suite.txt`、`rel04-v01-full-reg.txt`、`rel04-self-in-package.txt`、`rel04-landing-map.md`） |
 | 版本口径 | [VERSIONING.md](VERSIONING.md) §13 |

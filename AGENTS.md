@@ -45,6 +45,7 @@ node scripts/scan-no-game-terms.js           # 禁游戏术语 28/0
 node scripts/package-workbench.js            # Workbench 0.4.0 独立包（dist/chalk-workbench-v0.4）
 node scripts/package-release-04.js           # 0.4 内部构建/测试包 + 15 步 zip 解压冒烟
 node scripts/package-release-04-external.js  # 0.4 对外分发包（不含 tests*/prototypes 等；4 步冒烟）
+node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>  # MCP 官方 2026-07-28 客户端 SDK 联调（19 项检查；SDK 装在仓库外，仓库零依赖）
 ```
 
 在 WorkBuddy 沙箱内跑测试若留 `.tmp-*` 残留，设 `CODEBUDDY_SAFE_DELETE_ENABLED=0`（普通终端 / CI 无需）。

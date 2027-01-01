@@ -1,6 +1,7 @@
 # CHALK MCP 接入说明（v0.1 / R5-6）
 
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A §A.17、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）、ADR-0031（第二轮 MCP 合规修正：映射形状 MRTR、缓存字段、删除 `ping`、`isError`）。
+> 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)（§1–§7 为 2026-12-27 原始 stdio 会话；§8 为 2027-01-01 官方 2026-07-28 客户端 SDK 联调）；官方 SDK 联调证据与复跑脚本见 `docs/0.2/data/mcp-interop/`。
 > 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
@@ -85,7 +86,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 - 版本存在且不等于 `2026-07-28`：`-32022`（`UnsupportedProtocolVersionError`），`data:{supported:["2026-07-28"], requested:<版本>}`。
 - 服务端所需能力未被客户端声明（写工具的 elicitation）：`-32021`（`MissingRequiredClientCapabilityError`），`data:{requiredCapabilities:{elicitation:{form:{}}}, …}`（见 §6）。
 - **发现流程**：stdio 客户端先发 `server/discover`（带上述 `_meta`）判别协议代际与服务端能力；返回值里不再使用旧式 `protocolVersion`/`serverInfo` 顶层字段。
-- **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**这些客户端当前无法直接握手**（实测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2）。写工具的逐次确认依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端还必须声明 elicitation 能力并把 `resultType:"input_required"` 回传为带 `requestState` + `inputResponses` 的重试。
+- **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**这些客户端当前无法直接握手**（实测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2）。**已实测可通过的客户端**：官方 2026-07-28 参考客户端 SDK `@modelcontextprotocol/client@2.6.0`（v2，stdio）——2027-01-01 三组会话 19/19 检查通过（只读 / 写作审批自动 MRTR / 未声明 elicitation 被 `-32021` 拒绝；见 §12 与 `docs/0.2/data/mcp-interop/`）。写工具的逐次确认依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端必须声明 elicitation 能力并由 SDK/宿主把 `resultType:"input_required"` 以带 `requestState` + `inputResponses` 的新 id 重试。
 
 ### 3.1 工具结果信封
 
@@ -226,7 +227,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 写模式在 `args` 追加 `"--enable-write"`（或 `env.CHALK_MCP_ENABLE_WRITE="1"`）。
 
-> **v0.1 兼容性限制（如实登记，LIM-09）**：上述配置只是形态示例。主流客户端（Claude Desktop / Cursor / VS Code / 同类工具）当前按 `initialize` 握手与 2024-11-05/2025-06-18 等协议版本启动会话，而 CHALK v0.1 冻结为 2026-07-28 无状态协议（不实现 `initialize`，`-32601`），且写工具依赖 MRTR `input_required` + `elicitation/create` 与客户端 elicitation 能力声明。因此**这些客户端目前不能直接完成握手与写审批**；R5-6 本轮实测未取得真实第三方 AI 客户端联调记录（证据与尝试见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2、§5）。要接入，需要客户端升级/适配 2026-07-28 或后续版本在 R6 立项适配层（见 `docs/archive/phase-reports/R6.md`）。
+> **v0.1 兼容性限制（如实登记，LIM-09）**：上述配置只是形态示例。主流客户端（Claude Desktop / Cursor / VS Code / 同类工具）当前按 `initialize` 握手与 2024-11-05/2025-06-18 等协议版本启动会话，而 CHALK 冻结为 2026-07-28 无状态协议（不实现 `initialize`，`-32601`），且写工具依赖 MRTR `input_required` + `elicitation/create` 与客户端 elicitation 能力声明。因此**这些桌面 AI 宿主目前不能直接完成握手与写审批**；R5-6 时点未取得真实第三方 AI 客户端联调记录（证据与尝试见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2、§5）。**2027-01-01 进展**：官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）已通过真实 stdio 完成三组会话联调（§12，证据 `docs/0.2/data/mcp-interop/`）；桌面宿主与 `initialize` 适配层仍为阶段 3 待决策项（S3-4，见 `NEXT-STEPS.md`）。
 
 ## 9. 手工联调（最小 stdio 客户端）
 
@@ -271,9 +272,17 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 ## 11. 已知限制（v0.1）
 
-1. **真实第三方 AI 客户端联调未完成**（LIM-09）：本机无可用、已登录、支持 2026-07-28 无状态协议 + MRTR elicitation 的第三方客户端；协议面以 `tests/mcp/run.js`（33 项）与真实 stdio 子进程会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)）验证。不伪造客户端日志。
-2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端无法直接接入（R6 backlog 立项评估适配）。
+1. **真实第三方客户端联调**（LIM-09）：**2027-01-01 已用官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）完成真实 stdio 三组会话联调（19/19 检查，见 §12 与 `docs/0.2/data/mcp-interop/`）**；仍未被验证的是桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等，因其按 2024/2025 协议 `initialize` 握手，见下条与 `NEXT-STEPS.md` S3-4）。LIM-09 的只读工具缺口（下条 3）不变；协议面另有 `tests/mcp/run.js`（33 项）与 2026-12-27 手写 stdio 会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §1–§7）。
+2. **标准客户端握手不兼容**：不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端无法直接接入（阶段 3 S3-4 待项目方决策适配层）。
 3. **只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族**：R3 冻结工具集 9 个；`workspace.source` 仅经资源读取（与规范 LIM-09 一致）。
 4. **单工作区进程内会话**：无跨进程共享；写模式单写者（`expectedRevision` 乐观并发），不做锁服务。
 5. **无认证/加密**：stdio 本地进程边界即信任边界；不做多用户/远程传输（HTTP 未实现）。
 6. **审计仅追加 JSONL**：不做日志轮转、签名链或远程汇聚；审计不可写时写入一律拒绝（fail-closed）。
+
+## 12. 官方 2026-07-28 客户端 SDK 实测（2027-01-01）
+
+- **客户端**：`@modelcontextprotocol/client@2.6.0`（官方 TypeScript SDK v2 稳定线，实现 MCP 2026-07-28；Apache-2.0；安装在仓库外临时目录，仓库保持零第三方依赖）。
+- **驱动与证据**：`scripts/mcp-client-interop.mjs`（经 `--sdk <node_modules>` 加载外部 SDK，真实 stdio 子进程，固定 `versionNegotiation: { mode: { pin: '2026-07-28' } }`）；实跑日志/报告/安装信息见 `docs/0.2/data/mcp-interop/{README.md,interop.log,interop-report.json,sdk-install.json}`；会话记录见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §8。
+- **结果**：19/19 检查通过。只读会话：协议代际 `modern`、`server/discover` 缓存字段齐全、9 个只读工具、validate/open/read_table/query/dry_run/impact 全 `ok:true`、资源 `ttlMs=0`/`cacheScope=private` 且 `contentTrust:"untrusted-data"`、业务错误 `isError:true`、未知工具为 JSON-RPC `-32602`。写会话：13 个工具、SDK 自动完成 MRTR（`elicitation/create` → `accept` → 新 id 重试）提交 `place`（revision 0→1，Cell 5→6 行）；`decline` → `isError:true` + `E_APPROVAL_REQUIRED`/`declined` 且状态不变；审计 JSONL 落盘。未声明 elicitation 的客户端被 `-32021` 拒绝（`MissingRequiredClientCapabilityError`），状态不变。
+- **复跑**：`npm install --prefix <temp-dir> @modelcontextprotocol/client@2.6.0`，再 `node scripts/mcp-client-interop.mjs --sdk <temp-dir>/node_modules --out docs/0.2/data/mcp-interop/interop-report.json`（退出码 0 且末行 `checks=19 failed=0 ok=true`）。
+- **边界**：这是**参考客户端 SDK 库**的真实联调（审批由驱动注册的处理器模拟用户接受/拒绝），不是桌面 AI 宿主应用联调；桌面宿主仍受 `initialize` 握手与 2024/2025 协议限制（S3-4）。

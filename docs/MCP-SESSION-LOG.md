@@ -3,6 +3,7 @@
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md` LIM-09。
 > 接入说明：[MCP-INTEGRATION.md](MCP-INTEGRATION.md)。
 > 本文件 §1–§4 为 **2026-12-27 真实 stdio 子进程会话**的实测记录（非手写示意）；§5 如实记录真实第三方 AI 客户端的尝试结果与边界；§7 为同日 R5 严查后按官方 2026-07-28 规范（勘误 E-11 / ADR-0019）复测的差异记录。
+> **2027-01-01 更新**：§8 记录官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`，v2）真实 stdio 联调（三组会话 19/19 检查通过）；证据与复跑脚本在 `docs/0.2/data/mcp-interop/` 与 `scripts/mcp-client-interop.mjs`。§1–§7 为历史快照，保留不改。
 > **历史记录说明**：§2–§3 的逐帧文本保留 R5 交付当时的原始响应（当时把版本不符记作 `-32602`、`initialize` 未列支持版本、缺 elicitation 能力为 `E_APPROVAL_REQUIRED` 信封）。E-11 之后这些场景的响应已变化，以 §7 为准。
 
 ## 1. 概览
@@ -205,3 +206,59 @@ node tests/conformance/run.js  # CONFORMANCE total=507 passed=507 failed=0（含
 ```
 
 注意（环境相关）：`CHALK_ROOT` 需传 Windows 路径（Git Bash 下用 `cygpath -w` 或 `pwd -W`），否则 Node 会把 `/e/…` 解析成 `E:/e/…` 报 `fatal: CHALK_ROOT 不可用`。手工联调帧模板已同步更新到 [MCP-INTEGRATION.md](MCP-INTEGRATION.md) §9（每条命令都带完整 `_meta`）。
+
+## 8. 2027-01-01 官方 2026-07-28 客户端 SDK 真实 stdio 联调（阶段 3 / S3-2）
+
+> 性质：**新时点追加记录**；§1–§7 为 2026-12-27 历史快照，不改写。完整报告、日志与 SDK 安装信息见 `docs/0.2/data/mcp-interop/`（`README.md`、`interop.log`、`interop-report.json`、`sdk-install.json`），驱动脚本 `scripts/mcp-client-interop.mjs`。
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2027-01-01 |
+| 环境 | Windows 10.0.19045；Node.js v22.23.4 |
+| 客户端 | 官方 `@modelcontextprotocol/client@2.6.0`（官方 TypeScript SDK v2 稳定线，实现 MCP 2026-07-28；Apache-2.0；仓库外临时目录安装，仓库零依赖不变） |
+| 连接方式 | `StdioClientTransport` 真实子进程 `node src/mcp/server.js`（写会话追加 `--enable-write`）；`versionNegotiation: { mode: { pin: '2026-07-28' } }` |
+| 夹具 | `examples-v0.4/tictactoe`（`CHALK_ROOT` 指向示例目录；审计 JSONL 写示例目录下临时子目录并在退出时删除，示例未残留改动） |
+| 结果 | `[interop] checks=19 failed=0 ok=true`，退出码 0 |
+
+### 8.1 会话 A：只读（默认服务，客户端未声明 elicitation）
+
+| 观测点 | 实测 |
+|---|---|
+| 协议代际 | `getProtocolEra() = modern`，协商版本 `2026-07-28`，`getServerVersion() = {name:"chalk-mcp",version:"0.1.0"}` |
+| `server/discover` | `supportedVersions=["2026-07-28"]`、`ttlMs=3600000`、`cacheScope="public"`、`capabilities={tools,resources}`、`_meta["io.modelcontextprotocol/serverInfo"]={chalk-mcp,0.1.0}` |
+| `tools/list` | 恰 9 个只读工具，`ttlMs=300000`、`cacheScope="public"`、无 `nextCursor` |
+| 只读调用 | `chalk_validate`（`valid=true`）、`chalk_open`（`ws_1`，revision 0）、`chalk_read_table`（Cell 5 行）、`chalk_query`（`SELECT c.x AS x, c.y AS y, c.mark AS mark FROM Cell AS c ORDER BY c.x ASC, c.y ASC` → 5 行）、`chalk_dry_run`（`status="available"`、`wouldDrawRng=false`）、`chalk_impact`（9 个数据键）全部 `isError:false`、`ok:true`，且 `content[0].text === JSON.stringify(structuredContent)` |
+| 资源 | `resources/list` 9 项（`ttlMs=0`、`cacheScope="private"`）；`resources/read` 首个资源 `chalk://workspace/ws_1/summary`，JSON 含 `contentTrust:"untrusted-data"`，同样带 `ttlMs=0`、`cacheScope="private"` |
+| 业务错误 | `chalk_query`（`workspaceId:"ws_does_not_exist"`）未抛 JSON-RPC 错误，返回工具结果 `isError:true`、`ok:false`、`code="E_HOST_UNKNOWN_WORKSPACE"` |
+| 未知工具 | `shell_exec` → 客户端抛 `ProtocolError`，`code=-32602`、`data.code="E_MCP_UNKNOWN_TOOL"`（协议级错误，非工具结果） |
+| `ping` | 客户端 SDK 在 2026-07-28 代际直接拒绝发送：`SdkError(METHOD_NOT_SUPPORTED_BY_PROTOCOL_VERSION)`（与规范删除 `ping` 一致） |
+
+### 8.2 会话 B：`--enable-write`（声明 `elicitation.form` + 注册 `elicitation/create` 处理器）
+
+| 步 | 动作 | 实测 |
+|---|---|---|
+| 1 | `tools/list` | 13 个：9 只读 + `execute_command` / `save_snapshot` / `load_save` / `migrate_save` |
+| 2 | `chalk_open` | `ws_1`，revision 0 |
+| 3 | `execute_command`（`place` `{x:2,y:1,m:"O"}`、`expectedRevision:0`、`requestId:"interop-accept-1"`） | SDK 自动处理 MRTR：处理器收到 1 次 `elicitation/create`（`mode="form"`、`requestedSchema.required=["decision"]`、`enum=["accept","decline"]`）；返回 `{action:"accept",content:{decision:"accept"}}` 后 SDK 以新 JSON-RPC id 带 `requestState` + `inputResponses` 重试；工具结果 `isError:false`、`ok:true`、`status="committed"`、`revision 0→1`、Cell 5→6 行（含 `(2,1,"O")`）、附 `approvalId` |
+| 4 | `execute_command`（`place` `{x:0,y:2,m:"O"}`、`expectedRevision:1`、`requestId:"interop-decline-1"`），处理器改回 `decline` | 工具结果 `isError:true`、`ok:false`、`code="E_APPROVAL_REQUIRED"`、`data.reason="declined"`、`revision=1`；Cell 仍 6 行（状态未变） |
+| 5 | 审计 | 临时审计 JSONL 4 行（含审批通过与拒绝记录）；会话结束后随临时目录清理 |
+
+### 8.3 会话 C：写模式但客户端未声明 elicitation
+
+| 动作 | 实测 |
+|---|---|
+| `chalk_open` 后 `execute_command` | 服务端按协议要求返回 `-32021`；SDK 抛 `MissingRequiredClientCapabilityError`（`code=-32021`、`data.requiredCapabilities.elicitation.form`）；工作区 revision 仍 0、Cell 仍 5 行 |
+
+### 8.4 复跑与边界
+
+```bash
+# 仓库外安装官方 SDK（临时目录；仓库不新增依赖）
+npm install --prefix "$TEMP/chalk-mcp-interop" @modelcontextprotocol/client@2.6.0
+
+# 仓库根目录复跑（输出报告；退出码 0 且末行 checks=19 failed=0 ok=true）
+node scripts/mcp-client-interop.mjs --sdk "$TEMP/chalk-mcp-interop/node_modules" \
+  --out docs/0.2/data/mcp-interop/interop-report.json
+```
+
+- **结论**：官方 2026-07-28 参考客户端 SDK 经真实 stdio 子进程完成「发现 → 只读排查 → 送审 → 确认/拒绝 → 未声明能力拒绝」全链路；客户端按协议自动附加 `_meta` 并自动完成 MRTR 重试，驱动脚本不手写协议帧。
+- **边界（如实）**：这是官方**客户端库**（v2）的联调，审批由驱动注册的处理器模拟用户接受/拒绝，不是 Claude Desktop / Cursor / VS Code 等桌面 AI 宿主；这些宿主仍按 2024/2025 协议发 `initialize`，因本服务只实现 2026-07-28 无状态协议而无法直接握手（`NEXT-STEPS.md` 阶段 3 S3-4 待决策）。LIM-09 的只读工具缺口（`explainUnavailable`/`workspace.source`/存档只读族）不变。

@@ -123,7 +123,7 @@
 
 依据第二轮总控审计报告（`docs/audit/2027-01-01/ROUND2-AUDIT-REPORT.md`）与 [ADR-0032](adr/0032-license-and-round2-delivery-decisions.md)（Accepted，2027-01-01 项目方指示「第二轮报告剩下的 P0/P1/P2 也一起修了」；P0-1 MCP 合规见 [ADR-0031](adr/0031-mcp-2026-07-28-conformance-round2.md)）：
 
-- **基线封存（P0-2 / P1-1）**：全部整改变更提交并打标签 `baseline-round2-fix-2027-01-02`（以 `git tag` 实测为准）；内部包与对外包 `MANIFEST.json` 均增 `gitRevisionFull`（40 位提交哈希）、`dirty`（打包时工作区是否脏）、`sourceDigest` 与 `sourceDigestScope`（源输入摘要）；封存提交哈希记于 `NEXT-STEPS.md` 基线行。基础设施重建以 `dirty:false` 的封存提交为准。
+- **基线封存（P0-2 / P1-1）**：全部整改变更提交并打标签 `baseline-round2-fix-2027-01-01`（实际提交日标签，以 `git tag` 为准）；内部包与对外包 `MANIFEST.json` 均增 `gitRevisionFull`（40 位提交哈希）、`dirty`（打包时工作区是否脏）、`sourceDigest` 与 `sourceDigestScope`（源输入摘要）；封存提交哈希记于 `NEXT-STEPS.md` 基线行。两包重建以 `dirty:false` 的封存提交为准。
 - **发布包拆分（P1-2 / P2-3）**：`scripts/package-release-04.js` 定位**内部构建/测试包**（`chalk-0.4.0`；新增 `tests-p2/` 进包、`layout.testsP2`、`verify.suiteP2`，zip 解压副本冒烟 **15 步**：新增 `suite-p2` 包内阶段 1 套件 6/6）；新增 `scripts/package-release-04-external.js` 产出**对外分发包**（`chalk-0.4.0-external`，`releaseStatus=external-package`，`deliveryStage=0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）`），按 `docs/README.md` 对外清单收集，不含 `tests*/`、`prototypes/`、`video/`、`archive/`、`docs/0.2/`、`docs/archive/`、`docs/audit/`、`docs/trial/` 与打包脚本，含 `LICENSE`/`NOTICE`；冒烟 4 步（`validate-0.4-tictactoe`、`validate-0.4-tetris`、`execute-0.4-place`、`license-notice`）。内部包仍不直接对外交付。
 - **法务（P1-6）**：仓库根增 `LICENSE`（MIT）与 `NOTICE`（第三方：Gradle Wrapper Apache-2.0 仅构建期；Node.js / JetBrains 平台不随包分发）；对外包含两者并冒烟检查。
 - **Rider 插件（P1-3）**：删除 `rule/` 6 个旧 `annotations.json` 模型文件、`RuleAnnotationsTest.kt` 与 `samples/chalk-demo/annotations.json`；`plugin.xml` / `build.gradle.kts` 去掉 `com.intellij.modules.json` 依赖与 JSON 扩展注册；README 改为 0.4.0 唯一口径（产物 `%TEMP%/chalk-rider-build/distributions/chalk-rider-0.4.0.zip`）；JUnit **20/20**（`SmokeTest` 2 + `Syntax02Test` 10 + `Syntax040Test` 8；2026-12-31 时点 30/30 为历史）。
@@ -133,4 +133,4 @@
 - **测试计数（整改后实测）**：0.1 全量 20/20、0.2 78/78、0.3 26/26、0.4 套件 **43/43**（核心 29 + T-61 9 + T-62 5，9 套件）、R5 34/34、阶段 1 套件 6/6、Workbench e2e 37/37 + 结构编辑 7/7、Rider JUnit 20/20。0 新错误码（104 行）/ 0 新保留字（`IF`/`ELSE`/`VIEWER`）/ 0 新 Host 方法（21）/ 信封 13 字段不变。
 - **证据**：新时点证据 `docs/0.2/data/round2-fix/`（`README.md`、`pack04-internal.txt`、`pack04-external.txt`、`suites.txt`、`rider-gradle.txt`、`workbench-structure-edit.txt` 等）；历史 `docs/0.2/data/release-0.4/`（2026-12-31 时点）不改。
 - **对外口径**：仍为「0.4（内部发布，对外发行准备中）」；BL-40 外部评审签字未执行，不得称 1.0 / 正式发布 / 已对外发行。
-- **未做/待后续**：旧客户端 `initialize` 适配层不做（阶段 3 由项目方另行决策）；真实第三方 MCP 客户端联调（LIM-09 / BL-35）仍未完成；BL-40 未签字。
+- **未做/待后续**：旧客户端 `initialize` 适配层不做（阶段 3 由项目方另行决策）；真实第三方 MCP 客户端联调已于 2027-01-01 用官方 2026-07-28 客户端 SDK `@modelcontextprotocol/client@2.6.0` 完成真实 stdio 三组会话（19/19 检查，S3-2；证据 `docs/0.2/data/mcp-interop/`，记录 `docs/MCP-SESSION-LOG.md` §8），桌面 AI 宿主（2024/2025 协议、需 `initialize`）仍未验证（S3-4）、LIM-09 只读工具缺口不变；BL-40 未签字。
