@@ -1,6 +1,6 @@
 # NEXT-STEPS.md — 下一步计划（AI 工作清单）
 
-> 口径基准：2027-01-01。**封存基线**：提交 `<SEAL_HASH>`（标签 `baseline-round2-fix-2027-01-01`，完整哈希 / `dirty:false` / `sourceDigest` 见 `docs/0.2/data/round2-fix/baseline.txt`）。现行状态 **0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）**、默认语言版本 **0.4**（D-DEL-1，ADR-0029）；**非 1.0、非对外发行**。
+> 口径基准：2027-01-01。**封存基线**：提交 `b16a262b5dfc304086317678a3ea9d82a1913963`（标签 `baseline-round2-fix-2027-01-01`，`dirty:false` 与 `sourceDigest` 见 `docs/0.2/data/round2-fix/baseline.txt`）。现行状态 **0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）**、默认语言版本 **0.4**（D-DEL-1，ADR-0029）；**非 1.0、非对外发行**。
 > 依据：`docs/audit/2027-01-01/ROUND2-AUDIT-REPORT.md`（第二轮总控审计 §3/§6/§7）、[ADR-0031](docs/adr/0031-mcp-2026-07-28-conformance-round2.md)（P0-1 MCP 合规）、[ADR-0032](docs/adr/0032-license-and-round2-delivery-decisions.md)（本轮 P0-2 / P1 / P2 整改）、[VERSIONING §15](docs/VERSIONING.md)。
 > **唯一任务序列：阶段 0 → 阶段 1 → 阶段 2 → 阶段 3**（不得另起并行计划文档）。动手前按 `AGENTS.md` §2 确认文件层；冻结区与证据区不得原地改动。
 > 编号说明：自本轮起沿用**第二轮审计报告编号**；第一轮「P0-1…P3 / 阶段 1（S1-1…S1-9）」条目均已关闭（证据保留在 `docs/0.2/data/{r5,p2,ci}/`，不再单列）。

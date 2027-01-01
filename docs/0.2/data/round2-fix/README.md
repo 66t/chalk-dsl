@@ -51,3 +51,4 @@ JAVA_HOME="C:/Program Files/Java/jdk-21" bash ./gradlew test buildPlugin --conso
 - 0.1 全量（`run-all --with-verify`）由入口注入 `CHALK_LANG=0.1`；`tests/mcp`、`tests/consistency`、`tests/conformance` 夹具按 0.1 语义，需显式 `CHALK_LANG=0.1`；其余新套件使用默认 0.4。
 - 0.4 套件 9 项：T-54（4）、T-55（5）、T-56（4）、T-57（4）、T-58（4）、T-59（3）、T-60（5）＝核心 29；T-61（9，发布包/对外包/证据）；T-62（5，G3 五类游戏 0.4 复核）。
 - 历史证据不动：`docs/0.2/data/release-0.4/`（2026-12-31 时点：0.4 套件 37/37、14 步冒烟、JUnit 30/30）与 `docs/0.2/data/p2/` 保持原样；`dist/` 不入库，本目录只记录摘要日志，实际包以 `MANIFEST.json` 与复跑为准。
+- 时点口径：`suites.txt` 的输出来自封存前同内容工作树（`4c8d9ce` 之上的全部整改，封存提交 `b16a262b5dfc304086317678a3ea9d82a1913963` 见 `baseline.txt`）；封存后在干净树上重建双包（`pack04-internal.txt` / `pack04-external.txt` 中 `dirty:false`、`gitRevisionFull = b16a262b…`），并复跑 0.4 套件 43/43。

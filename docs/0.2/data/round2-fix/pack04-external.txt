@@ -1,3 +1,43 @@
-PACK PASS files=215 bytes=2676845 out=dist/chalk-0.4.0-external zip=dist/chalk-0.4.0-external.zip zipBytes=1022187 zipEntries=216 filesDigest=9e1ec8174400a04a manifestSha256=1466cf99fa56a85c
+PACK PASS files=215 bytes=2676842 out=dist/chalk-0.4.0-external zip=dist/chalk-0.4.0-external.zip zipBytes=1022185 zipEntries=216 filesDigest=d60e48c9f25354d2 manifestSha256=ab997c424f84ece9
 PACK EXT_STATUS=external-package deliveryStage=0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）
 PACK SMOKE validate-0.4-tictactoe=ok validate-0.4-tetris=ok execute-0.4-place=ok license-notice=ok
+
+# MANIFEST.json 封存字段摘要（干净封存提交 b16a262b5dfc304086317678a3ea9d82a1913963 上打包）
+{
+  "schema": "chalk-release-package/1",
+  "name": "chalk",
+  "version": "0.4.0",
+  "releaseVersion": "0.4",
+  "releaseStatus": "external-package",
+  "deliveryStage": "0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）",
+  "gitRevision": "b16a262",
+  "gitRevisionFull": "b16a262b5dfc304086317678a3ea9d82a1913963",
+  "dirty": false,
+  "sourceDigest": "0300ba6c4cc1775c1d3ff21e4047c578b9d856fb3f654769299261d7b7f20200",
+  "sourceDigestScope": [
+    "src/",
+    "lib/",
+    "workbench/",
+    "examples-v0.4/",
+    "docs/spec/",
+    "plugins/rider-chalk/"
+  ],
+  "filesDigest": "d60e48c9f25354d2ad06748a4aec50e64bbd173d974a6d4ea8a7c9b6d665c4d2",
+  "fileCount": 215,
+  "verify": {
+    "validate": "node src/cli.js validate --lang 0.4 --system examples-v0.4/tictactoe/system.chalk --content examples-v0.4/tictactoe/content.chalkc --json",
+    "run": "node src/cli.js run --lang 0.4 --system examples-v0.4/tictactoe/system.chalk --content examples-v0.4/tictactoe/content.chalkc --command place --args '{\"x\":2,\"y\":1,\"m\":\"O\"}' --execute --expected-revision 0 --json",
+    "workbench": "node workbench/server.js --root examples-v0.4/tictactoe --port 8787"
+  },
+  "layout": {
+    "spec": "docs/spec/CHALK-SPEC-v0.4.md",
+    "releaseNotes": "docs/RELEASE-NOTES-v0.4.md",
+    "cli": "src/cli.js",
+    "lib": "lib/",
+    "examplesV04": "examples-v0.4/",
+    "workbench": "workbench/",
+    "plugin": "plugins/rider-chalk/",
+    "license": "LICENSE",
+    "notice": "NOTICE"
+  }
+}
