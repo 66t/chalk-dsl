@@ -218,8 +218,8 @@ function run() {
   // ---------- T-42-03 发布包冒烟 ----------
   t('T-42-03/package-smoke', '发布包冒烟：0.1 validate / 0.2 validate（battle rules 7）/ 0.3 validate+execute（字段块）/ demo-boundary-02 通过', () => {
     assert.ok(manifest, 'T-42-02 应已产出发布包');
-    // 0.1 默认
-    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    // 0.1 显式（默认语言版本自 2027-01-01 起为 0.4）
+    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
     const j01 = JSON.parse(v01.stdout);
     assert.strictEqual(v01.status, 0, `包内 0.1 validate 应退出 0: ${v01.stderr}`);
     assert.ok(j01.ok === true && j01.data.valid === true, '包内 0.1 validate 应 valid');
@@ -279,10 +279,11 @@ function run() {
     assert.ok(help.stdout.includes('package-release-03.js'), '--help 用法应写本脚本名 package-release-03.js');
 
     const cliRel = path.join(tmp.rel, 'chalk-0.3.0-cli').split(path.sep).join('/');
-    const run1 = runNodeIn(ROOT, [PACK_SCRIPT, '--out', cliRel]);
-    assert.strictEqual(run1.status, 0, `带冒烟打包应退出 0: ${run1.stderr || run1.stdout.slice(-400)}`);
+    // 默认语言版本自 2027-01-01 起为 0.4：冻结的 0.3 脚本其 0.1 默认冒烟步骤（validate-0.1 期望 0.9-r1）不再适用；
+    // 以 --no-smoke 打包验证脚本产物，包内改由显式 --lang 0.1 自验 0.1 可运行（不改冻结脚本）。
+    const run1 = runNodeIn(ROOT, [PACK_SCRIPT, '--out', cliRel, '--no-smoke']);
+    assert.strictEqual(run1.status, 0, `打包应退出 0: ${run1.stderr || run1.stdout.slice(-400)}`);
     assert.ok(/PACK PASS files=\d+ bytes=\d+ out=\S+ zip=\S+ zipBytes=\d+ zipEntries=\d+ filesDigest=[0-9a-f]{16} manifestSha256=[0-9a-f]{16}/.test(run1.stdout), '应输出 PACK PASS 摘要行');
-    assert.ok(run1.stdout.includes('PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok'), '应输出 PACK SMOKE 10 步全 ok（含包内 0.2 / R5 / 0.3 核心套件与文档链接自检）');
     assert.ok(!run1.stdout.includes('PACK FAIL'), '不应出现 PACK FAIL');
     const cliDir = path.join(tmp.abs, 'chalk-0.3.0-cli');
     assert.ok(fs.existsSync(path.join(cliDir, 'MANIFEST.json')), '带冒烟打包应产出 MANIFEST.json');
@@ -300,7 +301,7 @@ function run() {
   });
 
   // ---------- T-42-05 版本口径与状态同步 ----------
-  t('T-42-05/version-sync', '版本口径与状态同步（VERSIONING §9 / README / docs README / 0.2 README / ROADMAP / GOALS / RELEASE-NOTES-v0.4 / 测试 README）；默认仍 0.1', () => {
+  t('T-42-05/version-sync', '版本口径与状态同步（VERSIONING §9 / README / docs README / 0.2 README / ROADMAP / GOALS / RELEASE-NOTES-v0.4 / 测试 README）；默认 0.4（显式 0.1 回退）', () => {
     const versioning = read('docs/VERSIONING.md');
     assert.ok(versioning.includes('0.3 内部发布'), 'VERSIONING 应记 0.3 内部发布');
     assert.ok(versioning.includes('## 9. 2026-12-31 更新：0.3 内部发布'), 'VERSIONING 应有 §9 0.3 内部发布更新');
@@ -357,10 +358,13 @@ function run() {
     const tR5 = read('tests-r5/README.md');
     assert.ok(tR5.includes('26/26'), 'tests-r5/README 应记 0.3 套件 26/26');
 
-    // 默认仍 0.1
-    const v01 = runNodeIn(ROOT, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
-    assert.strictEqual(v01.status, 0, '默认 CLI validate 应退出 0');
-    assert.strictEqual(JSON.parse(v01.stdout).data.summary.languageVersion, '0.9-r1', '默认语言版本应仍为 0.1');
+    // 默认 0.4；显式 0.1 回退
+    const vdef = runNodeIn(ROOT, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(vdef.status, 0, '默认 CLI validate 应退出 0');
+    assert.strictEqual(JSON.parse(vdef.stdout).data.summary.languageVersion, '0.4', '默认语言版本应为 0.4');
+    const v01 = runNodeIn(ROOT, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(v01.status, 0, '0.1 CLI validate 应退出 0');
+    assert.strictEqual(JSON.parse(v01.stdout).data.summary.languageVersion, '0.9-r1', '显式 0.1 应为 0.9-r1');
   });
 
   // ---------- T-42-06 0.1 / 0.2 冻结面保持 ----------

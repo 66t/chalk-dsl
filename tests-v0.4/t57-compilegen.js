@@ -118,7 +118,7 @@ t('T-57-01/if-for', '0.4：IF/ELSE 按字面量实参静态选支、FOR 迭代�
 });
 
 // ---------- T-57-02 版本边界 ----------
-t('T-57-02/version-boundary', '0.1 IF 非关键字 → 模板体期望声明关键字；0.2/0.3 IF → 模板体不支持的语句；0.1–0.3 FOR → 模板体期望声明关键字；默认仍 0.1', () => {
+t('T-57-02/version-boundary', '0.1 IF 非关键字 → 模板体期望声明关键字；0.2/0.3 IF → 模板体不支持的语句；0.1–0.3 FOR → 模板体期望声明关键字；默认 0.4', () => {
   const bad01 = validate(GEN04, '0.1');
   assert.strictEqual(bad01.ok, false);
   assert.strictEqual(bad01.code, 'E_PARSE_UNEXPECTED');
@@ -150,10 +150,9 @@ t('T-57-02/version-boundary', '0.1 IF 非关键字 → 模板体期望声明关�
     const ok04 = cliJson(runCli(['validate', '--system', sysRel, '--content', cRel, '--json'], { lang: '0.4' }), 'FOR 0.4');
     assert.strictEqual(ok04.ok, true, `0.4 FOR 应通过: ${ok04.code} ${ok04.message}`);
     assert.strictEqual(ok04.data.summary.tables.static, 2);
-    // 默认（不传 --lang / CHALK_LANG）仍 0.1
+    // 默认（不传 --lang / CHALK_LANG）为 0.4：FOR 生效
     const def = cliJson(runCli(['validate', '--system', sysRel, '--content', cRel, '--json']), 'FOR default');
-    assert.strictEqual(def.ok, false);
-    assert.ok(/ident "FOR"/.test(def.message), `默认版本应仍为 0.1: ${def.message}`);
+    assert.strictEqual(def.ok, true, `默认 0.4 下 FOR 应通过: ${def.code} ${def.message}`);
   } finally {
     removeTmpDir(tmp);
   }

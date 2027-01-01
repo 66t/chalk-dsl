@@ -1,21 +1,27 @@
 'use strict';
 
 /**
- * CHALK Workbench · 本地 HTTP 服务（R3-8 只读外壳 → R4-10 MVP 写模式）
+ * CHALK Workbench · 本地 HTTP 服务（R3-8 只读外壳 → R4-10 MVP 写模式 → 0.4 结构编辑写回 .chalk）
  *
- * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md。
+ * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md、
+ *       ADR-0029（D-DEL-2：结构编辑写入 .chalk 源文件，数据写入只走 COMMAND）。
  *
  * 边界（硬约束）：
- *  - 后端只做三件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
+ *  - 后端做四件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
  *    GET /api/mode 只读自描述（当前模式与白名单，不含任何写能力）；
+ *    /api/source* 结构编辑（只作用于工作区根内既有 `.chalk` 源文件：GET 读取、POST validate 语言层校验不落盘、
+ *    POST save 校验通过后原子写回；原生 0 新 Host 方法、0 新错误码，写盘不经过 Host）；
  *  - 默认只读：READONLY_METHODS 17 个只读/会话方法（R3 11 个 + R4 新增 workspace.source、
  *    save.list、save.inspect、save.verify、analyze.prove 与只读重放 save.replay）；
  *  - 白名单外的任何方法（含写方法在只读模式下、未知方法）一律 403 E_WB_READONLY，且**不**调用 Host；
  *  - 写模式（--enable-write / createWorkbenchServer({enableWrite:true})）：放行 WRITE_METHODS 4 个
  *    （command.execute / save.save / save.load / save.migrate），HTTP 层要求 input.confirm === true，
  *    否则 403 E_WB_CONFIRM_REQUIRED；confirm 在转发 Host 前剥离；Host 以 allowWrite:true 构造；
+ *  - 结构编辑（/api/source/save）同样只在写模式可用且要求 confirm === true；先经语言层校验
+ *    （src/core/loader.js loadModel，当前语言版本），校验失败不落盘；只允许 `.chalk`、仅工作区根内既有文件、
+ *    路径做词法 + realpath 双重越界校验；数据写入仍只经 Host `command.execute` 等写方法，不经此端点；
  *  - 默认只读模式 Host 以 allowWrite:false 构造，作为第二道防线；
- *  - 仅监听 127.0.0.1；不写任何文件、不写日志文件（只 stdout/stderr）；无第三方依赖。
+ *  - 仅监听 127.0.0.1；不写日志文件（只 stdout/stderr）；无第三方依赖。
  *
  * 用法：node workbench/server.js --root <dir> --port <n> [--enable-write] [--schema-version <n>]
  *       --schema-version 透传 Host 当前系统契约版本（缺省 1），用于迁移链路联调/演示。
@@ -24,14 +30,17 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('../src/host/api.js');
+const { loadModel, modelSummary } = require('../src/core/loader.js');
 
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const MANUAL_ABS = path.resolve(__dirname, '..', 'docs', 'manual', 'workbench.html');
 const HOST_BIND = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 const MAX_BODY = 1024 * 1024; // 1 MiB
+const MAX_SOURCE_BYTES = 256 * 1024; // 结构编辑：单个 .chalk 源文件上限 256 KiB
 
 /**
  * 只读白名单（17 个只读/会话 Host 方法）；服务端为权威判定点。
@@ -205,6 +214,129 @@ function normalizePort(value) {
   return n;
 }
 
+// ---------------------------------------------------------------- 结构编辑（.chalk 源文件）
+
+function isInsideDir(root, abs) {
+  const rel = path.relative(root, abs);
+  return rel !== '' && rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
+}
+
+function sha256Hex(text) {
+  return crypto.createHash('sha256').update(String(text), 'utf8').digest('hex');
+}
+
+/**
+ * 解析结构编辑目标：仅工作区根内已存在的 `.chalk` 源文件。
+ * 返回 { abs, rel, realRoot } 或 { status, code, message }。
+ */
+function resolveChalkSourcePath(rootDir, rawRel) {
+  if (typeof rawRel !== 'string' || rawRel.trim() === '') {
+    return { status: 400, code: 'E_ARG_MISSING', message: '缺少源文件路径 path' };
+  }
+  const p = rawRel.trim();
+  if (p.indexOf('\0') !== -1 || p.indexOf('\\') !== -1 || p.indexOf(':') !== -1) {
+    return { status: 403, code: 'E_WB_PATH', message: '源文件路径非法' };
+  }
+  if (p[0] === '/') return { status: 403, code: 'E_WB_PATH', message: '只接受工作区内的相对路径' };
+  for (const seg of p.split('/')) {
+    if (seg === '' || seg === '.' || seg === '..') {
+      return { status: 403, code: 'E_WB_PATH', message: '路径穿越被拒绝' };
+    }
+  }
+  if (!/\.chalk$/.test(p)) return { status: 403, code: 'E_WB_PATH', message: '结构编辑只允许 .chalk 源文件' };
+  let realRoot;
+  try { realRoot = fs.realpathSync(rootDir); } catch (e) {
+    return { status: 500, code: 'E_WB_INTERNAL', message: '工作区根不可访问' };
+  }
+  const lex = path.resolve(realRoot, p);
+  if (!isInsideDir(realRoot, lex)) return { status: 403, code: 'E_WB_PATH', message: '路径越出工作区' };
+  let realFile;
+  try { realFile = fs.realpathSync(lex); } catch (e) {
+    return { status: 404, code: 'E_WB_PATH', message: '源文件不存在' };
+  }
+  if (!isInsideDir(realRoot, realFile)) return { status: 403, code: 'E_WB_PATH', message: '路径越出工作区' };
+  if (!/\.chalk$/.test(realFile)) return { status: 403, code: 'E_WB_PATH', message: '结构编辑只允许 .chalk 源文件' };
+  let st;
+  try { st = fs.statSync(realFile); } catch (e) {
+    return { status: 404, code: 'E_WB_PATH', message: '源文件不存在' };
+  }
+  if (!st.isFile()) return { status: 403, code: 'E_WB_PATH', message: '不是文件' };
+  const rel = path.relative(realRoot, realFile).split(path.sep).join('/');
+  return { abs: realFile, rel, realRoot };
+}
+
+function validationFailure(code, message, extra) {
+  const diag = {
+    severity: 'error', code: code || 'E_PARSE_EXPECTED', message: message || '校验失败',
+    file: null, line: null, col: null, related: [], phase: 'load',
+  };
+  if (extra && typeof extra === 'object') {
+    if (extra.file != null) diag.file = extra.file;
+    if (extra.line != null) diag.line = extra.line;
+    if (extra.col != null) diag.col = extra.col;
+    if (extra.phase) diag.phase = extra.phase;
+    if (Array.isArray(extra.related)) diag.related = extra.related;
+  }
+  return {
+    ok: false, valid: false, code: code || 'E_PARSE_EXPECTED', message: message || '校验失败',
+    diagnostics: [diag], summary: null,
+  };
+}
+
+/**
+ * 语言层校验候选 `.chalk` 源码（不落盘）：以候选源码替换目标文件，其余模块按工作区根读取。
+ * 使用当前语言版本（与 Host 同一进程级单一来源），与 `workspace.validate` 同口径的装载/分析路径。
+ */
+function validateChalkSource(realRoot, rel, source) {
+  const targetAbs = path.resolve(realRoot, rel);
+  const resolver = (spec) => {
+    if (typeof spec !== 'string' || spec === '' || spec.indexOf('\0') !== -1
+      || spec.indexOf('\\') !== -1 || spec.indexOf(':') !== -1) {
+      throw Object.assign(new Error('源文件路径非法'), { code: 'E_WB_PATH' });
+    }
+    const lex = path.resolve(realRoot, spec);
+    if (!isInsideDir(realRoot, lex)) {
+      throw Object.assign(new Error('路径越出工作区'), { code: 'E_HOST_PATH_OUTSIDE_WORKSPACE' });
+    }
+    let real;
+    try { real = fs.realpathSync(lex); } catch (e) {
+      throw Object.assign(new Error(`文件不存在: ${spec}`), { code: 'E_ARG_MISSING' });
+    }
+    if (!isInsideDir(realRoot, real)) {
+      throw Object.assign(new Error('路径越出工作区'), { code: 'E_HOST_PATH_OUTSIDE_WORKSPACE' });
+    }
+    const rrel = path.relative(realRoot, real).split(path.sep).join('/');
+    if (real === targetAbs) return { rel, source };
+    return { rel: rrel, source: fs.readFileSync(real, 'utf8') };
+  };
+  try {
+    const model = loadModel({
+      systemSource: source, systemFile: rel, contentSource: null, resolver,
+    });
+    return { ok: true, valid: true, code: null, message: null, diagnostics: [], summary: modelSummary(model) };
+  } catch (e) {
+    if (e && typeof e.code === 'string' && /^E_[A-Z0-9_]+$/.test(e.code)) {
+      return validationFailure(e.code, e.message || '校验失败', {
+        file: e.file == null ? rel : e.file, line: e.line, col: e.col, phase: e.phase, related: e.related,
+      });
+    }
+    return validationFailure('E_WB_INTERNAL', '校验过程发生内部错误', { file: rel });
+  }
+}
+
+/** 原子写回 `.chalk`：同目录临时文件 + rename（不创建新文件，仅覆盖既有源文件）。 */
+function writeChalkSourceAtomic(abs, source) {
+  const dir = path.dirname(abs);
+  const tmp = path.join(dir, `.${path.basename(abs)}.wb-tmp-${process.pid}-${Date.now()}`);
+  try {
+    fs.writeFileSync(tmp, source, 'utf8');
+    fs.renameSync(tmp, abs);
+  } catch (e) {
+    try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
+    throw e;
+  }
+}
+
 // ---------------------------------------------------------------- server
 
 /**
@@ -245,7 +377,7 @@ function createWorkbenchServer(options = {}) {
     }
     hostOpts.schemaVersion = options.schemaVersion;
   }
-  // R5-2/RM-55：语言版本（0.1 默认 / 0.2 / 0.3 / 0.4；显式 lang > 环境变量 CHALK_LANG > 0.1）
+  // R5-2/RM-55：语言版本（0.4 默认 / 0.1 回退需显式；显式 lang > 环境变量 CHALK_LANG > 0.4）
   if (options.lang != null) {
     const langId = String(options.lang);
     if (!SUPPORTED_LANGS.includes(langId)) {
@@ -253,7 +385,7 @@ function createWorkbenchServer(options = {}) {
     }
     hostOpts.lang = langId;
   }
-  const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.1';
+  const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.4';
   const effectiveLang = options.lang != null ? String(options.lang) : envLang;
   // R5/RM-51 + R5-2/RM-55：可见性策略 + 固定视角（进程级锁定；逐请求不可覆盖，Host 侧拒绝不同 viewer）
   // 非 0.4：visibility 与 viewer 必须成对；0.4：viewer 可单独作 VISIBLE WHEN 的 VIEWER actor
@@ -350,10 +482,93 @@ function createWorkbenchServer(options = {}) {
     return sendJson(res, 200, env);
   }
 
+  async function handleSourceGet(req, res, urlObj) {
+    if (rejectCrossOrigin(req, res)) return;
+    const resolved = resolveChalkSourcePath(rootDir, urlObj.searchParams.get('path'));
+    if (resolved.code) return sendJson(res, resolved.status, wbErr(resolved.code, resolved.message));
+    let source;
+    try {
+      source = fs.readFileSync(resolved.abs, 'utf8');
+    } catch (e) {
+      return sendJson(res, 404, wbErr('E_WB_PATH', '源文件不可读'));
+    }
+    return sendJson(res, 200, {
+      ok: true, kind: 'source', path: resolved.rel, source,
+      bytes: Buffer.byteLength(source, 'utf8'), sha256: sha256Hex(source),
+    });
+  }
+
+  async function handleSourcePost(req, res, pathname) {
+    if (rejectCrossOrigin(req, res)) return;
+    let raw;
+    try {
+      raw = await readBody(req);
+    } catch (e) {
+      const tooLarge = e && e.code === 'E_WB_LIMIT';
+      return sendJson(res, tooLarge ? 413 : 400,
+        wbErr(tooLarge ? 'E_WB_LIMIT' : 'E_ARG_TYPE', (e && e.message) || '读取请求体失败'));
+    }
+    let body;
+    try {
+      body = raw.trim() === '' ? null : JSON.parse(raw);
+    } catch (e) {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', '请求体不是合法 JSON'));
+    }
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', '请求体必须是 JSON 对象 { path, source, confirm? }'));
+    }
+    const isSave = pathname === '/api/source/save';
+    if (isSave) {
+      if (!enableWrite) {
+        return sendJson(res, 403, wbErr('E_WB_READONLY',
+          '只读模式拒绝结构编辑写回（使用 --enable-write 开启写模式）'));
+      }
+      if (body.confirm !== true) {
+        return sendJson(res, 403, wbErr('E_WB_CONFIRM_REQUIRED',
+          '结构编辑写回需要 HTTP 层确认：confirm === true'));
+      }
+    }
+    const resolved = resolveChalkSourcePath(rootDir, body.path);
+    if (resolved.code) return sendJson(res, resolved.status, wbErr(resolved.code, resolved.message));
+    if (typeof body.source !== 'string') {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', 'source 必须是字符串'));
+    }
+    const bytes = Buffer.byteLength(body.source, 'utf8');
+    if (bytes > MAX_SOURCE_BYTES) {
+      return sendJson(res, 413, wbErr('E_WB_LIMIT', `源文件过大（上限 ${MAX_SOURCE_BYTES} 字节）`));
+    }
+    const v = validateChalkSource(resolved.realRoot, resolved.rel, body.source);
+    if (!isSave) {
+      return sendJson(res, 200, {
+        ok: v.ok, kind: v.ok ? 'validate' : 'error', valid: v.valid,
+        code: v.code, message: v.message, diagnostics: v.diagnostics, summary: v.summary,
+        path: resolved.rel, bytes, written: false, apiVersion: API_VERSION,
+      });
+    }
+    if (!v.ok) {
+      return sendJson(res, 422, {
+        ok: false, kind: 'error', valid: false, code: v.code, message: v.message,
+        diagnostics: v.diagnostics, summary: null, path: resolved.rel, bytes,
+        written: false, apiVersion: API_VERSION,
+      });
+    }
+    try {
+      writeChalkSourceAtomic(resolved.abs, body.source);
+    } catch (e) {
+      return sendJson(res, 500, wbErr('E_WB_INTERNAL', '写入源文件失败'));
+    }
+    return sendJson(res, 200, {
+      ok: true, kind: 'save', valid: true, written: true, path: resolved.rel, bytes,
+      sha256: sha256Hex(body.source), summary: v.summary, diagnostics: [], apiVersion: API_VERSION,
+    });
+  }
+
   const server = http.createServer((req, res) => {
+    let urlObj;
     let pathname;
     try {
-      pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+      urlObj = new URL(req.url, 'http://127.0.0.1');
+      pathname = urlObj.pathname;
     } catch (e) {
       return sendJson(res, 400, wbErr('E_WB_PATH', '非法请求路径'));
     }
@@ -398,6 +613,18 @@ function createWorkbenchServer(options = {}) {
         'X-Content-Type-Options': 'nosniff',
       });
       return res.end(req.method === 'HEAD' ? undefined : buf);
+    }
+
+    if (req.method === 'GET' && pathname === '/api/source') {
+      return handleSourceGet(req, res, urlObj).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+
+    if (req.method === 'POST' && (pathname === '/api/source/validate' || pathname === '/api/source/save')) {
+      return handleSourcePost(req, res, pathname).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
@@ -475,7 +702,7 @@ const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--e
   --enable-write        开启写模式：放行 command.execute/save.save/save.load/save.migrate，
                         每次调用须在 input 中带 confirm:true（缺省只读）
   --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
-  --lang <id>           语言版本（0.1 / 0.2 / 0.3 / 0.4；缺省 0.1，亦可设环境变量 CHALK_LANG；R5-2/RM-55）
+  --lang <id>           语言版本（0.1 / 0.2 / 0.3 / 0.4；缺省 0.4，亦可设环境变量 CHALK_LANG；R5-2/RM-55）
   --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析且须位于工作区内，
                         越界 E_HOST_PATH_OUTSIDE_WORKSPACE；未知表名/列 fail-closed；R5/RM-51）
   --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
@@ -566,7 +793,7 @@ function parseArgv(argv) {
     throw new Error('--visibility 与 --viewer 必须同时提供（--viewer "*" 表示裁判视角）');
   }
   if (out.visibility == null && out.viewer != null) {
-    const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.1';
+    const envLang = (process.env.CHALK_LANG && process.env.CHALK_LANG.trim()) || '0.4';
     const effectiveLang = out.lang != null ? out.lang : envLang;
     if (effectiveLang !== '0.4') {
       throw new Error('--visibility 与 --viewer 必须同时提供（--viewer "*" 表示裁判视角；0.4 下 --viewer 可单独作 VISIBLE WHEN 的 VIEWER）');

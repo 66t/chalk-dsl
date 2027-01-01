@@ -16,10 +16,10 @@ import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
 /**
- * 工具菜单动作：调用仓库内 `src/cli.js validate` 对当前 `.chalk` / `.chalkc` 做完整 0.1 语义校验。
+ * 工具菜单动作：调用仓库内 `src/cli.js validate` 对当前 `.chalk` / `.chalkc` 做完整语义校验。
  *
  * 编辑器侧 `ChalkAnnotator` 只做单文件静态检查；本动作补充 Host API 的完整类型/分层/内容包校验，
- * 使 0.2 规则标注（sidecar）与 0.1 冻结语法可以一起被验证。
+ * 与当前语言版本（默认 0.4）的规范校验口径一致。
  */
 class ChalkCliValidateAction : AnAction() {
 

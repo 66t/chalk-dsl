@@ -1,14 +1,15 @@
 'use strict';
 
-// T-61 0.4 发布包与发布校验（R6 之后：0.4 内部发布；照 0.3 的 T-42-01…08 模式）。
+// T-61 0.4 发布包与发布校验（R6 之后：0.4 内部发布；含 2027-01-01 对外包边界；照 0.3 的 T-42-01…08 模式）。
 //   T-61-01 发布说明 RELEASE-NOTES-v0.4：内部发布口径（内部版本 · 未对外发布 · 不是 1.0 · 不是正式发布）、交付、快速开始、0.3 → 0.4 启用与迁移、验证结论、限制、证据索引；关键链接目标存在
-//   T-61-02 发布包：package-release-04.js --out <tmp> --no-smoke --json 退出 0；MANIFEST schema/版本/语言版本/layout/verify/filesDigest 重算/逐文件 sha256/必含文件（自包含：docs 全量、lib、examples-v0.4、tests-v0.4、tests-r5、prototypes、证据）/不含构建产物与 docs/audit；zip 条目 = 文件数 + MANIFEST，前缀 chalk-0.4.0/
-//   T-61-03 发布包冒烟（对包内文件）：0.1/0.2/0.3 validate、0.3 execute take、0.4 validate minesweeper、0.4 run place tictactoe、0.4 prove 文本树、demo-boundary-02、包内文档链接 0 断链、Workbench 手册页在位、0.4 核心套件（T-54…T-60）29/29
-//   T-61-04 打包脚本 CLI：在外部 CHALK_LANG=0.4 下带冒烟实跑（冒烟剥离父环境；PACK PASS + PACK SMOKE 14 步全 ok）；--help 用法含本脚本名；拒绝覆盖非本脚本产物的目录
-//   T-61-05 版本口径与状态同步：VERSIONING §13 / README / docs/README / docs/0.2/README / 10-ROADMAP / GOALS / spec v0.4 / tests-v0.4 README / CLI --help；默认仍 0.1
+//   T-61-02 发布包：package-release-04.js --out <tmp> --no-smoke --json 退出 0；MANIFEST schema/版本/语言版本/layout/verify/gitRevisionFull/dirty/sourceDigest/filesDigest 重算/逐文件 sha256/必含文件（自包含：docs 全量、lib、examples-v0.4、tests-v0.4、tests-p2、tests-r5、prototypes、证据）/不含构建产物与 docs/audit；zip 条目 = 文件数 + MANIFEST，前缀 chalk-0.4.0/
+//   T-61-03 发布包冒烟（对包内文件）：0.1/0.2/0.3 validate、0.3 execute take、0.4 validate minesweeper、0.4 run place tictactoe、0.4 prove 文本树、demo-boundary-02、包内文档链接 0 断链、Workbench 手册页在位、0.4 核心套件（T-54…T-60）29/29、阶段 1 套件（tests-p2）6/6
+//   T-61-04 打包脚本 CLI：在外部 CHALK_LANG=0.4 下带冒烟实跑（冒烟剥离父环境；PACK PASS + PACK SMOKE 15 步全 ok）；--help 用法含本脚本名；拒绝覆盖非本脚本产物的目录
+//   T-61-05 版本口径与状态同步：VERSIONING §13 / README / docs/README / docs/0.2/README / 10-ROADMAP / GOALS / spec v0.4 / tests-v0.4 README / CLI --help；默认 0.4（显式 0.1 回退）
 //   T-61-06 冻结面保持：v0.1 规范 164 条款 / v0.2 卷 B 与 v0.1 逐字相等 / v0.3 规范未改且 v0.4 卷 B 与 v0.3 逐字相等 / RELEASE-NOTES-v0.2·v0.3 口径 / package-release.js 仍不含 0.3·0.4 物料 / package-release-03.js 仍为 0.3.0 / 0 新错误码（104 行）/ Host 21 方法 / 0.4 保留字不变
 //   T-61-07 0.2 / 0.3 打包脚本身份不变（重建内容随当前仓库增长、不等于历史包）：package-release.js 仍产出 chalk-0.2.0、package-release-03.js 仍产出 chalk-0.3.0（version / available / zip = 文件数 + 1）
-//   T-61-08 证据与发布收口：data/release-0.4/ 的 rel04-summary.json / rel04-pack.txt / rel04-v04-suite.txt / rel04-v03-suite.txt / rel04-v02-suite.txt / rel04-v01-full-reg.txt / rel04-self-in-package.txt / rel04-landing-map.md / README 在位有内容；summary 记 0.4 套件 37/37（分项 4/5/4/4/4/3/5/8）、0.3 26/26、0.2 78/78、0.1 全量 20/20、R5 34/34
+//   T-61-08 证据与发布收口：data/release-0.4/ 的 rel04-summary.json / rel04-pack.txt / rel04-v04-suite.txt / rel04-v03-suite.txt / rel04-v02-suite.txt / rel04-v01-full-reg.txt / rel04-self-in-package.txt / rel04-landing-map.md / README 在位有内容；summary 记 0.4 套件 37/37（分项 4/5/4/4/4/3/5/8）、0.3 26/26、0.2 78/78、0.1 全量 20/20、R5 34/34（2026-12-31 时点历史证据，不改）
+//   T-61-09 0.4 对外分发包：package-release-04-external.js --out <tmp> --json 退出 0；releaseStatus=external-package / deliveryStage 含「对外发行准备中」与 BL-40；含 LICENSE/NOTICE、规范、examples-v0.4（tictactoe + five-games/tetris）、workbench、Rider 插件 README；不含 tests 各套件 / prototypes / docs 需排除目录；zip 条目 = 文件数 + 1；冒烟 4 步全 ok（validate-0.4-tictactoe / validate-0.4-tetris / execute-0.4-place / license-notice）
 
 const assert = require('assert');
 const fs = require('fs');
@@ -25,6 +26,7 @@ const RN_V02 = 'docs/RELEASE-NOTES-v0.2.md';
 const RN_V03 = 'docs/RELEASE-NOTES-v0.3.md';
 const RN_V04 = 'docs/RELEASE-NOTES-v0.4.md';
 const PACK_SCRIPT = 'scripts/package-release-04.js';
+const PACK_EXT_SCRIPT = 'scripts/package-release-04-external.js';
 const PACK_V02_SCRIPT = 'scripts/package-release.js';
 const PACK_V03_SCRIPT = 'scripts/package-release-03.js';
 const REL_DIR = 'docs/0.2/data/release-0.4';
@@ -32,7 +34,11 @@ const BEGIN_V01 = '<!-- BEGIN SPEC-V0.1 VERBATIM -->';
 const END_V01 = '<!-- END SPEC-V0.1 VERBATIM -->';
 const BEGIN_V03 = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
 const END_V03 = '<!-- END SPEC-V0.3 VERBATIM -->';
-const SMOKE_LINE = 'PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok';
+// 14 步：2026-12-31 时点（历史证据 rel04-pack.txt / rel04-summary.json 的口径）
+const SMOKE_LINE_14 = 'PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok doc-links=ok manual-html=ok';
+// 15 步：2027-01-01 第二轮整改（新增 suite-p2：包内阶段 1 套件 6/6）
+const SMOKE_LINE = 'PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok suite-v0.4-core=ok suite-p2=ok doc-links=ok manual-html=ok';
+const SMOKE_LINE_EXT = 'PACK SMOKE validate-0.4-tictactoe=ok validate-0.4-tetris=ok execute-0.4-place=ok license-notice=ok';
 
 function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -118,7 +124,8 @@ function run() {
       'E_SAVE_FORMAT', 'RM-55', 'RM-61', 'RM-62', 'RM-63', 'RM-64', 'RM-65',
       'CHALK-SPEC-v0.4', 'node tests-v0.4/run.js', 'node scripts/run-all.js --with-verify',
       'node scripts/package-release-04.js', 'chalk-0.4.0', '78/78', '20/20', '37/37', '29/29', '26/26', '34/34',
-      '--lang 0.4', 'scripts/save-relabel.js', 'lib/geo.chalk', 'examples-v0.4/minesweeper', 'prove', '30/30',
+      '--lang 0.4', 'scripts/save-relabel.js', 'lib/geo.chalk', 'examples-v0.4/minesweeper', 'prove', '15 步',
+      'T-61-09', 'round2-fix', 'ADR-0032',
       'PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok validate-0.4=ok execute-0.4=ok prove-0.4=ok',
     ]) {
       assert.ok(rn.includes(kw), `发布说明应包含 ${kw}`);
@@ -130,6 +137,7 @@ function run() {
     for (const rel of [
       'spec/CHALK-SPEC-v0.4.md', 'spec/CHALK-SPEC-v0.3.md', 'spec/CHALK-SPEC-v0.2.md', 'spec/CHALK-SPEC-v0.1.md',
       '0.2/17-R5-VISIBILITY-LANG.md', 'adr/0028-r5-visibility-lang-predicate.md',
+      'adr/0032-license-and-round2-delivery-decisions.md',
       '0.2/11-DECISIONS.md', '0.2/10-ROADMAP.md', '0.2/data/r5/README.md', '0.2/data/release-0.4/README.md',
       '0.2/18-R5-SAVE-RELABEL.md', '../tests-v0.4/README.md', '../lib/README.md',
       '../examples-v0.4/README.md', '../examples-v0.3/README.md', '../plugins/rider-chalk/README.md',
@@ -159,7 +167,7 @@ function run() {
     assert.strictEqual(manifest.version, '0.4.0', '包版本 0.4.0');
     assert.strictEqual(manifest.releaseVersion, '0.4', 'releaseVersion');
     assert.strictEqual(manifest.releaseStatus, 'internal-release', 'releaseStatus 应为内部发布');
-    assert.strictEqual(manifest.languageVersions.default, '0.1', '默认语言版本仍为 0.1');
+    assert.strictEqual(manifest.languageVersions.default, '0.4', '默认语言版本为 0.4（2027-01-01 决策 D1）');
     assert.deepStrictEqual(manifest.languageVersions.available, ['0.1', '0.2', '0.3', '0.4'], '可用语言版本');
     assert.deepStrictEqual(manifest.languageVersions.sourceEditions, ['0.1', '0.2', '0.3', '0.4'], '源码可识别 edition');
     assert.deepStrictEqual(manifest.languageVersions.saveField, { '0.1': '0.9-r1', '0.2': '0.2', '0.3': '0.3', '0.4': '0.4' }, '存档 languageVersion 映射');
@@ -172,16 +180,26 @@ function run() {
     assert.strictEqual(manifest.layout.testsV04, 'tests-v0.4/', 'layout.testsV04');
     assert.strictEqual(manifest.layout.testsV03, 'tests-v0.3/', 'layout.testsV03');
     assert.strictEqual(manifest.layout.testsR5, 'tests-r5/', 'layout.testsR5');
+    assert.strictEqual(manifest.layout.testsP2, 'tests-p2/', 'layout.testsP2（2027-01-01 补阶段 1 套件）');
     assert.strictEqual(manifest.layout.docs, 'docs/', 'layout.docs');
     assert.strictEqual(manifest.layout.prototypes, 'prototypes/', 'layout.prototypes');
     assert.strictEqual(manifest.layout.j3Relabel, 'scripts/save-relabel.js', 'layout.j3Relabel');
     assert.strictEqual(manifest.verify.suiteV04, 'node tests-v0.4/run.js', 'verify.suiteV04');
     assert.strictEqual(manifest.verify.suiteV03, 'node tests-v0.3/run.js', 'verify.suiteV03');
     assert.strictEqual(manifest.verify.suiteR5, 'node tests-r5/run.js', 'verify.suiteR5');
+    assert.strictEqual(manifest.verify.suiteP2, 'node tests-p2/run.js', 'verify.suiteP2');
     assert.strictEqual(manifest.verify.docLinks, 'node scripts/check-doc-links.js', 'verify.docLinks');
     assert.strictEqual(manifest.verify.fullRegressionV01, 'node scripts/run-all.js --with-verify', 'verify.fullRegressionV01');
     assert.strictEqual(manifest.verify.saveRelabel, 'node scripts/save-relabel.js', 'verify.saveRelabel');
     assert.strictEqual(manifest.verify.prove, 'node src/cli.js prove', 'verify.prove');
+    // 封存字段（P0-2）：完整 commit / 脏工作区标记 / 源摘要 / 覆盖范围
+    assert.ok(/^[0-9a-f]{40}$/.test(manifest.gitRevisionFull || ''), 'gitRevisionFull 应为 40 位十六进制提交哈希');
+    assert.strictEqual(typeof manifest.dirty, 'boolean', 'dirty 应为布尔（工作区有无未提交改动）');
+    assert.ok(/^[0-9a-f]{64}$/.test(manifest.sourceDigest || ''), 'sourceDigest 应为 64 位十六进制');
+    assert.ok(Array.isArray(manifest.sourceDigestScope) && manifest.sourceDigestScope.includes('src/') && manifest.sourceDigestScope.includes('lib/'), 'sourceDigestScope 应列出覆盖的源目录前缀');
+    // sourceDigest 应能按 scope 从 files 重算
+    const reSource = sha256(manifest.files.filter((f) => manifest.sourceDigestScope.some((p) => f.path.startsWith(p))).map((f) => `${f.sha256}  ${f.path}\n`).join(''));
+    assert.strictEqual(manifest.sourceDigest, reSource, 'sourceDigest 应可由 files 按 sourceDigestScope 重算');
 
     // 必含文件
     const paths = manifest.files.map((f) => f.path);
@@ -197,6 +215,7 @@ function run() {
       'examples-v0.2/battle/system.chalk', 'examples/buy-item/system.chalk',
       'tests-v0.4/run.js', 'tests-v0.4/t61-package04.js', 'tests-v0.4/t60-r6.js', 'tests-v0.4/README.md',
       'tests-v0.4/fixtures/t59/app.chalk',
+      'tests-p2/run.js', 'tests-p2/t63-p2.js', 'tests-p2/README.md',
       'tests-v0.3/run.js', 'tests-v0.3/t42-package.js',
       'tests-v0.3/fixtures/t40/base-block.chalk', 'tests-v0.3/fixtures/t40/base-block.chalkc',
       'tests-v0.2/t35-release.js', 'tests/run.js', 'plugins/rider-chalk/README.md',
@@ -248,10 +267,15 @@ function run() {
   });
 
   // ---------- T-61-03 发布包冒烟 ----------
-  t('T-61-03/package-smoke', '发布包冒烟：0.1/0.2/0.3/0.4 validate、0.3 execute、0.4 run、0.4 prove 树、demo、文档链接、手册页、0.4 核心套件 29/29', () => {
+  t('T-61-03/package-smoke', '发布包冒烟：0.1/0.2/0.3/0.4 validate、0.3 execute、0.4 run、0.4 prove 树、demo、文档链接、手册页、0.4 核心套件 29/29、阶段 1 套件 6/6', () => {
     assert.ok(manifest, 'T-61-02 应已产出发布包');
-    // 0.1 默认
-    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    // 默认 0.4（不传 --lang）
+    const vdef = runNodeIn(packDir, ['src/cli.js', 'validate', '--system', 'examples-v0.4/tictactoe/system.chalk', '--content', 'examples-v0.4/tictactoe/content.chalkc', '--json']);
+    const jdef = JSON.parse(vdef.stdout);
+    assert.strictEqual(vdef.status, 0, `包内默认 validate 应退出 0: ${vdef.stderr}`);
+    assert.strictEqual(jdef.data.summary.languageVersion, '0.4', '包内默认语言版本应为 0.4');
+    // 0.1 显式
+    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
     const j01 = JSON.parse(v01.stdout);
     assert.strictEqual(v01.status, 0, `包内 0.1 validate 应退出 0: ${v01.stderr}`);
     assert.ok(j01.ok === true && j01.data.valid === true, '包内 0.1 validate 应 valid');
@@ -329,10 +353,14 @@ function run() {
     const core = runNodeIn(packDir, ['-e', core04Code]);
     assert.strictEqual(core.status, 0, `包内 0.4 核心套件应全过: ${core.stdout.slice(-400)}${core.stderr.slice(-200)}`);
     assert.ok(core.stdout.includes('V04-CORE total=29 passed=29 failed=0'), '包内 0.4 核心套件应 29/29');
+    // 包内阶段 1 / P2 收口套件（2027-01-01 补进包）
+    const p2 = runNodeIn(packDir, ['tests-p2/run.js']);
+    assert.strictEqual(p2.status, 0, `包内阶段 1 套件应全过: ${p2.stdout.slice(-400)}${p2.stderr.slice(-200)}`);
+    assert.ok(p2.stdout.includes('p2 SUITE suites=1 total=6 passed=6 failed=0'), '包内阶段 1 套件应 6/6');
   });
 
   // ---------- T-61-04 打包脚本 CLI ----------
-  t('T-61-04/pack-cli', '打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 14 步 ok；拒绝覆盖非本脚本产物目录', () => {
+  t('T-61-04/pack-cli', '打包脚本 CLI：--help 用法含本脚本名；带冒烟实跑输出 PACK PASS + PACK SMOKE 15 步 ok；拒绝覆盖非本脚本产物目录', () => {
     const help = runNodeIn(ROOT, [PACK_SCRIPT, '--help']);
     assert.strictEqual(help.status, 0, '--help 应退出 0');
     assert.ok(help.stdout.includes('package-release-04.js'), '--help 用法应写本脚本名 package-release-04.js');
@@ -342,7 +370,7 @@ function run() {
     const run1 = runNodeIn(ROOT, [PACK_SCRIPT, '--out', cliRel], { CHALK_LANG: '0.4' });
     assert.strictEqual(run1.status, 0, `带冒烟打包应退出 0（外部 CHALK_LANG=0.4 不得影响冒烟）: ${run1.stderr || run1.stdout.slice(-400)}`);
     assert.ok(/PACK PASS files=\d+ bytes=\d+ out=\S+ zip=\S+ zipBytes=\d+ zipEntries=\d+ filesDigest=[0-9a-f]{16} manifestSha256=[0-9a-f]{16}/.test(run1.stdout), '应输出 PACK PASS 摘要行');
-    assert.ok(run1.stdout.includes(SMOKE_LINE), `应输出 PACK SMOKE 14 步全 ok（含包内 0.2 / R5 / 0.3 核心 / 0.4 核心套件与文档链接自检）: ${run1.stdout.slice(-400)}`);
+    assert.ok(run1.stdout.includes(SMOKE_LINE), `应输出 PACK SMOKE 15 步全 ok（含包内 0.2 / R5 / 0.3 核心 / 0.4 核心 / 阶段 1 套件与文档链接自检）: ${run1.stdout.slice(-400)}`);
     assert.ok(!run1.stdout.includes('PACK FAIL'), '不应出现 PACK FAIL');
     const cliDir = path.join(tmp.abs, 'chalk-0.4.0-cli');
     assert.ok(fs.existsSync(path.join(cliDir, 'MANIFEST.json')), '带冒烟打包应产出 MANIFEST.json');
@@ -363,7 +391,7 @@ function run() {
   });
 
   // ---------- T-61-05 版本口径与状态同步 ----------
-  t('T-61-05/version-sync', '版本口径与状态同步（VERSIONING §13 / README / docs README / 0.2 README / ROADMAP / GOALS / 规范 / tests README / CLI --help）；默认仍 0.1', () => {
+  t('T-61-05/version-sync', '版本口径与状态同步（VERSIONING §13 / README / docs README / 0.2 README / ROADMAP / GOALS / 规范 / tests README / CLI --help）；默认 0.4（显式 0.1 回退）', () => {
     const versioning = read('docs/VERSIONING.md');
     assert.ok(versioning.includes('0.4 内部发布'), 'VERSIONING 应记 0.4 内部发布');
     assert.ok(versioning.includes('## 13. 2026-12-31 更新：0.4 内部发布'), 'VERSIONING 应有 §13 0.4 内部发布更新');
@@ -425,13 +453,16 @@ function run() {
       assert.ok(t03.includes(kw), `tests-v0.3/README 应保留 ${kw}`);
     }
 
-    // CLI --help 口径；默认仍 0.1
+    // CLI --help 口径；默认 0.4（2027-01-01 决策 D1），显式 0.1 回退
     const help = runNodeIn(ROOT, ['src/cli.js', '--help']);
     assert.strictEqual(help.status, 0, 'CLI --help 应退出 0');
     assert.ok(help.stdout.includes('0.4 当前内部发布') && help.stdout.includes('0.3 已内部发布'), '--help 应标明 0.4 当前内部发布 / 0.3 已内部发布');
-    const v01 = runNodeIn(ROOT, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
-    assert.strictEqual(v01.status, 0, '默认 CLI validate 应退出 0');
-    assert.strictEqual(JSON.parse(v01.stdout).data.summary.languageVersion, '0.9-r1', '默认语言版本应仍为 0.1');
+    const vdef = runNodeIn(ROOT, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(vdef.status, 0, '默认 CLI validate 应退出 0');
+    assert.strictEqual(JSON.parse(vdef.stdout).data.summary.languageVersion, '0.4', '默认语言版本应为 0.4');
+    const v01 = runNodeIn(ROOT, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(v01.status, 0, '显式 0.1 CLI validate 应退出 0');
+    assert.strictEqual(JSON.parse(v01.stdout).data.summary.languageVersion, '0.9-r1', '显式 0.1 应为 0.9-r1');
   });
 
   // ---------- T-61-06 冻结面保持 ----------
@@ -585,7 +616,7 @@ function run() {
 
     const packTxt = read(`${REL_DIR}/rel04-pack.txt`);
     assert.ok(/PACK PASS files=\d+ bytes=\d+ out=dist\/chalk-0\.4\.0 zip=dist\/chalk-0\.4\.0\.zip/.test(packTxt), 'rel04-pack.txt 应含 PACK PASS');
-    assert.ok(packTxt.includes(SMOKE_LINE), 'rel04-pack.txt 应含 14 步冒烟 ok 行');
+    assert.ok(packTxt.includes(SMOKE_LINE_14), 'rel04-pack.txt 应含 14 步冒烟 ok 行（2026-12-31 时点）');
     // 摘要数字须为真实构建输出，并与 rel04-summary.json 的 package 数字一致（非占位/非过期种子）
     const packM = /PACK PASS files=(\d+) bytes=(\d+) out=dist\/chalk-0\.4\.0 zip=dist\/chalk-0\.4\.0\.zip zipBytes=(\d+) zipEntries=(\d+) filesDigest=([0-9a-f]{16}) manifestSha256=([0-9a-f]{16})/.exec(packTxt);
     assert.ok(packM, 'rel04-pack.txt 的 PACK PASS 行应含 files/bytes/zipBytes/zipEntries/filesDigest/manifestSha256');
@@ -596,7 +627,7 @@ function run() {
     assert.ok(summary.package.filesDigest.startsWith(packM[5]), 'summary.package.filesDigest 应以 rel04-pack.txt 的 filesDigest 前缀开头（同一次构建）');
     assert.ok(summary.packageSelfCheck, 'summary 应记 packageSelfCheck（解压后包内自检）');
     assert.strictEqual(summary.packageSelfCheck.unpackedSmokeSteps, 14, 'packageSelfCheck.unpackedSmokeSteps 应为 14');
-    assert.strictEqual(summary.packageSelfCheck.smokeLine, SMOKE_LINE, 'packageSelfCheck.smokeLine 应与 PACK SMOKE 行一致');
+    assert.strictEqual(summary.packageSelfCheck.smokeLine, SMOKE_LINE_14, 'packageSelfCheck.smokeLine 应与 14 步 PACK SMOKE 行一致');
     assert.strictEqual(summary.packageSelfCheck.v04CoreInPackage, '29/29', 'packageSelfCheck.v04CoreInPackage 应为 29/29');
     assert.strictEqual(summary.packageSelfCheck.v04SuiteInPackage, '37/37', 'packageSelfCheck.v04SuiteInPackage 应为 37/37');
     assert.strictEqual(summary.packageSelfCheck.v03SuiteInPackage, '26/26', 'packageSelfCheck.v03SuiteInPackage 应为 26/26');
@@ -635,6 +666,82 @@ function run() {
     for (const kw of ['T-61', '0.4 发布包', '37/37', '0.4 内部发布']) {
       assert.ok(map.includes(kw), `rel04-landing-map 应含 ${kw}`);
     }
+  });
+
+  // ---------- T-61-09 0.4 对外分发包 ----------
+  t('T-61-09/external-package', '0.4 对外分发包：releaseStatus=external-package / deliveryStage 含对外发行准备中与 BL-40；含 LICENSE/NOTICE 与交付物；不含 tests* / prototypes / 内部文档；zip = 文件数 + 1；冒烟 4 步 ok', () => {
+    const extRel = path.join(tmp.rel, 'chalk-0.4.0-external').split(path.sep).join('/');
+    const extDir = path.join(tmp.abs, 'chalk-0.4.0-external');
+    const r = spawnSync(process.execPath, [path.join(ROOT, PACK_EXT_SCRIPT), '--out', extRel, '--json'], {
+      cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+    });
+    assert.strictEqual(r.status, 0, `package-release-04-external 应退出 0，实际 ${r.status}: ${r.stderr || r.stdout.slice(-400)}`);
+    const res = JSON.parse(r.stdout);
+    assert.strictEqual(res.releaseStatus, 'external-package', '对外包 releaseStatus 应为 external-package');
+    assert.ok(res.files > 100 && res.zipEntries === res.files + 1, `对外包 zipEntries 应为 files+1，实际 files=${res.files} zipEntries=${res.zipEntries}`);
+    assert.ok(res.smoke && res.smoke.ok === true, `对外包冒烟应通过: ${JSON.stringify(res.smoke)}`);
+    assert.deepStrictEqual(res.smoke.steps.map((s) => s.name), ['validate-0.4-tictactoe', 'validate-0.4-tetris', 'execute-0.4-place', 'license-notice'], '对外包冒烟 4 步名称');
+    assert.ok(res.smoke.steps.every((s) => s.ok), '对外包冒烟每步应 ok');
+
+    const mfPath = path.join(extDir, 'MANIFEST.json');
+    assert.ok(fs.existsSync(mfPath), '对外包应生成 MANIFEST.json');
+    const em = JSON.parse(fs.readFileSync(mfPath, 'utf8'));
+    assert.strictEqual(em.schema, 'chalk-release-package/1', '对外包 MANIFEST schema');
+    assert.strictEqual(em.name, 'chalk', '对外包名');
+    assert.strictEqual(em.version, '0.4.0', '对外包版本 0.4.0');
+    assert.strictEqual(em.releaseVersion, '0.4', '对外包 releaseVersion');
+    assert.strictEqual(em.releaseStatus, 'external-package', '对外包 MANIFEST releaseStatus');
+    assert.ok(typeof em.deliveryStage === 'string' && em.deliveryStage.includes('对外发行准备中') && em.deliveryStage.includes('BL-40'), 'deliveryStage 应标明对外发行准备中与 BL-40 未签字');
+    assert.strictEqual(em.languageVersions.default, '0.4', '对外包默认语言版本 0.4');
+    assert.deepStrictEqual(em.languageVersions.available, ['0.1', '0.2', '0.3', '0.4'], '对外包可用语言版本');
+    assert.ok(/^[0-9a-f]{40}$/.test(em.gitRevisionFull || ''), '对外包 gitRevisionFull 应为 40 位十六进制');
+    assert.strictEqual(typeof em.dirty, 'boolean', '对外包 dirty 应为布尔');
+    assert.ok(/^[0-9a-f]{64}$/.test(em.sourceDigest || ''), '对外包 sourceDigest 应为 64 位十六进制');
+    assert.ok(Array.isArray(em.sourceDigestScope) && em.sourceDigestScope.includes('src/'), '对外包 sourceDigestScope 应列出覆盖前缀');
+    assert.ok(Array.isArray(em.excludedPrefixes) && em.excludedPrefixes.includes('tests/') && em.excludedPrefixes.includes('docs/audit/'), '对外包 excludedPrefixes 应列出内部前缀');
+
+    const paths = em.files.map((f) => f.path);
+    for (const rel of [
+      'LICENSE', 'NOTICE', 'README.md', 'src/cli.js', 'src/host/api.js',
+      'docs/spec/CHALK-SPEC-v0.4.md', 'docs/RELEASE-NOTES-v0.4.md', 'docs/HOST-API-V1.md', 'docs/ERROR-CODES.md',
+      'docs/WORKBENCH-MANUAL.md', 'docs/manual/workbench.html',
+      'lib/README.md', 'lib/geo.chalk',
+      'examples-v0.4/tictactoe/system.chalk', 'examples-v0.4/tictactoe/content.chalkc',
+      'examples-v0.4/five-games/tetris/system.chalk', 'examples-v0.4/five-games/tetris/content.chalkc',
+      'workbench/server.js', 'workbench/public/index.html', 'plugins/rider-chalk/README.md',
+      'docs/adr/0032-license-and-round2-delivery-decisions.md',
+    ]) {
+      assert.ok(paths.includes(rel), `对外包应含 ${rel}`);
+      assert.ok(fs.existsSync(path.join(extDir, ...rel.split('/'))), `对外包落盘文件应存在 ${rel}`);
+    }
+    for (const p of paths) {
+      for (const pre of ['tests/', 'tests-v0.2/', 'tests-v0.3/', 'tests-v0.4/', 'tests-r5/', 'tests-p2/', 'prototypes/', 'video/', 'archive/', 'docs/0.2/', 'docs/archive/', 'docs/audit/', 'docs/trial/']) {
+        assert.ok(!p.startsWith(pre), `对外包不应含内部材料 ${p}（前缀 ${pre}）`);
+      }
+      assert.ok(!/\.tmp-/.test(p), `对外包不应含临时文件 ${p}`);
+    }
+    // 逐文件 sha256 与 filesDigest 重算
+    for (const f of em.files) {
+      const buf = fs.readFileSync(path.join(extDir, ...f.path.split('/')));
+      assert.strictEqual(buf.length, f.bytes, `对外包字节数应一致: ${f.path}`);
+      assert.strictEqual(sha256(buf), f.sha256, `对外包 sha256 应一致: ${f.path}`);
+    }
+    const digest = sha256(em.files.map((f) => `${f.sha256}  ${f.path}\n`).join(''));
+    assert.strictEqual(em.filesDigest, digest, '对外包 filesDigest 应可由 files 重算');
+    assert.strictEqual(res.files, em.files.length, '对外包脚本输出 files 应等于 MANIFEST 文件数');
+    assert.strictEqual(em.totals.files, em.files.length, '对外包 totals.files 应等于文件数');
+
+    // zip 条目 = 文件数 + MANIFEST，前缀 chalk-0.4.0-external/
+    const extZip = `${extDir}.zip`;
+    assert.ok(fs.existsSync(extZip), '对外包应生成同名 zip');
+    const names = listZipEntries(extZip);
+    assert.strictEqual(names.length, em.files.length + 1, '对外包 zip 条目数应为文件数 + 1');
+    assert.ok(names.every((n) => n.startsWith('chalk-0.4.0-external/')), '对外包 zip 条目应以包目录为前缀');
+    assert.ok(names.includes('chalk-0.4.0-external/LICENSE') && names.includes('chalk-0.4.0-external/MANIFEST.json'), '对外包 zip 应含 LICENSE 与 MANIFEST.json');
+
+    const help = runNodeIn(ROOT, [PACK_EXT_SCRIPT, '--help']);
+    assert.strictEqual(help.status, 0, '对外包脚本 --help 应退出 0');
+    assert.ok(help.stdout.includes('package-release-04-external.js'), '对外包脚本 --help 应含本脚本名');
   });
 
   removeTmpDir(tmp);

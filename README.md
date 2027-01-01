@@ -2,14 +2,14 @@
 
 CHALK 用同一门语言描述「游戏是什么」（静态表）、「现在是什么」（存档表）、「要发生什么」（操作与命令）以及「能否发生、如何改变数据」（声明式规则）；元编程 + 声明式规则 + 类 SQL 查询三门一体。唯一解释器直解规则（无编译阶段、无 IR），通过统一 Host API 支撑 CLI、Workbench 与 MCP Server；核心小、可组合、**不加游戏专用关键字**。
 
-**当前状态：0.4 内部发布**（2026-12-31；不是 1.0、未对外发布、未签字）。默认语言版本仍为 0.1，使用 0.4 需显式 `--lang 0.4` / `CHALK_LANG=0.4` / `createHost({ lang: '0.4' })`。0.1 为冻结基线，0.2 / 0.3 / 0.4 为逐版递增的内部发布版本。
+**当前状态：0.4 内部发布**（2026-12-31；不是 1.0、未签字）。**默认语言版本自 2027-01-01 起为 0.4**（决策 D-DEL-1）；0.1 为冻结基线，需显式 `--lang 0.1` / `CHALK_LANG=0.1` / `createHost({ lang: '0.1' })` 回退，0.2 / 0.3 需显式 `--lang 0.2` / `0.3`。**四件交付物以 0.4 为基线对外发行**（2027-01-01 决策 D-DEL-3，[ADR-0029](docs/adr/0029-product-delivery-decisions.md)；对外交付清单完成前外部口径为「0.4（内部发布，对外发行准备中）」）。0.1 为冻结基线，0.2 / 0.3 / 0.4 为逐版递增的内部发布版本。
 
 ## 入口（只看这几份）
 
 | 你是谁 / 想做什么 | 读 |
 |---|---|
 | **智能体接手项目** | 根目录 `AGENTS.md`（唯一总入口：目录地图、红线、命令、权威文档） |
-| **知道接下来做什么** | 根目录 `NEXT-STEPS.md`（P0–P3 行动清单与验收判据） |
+| **知道接下来做什么** | 根目录 `NEXT-STEPS.md`（第二轮审计整改阶段 0–3 唯一任务序列、关闭记录与可复跑证据） |
 | **查现行文档与历史归档** | [docs/README.md](docs/README.md)（现行权威清单） |
 | **理解立项意图** | [docs/CHARTER.md](docs/CHARTER.md)（§4/§8 已挂起）、[docs/CHALK-0.2-GOALS.md](docs/CHALK-0.2-GOALS.md)、[docs/requirements/](docs/requirements/) |
 | **学语言 / 看现行规范** | [docs/CHALK-TUTORIAL.md](docs/CHALK-TUTORIAL.md)、[docs/spec/CHALK-SPEC-v0.4.md](docs/spec/CHALK-SPEC-v0.4.md)、[docs/RELEASE-NOTES-v0.4.md](docs/RELEASE-NOTES-v0.4.md) |
@@ -25,12 +25,15 @@ node src/cli.js validate --lang 0.4 \
 node scripts/run-all.js --with-verify   # 0.1 全量 20/20
 node tests-v0.2/run.js                  # 0.2 套件 78/78
 node tests-v0.3/run.js                  # 0.3 套件 26/26
-node tests-v0.4/run.js                  # 0.4 套件 37/37
+node tests-v0.4/run.js                  # 0.4 套件 43/43（9 套件）
 node tests-r5/run.js                    # R5 可见性 34/34
-node scripts/package-release-04.js      # 0.4 发布包 + 14 步 zip 解压冒烟
+node tests-p2/run.js                    # 阶段 1 套件 6/6
+node tests/workbench/structure-edit.js  # Workbench 结构编辑 7/7
+node scripts/package-release-04.js      # 0.4 内部构建/测试包 + 15 步 zip 解压冒烟
+node scripts/package-release-04-external.js  # 0.4 对外分发包（4 步冒烟；口径「对外发行准备中」）
 ```
 
-四件交付物：**CHALK 语言**（0.1 冻结规范 + 0.2/0.3/0.4 增补）、**解释器与运行时**（Host API v1）、**Workbench**（类 Navicat 可视化工作台，非拖拽制作器）、**MCP Server**（默认只读 9 工具，写工具显式开启并逐次审批；第三方客户端联调尚未完成）。
+四件交付物：**CHALK 语言规范**（0.1 冻结规范 + 0.2/0.3/0.4 增补）、**解释器**（含 Host API v1、CLI、MCP Server：默认只读 9 工具，写工具显式开启并逐次审批；第三方客户端联调尚未完成）、**JetBrains Rider 插件**（`plugins/rider-chalk/`，0.4.0）、**类 Navicat 可视化工具**（`workbench/`，0.4.0；已实现结构编辑写 `.chalk` 源文件——写模式 + 确认 + 语言层校验，`/api/source*`；数据写入只走 `COMMAND`——决策 D-DEL-2）。
 
 ## 目录一眼看清
 

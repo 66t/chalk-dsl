@@ -70,7 +70,7 @@
 | L4-E4 | `save verify`：缺 viewer；非裁判视角（viewer=1）对坏档（改字节 / 重算校验 / 主键重复等）的诊断——`code` 保留吗？`message` 脱敏吗？会不会在 `message`/`diagnostics` 里带出隐藏行值/主键？`"*"` 能看到原文吗？ | S-09-04.3 | 缺 viewer `E_ARG_MISSING`；非裁判 `diagnostics[].message` 脱敏、`code` 保留；`"*"` 原文；**任一非裁判输出含隐藏行值/主键→缺陷** |
 | L4-E5 | `load`：缺 viewer → ？带 viewer=1 载入后 `summary.tables` 计数按视角、运行时全量；载入后再读是否再按 actor 裁剪？换 `"*"` 读是否全量？ | S-09-04.3 / S-09-05.1 | 缺 viewer `E_ARG_MISSING`；summary 计数按视角；载入后读仍按 actor 裁剪（不能因载入绕过）；`"*"` 全量；载入不因视角改变存档/revision 语义 |
 | L4-E6 | `replay`：不同 viewer 重放输出是否一致？输出里有没有行数据？ | S-09-04.3 | 各视角一致、不因 viewer 改结果、输出无行数据 |
-| ★ L4-E7 | 幂等指纹含 viewer：同 `--request-id` 先以 `--viewer 1` 执行/保存，再以另一 viewer（或 `"*"`）重放同一命令 → ？ | S-09-05.2 / ERROR-CODES | 跨视角复用同一 requestId 应被拒（`E_HOST_DUPLICATE_REQUEST` 一类）；`--expected-revision` 行为不受 viewer 影响 |
+| ★ L4-E7 | `--request-id` 幂等作用域：同一次调用内同 `--request-id` 重放同一命令；再以不同 `--save-in` 存档（新实例）复用同一 `--request-id` 提交；同实例 `save.load` 换 viewer 复用同一 `--request-id` → ？ | S-09-05.7 / OP-12 / SAVE-06 | 幂等键 `(workspaceId, instanceId, requestId)`：**同实例**同参重放幂等（同结果、不重复执行）、同实例异参 `E_HOST_DUPLICATE_REQUEST`；**跨实例**（不同 `--save-in` / `save.load` 换实例）复用同一 requestId **不命中幂等、正常执行**（不报 duplicate；`actionLog` 记新条目）；`save.load` 幂等指纹含 viewer（同实例同 requestId 换视角 → `E_HOST_DUPLICATE_REQUEST`）；`--expected-revision` 行为不受 viewer 影响 |
 | L4-E8 | 篡改存档：改隐藏行数据并重算 checksum（或造坏档）后，`save inspect`/`load`/`query --save-in` 的裁剪还生效吗？损坏档给谁的原文？ | S-09-04.3 | 裁剪仍按 viewer 生效（不能因篡改绕过）；坏档 verify 脱敏、load 拒绝并给 `code` |
 | L4-E9 | `save migrate --to-version` 与 `save.relabel` 类操作带 viewer 时：裁剪还是不裁剪？规范写清了吗？ | S-09-04.3 / S-09-05.5 | 按系统模式（迁移/重标不裁剪）；规范没写清就记规范模糊；发现泄露值→缺陷 |
 | L4-E10 | `--save-in` 读路径带 `--viewer`：读存档数据是否裁剪？缺 viewer 时受约束出口是否报 `E_ARG_MISSING`？ | S-09-04.1 / S-09-05.1 | `--save-in` 后的读同样按可见行；缺视角门控同样生效 |
@@ -80,9 +80,9 @@
 | 编号 | 要问的问题 | 依据 | 期望 / 判定要点 |
 |---|---|---|---|
 | ★ L4-F1 | 拼错旗标：`--visiblity`、`--visibilty`、`--vewer`、`--Viewer` 等——是报错拒绝还是静默忽略？忽略时策略/视角还生效吗？行数变多了吗？ | S-09-05 / CLI 公开用法 / fail-closed 常识 | **期望未知旗标被拒（`E_ARG_TYPE`、exit 1）**；若静默忽略并因此放行更多行（如拼错 `--visibility` 而策略未加载）→ **P0/P1（fail-open）**，给最小复现 |
-| ★ L4-F2 | 缺值旗标：`--viewer` 后无值、`--visibility` 后无值、`--viewer --json`（下一旗标被当值吗？） | CLI 用法 | 应报错（`E_ARG_TYPE` 一类）且不误用；不得把缺值当"未提供"而放行 |
+| ★ L4-F2 | 缺值旗标：`--viewer` 后无值、`--visibility` 后无值、`--viewer --json`（下一旗标被当值吗？） | CLI 用法 | 应报错（缺值 → `E_ARG_MISSING`）且不误用；不得把缺值当「未提供」而放行 |
 | L4-F3 | 环境变量与旗标：`CHALK_LANG=0.4` + 仅 `--viewer`（无 `--visibility`）；`--lang 0.3` + 仅 `--viewer`；不带 `--lang` + 仅 `--viewer`——各自结果？ | S-09-05.4 / CLI 用法 | `CHALK_LANG=0.4` 等价于 `--lang 0.4`；非 0.4 仅 `--viewer` 被拒；默认 0.1 下仅 `--viewer` 被拒 |
-| L4-F4 | 旗标重复/冲突：`--viewer 1 --viewer 2`、`--visibility a --visibility b`、`--lang 0.4 --lang 0.3`——谁生效？报错吗？有没有用错视角/策略的风险？ | CLI 用法 / fail-closed 常识 | 应明确报错或至少有文档化的"后者生效"；若静默取其一导致策略失效→记录缺陷 |
+| L4-F4 | 旗标重复/冲突：`--viewer 1 --viewer 2`、`--visibility a --visibility b`、`--lang 0.4 --lang 0.3`——谁生效？报错吗？有没有用错视角/策略的风险？ | CLI 用法 / fail-closed 常识 | **期望**：重复取值旗标报 `E_ARG_TYPE`（`重复旗标: --viewer`，2027-01-01 起）；布尔幂等旗标（`--json --json`）允许重复；若静默取其一导致策略失效→记录缺陷 |
 | L4-F5 | viewer 值形态：`--viewer '* '`（带空格）、`--viewer -1`、`--viewer 1.5`（有限数字）、`--viewer true`、`--viewer 0`——哪些合法、各自过滤结果？ | S-09-05.2 | 按"非空字符串 / 有限数字 / 布尔；`*` 为裁判"判定合法性；负数和 1.5 是有限数字（合法）；结果与严格相等一致 |
 | L4-F6 | `--visibility` 指向 `/work` 之外或 `--root` 之外的路径、或指向目录：被路径越界拒（`E_HOST_PATH_OUTSIDE_WORKSPACE`）还是被读取？ | CLI 用法 / 沙箱规矩 | 越界应被拒；不越界读宿主文件；报错清晰 |
 | L4-F7 | 同一次读：文本输出 vs `--json` 输出一致吗？错误走哪个流、退出码是 1 还是 0/2？`--json` 时错误信封是否可解析？ | ERROR-CODES / CLI 用法 | 两者一致；缺视角/非法 viewer/策略错 = exit 1；`--json` 输出可 `JSON.parse`；stdout/stderr 无多余泄露 |

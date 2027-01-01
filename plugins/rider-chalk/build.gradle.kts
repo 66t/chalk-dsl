@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "dev.chalk"
-// 插件版本跟随 CHALK 语言能力：0.4.0 覆盖 0.1 冻结语法 + 0.2 条件糖/边界函数 + 0.3 字段块 + 0.4 可见性谓词/模板命名空间/宏/编译期 IF/FOR（并集容错解析，含规则数据模型 L1 标注支持）。
+// 插件版本跟随 CHALK 语言能力：0.4.0 覆盖 0.1 冻结语法 + 0.2 条件糖/边界函数 + 0.3 字段块 + 0.4 可见性谓词/模板命名空间/宏/编译期 IF/FOR（并集容错解析）。
 version = "0.4.0"
 
 // 若工程所在路径含 `[` 或 `]`（URL 保留字符），IntelliJ 平台测试类加载器无法从该目录加载测试类
@@ -29,11 +29,8 @@ repositories {
 dependencies {
     intellijPlatform {
         // 以 IntelliJ IDEA Community 2024.3 为编译基线（平台 243，与 Rider 2024.3 相同）；
-        // 插件依赖 com.intellij.modules.platform 与内置的 com.intellij.modules.json，可安装到 Rider 2024.3+ / IDEA 2024.3+。
+        // 插件仅依赖 com.intellij.modules.platform（不依赖任何内置插件），可安装到 Rider 2024.3+ / IDEA 2024.3+。
         intellijIdeaCommunity("2024.3.7")
-        // 0.2 规则标注 sidecar（annotations.json）使用内置 JSON PSI：
-        // 必须显式声明 bundled 依赖，否则 compileKotlin 与测试类加载器均看不到 com.intellij.json.psi。
-        bundledPlugin("com.intellij.modules.json")
         testFramework(TestFrameworkType.Platform)
     }
     testImplementation("junit:junit:4.13.2")
@@ -76,16 +73,15 @@ intellijPlatform {
               <li>语法错误与常用语义检查（未声明关系、类型、列、未绑定变量等）</li>
               <li>符号解析：表、规则、视图、约束、操作、命令、枚举、类型、列、模板</li>
               <li>跳转声明、查找用法、重命名、代码补全、结构视图</li>
-              <li>0.2 规则数据模型 L1：校验 <code>annotations.json</code> 规则标注（kind / policy / tier / tie_break / stacking / lifecycle 与 SD-01…SD-08、SD-10、SD-12 提案码），提供补全与跳转到 <code>.chalk</code> 规则声明</li>
               <li>工具菜单：调用 CHALK CLI（<code>src/cli.js validate</code>）校验当前文件并展示诊断</li>
             </ul>
         """.trimIndent()
 
         changeNotes = """
             <ul>
-              <li>0.4.0（R6/RM-64）：对齐 0.3/0.4 语言面——0.3 字段块实参（APPLY 实参 <code>{ … }</code>）与模板体表字段块形参 <code>${'$'}fields</code>；0.4 表体 <code>VISIBLE WHEN …</code> 与 <code>VIEWER</code> 关键字/谓词解析、限定模板名 <code>别名.模板名</code>、顶层上下文宏 <code>MACRO Name(${'$'}p) = { … }</code>、模板体编译期 <code>IF</code>/<code>FOR</code>；补全新增 <code>MACRO</code> / <code>IF</code> / <code>FOR</code>；新增 <code>Syntax040Test</code>（8 用例）。</li>
+              <li>0.4.0（R6/RM-64）：对齐 0.3/0.4 语言面——0.3 字段块实参（APPLY 实参 <code>{ … }</code>）与模板体表字段块形参 <code>${'$'}fields</code>；0.4 表体 <code>VISIBLE WHEN …</code> 与 <code>VIEWER</code> 关键字/谓词解析、限定模板名 <code>别名.模板名</code>、顶层上下文宏 <code>MACRO Name(${'$'}p) = { … }</code>、模板体编译期 <code>IF</code>/<code>FOR</code>；补全新增 <code>MACRO</code> / <code>IF</code> / <code>FOR</code>；新增 <code>Syntax040Test</code>（8 用例）；<b>移除</b> 0.2 时期的 <code>annotations.json</code>（规则标注 sidecar）模型及其 JSON 校验/补全/跳转扩展，插件不再依赖 JSON 插件。</li>
               <li>0.2.1（R3/RM-34）：对齐 0.2 语言面——<code>IF / ELSE IF / ELSE</code> 条件糖（仅 RULE 体顶层，分支可嵌套）高亮/解析/补全/缩进；标量边界函数 <code>MAX/MIN</code>（2 参）与 <code>CLAMP</code>（3 参）的补全、函数着色与静态校验（<code>E_SEM_ARITY</code>/<code>E_SEM_AGG_POSITION</code>/<code>E_TYPE_MISMATCH</code>）；插件样本 <code>chalk-demo/battle</code> 按 0.2 写法通过检查；新增 <code>Syntax02Test</code>（10 用例），JUnit 22/22。</li>
-              <li>0.2.0：对齐 0.2 规则数据模型 L1（<code>annotations.json</code> 规则标注校验/补全/跳转）；补全插件注册（高亮、注解、引用、补全、折叠、格式化、注释、括号匹配、结构视图）；新增 CLI 校验动作与 JUnit 测试。</li>
+              <li>0.2.0：对齐 0.2 语言面（<code>IF/ELSE</code>、<code>MAX/MIN/CLAMP</code>）；补全插件注册（高亮、注解、引用、补全、折叠、格式化、注释、括号匹配、结构视图）；新增 CLI 校验动作与 JUnit 测试。</li>
               <li>0.1.0：首个版本。CHALK 词法/语法/PSI、高亮、补全、引用解析、语义注解、格式化、折叠、结构视图。</li>
             </ul>
         """.trimIndent()

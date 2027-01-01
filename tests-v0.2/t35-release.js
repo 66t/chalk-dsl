@@ -224,7 +224,7 @@ function run() {
   t('T-35-05/package-smoke', '发布包冒烟：0.1 validate / 0.2 validate（battle rules 7） / demo-boundary-02 通过', () => {
     assert.ok(manifest, 'T-35-04 应已产出发布包');
     // 0.1 默认
-    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    const v01 = runNodeIn(packDir, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
     const j01 = JSON.parse(v01.stdout);
     assert.strictEqual(v01.status, 0, `包内 0.1 validate 应退出 0: ${v01.stderr}`);
     assert.ok(j01.ok === true && j01.data.valid === true, '包内 0.1 validate 应 valid');

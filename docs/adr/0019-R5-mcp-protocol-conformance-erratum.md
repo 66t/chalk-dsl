@@ -1,6 +1,6 @@
 # ADR-0019：R5 严查修正 — MCP 2026-07-28 协议一致性（勘误 E-11）
 
-> 状态：**Proposed**（R5 交付后严查发现，待项目方确认；确认后改 Accepted 并回写日期）
+> 状态：**Accepted**（2026-12-27 提出为 Proposed；2027-01-01 项目方要求完成 MCP 合规修复时确认，并由 [ADR-0031](0031-mcp-2026-07-28-conformance-round2.md) 补充 MRTR 映射、缓存字段、`ping` 删除与工具错误语义）
 > 日期：2026-12-27
 > 关联：`docs/spec/CHALK-SPEC-v0.1.md` MCP-01/MCP-07/MCP-12 与勘误 E-11、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §6、`docs/archive/phase-reports/R6.md` BL-35
 

@@ -2,10 +2,13 @@ name: chalk-ci
 
 # 0.4 内部发布全量 CI 门禁（零第三方依赖：只用 Node 内置模块，无需 npm install）：
 # - 0.1 冻结回归：run-all（15 套件 + verify-r1..r5，--with-verify 共 20 项）
-# - 四套新版本套件：tests-v0.2 78/78、tests-v0.3 26/26、tests-v0.4 37/37、tests-r5 34/34
-# - 0.4 发布包：package-release-04.js 构建 + 14 步 zip 解压副本冒烟（含包内 0.2/R5/0.3 核心/0.4 核心套件与文档链接）
+# - 新版本套件：tests-v0.2 78/78、tests-v0.3 26/26、tests-v0.4 43/43（9 套件：核心 29 + T-61 9 + T-62 5）、tests-r5 34/34
+# - 阶段 1 / P2 收口套件：tests-p2 6/6（P2-01…P2-06；2027-01-01 阶段 1，P2-1…P2-6）
+# - Workbench：e2e 37/37 + 结构编辑（写 .chalk）7/7
+# - 0.4 内部构建/测试包：package-release-04.js 构建 + 15 步 zip 解压副本冒烟（含包内 0.2/R5/0.3 核心/0.4 核心/阶段 1 套件与文档链接）
+# - 0.4 对外分发包：package-release-04-external.js 构建 + 4 步冒烟（不含 tests*/prototypes 等内部材料；含 LICENSE/NOTICE）
 # - 文档本地链接 0 断链、静态扫描（无游戏术语/引擎边界）、R0 自验
-# 口径：0.4 内部发布、非 1.0、未对外发布；默认语言版本仍为 0.1。
+# 口径：0.4 内部发布（对外发行准备中）、非 1.0；默认语言版本 0.4（2027-01-01 决策 D-DEL-1，ADR-0029；0.1 为冻结基线需显式回退）。
 
 on:
   push:
@@ -39,14 +42,26 @@ jobs:
       - name: Suite v0.3 (26/26)
         run: node tests-v0.3/run.js
 
-      - name: Suite v0.4 (37/37)
+      - name: Suite v0.4 (43/43)
         run: node tests-v0.4/run.js
 
       - name: Suite R5 visibility (34/34)
         run: node tests-r5/run.js
 
-      - name: Package release 0.4 + 14-step unpacked smoke
+      - name: Suite P2 stage-1 landing (6/6)
+        run: node tests-p2/run.js
+
+      - name: Workbench E2E (37/37)
+        run: node tests/workbench/e2e.js
+
+      - name: Workbench structure edit (7/7)
+        run: node tests/workbench/structure-edit.js
+
+      - name: Package release 0.4 internal + 15-step unpacked smoke
         run: node scripts/package-release-04.js
+
+      - name: Package release 0.4 external + 4-step smoke
+        run: node scripts/package-release-04-external.js
 
       - name: Doc links (0 broken)
         run: node scripts/check-doc-links.js

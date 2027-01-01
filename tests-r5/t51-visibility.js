@@ -26,8 +26,9 @@ function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
 }
 
+// 默认语言版本自 2027-01-01 起为 0.4；本套件（R5-1 H1）按 0.1 语义编写，显式固定 0.1。
 function makeHost(opts) {
-  return createHost(Object.assign({ rootDir: ROOT }, opts || {}));
+  return createHost(Object.assign({ rootDir: ROOT, lang: '0.1' }, opts || {}));
 }
 
 function openWs(host) {
@@ -575,12 +576,12 @@ t('T-51-11/cli-adapter', 'CLI：--visibility/--viewer 透传 Host 固定视角�
     assert.strictEqual(inspStar.status, 0, inspStar.stdout);
     assert.strictEqual(inspStar.json.data.tables.Hand, 4);
 
-    // 配对校验：缺 --viewer / 缺 --visibility / 非法策略文件
+    // 配对校验：缺 --viewer（E_ARG_MISSING，2027-01-01 S1-6 与规范 S-09-05 对齐）/ 缺 --visibility / 非法策略文件
     const noViewer = tbl(['--visibility', 'policy.json']);
     assert.strictEqual(noViewer.status, 1);
-    assert.ok(noViewer.json && noViewer.json.ok === false && noViewer.json.code === 'E_ARG_TYPE'
-      && /--viewer/.test(noViewer.json.message), `缺 --viewer 应 CLI 报错: ${noViewer.stdout}`);
-    const noVis = tbl(['--viewer', '1']);
+    assert.ok(noViewer.json && noViewer.json.ok === false && noViewer.json.code === 'E_ARG_MISSING'
+      && /--viewer/.test(noViewer.json.message), `缺 --viewer 应 CLI 报 E_ARG_MISSING: ${noViewer.stdout}`);
+    const noVis = tbl(['--viewer', '1', '--lang', '0.1']);
     assert.strictEqual(noVis.status, 1);
     assert.ok(noVis.json && noVis.json.code === 'E_ARG_TYPE' && /--visibility/.test(noVis.json.message));
     fs.writeFileSync(path.join(tmp.abs, 'bad.json'), '{"tables":{}}\n', 'utf8');
@@ -674,7 +675,7 @@ t('T-51-12/mcp-adapter', 'MCP：CHALK_VISIBILITY/CHALK_VIEWER 进程级固定视
     const missViewer = runMcp({ root: tmp.abs, env: { CHALK_VISIBILITY: 'policy.json' }, requests: [] });
     assert.notStrictEqual(missViewer.status, 0, '有 CHALK_VISIBILITY 无 CHALK_VIEWER 应启动失败');
     assert.match(missViewer.stderr, /CHALK_VIEWER/);
-    const missVis = runMcp({ root: tmp.abs, env: { CHALK_VIEWER: '1' }, requests: [] });
+    const missVis = runMcp({ root: tmp.abs, env: { CHALK_LANG: '0.1', CHALK_VIEWER: '1' }, requests: [] });
     assert.notStrictEqual(missVis.status, 0, '有 CHALK_VIEWER 无 CHALK_VISIBILITY 应启动失败');
     assert.match(missVis.stderr, /CHALK_VISIBILITY/);
     const noFile = runMcp({ root: tmp.abs, env: { CHALK_VISIBILITY: 'missing.json', CHALK_VIEWER: '1' }, requests: [] });
@@ -758,7 +759,7 @@ t('T-51-13/workbench-adapter', 'Workbench：createWorkbenchServer({visibility,vi
 
     // 参数配对校验
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, visibility: POLICY }), /viewer/);
-    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, viewer: 1 }), /visibility/);
+    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.1', viewer: 1 }), /visibility/);
     // 策略非法（createHost 抛 E_ARG_TYPE → Promise reject）
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, visibility: { tables: {} }, viewer: 1 }), /visibility/);
 

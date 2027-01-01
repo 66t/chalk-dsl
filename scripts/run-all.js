@@ -20,6 +20,8 @@ const ROOT = path.resolve(__dirname, '..');
 const { removeTmpDir } = require(path.join(ROOT, 'tests', 'helpers', 'tmp-clean.js'));
 const VERBOSE = process.argv.includes('--verbose');
 const WITH_VERIFY = process.argv.includes('--with-verify');
+// 0.1 冻结回归固定走 0.1（默认语言版本自 2027-01-01 起为 0.4；0.1 需显式选择）。
+const CHILD_ENV = Object.assign({}, process.env, { CHALK_LANG: '0.1' });
 
 const SUITES = [
   { name: 'R1 核心套件', script: 'tests/run.js' },
@@ -61,7 +63,7 @@ function main() {
     const args = [s.script].concat(s.extraArgs || []);
     const st = Date.now();
     const r = spawnSync(process.execPath, args, {
-      cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: process.env,
+      cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: CHILD_ENV,
     });
     const ms = Date.now() - st;
     const ok = r.status === 0 && !r.error;

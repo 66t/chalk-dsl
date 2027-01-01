@@ -40,13 +40,15 @@ const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}`;
 const INCLUDE_DIRS = [
   'src', 'lib', 'workbench', 'examples', 'examples-v0.2', 'examples-v0.3', 'examples-v0.4', 'migrations',
   // tests-v0.4 随包进包（0.4 套件 37/37；包内冒烟跑 T-54…T-60 核心 29/29）
-  'tests', 'tests-v0.2', 'tests-v0.3', 'tests-v0.4', 'tests-r5',
+  'tests', 'tests-v0.2', 'tests-v0.3', 'tests-v0.4', 'tests-r5', 'tests-p2',
   'scripts', 'plugins', 'prototypes', 'docs',
 ];
 
 /** 随包根文件与少量归档/CI 文件（按相对仓库根的 POSIX 路径；docs 已按目录整收，无需逐条列）。 */
 const INCLUDE_FILES = [
   'README.md',
+  'LICENSE',
+  'NOTICE',
   '.gitattributes',
   '.github/workflows/ci.yml',
   '.github/workflows/rider-plugin-ci.yml',
@@ -91,6 +93,7 @@ const REQUIRED = [
   'tests-v0.3/fixtures/t40/base-block.chalk',
   'tests-v0.3/fixtures/t40/base-block.chalkc',
   'tests-r5/run.js',
+  'tests-p2/run.js',
   'docs/manual/workbench.html',
   'docs/0.2/data/release-0.4/README.md',
   'scripts/package-release-04.js',
@@ -294,7 +297,7 @@ function extractZip(zipBuf, destDir) {
 
 function runNode(cwd, args, env) {
   // 冒烟步骤不继承外部 CHALK_LANG（如 `CHALK_LANG=0.4 node scripts/package-release-04.js`）：
-  // 语言版本一律由各步显式 --lang 指定，默认步骤按包自身默认环境（0.1）运行。
+  // 语言版本一律由各步显式 --lang 指定（0.1 步骤显式 --lang 0.1；默认语言版本自 2027-01-01 起为 0.4）。
   const childEnv = Object.assign({}, process.env);
   delete childEnv.CHALK_LANG;
   if (env) Object.assign(childEnv, env);
@@ -321,8 +324,8 @@ function packSmoke(outDir) {
     return fails.concat(sums, [rest, String(run.stderr || '').slice(-300)]).join(' | ');
   };
 
-  // 1) 0.1 默认：examples/buy-item validate
-  const v01 = runNode(outDir, ['src/cli.js', 'validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json'], { CHALK_LANG: '' });
+  // 1) 0.1 显式：examples/buy-item validate（默认语言版本为 0.4；0.1 需显式 --lang 0.1）
+  const v01 = runNode(outDir, ['src/cli.js', 'validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json'], { CHALK_LANG: '' });
   const j01 = parseJson(v01.stdout);
   const s01 = j01 && j01.data && j01.data.summary;
   const ok01 = v01.status === 0 && j01 && j01.ok === true && j01.data && j01.data.valid === true && s01 && s01.languageVersion === '0.9-r1';
@@ -424,13 +427,19 @@ function packSmoke(outDir) {
   steps.push({ name: 'suite-v0.4-core', ok: okCore04 });
   if (!okCore04) return fail('suite-v0.4-core', suiteDetail(runCore04, 400));
 
-  // 13) 包内文档链接门禁：0 断链
+  // 13) 包内阶段 1 收口套件（tests-p2）：6/6（P2-01…P2-06，补「阶段 1 完成」的包内可复跑闭环）
+  const runP2 = runNode(outDir, ['tests-p2/run.js'], {});
+  const okP2 = runP2.status === 0 && /p2 SUITE suites=1 total=6 passed=6 failed=0/.test(runP2.stdout);
+  steps.push({ name: 'suite-p2', ok: okP2 });
+  if (!okP2) return fail('suite-p2', suiteDetail(runP2, 400));
+
+  // 14) 包内文档链接门禁：0 断链
   const runLinks = runNode(outDir, ['scripts/check-doc-links.js'], {});
   const okLinks = runLinks.status === 0 && /broken=0/.test(runLinks.stdout);
   steps.push({ name: 'doc-links', ok: okLinks });
   if (!okLinks) return fail('doc-links', runLinks.stdout.slice(-400) + runLinks.stderr.slice(-300));
 
-  // 14) Workbench 内置手册页在位（server 读 docs/manual/workbench.html）
+  // 15) Workbench 内置手册页在位（server 读 docs/manual/workbench.html）
   const manualAbs = path.join(outDir, 'docs', 'manual', 'workbench.html');
   const okManual = fs.existsSync(manualAbs) && fs.statSync(manualAbs).size > 1000;
   steps.push({ name: 'manual-html', ok: okManual });
@@ -481,11 +490,22 @@ async function main() {
   }
 
   let gitRev = null;
+  let gitRevFull = null;
+  let dirty = null;
   try {
     const r = spawnSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' });
     if (r.status === 0) gitRev = (r.stdout || '').trim();
+    const rf = spawnSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+    if (rf.status === 0) gitRevFull = (rf.stdout || '').trim();
+    const rst = spawnSync('git', ['-C', ROOT, 'status', '--porcelain'], { encoding: 'utf8' });
+    if (rst.status === 0) dirty = (rst.stdout || '').trim() !== '';
   } catch (e) { /* git 不可用时忽略 */ }
   const filesDigest = sha256(files.map((f) => `${f.sha256}  ${f.path}\n`).join(''));
+  // 源摘要（P0-2）：仅覆盖交付源输入（解释器/库/Workbench/0.4 示例/脚本/规范/插件），不含测试与证据
+  const SOURCE_DIGEST_SCOPE = ['src/', 'lib/', 'workbench/', 'examples-v0.4/', 'scripts/', 'docs/spec/', 'plugins/rider-chalk/'];
+  const sourceDigest = sha256(files
+    .filter((f) => SOURCE_DIGEST_SCOPE.some((p) => f.path.startsWith(p)))
+    .map((f) => `${f.sha256}  ${f.path}\n`).join(''));
   const manifest = {
     schema: MANIFEST_SCHEMA,
     name: PACKAGE_NAME,
@@ -493,12 +513,16 @@ async function main() {
     releaseVersion: RELEASE_VERSION,
     releaseStatus: RELEASE_STATUS,
     languageVersions: {
-      default: '0.1',
+      default: '0.4',
       available: ['0.1', '0.2', '0.3', '0.4'],
       sourceEditions: ['0.1', '0.2', '0.3', '0.4'],
       saveField: { '0.1': '0.9-r1', '0.2': '0.2', '0.3': '0.3', '0.4': '0.4' },
     },
     gitRevision: gitRev,
+    gitRevisionFull: gitRevFull,
+    dirty,
+    sourceDigest,
+    sourceDigestScope: SOURCE_DIGEST_SCOPE,
     node: process.version,
     layout: {
       spec: 'docs/spec/CHALK-SPEC-v0.4.md',
@@ -516,6 +540,7 @@ async function main() {
       testsV03: 'tests-v0.3/',
       testsV04: 'tests-v0.4/',
       testsR5: 'tests-r5/',
+      testsP2: 'tests-p2/',
       docs: 'docs/',
       prototypes: 'prototypes/',
       plugin: 'plugins/rider-chalk/',
@@ -526,6 +551,7 @@ async function main() {
       suiteV03: 'node tests-v0.3/run.js',
       suiteV02: 'node tests-v0.2/run.js',
       suiteR5: 'node tests-r5/run.js',
+      suiteP2: 'node tests-p2/run.js',
       fullRegressionV01: 'node scripts/run-all.js --with-verify',
       demoBoundaryV02: 'node scripts/demo-boundary-02.js',
       docLinks: 'node scripts/check-doc-links.js',

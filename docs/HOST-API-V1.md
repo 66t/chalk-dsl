@@ -176,7 +176,7 @@
 
 **三端适配（固定视角）**
 
-- CLI：`--visibility <file>`（JSON 策略，按 `--root` 解析并做与模型路径同一 `isInside` 词法 + realpath 校验，越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容）+ `--viewer <v>`（必须同时给出，否则退出 1）；viewer 解析规则：`'*'` 为裁判；可 JSON 解析为 number/boolean/非空 string 者取解析值，否则按原文字符串。
+- CLI：`--visibility <file>`（JSON 策略，按 `--root` 解析并做与模型路径同一 `isInside` 词法 + realpath 校验，越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容）+ `--viewer <v>`（`--visibility` 缺 `--viewer` → `E_ARG_MISSING`，消息含 `--viewer`；取值旗标缺值 → `E_ARG_MISSING`）；viewer 解析规则（与规范 S-09-05 第 4 条一致）：`'*'` 为裁判；可 JSON 解析为 number/boolean/非空 string 者取解析值（`1` → 数字 `1`、`true` → 布尔 `true`、`'"1"'` → 字符串 `"1"`），否则按原文字符串（`alice` / `NaN`）；非有限数字（`1e999`）→ `E_ARG_TYPE`。预检顺序：未知旗标 → 重复取值旗标（`重复旗标: --viewer`，布尔开关幂等）→ 必填缺失（`E_ARG_MISSING`）→ 值类型（`E_ARG_TYPE`）。
 - MCP：环境变量 `CHALK_VISIBILITY`（相对 `CHALK_ROOT` 的 JSON 路径）+ `CHALK_VIEWER`（必须同时设置，缺一启动失败退出非 0）；进程级固定视角，工具 schema 不暴露 `viewer`（调用方传 `viewer` 字段被 `additionalProperties:false` 拒为 `-32602`）。
 - Workbench：`createWorkbenchServer({ visibility, viewer })`（`visibility` 可为策略对象或相对 `root` 的路径）或 CLI `--visibility` / `--viewer`（必须同时给出，否则退出 2）；`/api/invoke` 透传 Host，逐请求带 `viewer` 覆盖被 Host 拒（`E_ARG_TYPE`）。
 
@@ -202,7 +202,7 @@
 
 - 宿主配置 `visibility` **或** 模型任一表声明了 `visibleWhen`（`VISIBLE WHEN`）→ 7 个受约束读出口（`table.read`/`query.run`/`analyze.prove`/`objects.describe`/`save.inspect`/`save.verify`/`save.load`）缺 `viewer` → `E_ARG_MISSING`（模型谓词时消息为「模型声明了可见性谓词（VISIBLE WHEN），缺少 viewer（"*" 表示裁判视角）」）；固定视角不可被逐调用覆盖（`E_ARG_TYPE`）。
 - `viewer` 同时作为宿主视角与谓词 `VIEWER`；0.4 下无策略/无谓词时 `viewer` 可单独作 `actor`（可传可不传；`createHost({ lang: '0.4', viewer })` 亦允许）；`< 0.4` 无策略仍拒 `E_ARG_TYPE`。
-- CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`（非 0.4 仅 `--viewer` 仍报 `--viewer 需要同时提供 --visibility <策略文件>`）；`--visibility` 仍须配 `--viewer`。
+- CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`（非 0.4 仅 `--viewer` 仍报 `E_ARG_TYPE`：`--viewer 需要同时提供 --visibility <策略文件>`）；`--visibility` 缺 `--viewer` → `E_ARG_MISSING`；`--viewer` 解析与 CLI 预检顺序见 §3.5 与规范 S-09-05 第 4 条。
 - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 `actor`）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`（模型传 `viewer` 仍被 `-32602` 拒）。
 - Workbench：`createWorkbenchServer({ lang: '0.4', viewer })` 或 CLI `--lang 0.4 --viewer <v>` 可只给 `viewer`；非 0.4 仍须 `visibility` 与 `viewer` 成对（CLI 退出 2）；未知 `lang` 拒绝。
 
@@ -227,7 +227,7 @@
 
 ### 4.3 `table.read` 输入细节
 
-- `filter`：`{ column, op, value }` 叶子或 `{ and:[…] }` / `{ or:[…] }` 组合；`op ∈ = <> < <= > >= IN`；大小比较仅数值列；值类型须匹配列类型；非法列/运算符/类型 → `E_ARG_TYPE`（0 行也预检）。
+- `filter`：`{ column, op, value }` 叶子或 `{ and:[…] }` / `{ or:[…] }` 组合；`op ∈ = <> < <= > >= IN`；大小比较仅数值列；值类型须匹配列类型；非法列/运算符/类型 → `E_ARG_TYPE`（0 行也预检）。叶缺 `column` / `op` / `value` 任一字段 → `E_ARG_TYPE` 且消息点名字段（如 `filter 谓词缺字段: column`）；`and` / `or` 非数组同样 `E_ARG_TYPE`。
 - `orderBy`: `[{ column, dir?: 'asc'|'desc' }]`，稳定排序。
 - `columns`: 列名数组投影。
 - `kind` 在 `data` 中为 `'table'` 或 `'save-table'`。

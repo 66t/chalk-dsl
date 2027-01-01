@@ -176,11 +176,14 @@ function run() {
     assert.ok(!cli.includes('--lang <0.1|0.2>'), 'cli 用法不应残留 --lang <0.1|0.2>');
     assert.ok(cli.includes('（0.1 / 0.2 / 0.3 / 0.4）'), 'cli --lang 值错误消息应含 0.4');
 
-    // 默认仍 0.1；0.3 显式启用可用
-    const v01 = runCli(['validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
-    assert.strictEqual(v01.status, 0, `默认 CLI 应退出 0: ${v01.stderr}`);
-    assert.ok(v01.json && v01.json.data && v01.json.data.valid === true, '默认 CLI 应 valid');
-    assert.strictEqual(v01.json.data.summary.languageVersion, '0.9-r1', '默认语言版本应仍为 0.1（"0.9-r1"）');
+    // 默认 0.4（2027-01-01 决策 D1）；0.1 显式回退；0.3 显式启用可用
+    const vdef = runCli(['validate', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(vdef.status, 0, `默认 CLI 应退出 0: ${vdef.stderr}`);
+    assert.ok(vdef.json && vdef.json.data && vdef.json.data.valid === true, '默认 CLI 应 valid');
+    assert.strictEqual(vdef.json.data.summary.languageVersion, '0.4', '默认语言版本应为 0.4（"0.4"）');
+    const v01 = runCli(['validate', '--lang', '0.1', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--json']);
+    assert.strictEqual(v01.status, 0, `0.1 CLI 应退出 0: ${v01.stderr}`);
+    assert.strictEqual(v01.json.data.summary.languageVersion, '0.9-r1', '0.1 显式回退应为 "0.9-r1"');
     const v03 = runCli(['validate', '--lang', '0.3', '--system', 'tests-v0.3/fixtures/t40/syntax.chalk', '--content', 'tests-v0.3/fixtures/t40/syntax.chalkc', '--json']);
     assert.strictEqual(v03.status, 0, `0.3 CLI 应退出 0: ${v03.stderr}`);
     assert.strictEqual(v03.json.data.summary.languageVersion, '0.3', '--lang 0.3 应得 "0.3"');
@@ -207,25 +210,25 @@ function run() {
     assert.ok(badVis04.json && badVis04.json.code === 'E_ARG_TYPE' && /未知选项: --visiblity/.test(badVis04.json.message), `0.4 下 --visiblity 应拒绝而非返回行: ${badVis04.stdout}`);
     // 已知旗标不受影响（--visibility 仍生效：缺 --viewer 时应报 --viewer 而不是未知选项）
     const goodVis = runCli(['table', ...buy, '--lang', '0.4', '--visibility', 'tests-r5/fixtures/visibility/policy.json', '--name', 'Inventory', '--json']);
-    assert.ok(goodVis.json && goodVis.json.code === 'E_ARG_TYPE' && /--viewer/.test(goodVis.json.message), `--visibility 应被识别并走到配对校验: ${goodVis.stdout.slice(0, 200)}`);
+    assert.ok(goodVis.json && goodVis.json.code === 'E_ARG_MISSING' && /--viewer/.test(goodVis.json.message), `--visibility 应被识别并走到配对校验（缺 --viewer → E_ARG_MISSING，2027-01-01 阶段 1 S1-6）: ${goodVis.stdout.slice(0, 200)}`);
     assert.ok(!/未知选项/.test(goodVis.stdout), `--visibility 不应报未知选项: ${goodVis.stdout.slice(0, 200)}`);
 
     // 3) --lang 版本门控提示：0.1/0.2 写 0.3 字段块 → 消息含当前版本与 --lang 0.3
-    const gate01 = runCli(['validate', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
-    assert.strictEqual(gate01.status, 1, `默认 0.1 写 0.3 模型应退出 1: ${gate01.stdout}`);
-    assert.ok(gate01.stdout.includes('ERROR E_PARSE_EXPECTED') && gate01.stdout.includes('--lang 0.3') && gate01.stdout.includes('当前 0.1'), `默认 0.1 门控提示: ${gate01.stdout}`);
+    const gate01 = runCli(['validate', '--lang', '0.1', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
+    assert.strictEqual(gate01.status, 1, `0.1 写 0.3 模型应退出 1: ${gate01.stdout}`);
+    assert.ok(gate01.stdout.includes('ERROR E_PARSE_EXPECTED') && gate01.stdout.includes('--lang 0.3') && gate01.stdout.includes('当前 0.1'), `0.1 门控提示: ${gate01.stdout}`);
     const gate02 = runCli(['validate', '--lang', '0.2', '--system', 'tests-v0.3/fixtures/t40/base-block.chalk', '--content', 'tests-v0.3/fixtures/t40/base-block.chalkc']);
     assert.ok(gate02.stdout.includes('--lang 0.3') && gate02.stdout.includes('当前 0.2'), `0.2 门控提示: ${gate02.stdout}`);
 
     // ---- 审计第 3 项：CLI P2 与健壮性（A3-P2-03/04/05/06、A1-P2-7/10）----
     const ENV_KEYS = ['ok', 'kind', 'code', 'message', 'data', 'revision', 'workspaceId', 'phase', 'truncated', 'nextCursor', 'citations', 'diagnostics', 'apiVersion'].sort().join(',');
-    // 缺值旗标：不再静默回落默认值，统一 E_ARG_TYPE
+    // 缺值旗标：不再静默回落默认值，统一 E_ARG_MISSING（2027-01-01 阶段 1 S1-6：必填缺失 → E_ARG_MISSING）
     const missHuman = runCli(['validate', ...buy, '--lang']);
     assert.strictEqual(missHuman.status, 1, '缺值旗标应退出 1');
-    assert.ok(missHuman.stdout.includes('ERROR E_ARG_TYPE') && missHuman.stdout.includes('--lang') && missHuman.stdout.includes('需要取值'), `缺值旗标文本: ${missHuman.stdout}`);
+    assert.ok(missHuman.stdout.includes('ERROR E_ARG_MISSING') && missHuman.stdout.includes('--lang') && missHuman.stdout.includes('需要取值'), `缺值旗标文本: ${missHuman.stdout}`);
     const missJson = runCli(['validate', '--json', ...buy, '--lang']);
     assert.strictEqual(missJson.status, 1, '缺值旗标（--json）应退出 1');
-    assert.ok(missJson.json && missJson.json.ok === false && missJson.json.code === 'E_ARG_TYPE', `缺值旗标应 13 字段错误信封: ${missJson.stdout}`);
+    assert.ok(missJson.json && missJson.json.ok === false && missJson.json.code === 'E_ARG_MISSING', `缺值旗标应 13 字段错误信封: ${missJson.stdout}`);
     assert.strictEqual(Object.keys(missJson.json).sort().join(','), ENV_KEYS, '缺值旗标错误信封应为 13 字段');
     assert.ok(/--lang/.test(missJson.json.message) && /需要取值/.test(missJson.json.message), `缺值旗标消息: ${missJson.json.message}`);
 
@@ -241,8 +244,8 @@ function run() {
     assert.ok(typeof helpJson.json.data.usage === 'string' && helpJson.json.data.usage.includes('--lang <0.1|0.2|0.3|0.4>'), 'has usage 应含 --lang 用法');
 
     // validate 文本输出显示语言版本；--help 标明 0.3 已内部发布 / 0.4 当前内部发布
-    const vText01 = runCli(['validate', ...buy]);
-    assert.strictEqual(vText01.status, 0, '默认 validate 文本应退出 0');
+    const vText01 = runCli(['validate', '--lang', '0.1', ...buy]);
+    assert.strictEqual(vText01.status, 0, '0.1 validate 文本应退出 0');
     assert.ok(vText01.stdout.includes('valid: true (languageVersion=0.9-r1)'), `validate 文本应带语言版本（0.1）: ${vText01.stdout.split('\n')[0]}`);
     const vText03 = runCli(['validate', '--lang', '0.3', '--system', 'examples-v0.3/library/system.chalk', '--content', 'examples-v0.3/library/content.chalkc']);
     assert.strictEqual(vText03.status, 0, `examples-v0.3 validate 应退出 0: ${vText03.stdout}${vText03.stderr}`);

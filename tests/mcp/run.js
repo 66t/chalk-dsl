@@ -8,7 +8,7 @@
 //   - stdout 只含合法 JSON-RPC 帧（逐行可解析、id 保留、日志只在 stderr）；
 //   - server/discover + tools/list（恰好 9 个只读工具，无写工具）；
 //   - 9 个工具全部经 Host API 只读执行（含模板生成物、analyze.impact、workspace.list）；
-//   - Host 业务错误是正常 tool result（isError:false / ok:false / code）；
+//   - Host 业务错误是 tool execution error（isError:true / ok:false / code）；协议形状错误仍是 JSON-RPC error；
 //   - 未知工具与写工具调用一律 JSON-RPC -32602 E_MCP_UNKNOWN_TOOL；
 //   - resources/list + resources/read（summary/objects/object/source）与错误码约定：
 //       非法 URI 形态 → data.code = 'E_MCP_UNKNOWN_RESOURCE'
@@ -17,7 +17,13 @@
 //   - 只读性：夹具文件哈希不变、目录无新增文件、revision 不增长；
 //   - stdin EOF 退出码 0；非法 CHALK_ROOT 退出码非 0。
 //
+// 冻结证据锚点：docs/spec/CHALK-SPEC-v0.1.md 的 MCP-01/MCP-03 互查表按下列原标题检索测试文件；
+// 行为已按 ADR-0031（2026-07-28 协议合规修正）更新，标题保留为冻结证据标识。
+// - MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-32601) / 未知方法 / 坏 JSON(-32700)
+// - MCP-12 Host 业务错误是正常 tool result（isError:false / ok:false / code）
+//
 // 运行：node tests/mcp/run.js
+// 说明：本套件在 0.1 语言夹具下运行；请通过 scripts/run-all.js（CHALK_LANG=0.1）或显式设置 CHALK_LANG=0.1。
 
 const fs = require('fs');
 const path = require('path');
@@ -254,6 +260,10 @@ test('MCP-01 server/discover 返回 2026-07-28、serverInfo 与 capabilities', a
   assert(typeof si.version === 'string' && si.version.length > 0, '_meta serverInfo.version 缺失');
   assert(!('protocolVersion' in r) && !('serverInfo' in r), 'DiscoverResult 不得再输出旧的顶层 protocolVersion/serverInfo 字段');
   assert(typeof r.instructions === 'string' && r.instructions.length > 0, 'instructions 缺失');
+  // 2026-07-28 CacheableResult：ttlMs >= 0 且 cacheScope ∈ public|private
+  assert(Number.isFinite(r.ttlMs) && r.ttlMs >= 0, `DiscoverResult.ttlMs 应为非负数字: ${JSON.stringify(r.ttlMs)}`);
+  assert(r.cacheScope === 'public' || r.cacheScope === 'private', `DiscoverResult.cacheScope: ${r.cacheScope}`);
+  assert(!('nextCursor' in r), 'DiscoverResult 不应含 nextCursor');
   assert(r.capabilities && r.capabilities.tools && typeof r.capabilities.tools === 'object', 'capabilities.tools 缺失');
   assert(r.capabilities.resources && typeof r.capabilities.resources === 'object', 'capabilities.resources 缺失');
   assertEq(r.capabilities.tools.listChanged, false);
@@ -277,7 +287,10 @@ test('MCP-02 tools/list 恰含 9 个只读工具且无任何写工具', async ()
   assertEq(r.resultType, 'complete');
   assert(Array.isArray(r.tools), 'tools 应为数组');
   assertEq(r.tools.map((t) => t.name), EXPECTED, '工具名集合/顺序');
-  assertEq(r.nextCursor, null);
+  // 2026-07-28：分页无下一页时省略 nextCursor；list 结果必须带缓存字段
+  assert(!('nextCursor' in r), `tools/list 无下一页时应省略 nextCursor，实际: ${JSON.stringify(r.nextCursor)}`);
+  assert(Number.isFinite(r.ttlMs) && r.ttlMs >= 0, `ListToolsResult.ttlMs: ${JSON.stringify(r.ttlMs)}`);
+  assert(r.cacheScope === 'public' || r.cacheScope === 'private', `ListToolsResult.cacheScope: ${r.cacheScope}`);
   for (const t of r.tools) {
     assertEq(Object.keys(t).sort(), ['description', 'inputSchema', 'name'], `${t.name} 字段`);
     assert(typeof t.description === 'string' && t.description.length > 0, `${t.name} description`);
@@ -483,13 +496,13 @@ test('MCP-11 chalk_workspace_list 返回已打开工作区（模块后序 + summ
   assertEq(ws.summary.rules, 1);
 });
 
-test('MCP-12 Host 业务错误是正常 tool result（isError:false / ok:false / code）', async () => {
+test('MCP-12 Host 业务错误是 tool execution error（isError:true / ok:false / code）', async () => {
   // 1) 坏查询（未知关系）
   let frame = await toolCall('chalk_query', { workspaceId: wsId, query: 'SELECT m.x FROM Missing m' });
   assert(!frame.error, `业务错误不应是协议错误: ${JSON.stringify(frame.error)}`);
   let r = frame.result;
   assertEq(r.resultType, 'complete');
-  assertEq(r.isError, false);
+  assertEq(r.isError, true);
   let sc = r.structuredContent;
   assertEnvelope(sc, 'chalk_query', 'chalk_query(bad query)');
   assertEq(sc.ok, false);
@@ -504,7 +517,7 @@ test('MCP-12 Host 业务错误是正常 tool result（isError:false / ok:false /
   assert(!frame.error, `未知工作区不应是协议错误: ${JSON.stringify(frame.error)}`);
   r = frame.result;
   assertEq(r.resultType, 'complete');
-  assertEq(r.isError, false);
+  assertEq(r.isError, true);
   sc = r.structuredContent;
   assertEnvelope(sc, 'chalk_query', 'chalk_query(unknown ws)');
   assertEq(sc.ok, false);
@@ -515,7 +528,7 @@ test('MCP-12 Host 业务错误是正常 tool result（isError:false / ok:false /
   frame = await toolCall('chalk_validate', {});
   assert(!frame.error, `Host E_ARG_MISSING 不应是协议错误: ${JSON.stringify(frame.error)}`);
   sc = frame.result.structuredContent;
-  assertEq(frame.result.isError, false);
+  assertEq(frame.result.isError, true);
   assertEq(sc.ok, false);
   assertEq(sc.code, 'E_ARG_MISSING');
   // 4) 而 inputSchema 声明了 required 的字段缺失 → MCP 层即拒（-32602），见 MCP-23
@@ -550,6 +563,9 @@ test('MCP-15 resources/list 暴露 summary/objects/object/source 资源', async 
   const r = frame.result;
   assertEq(r.resultType, 'complete');
   assert(Array.isArray(r.resources), 'resources 应为数组');
+  assert(!('nextCursor' in r), `resources/list 无下一页时应省略 nextCursor，实际: ${JSON.stringify(r.nextCursor)}`);
+  assert(Number.isFinite(r.ttlMs) && r.ttlMs >= 0, `ListResourcesResult.ttlMs: ${JSON.stringify(r.ttlMs)}`);
+  assert(r.cacheScope === 'public' || r.cacheScope === 'private', `ListResourcesResult.cacheScope: ${r.cacheScope}`);
   const uris = r.resources.map((x) => x.uri);
   const expected = [
     `chalk://workspace/${wsId}/summary`,
@@ -584,6 +600,8 @@ test('MCP-16 resources/read summary/objects/object/source 返回标准 contents'
     assert(!frame.error, `读取 ${uri} 失败: ${JSON.stringify(frame.error)}`);
     const r = frame.result;
     assertEq(r.resultType, 'complete');
+    assert(Number.isFinite(r.ttlMs) && r.ttlMs >= 0, `${uri}: ReadResourceResult.ttlMs`);
+    assert(r.cacheScope === 'public' || r.cacheScope === 'private', `${uri}: ReadResourceResult.cacheScope`);
     assert(Array.isArray(r.contents) && r.contents.length === 1, `${uri}: contents 形状`);
     const c = r.contents[0];
     assertEq(c.uri, uri, `${uri}: contents[0].uri`);
@@ -668,10 +686,13 @@ test('MCP-17 非法/未知资源 URI → JSON-RPC -32602（E_MCP_UNKNOWN_RESOURC
   assertEq(frame.error.data.code, 'E_MCP_INVALID_PARAMS');
 });
 
-test('MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-32601) / 未知方法 / 坏 JSON(-32700)', async () => {
-  // ping（带完整 _meta）
+test('MCP-18 协议健壮性：ping 已删除 / 无 _meta / 版本不符 / initialize(-32601) / 未知方法 / 坏 JSON(-32700)', async () => {
+  // 2026-07-28 已删除 ping：按未知方法 -32601 E_MCP_UNKNOWN_METHOD 处理
   let frame = await client.request('ping', withMeta({}));
-  assertEq(frame.result, {});
+  assert(frame.error, 'ping 已从 2026-07-28 删除，应返回 -32601');
+  assertEq(frame.error.code, -32601);
+  assertEq(frame.error.data.code, 'E_MCP_UNKNOWN_METHOD');
+  assertEq(frame.error.data.method, 'ping');
   // 2026-07-28 必填元数据：无 _meta → -32602 E_MCP_INVALID_PARAMS（data.missing 列出缺项）
   frame = await client.request('tools/list', {});
   assert(frame.error, '无 _meta 应报 -32602');
@@ -718,12 +739,12 @@ test('MCP-18 协议健壮性：ping / 无 _meta / 版本不符 / initialize(-326
   assertEq(bad.id, null);
   assertEq(bad.error.code, -32700);
   assertEq(bad.error.data.code, 'E_MCP_PARSE_ERROR');
-  // 通知帧（无 id）不产生响应帧：发 notifications/initialized 后紧跟 ping，只应收到 ping 的响应
+  // 通知帧（无 id）不产生响应帧：发 notifications/initialized 后紧跟合法请求，只应收到后者响应
   client.sendRawLine(JSON.stringify({
     jsonrpc: '2.0', method: 'notifications/initialized', params: withMeta({}),
   }));
-  frame = await client.request('ping', withMeta({}));
-  assertEq(frame.result, {});
+  frame = await client.request('tools/list', withMeta({}));
+  assertEq(frame.result.tools.length, 9);
 });
 
 test('MCP-19 stdout 只含合法 JSON-RPC 帧（逐行可解析、id 保留、无多余输出）', async () => {
@@ -887,12 +908,19 @@ function callTool(c, name, args, extraParams, caps) {
   return c.request('tools/call', metaFor(caps === undefined ? ELICIT_CAPS : caps, params));
 }
 
+function firstInputRequest(result) {
+  const requests = (result && result.inputRequests) || {};
+  const key = Object.keys(requests)[0];
+  return key === undefined ? null : { key, request: requests[key] };
+}
+
 function retryExtra(frame, decision) {
   const dec = decision || 'accept';
-  const ir = frame.result.inputRequests[0];
+  const hit = firstInputRequest(frame.result);
+  assert(hit, 'inputRequests 映射为空');
   return {
     requestState: frame.result.requestState,
-    inputResponses: [{ requestId: ir.requestId, action: dec, content: { decision: dec } }],
+    inputResponses: { [hit.key]: { action: dec, content: { decision: dec } } },
   };
 }
 
@@ -1056,15 +1084,21 @@ test('MCP-W03 首调返回 input_required（elicitation 形状 + HMAC requestSta
   const r = f.result;
   assertEq(Object.keys(r).sort(), ['inputRequests', 'requestState', 'resultType']);
   assertEq(r.resultType, 'input_required');
-  assertEq(r.inputRequests.length, 1);
-  const ir = r.inputRequests[0];
-  assertEq(Object.keys(ir).sort(), ['message', 'mode', 'requestId', 'requestedSchema', 'type']);
-  assertEq(ir.type, 'elicitation/create');
-  assert(/^elicit_[0-9a-f]{12}$/.test(ir.requestId), `requestId 形状: ${ir.requestId}`);
-  assertEq(ir.mode, 'form');
-  assertEq(ir.message, 'Confirm write: COMMAND Up at revision 0 (command=Up args={k=5, who=1}). '
+  // 2026-07-28 MRTR：inputRequests 是 map（key=服务端分配标识，value=ElicitRequest{method,params}）
+  assert(r.inputRequests && typeof r.inputRequests === 'object' && !Array.isArray(r.inputRequests),
+    `inputRequests 应为对象映射: ${JSON.stringify(r.inputRequests)}`);
+  const irKeys = Object.keys(r.inputRequests);
+  assertEq(irKeys.length, 1);
+  const elicitKey = irKeys[0];
+  assert(/^elicit_[0-9a-f]{12}$/.test(elicitKey), `inputRequests 键形状: ${elicitKey}`);
+  const ir = r.inputRequests[elicitKey];
+  assertEq(Object.keys(ir).sort(), ['method', 'params']);
+  assertEq(ir.method, 'elicitation/create');
+  assertEq(Object.keys(ir.params).sort(), ['message', 'mode', 'requestedSchema']);
+  assertEq(ir.params.mode, 'form');
+  assertEq(ir.params.message, 'Confirm write: COMMAND Up at revision 0 (command=Up args={k=5, who=1}). '
     + 'dry-run available (operation=Add, wouldDrawRng=false); state changes atomically only after approval.');
-  assertEq(ir.requestedSchema, {
+  assertEq(ir.params.requestedSchema, {
     type: 'object',
     properties: { decision: { type: 'string', enum: ['accept', 'decline'] } },
     required: ['decision'],
@@ -1192,7 +1226,7 @@ test('MCP-W05 拒绝/篡改/缺失响应/参数不一致/过期/stale 预检均�
   let p = await first({ requestId: 'req-decline' });
   assertEq(p.f.result.resultType, 'input_required');
   const decState = p.f.result.requestState;
-  const decIr = p.f.result.inputRequests[0];
+  const decKey = Object.keys(p.f.result.inputRequests)[0];
   const decFrame = { result: p.f.result };
   let r = await callTool(w.c, 'execute_command', p.args, retryExtra(decFrame, 'decline'));
   let sc = r.result.structuredContent;
@@ -1215,7 +1249,7 @@ test('MCP-W05 拒绝/篡改/缺失响应/参数不一致/过期/stale 预检均�
   const tampered = decState.slice(0, -1) + (decState.endsWith('A') ? 'B' : 'A');
   r = await callTool(w.c, 'execute_command', p.args, {
     requestState: tampered,
-    inputResponses: [{ requestId: decIr.requestId, action: 'accept', content: { decision: 'accept' } }],
+    inputResponses: { [decKey]: { action: 'accept', content: { decision: 'accept' } } },
   });
   sc = r.result.structuredContent;
   assertEq(sc.ok, false);
@@ -1223,17 +1257,29 @@ test('MCP-W05 拒绝/篡改/缺失响应/参数不一致/过期/stale 预检均�
   assertEq(sc.data.reason, 'state_invalid');
   assertEq(sc.data.tool, 'execute_command');
 
-  // (c) 缺 inputResponses → response_missing（并消费 nonce）
+  // (c) 缺 inputResponses → 按 MRTR 重新返回 input_required（新 requestState），旧 nonce 被消费
   p = await first({ requestId: 'req-miss', args: { who: 2, k: 9 } });
   assertEq(p.f.result.resultType, 'input_required');
+  assertEq(Object.keys(p.f.result.inputRequests).length, 1);
   r = await callTool(w.c, 'execute_command', p.args, { requestState: p.f.result.requestState });
-  sc = r.result.structuredContent;
-  assertEq(sc.ok, false);
-  assertEq(sc.data.reason, 'response_missing');
-  r = await callTool(w.c, 'execute_command', p.args, retryExtra(p.f, 'accept'));
-  sc = r.result.structuredContent;
-  assertEq(sc.ok, false);
-  assertEq(sc.data.reason, 'nonce_used');
+  assert(!r.error, `缺 inputResponses 应重新请求输入而非协议错误: ${JSON.stringify(r.error)}`);
+  assertEq(r.result.resultType, 'input_required');
+  assert(r.result.requestState && r.result.requestState !== p.f.result.requestState,
+    '重新请求时应签发新的 requestState');
+  const reKey = Object.keys(r.result.inputRequests)[0];
+  assert(reKey && reKey !== Object.keys(p.f.result.inputRequests)[0], '重新请求应使用新的 inputRequests 键');
+  // 旧请求重试 → nonce 已被消费
+  const staleRetry = await callTool(w.c, 'execute_command', p.args, retryExtra(p.f, 'accept'));
+  assertEq(staleRetry.result.structuredContent.ok, false);
+  assertEq(staleRetry.result.structuredContent.data.reason, 'nonce_used');
+
+  // (c2) 畸形 inputResponses（数组）→ 协议错误 -32602 E_MCP_INVALID_PARAMS，不执行
+  const d = await first({ requestId: 'req-badshape', args: { who: 2, k: 8 } });
+  assertEq(d.f.result.resultType, 'input_required');
+  r = await callTool(w.c, 'execute_command', d.args, { requestState: d.f.result.requestState, inputResponses: [] });
+  assert(r.error, '畸形 inputResponses 应返回 JSON-RPC 错误');
+  assertEq(r.error.code, -32602);
+  assertEq(r.error.data.code, 'E_MCP_INVALID_PARAMS');
 
   // (d) 重试时参数被改 → state_mismatch，且不消费 nonce：改回原参数后仍可接受
   p = await first({ requestId: 'req-mm', args: { who: 2, k: 4 } });
@@ -1320,7 +1366,7 @@ test('MCP-W06 save_snapshot 写档（含覆盖提示）与 load_save 重载（�
   const saveArgs = { workspaceId: w.wsId, name: 'snap1.json', expectedRevision: 2, requestId: 'req-save-1' };
   const f1 = await callTool(w.c, 'save_snapshot', saveArgs);
   assertEq(f1.result.resultType, 'input_required');
-  const msg1 = f1.result.inputRequests[0].message;
+  const msg1 = firstInputRequest(f1.result).request.params.message;
   assert(msg1.startsWith('Confirm write: SAVE SNAPSHOT to saves/snap1.json at revision 2'), msg1);
   assert(msg1.includes('overwrite=no'), msg1);
   const f2 = await callTool(w.c, 'save_snapshot', saveArgs, retryExtra(f1, 'accept'));
@@ -1355,7 +1401,7 @@ test('MCP-W06 save_snapshot 写档（含覆盖提示）与 load_save 重载（�
   const saveArgs2 = Object.assign({}, saveArgs, { requestId: 'req-save-2' });
   const f3 = await callTool(w.c, 'save_snapshot', saveArgs2);
   assertEq(f3.result.resultType, 'input_required');
-  const msg3 = f3.result.inputRequests[0].message;
+  const msg3 = firstInputRequest(f3.result).request.params.message;
   assert(msg3.includes('overwrite=yes, existing file will be replaced'), msg3);
   const f3d = await callTool(w.c, 'save_snapshot', saveArgs2, retryExtra(f3, 'decline'));
   assertEq(f3d.result.structuredContent.data.reason, 'declined');
@@ -1364,7 +1410,7 @@ test('MCP-W06 save_snapshot 写档（含覆盖提示）与 load_save 重载（�
   const loadArgs = { workspaceId: w.wsId, savePath: 'saves/snap1.json', expectedRevision: 2, requestId: 'req-load-1' };
   const l1 = await callTool(w.c, 'load_save', loadArgs);
   assertEq(l1.result.resultType, 'input_required');
-  const lmsg = l1.result.inputRequests[0].message;
+  const lmsg = firstInputRequest(l1.result).request.params.message;
   assert(lmsg.startsWith('Confirm write: LOAD SAVE saves/snap1.json (save revision 2, 2 action log entries, 2 tables)'), lmsg);
   const l2 = await callTool(w.c, 'load_save', loadArgs, retryExtra(l1, 'accept'));
   const lsc = l2.result.structuredContent;
@@ -1404,7 +1450,8 @@ test('MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移�
   const dir = path.join(TMP_ABS, 'mig-fixture');
   removeTmpDir(dir, { quiet: true });
   writeMigFixture(dir);
-  const env = { CHALK_SCHEMA_VERSION: '2', CHALK_MIGRATIONS: 'mig/spec.json', CHALK_SAVE_DIR: 'mig-saves' };
+  // V1_SAVE 存档 languageVersion 为 0.9-r1（0.1 基线），显式以 0.1 打开工作区
+  const env = { CHALK_LANG: '0.1', CHALK_SCHEMA_VERSION: '2', CHALK_MIGRATIONS: 'mig/spec.json', CHALK_SAVE_DIR: 'mig-saves' };
   await withServer(dir, { argv: ['--enable-write'], env }, async (mc) => {
     const op = await callTool(mc, 'chalk_open', { systemPaths: ['mig.chalk'] });
     const osc = op.result.structuredContent;
@@ -1421,7 +1468,7 @@ test('MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移�
     const dryBytes = fs.readFileSync(dryAbs);
     const d1 = await callTool(mc, 'migrate_save', dryArgs);
     assertEq(d1.result.resultType, 'input_required');
-    const dmsg = d1.result.inputRequests[0].message;
+    const dmsg = firstInputRequest(d1.result).request.params.message;
     assert(dmsg.startsWith('Confirm write: MIGRATE SAVE mig/v1-dry.save.json from schemaVersion 1 to 2 (1 step(s), checksum='), dmsg);
     assert(dmsg.includes('[dry-run preview only]'), dmsg);
     assert(dmsg.includes('No file is modified after approval.'), dmsg);
@@ -1447,7 +1494,7 @@ test('MCP-W07 migrate_save：dryRun 预览不改文件；确认后原子迁移�
     };
     const r1 = await callTool(mc, 'migrate_save', realArgs);
     assertEq(r1.result.resultType, 'input_required');
-    const rmsg = r1.result.inputRequests[0].message;
+    const rmsg = firstInputRequest(r1.result).request.params.message;
     assert(rmsg.startsWith('Confirm write: MIGRATE SAVE mig/v1.save.json from schemaVersion 1 to 2'), rmsg);
     assert(!rmsg.includes('[dry-run preview only]'), rmsg);
     assert(rmsg.includes('The save file is rewritten atomically after approval.'), rmsg);
@@ -1534,10 +1581,10 @@ test('MCP-W09 限额与注入：行长/调用数/结果大小/evalLimit 钳制/�
     assertEq(f.error.code, -32600);
     assertEq(f.error.data, { code: 'E_MCP_LIMIT_EXCEEDED', maxLineBytes: 200 });
     // 紧凑 _meta（不含可选 clientInfo，整行 < 200 字节行上限）验证超长行之后仍可正常收发
-    const p = await c.request('ping', {
+    const p = await c.request('tools/list', {
       _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} },
     });
-    assertEq(p.result, {});
+    assertEq(p.result.tools.length, 9);
   });
 
   // 2) 调用次数限额（CHALK_MCP_MAX_CALLS=2）

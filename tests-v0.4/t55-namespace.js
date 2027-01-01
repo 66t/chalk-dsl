@@ -94,7 +94,7 @@ t('T-55-01/qualified-names', '0.4：别名.模板名限定引用通过（lib.Hel
 });
 
 // ---------- T-55-02 版本边界 ----------
-t('T-55-02/version-boundary', '0.1/0.2/0.3 限定名 → E_PARSE_EXPECTED（含版本提示）；0.1–0.3 跨模块同名仍 E_SEM_DUPLICATE；0.4 dup03/dup04 通过；默认仍 0.1', () => {
+t('T-55-02/version-boundary', '0.1/0.2/0.3 限定名 → E_PARSE_EXPECTED（含版本提示）；0.1–0.3 跨模块同名仍 E_SEM_DUPLICATE；0.4 dup03/dup04 通过；默认 0.4', () => {
   for (const id of ['0.1', '0.2', '0.3']) {
     const bad = validate(`${FIX}/app-qualified.chalk`, id);
     assert.strictEqual(bad.ok, false, `${id} 限定名应被拒`);
@@ -128,11 +128,10 @@ t('T-55-02/version-boundary', '0.1/0.2/0.3 限定名 → E_PARSE_EXPECTED（含�
   assert.strictEqual(v4.ok, true, `0.4 dup04 应通过: ${v4.code} ${v4.message}`);
   assert.strictEqual(v4.data.summary.tables.static, 2);
 
-  // 默认（不传 --lang / CHALK_LANG）仍 0.1：限定名被拒且提示当前 0.1
+  // 默认（不传 --lang / CHALK_LANG）为 0.4：限定名通过
   const def = validate(`${FIX}/app-qualified.chalk`);
-  assert.strictEqual(def.ok, false, '默认 0.1 下限定名应被拒');
-  assert.strictEqual(def.code, 'E_PARSE_EXPECTED');
-  assert.ok(def.message.includes('当前 0.1'), `默认版本应仍为 0.1: ${def.message}`);
+  assert.strictEqual(def.ok, true, `默认 0.4 下限定名应通过: ${def.code} ${def.message}`);
+  assert.strictEqual(def.data.summary.languageVersion, '0.4');
 });
 
 // ---------- T-55-03 错误路径 ----------

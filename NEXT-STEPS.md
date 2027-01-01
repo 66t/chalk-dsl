@@ -1,49 +1,53 @@
 # NEXT-STEPS.md — 下一步计划（AI 工作清单）
 
-> 口径基准：2027-01-01，基线 HEAD `1518e85`；现行状态 0.4 内部发布、默认语言 0.1。
-> 依据：`docs/audit/2027-01-01/A6-charter-alignment.md`（意图吻合度大审查）与 `docs/trial/sessions/2026-12-31/trial-summary-2026-12-31.md`（2 场试用、80 个攻击点复核）。
-> 执行顺序：**P0 → P1 → P2 → P3**。动手前按 `AGENTS.md` §2 确认文件所在层；冻结区与证据区不得原地改动。
-> **已完成**：P0-1（策略文件路径越界）、P0-2（未知策略表名 fail-closed，证据见 `docs/0.2/data/r5/p01-p02-fix.*`）、P0-4（CI 补齐四套新版本套件与 0.4 打包 14 步冒烟，证据见 `docs/0.2/data/ci/p0-4-ci-run.txt` 与 `p0-4-ci-summary.json`）；**下一步从 P0-3 开始**。
+> 口径基准：2027-01-01。**封存基线**：提交 `<SEAL_HASH>`（标签 `baseline-round2-fix-2027-01-01`，完整哈希 / `dirty:false` / `sourceDigest` 见 `docs/0.2/data/round2-fix/baseline.txt`）。现行状态 **0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）**、默认语言版本 **0.4**（D-DEL-1，ADR-0029）；**非 1.0、非对外发行**。
+> 依据：`docs/audit/2027-01-01/ROUND2-AUDIT-REPORT.md`（第二轮总控审计 §3/§6/§7）、[ADR-0031](docs/adr/0031-mcp-2026-07-28-conformance-round2.md)（P0-1 MCP 合规）、[ADR-0032](docs/adr/0032-license-and-round2-delivery-decisions.md)（本轮 P0-2 / P1 / P2 整改）、[VERSIONING §15](docs/VERSIONING.md)。
+> **唯一任务序列：阶段 0 → 阶段 1 → 阶段 2 → 阶段 3**（不得另起并行计划文档）。动手前按 `AGENTS.md` §2 确认文件层；冻结区与证据区不得原地改动。
+> 编号说明：自本轮起沿用**第二轮审计报告编号**；第一轮「P0-1…P3 / 阶段 1（S1-1…S1-9）」条目均已关闭（证据保留在 `docs/0.2/data/{r5,p2,ci}/`，不再单列）。
 
-## P0 · 先修硬缺口（直接决定能不能交给外部试用）
+## 总览（2027-01-01 整改后）
 
-| # | 任务 | 为什么 | 验收判据 | 主要涉及 |
-|---|---|---|---|---|
-| **P0-1（已完成）** | 修 `--visibility` 策略文件路径越界 | 试用两场独立命中：`--visibility ../outside.json` 可读 `--root` 之外文件并使策略生效，报错还回显越界文件内容片段；`--system` 同路径报 `E_HOST_PATH_OUTSIDE_WORKSPACE` | 策略文件与模型路径同口径做 `isInside` 校验；越界返回 `E_HOST_PATH_OUTSIDE_WORKSPACE` 且不回显文件内容；`tests-r5/` 增回归用例；`docs/0.2/data/r5/` 补证据 | `src/cli.js`、`src/host/api.js`、`tests-r5/`、`HOST-API-V1.md` |
-| **P0-2（已完成）** | 修策略表名不存在时静默失效 | 策略 `{"tables":{"Balot":"voter"}}` 与真实表名不符仍返回全量、exit 0；列名拼错却报 `E_ARG_TYPE`。属 fail-open，公开规范未写，L4 清单 D3 要求拒绝 | 未知表名 fail-closed（报错、不返回全量），或至少给出告警并在公开规范写明；同步 L4 清单 D3 期望与 `tests-r5/` 用例 | `src/host/api.js`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/trial/L4-CHECKLIST.md` |
-| **P0-3** | **决策项**：默认语言版本是否从 0.1 切到 0.4 | 新用户不显式加 `--lang 0.4` 只能用到冻结的 0.1，与实际能力落差最大；属产品决策，需项目方拍板 | 决策写入 `docs/VERSIONING.md` 与 `docs/RELEASE-NOTES-v0.4.md`；若切换，补 0.1 显式回退路径与全套回归 | `src/core/lang.js`、`src/cli.js`、`docs/VERSIONING.md` |
-| **P0-4（已完成）** | CI 补齐四套新版本套件与打包冒烟 | 原 `.github/workflows/ci.yml` 只跑 `run-all --with-verify` 20 项（0.1），不跑 0.2/0.3/0.4/R5 与打包脚本 | CI 跑 `tests-v0.2`、`tests-v0.3`、`tests-v0.4`、`tests-r5` 与 `package-release-04.js`；注释中的「15 套件」同步更新 | `.github/workflows/ci.yml`（并同步 `rider-plugin-ci.yml` 注释）；证据 `docs/0.2/data/ci/` |
+| 阶段 | 范围 | 状态 |
+|---|---|---|
+| **阶段 0 基线封存** | P0-2：提交全部变更 + 标签；MANIFEST 增 `gitRevisionFull` / `dirty` / `sourceDigest`；修复本文件基线 | **已完成**（封存提交见上；证据 `baseline.txt`） |
+| **阶段 1 对外硬门槛** | P0-1 MCP 合规、P1-2 双包边界、P1-6 许可证、P2-1 文档口径、P2-2 ADR-0019 转 Accepted、P2-3 阶段 1 套件入包 | **已完成** |
+| **阶段 2 交付物能力** | P1-1 本文件重写、P1-3 Rider 去旧模型、P1-4 G3 五类游戏 0.4 复核、P1-5 Workbench 结构编辑与 0.4 化 | **已完成** |
+| **阶段 3 对外发布** | BL-40 外部评审签字、真实 MCP 客户端联调（或降级口径）、第 3 场试用、旧客户端 `initialize` 决策、发布说明定稿 | **未开始**（对外口径不得前移） |
 
-## P1 · 兑现立项意图的证据链
+## 已完成关闭记录（全部绑 2027-01-01 本轮实跑输出；汇总见 `docs/0.2/data/round2-fix/suites.txt`）
 
-| # | 任务 | 为什么 | 验收判据 | 主要涉及 |
-|---|---|---|---|---|
-| **P1-1** | **决策项**：公理 A「规则即数据」明确定论 | 旧主线（Rule 五元组 / 规则组合代数）2026-12-30 挂起后，0.2–0.4 没有替代的规则元模型，但 `CHARTER.md` 仍标该公理「有效」 | 二选一：修订公理 A 并登记冲突，或在 0.5 立项规则元模型；结论写入 `docs/CHARTER.md` 与 `docs/adr/` | `docs/CHARTER.md`、`docs/adr/`、`docs/CHALK-0.2-GOALS.md` |
-| **P1-2** | 五类游戏两实现迁移到 0.4 并纳入回归 | `docs/0.2/05-FIVE-GAMES.md` 用 0.1 语法完成 11 探针（证据在 `docs/0.2/data/exp05/`），未随 0.2–0.4 迁移进 `examples*/` 与门禁 | 至少以 0.4 可复跑示例覆盖五类游戏的核心规则片段，接入 `tests-v0.4/`；零改解释器 | `examples-v0.4/`、`tests-v0.4/`、`docs/0.2/data/exp05/`（只读） |
-| **P1-3** | MCP 第三方 AI 客户端联调或口径降级 | A18 部分通过（LIM-09 / BL-35）；试用走的是 CLI 包装器，未覆盖 MCP 真实客户端 | 完成一次真实第三方客户端 stdio 联调并留日志，或把 A18/LIM-09 明确降级为「未验证」并停止对外宣称四端一致 18/18 | `docs/MCP-INTEGRATION.md`、`docs/ACCEPTANCE.md`、`docs/RELEASE-NOTES-v0.4.md` |
-| **P1-4** | 补第 3 场试用（题目 2 · 方格战棋） | 试点判据建议 ≥3 场独立会话，目前 2/3 | 按 `docs/trial/PLAN.md` 跑一场并归档到 `docs/trial/sessions/`；对照 P0 修复后的版本复验 | `docs/trial/` |
-
-## P2 · 修试用确认的 6 项文档 / CLI 问题
-
-| # | 问题 | 验收判据 | 主要涉及 |
+| # | 结论 | 复跑命令 → 本轮实测 | 证据 / 落点 |
 |---|---|---|---|
-| **P2-1** | `table --filter '<json>'` 形状无文档，错形状报「未知列: undefined」 | `--help` / 规范 / 发布说明写清 `{"column":"owner","op":"=","value":2}`；缺字段报明确参数错误而非「未知列: undefined」 | `src/cli.js`、`src/host/api.js`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/RELEASE-NOTES-v0.4.md` |
-| **P2-2** | 规范 A.11.2 与发布说明 §3.4 示例用 `(* … *)` 注释，语言注释只有 `#`/`//`/`--` | 规范与发布说明示例改为合法注释（约 20 处），照抄示例可直接 validate 通过 | `docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/RELEASE-NOTES-v0.4.md` |
-| **P2-3** | 重复旗标静默取后者（`--viewer 1 --viewer 2` 无警告按 viewer 2 返回） | 重复关键旗标报错或警告；`tests-r5/` 增用例 | `src/cli.js`、`docs/trial/L4-CHECKLIST.md` F4 |
-| **P2-4** | `--request-id` 跨 `--save-in` 不幂等；与 L4 清单 E7 期望冲突 | 明确 OP-12 + SAVE-06 的跨实例口径并写入公开规范，修正 L4-E7 期望（不要悄悄改实现破坏 SAVE-06） | `docs/spec/CHALK-SPEC-v0.4.md` 卷 A、`docs/trial/L4-CHECKLIST.md`、`docs/trial/PLAN.md` |
-| **P2-5** | `--visibility` 缺 `--viewer` 报 `E_ARG_TYPE`，规范 S-09-05.1 写 `E_ARG_MISSING` | 统一预检顺序与错误码，规范与实现一致 | `src/cli.js`、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A |
-| **P2-6** | `--viewer` 解析规则未文档化（`NaN` 按字符串、`1e999` 被拒、`'"1"'` 按字符串） | 发布说明或 CLI 帮助写明 viewer 形态与 strict 判定规则 | `src/cli.js`、`docs/RELEASE-NOTES-v0.4.md` |
+| **P0-1** | MCP 按官方 2026-07-28 修：MRTR `inputRequests`/`inputResponses` 对象映射、`ttlMs`/`cacheScope`、删 `ping`、业务/工具失败 `isError:true`；测试断言同步；`docs/MCP-INTEGRATION.md` 勘误 | `CHALK_LANG=0.1 node tests/mcp/run.js` → 33/33；`CHALK_LANG=0.1 node tests/conformance/run.js` → 514/514；独立探针 `round2-mcp-probe-after.json` 0 偏差 | [ADR-0031](docs/adr/0031-mcp-2026-07-28-conformance-round2.md)、`docs/audit/2027-01-01/round2-mcp-probe-after.*`（审计快照不进包） |
+| **P0-2** | 封存基线：提交全部变更并打标签；两包 MANIFEST 增 `gitRevisionFull`（40 位）、`dirty`、`sourceDigest` + `sourceDigestScope`；`sourceDigest` 可由包内文件重算验证 | `node scripts/package-release-04.js` → `PACK PASS files=1322 …` + 15 步冒烟；`node scripts/package-release-04-external.js` → `PACK PASS files=215 …` + 4 步冒烟；封存后 `dirty:false` | `docs/0.2/data/round2-fix/{baseline.txt,pack04-internal.txt,pack04-external.txt}`；`scripts/package-release-04*.js` |
+| **P1-1** | 本文件重写：基线改封存提交完整哈希；阶段 0–3 为唯一任务序列；已完成项绑命令与实测输出，不再沿用历史数字 | 本文件即落点 | `NEXT-STEPS.md` |
+| **P1-2** | 双包拆分：`package-release-04.js` = **内部构建/测试包**（含 tests*/prototypes/docs 全量除 audit）；新增 `package-release-04-external.js` = **对外分发包**（`releaseStatus=external-package`，排除 `tests*/`、`prototypes/`、`video/`、`archive/`、`docs/{0.2,archive,audit,trial}/`、打包脚本，混入即失败） | `node tests-v0.4/run.js` → 43/43（T-61-09 含对外包边界断言） | `docs/0.2/data/round2-fix/pack04-external.txt`；ADR-0032 D2 |
+| **P1-3** | Rider：删 `rule/` 6 个旧模型文件、`RuleAnnotationsTest.kt`、`annotations.json`；`plugin.xml` 去 `com.intellij.modules.json` 与 JSON 扩展；README 改 0.4 唯一口径（产物路径 `%TEMP%/chalk-rider-build/distributions/chalk-rider-0.4.0.zip`） | `cd plugins/rider-chalk && JAVA_HOME="C:/Program Files/Java/jdk-21" bash ./gradlew clean test buildPlugin --rerun-tasks --no-build-cache --console=plain` → BUILD SUCCESSFUL，JUnit **20/20**（2+10+8） | `docs/0.2/data/round2-fix/rider-gradle.txt`；ADR-0032 D5 |
+| **P1-4** | G3 五类游戏 0.4 复核：新增 `examples-v0.4/five-games/{chess,doudizhu,tetris,xiangqi,zhajinhua}/`，`tests-v0.4/t62-five-games.js` T-62-01…05；`CHALK-0.2-GOALS.md` G3 改「已完成（0.1 时点 + 0.4 复核）」；`exp05` 历史证据不动 | `node tests-v0.4/run.js` → 43/43（含 T-62 5/5） | ADR-0032 D4；`tests-v0.4/README.md` |
+| **P1-5** | Workbench 结构编辑落地 D-DEL-2：`GET /api/source`、`POST /api/source/validate`（语言层校验不落盘）、`POST /api/source/save`（写模式 + `confirm:true` + 校验通过原子写回 `.chalk`）；前端第 7 面板；数据写入仍只走 `COMMAND`；独立包升 0.4.0 | `node tests/workbench/structure-edit.js` → 7/7；`node tests/workbench/e2e.js` → 37/37；`node scripts/package-workbench.js` → `PACK PASS files=77 bytes=814130 out=dist/chalk-workbench-v0.4` | `docs/0.2/data/round2-fix/{workbench-structure-edit.txt,workbench-package.txt}`；ADR-0032 D3 |
+| **P1-6** | 法务：仓库根 `LICENSE`（MIT）、`NOTICE`（第三方：Gradle Wrapper Apache-2.0、Node/JetBrains 不随包分发）；对外包必含并冒烟 `license-notice` | 见对外包 `PACK SMOKE … license-notice=ok` | `LICENSE`、`NOTICE`、ADR-0032 D1 |
+| **P2-1** | 文档口径统一：`RELEASE-NOTES-v0.4` 正文/快速开始/限制同步默认 0.4 与整改计数；`examples-v0.4/README` 去「默认 0.1」；`CHARTER` 改「0.1 冻结面回归基线」+ 多版本套件体系；`VERSIONING` §1–§13 标历史时点、新增 §15；`WORKBENCH-MANUAL`/`manual/workbench.html`/`README.md:33` 升 0.4 与结构编辑现状 | `node scripts/check-doc-links.js` → `DOC-LINKS PASS`（broken=0） | ADR-0032 D6 |
+| **P2-2** | ADR-0019 转 **Accepted** 并加勘误注（MRTR 映射/缓存字段/删 `ping`/`isError`）；新增 ADR-0031（合规实现与探针） | `docs/adr/README.md` 索引 29 项全部 Accepted（含 0031/0032） | `docs/adr/0019-…md`、ADR-0031 |
+| **P2-3** | 阶段 1 套件入内部包：`tests-p2` 进 `INCLUDE_DIRS`、`MANIFEST.layout.testsP2`、`verify.suiteP2`，冒烟 14 → **15 步**（新增 `suite-p2`） | `node scripts/package-release-04.js` → `PACK SMOKE … suite-p2=ok`；包内 `tests-p2` 6/6 | `docs/0.2/data/round2-fix/pack04-internal.txt`；ADR-0032 D2 |
+| **P3 低** | Rider README `dist/` 声明改为可复跑路径；Gradle 运行环境噪声（首行 `xargs: environment is too large for exec`）在证据日志标注为环境噪声；`NEXT-STEPS` 基线过期（并入 P1-1） | 见 `rider-gradle.txt` | 本文件 |
 
-## P3 · 口径与交付边界收尾
+**本轮全量门禁实测（2027-01-01，`docs/0.2/data/round2-fix/suites.txt`）**：`run-all --with-verify` 20/20；`tests-v0.2` 78/78；`tests-v0.3` 26/26；`tests-v0.4` 43/43（9 套件：核心 29 + T-61 9 + T-62 5）；`tests-r5` 34/34；`tests-p2` 6/6；`tests/mcp` 33/33；`tests/consistency` 18/18；`tests/conformance` 514/514；`check-doc-links` PASS；`scan-no-game-terms` files=28 hits=0；Workbench e2e 37/37；结构编辑 7/7；Rider JUnit 20/20；内部包 15 步、对外包 4 步全 ok。
 
-- **P3-1**：`save.verify` 坏档返回 `ok:true` + `valid:false` 易误判；在文档强调判 `valid` 或在 envelope 增加说明字段（注意 13 字段不变约束）。
-- **P3-2**：`objects --name` 必须配 `--kind` 但 help 写成可选；checksum 的「规范 JSON」序列化细节未定义；教程未提 `E_EFFECT_CONFLICT`；`prove --tuple` 类型要求未提示。
-- **P3-3**：把 `MANIFEST.gitRevision` 扩展为记录脏工作区状态，避免发布包与 HEAD 脱节不易察觉（见 A5 P2 未处置项）。
-- **P3-4**：对外只分发 `dist/chalk-0.4.0.zip` + `docs/RELEASE-NOTES-v0.4.md` + 教程；`video/`、`archive/`、`docs/audit/`、`docs/trial/` 保持内部只读，不进用户包。
+## 阶段 3 — 对外发布（未开始；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
+
+| # | 任务 | 为什么 / 现状 | 验收判据 | 主要涉及 |
+|---|---|---|---|---|
+| **S3-1** | BL-40 外部评审签字 | 审计与发布说明均标注未签字；未签字前只能写「0.4（内部发布，对外发行准备中）」 | 签字记录入档；`RELEASE-NOTES-v0.4` / `README` / `AGENTS` 口径同步更新 | `docs/RELEASE-NOTES-v0.4.md`、`docs/0.2/R6.md` 或新时点记录 |
+| **S3-2** | 真实第三方 MCP 2026-07-28 客户端 stdio 联调（或明确降级） | P0-1 已合规，但联调仅官方 schema 比对 + 独立探针；LIM-09 / BL-35 仍未闭环 | 一次真实客户端会话日志入档；或把 LIM-09 / A18 明确降级为「未验证」 | `docs/MCP-INTEGRATION.md`、`docs/RELEASE-NOTES-v0.4.md` |
+| **S3-3** | 第 3 场试用（题目 2 · 方格战棋） | 试点判据建议 ≥3 场，现仅 `docs/trial/sessions/2026-12-31/` | 新会话归档；对照本轮封存基线复验 | `docs/trial/` |
+| **S3-4** | 旧客户端 `initialize` 适配层决策 | §5-① 待确认；ADR-0032 已采纳「本轮不做」，维持 2026-07-28 无状态协议 | 项目方书面决策（做/不做）；若做需新 ADR 且不得破坏现有 33/33 与 514/514 | `docs/adr/`、`src/mcp/server.js`、`tests/mcp/` |
+| **S3-5** | 对外发布材料定稿与验收 | 对外包已可产出（4 步冒烟）但未作正式交付；需补安装/快速开始人工验收记录与发布说明终稿 | 对外包在干净环境按 `MANIFEST.verify` 复跑通过；发布说明标注「非 1.0、BL-40 已签字（S3-1 后）」；`dist/` 时点证据入 `docs/0.2/data/` | `docs/RELEASE-NOTES-v0.4.md`、`docs/CHALK-TUTORIAL.md`、`docs/0.2/data/` |
 
 ## 明确不要做的事
 
 - 不要为了「补齐」而新增错误码、保留字、Host 方法，或改动信封 13 字段。
-- 不要原地改 0.1 冻结面、0.2/0.3 冻结物料与 0.4 卷 B 逐字内嵌块。
-- 不要把 `docs/archive/`、`archive/` 中的旧方向材料拉回现行依据；不要覆盖历史证据文件，新增证据写新时点文件。
-- 不要声称项目已正式发布、已对外发布或已达到 1.0；`BL-40` 未执行。
+- 不要原地改 0.1 冻结面、0.2/0.3 冻结物料、0.4 卷 B 逐字内嵌块，以及 `docs/audit/**`、`docs/0.2/data/release-0.3/`、`release-0.4/`、`r3/`、`exp05/` 等历史证据。
+- 不要把 `docs/archive/`、`archive/` 中的旧方向材料拉回现行依据；新增证据写新时点文件（不覆盖历史文件）。
+- 不要把内部构建/测试包（`dist/chalk-0.4.0*`）当作对外交付物；对外只用 `package-release-04-external.js` 产出。
+- 不要恢复 Rider 的 `annotations.json` sidecar 模型或旧 Rule 五元组主线（ADR-0030）。
+- 不要声称项目已正式发布、已对外发布或已达到 1.0；`BL-40` 未执行前口径只能是「0.4（内部发布，对外发行准备中）」。

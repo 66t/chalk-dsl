@@ -62,7 +62,7 @@ CHALK 是一门**描述「游戏规则」的声明式语言**。你不需要写�
 
 - 需要 **Node.js 22 LTS 及以上**（零第三方依赖，无需 `npm install`）。
 - 所有命令都在仓库根目录执行，用 `node src/cli.js …` 调用解释器。
-- **语言版本**：默认 0.1；需要 0.2 / 0.3 语法时加 `--lang 0.2` / `--lang 0.3`（或设环境变量 `CHALK_LANG`；0.4 尚未对外发布）。下文除特别标注外的命令均按默认 0.1 运行。
+- **语言版本**：默认 0.4（2027-01-01 决策 D-DEL-1）；需要 0.1 冻结基线或 0.2 / 0.3 旧语法时显式加 `--lang 0.1` / `--lang 0.2` / `--lang 0.3`（或设环境变量 `CHALK_LANG`）。下文除特别标注外的命令均按默认 0.4 运行（0.4 兼容 0.1 冻结语法）。
 - **文件路径**：默认相对当前目录解析；也可用 `--root <dir>` 指定装载根（例如 `node src/cli.js validate --root examples-v0.3 --system library/system.chalk --content library/content.chalkc`）。`--root` 是相对路径解析基准，不是安全沙箱。
 
 ### 2.2 三步认识「模型」
@@ -637,7 +637,7 @@ COMMAND use_skill(battle: Int, actor: Int, target: Int, skill: Int)
 
 ### 11.4 跑一次（先「演练」，再「执行」）
 
-`dry-run` 只检查 `REQUIRES`，不消耗随机、不改状态——用来确认「这个动作此刻能不能做」。注意 `battle/` 示例已按 0.2 迁移，以下两条命令都带 `--lang 0.2`（默认 0.1 会拒绝 `IF/ELSE` 与 `CLAMP`）：
+`dry-run` 只检查 `REQUIRES`，不消耗随机、不改状态——用来确认「这个动作此刻能不能做」。注意 `battle/` 示例已按 0.2 迁移，以下两条命令都带 `--lang 0.2`（0.1 冻结基线会拒绝 `IF/ELSE` 与 `CLAMP`；默认 0.4 亦接受 0.2 写法）：
 
 ```bash
 node src/cli.js run \
@@ -874,13 +874,13 @@ Hero(hero, _, base, _)        # 位置绑定：取第 1、3 列，跳过第 2、
 | `IF / ELSE IF / ELSE` 条件糖 | 0.2 | 规则体内条件分支，脱糖为同名互补 `RULE`；`ELSE IF` 为两 token 组合；保留字 `IF`/`ELSE`（关键字 48 → 50） | [CHALK-SPEC-v0.2.md](spec/CHALK-SPEC-v0.2.md) S-06、[examples-v0.2/battle](../examples-v0.2/battle/system.chalk) |
 | `MAX` / `MIN` / `CLAMP` 边界函数 | 0.2 | 标量边界截断（`CLAMP(x, lo, hi)`）；`MAX(0, HP - Damage)` 截断后提交，不用约束回滚 | 同上 S-07 |
 | 结构化字段块实参 | 0.3 | `APPLY` 可传字段块 `{ id Int PRIMARY KEY, ... }`，模板体 `TABLE $t { $fields }`（字面列可混写）；只用于新建表；`MAX_FIELD_BLOCK_ITEMS = 64`；0 新关键字 / 错误码 / Host 方法 | [CHALK-SPEC-v0.3.md](spec/CHALK-SPEC-v0.3.md) S-08、[examples-v0.3/library](../examples-v0.3/library/system.chalk) |
-| `VISIBLE WHEN` / `VIEWER` | 0.4（未对外发布） | 表体可见性谓词 + 请求者标量，仅查询期 actor 模式生效；保留字 `VIEWER`（关键字 51） | [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) S-09 |
+| `VISIBLE WHEN` / `VIEWER` | 0.4（当前默认版本） | 表体可见性谓词 + 请求者标量，仅查询期 actor 模式生效；保留字 `VIEWER`（关键字 51） | [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) S-09 |
 
 ---
 
 ## 15. 速查：CLI 命令
 
-全部经 Host API，`--json` 可看结构化输出。所有命令通用选项：`--lang <0.1|0.2|0.3|0.4>`（语言版本，默认 0.1，亦可设 `CHALK_LANG`）、`--root <dir>`（相对路径解析基准，默认当前目录，不是沙箱）、`--json`（结构化信封输出）。
+全部经 Host API，`--json` 可看结构化输出。所有命令通用选项：`--lang <0.1|0.2|0.3|0.4>`（语言版本，默认 0.4，亦可设 `CHALK_LANG`；0.1 为冻结基线需显式回退）、`--root <dir>`（相对路径解析基准，默认当前目录，不是沙箱）、`--json`（结构化信封输出）。
 
 ```bash
 # 校验（静态检查，最先用；文本输出会标出 languageVersion）

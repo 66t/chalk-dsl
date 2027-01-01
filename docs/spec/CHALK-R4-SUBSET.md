@@ -239,6 +239,8 @@ R4 新增 Host 层/编排码（`phase` 视上下文）：
 
 ### 7.2 逐次确认（MRTR + elicitation）
 
+> **协议形状以 `docs/spec/CHALK-SPEC-v0.4.md` 卷 A §A.17（ADR-0031，2027-01-01）为准**：`inputRequests` 为对象映射 `{ "elicit_<nonce12>": { "method":"elicitation/create", "params":{ "mode":"form", "message":…, "requestedSchema":… } } }`（**非数组**），`inputResponses` 为同键对象映射 `{ "elicit_<nonce12>": { "action":"accept", "content":{ "decision":"accept" } } }`；重试缺 `inputResponses` 或缺键时重新返回 `input_required`（旧 nonce 消费），畸形 `inputResponses` 返回 `-32602`。本节下列旧数组形状示例与 `response_missing` 报错语义为 R4 历史表述，仅保留作沿革参照；协议面其余修正（缓存字段、删除 `ping`、业务失败 `isError:true`）同见 §A.17。
+
 写工具每次调用必须走以下流程（不提供弱确认/静默放行）：
 
 1. `tools/call` 首次调用（无 `params.requestState` / `params.inputResponses`）：

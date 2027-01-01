@@ -1,0 +1,17 @@
+CHALK
+Copyright (c) 2027 CHALK contributors
+
+This project is licensed under the MIT License; see LICENSE.
+
+Third-party components:
+
+- Gradle Wrapper (`plugins/rider-chalk/gradle/wrapper/gradle-wrapper.jar` and
+  the Gradle wrapper scripts) is distributed by the Gradle project under the
+  Apache License 2.0. It is used only to build the Rider/IDEA plugin and is not
+  part of the runtime.
+- Node.js is a runtime prerequisite and is not bundled with this project.
+- JetBrains IntelliJ Platform / Rider is a build and runtime host for the
+  editor plugin and is not bundled with this project.
+
+All other source code, specifications, documentation and example models in
+this repository are authored for CHALK unless explicitly noted otherwise.

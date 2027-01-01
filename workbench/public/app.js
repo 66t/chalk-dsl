@@ -239,6 +239,8 @@
       const b = $(id);
       if (b) b.disabled = !writable;
     }
+    const srcSave = $('btn-source-save');
+    if (srcSave) srcSave.disabled = !state.enableWrite;
   }
 
   // ------------------------------------------------------------ 确认对话框
@@ -1964,6 +1966,139 @@
       });
   }
 
+  // ------------------------------------------------------------ 结构编辑（.chalk 源文件）
+
+  const sourceState = { path: null, sha256: null };
+
+  async function postSource(action, payload) {
+    let resp;
+    try {
+      resp = await fetch('/api/source/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        credentials: 'same-origin',
+      });
+    } catch (e) {
+      return { ok: false, code: 'E_WB_NETWORK', message: '无法连接本地 Workbench 服务', diagnostics: [] };
+    }
+    let body = null;
+    try { body = await resp.json(); } catch (e) { body = null; }
+    if (!body || typeof body !== 'object') {
+      return { ok: false, code: 'E_WB_BAD_RESPONSE', message: '服务返回非 JSON 响应（HTTP ' + resp.status + '）', diagnostics: [] };
+    }
+    return body;
+  }
+
+  function readSourceInput() {
+    return {
+      path: $('source-path') ? $('source-path').value.trim() : '',
+      source: $('source-input') ? $('source-input').value : '',
+    };
+  }
+
+  function renderSourceResult(res, label) {
+    const box = clear($('source-result'));
+    if (!box) return;
+    const dl = el('dl', 'kv');
+    dl.appendChild(el('dt', null, '操作'));
+    dl.appendChild(el('dd', null, label));
+    dl.appendChild(el('dt', null, 'valid'));
+    dl.appendChild(el('dd', null, String(Boolean(res && res.valid))));
+    if (res && res.path) {
+      dl.appendChild(el('dt', null, 'path'));
+      dl.appendChild(el('dd', null, String(res.path)));
+    }
+    if (res && res.sha256) {
+      dl.appendChild(el('dt', null, 'sha256'));
+      dl.appendChild(el('dd', null, String(res.sha256)));
+    }
+    if (res && !res.ok) {
+      dl.appendChild(el('dt', null, '错误码'));
+      dl.appendChild(el('dd', null, String(res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : '')));
+    }
+    box.appendChild(dl);
+    if (res && Array.isArray(res.diagnostics) && res.diagnostics.length) {
+      appendDiagnostics(box, res.diagnostics);
+    }
+  }
+
+  async function onSourceLoad() {
+    const p = $('source-path') ? $('source-path').value.trim() : '';
+    if (!p) {
+      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
+      return;
+    }
+    setMsg('source-message', '载入中…', 'info');
+    let data = null;
+    try {
+      const resp = await fetch('/api/source?path=' + encodeURIComponent(p), { credentials: 'same-origin' });
+      data = await resp.json();
+    } catch (e) {
+      data = null;
+    }
+    if (!data || !data.ok) {
+      const code = data && data.code ? data.code : 'E_WB_NETWORK';
+      const message = data && data.message ? data.message : '载入失败';
+      setMsg('source-message', '载入失败：' + code + ' · ' + message, 'error');
+      renderSourceResult({ ok: false, code: code, message: message, diagnostics: [] }, '载入源码');
+      return;
+    }
+    $('source-path').value = data.path;
+    $('source-input').value = data.source;
+    sourceState.path = data.path;
+    sourceState.sha256 = data.sha256;
+    setMsg('source-message', '已载入：' + data.path + '（' + data.bytes + ' 字节）', 'ok');
+    renderSourceResult({ ok: true, valid: null, path: data.path, sha256: data.sha256, diagnostics: [] }, '载入源码');
+  }
+
+  async function onSourceValidate() {
+    const input = readSourceInput();
+    if (!input.path) {
+      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
+      return;
+    }
+    setMsg('source-message', '校验中…', 'info');
+    const res = await postSource('validate', { path: input.path, source: input.source });
+    renderSourceResult(res, '校验源码（不落盘）');
+    if (res.ok) {
+      setMsg('source-message', '校验通过（未写入文件）', 'ok');
+    } else {
+      setMsg('source-message', '校验失败：' + (res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : ''), 'error');
+    }
+  }
+
+  function onSourceSave() {
+    if (!state.enableWrite) {
+      setMsg('source-message', '只读模式不提供结构编辑写回（服务以 --enable-write 启动后可用）', 'error');
+      return;
+    }
+    const input = readSourceInput();
+    if (!input.path) {
+      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
+      return;
+    }
+    openConfirm('确认保存 .chalk 结构修改',
+      '将先经语言层校验；通过后把编辑内容写回目标 .chalk 源文件（数据表内容不在此写入，数据变更仍只走 COMMAND）。',
+      [['目标源文件', input.path], ['字符数', String(input.source.length)], ['写回前校验', '语言层（当前语言版本）']],
+      async function () {
+        setMsg('source-message', '校验并保存中…', 'info');
+        const res = await postSource('save', { path: input.path, source: input.source, confirm: true });
+        renderSourceResult(res, '保存到 .chalk');
+        if (res.ok) {
+          sourceState.path = res.path;
+          sourceState.sha256 = res.sha256;
+          setMsg('source-message',
+            '已写回 ' + res.path + '（sha256 ' + String(res.sha256 || '').slice(0, 16) + '…）；已打开的工作区需重新打开以装载新模型',
+            'ok');
+          refreshWorkspaces();
+        } else {
+          setMsg('source-message',
+            '保存失败（文件未改动）：' + (res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : ''), 'error');
+        }
+      });
+  }
+
   // ------------------------------------------------------------ 初始化
 
   function init() {
@@ -1996,6 +2131,9 @@
     on('btn-save-load', 'click', onSaveLoad);
     on('btn-migrate-dry', 'click', onMigrateDry);
     on('btn-migrate', 'click', onMigrate);
+    on('btn-source-load', 'click', onSourceLoad);
+    on('btn-source-validate', 'click', onSourceValidate);
+    on('btn-source-save', 'click', onSourceSave);
     on('confirm-accept', 'click', function () { closeConfirm(true); });
     on('confirm-cancel', 'click', function () { closeConfirm(false); });
     const qi = $('query-input');

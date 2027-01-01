@@ -1,0 +1,3 @@
+PACK PASS files=215 bytes=2676845 out=dist/chalk-0.4.0-external zip=dist/chalk-0.4.0-external.zip zipBytes=1022187 zipEntries=216 filesDigest=9e1ec8174400a04a manifestSha256=1466cf99fa56a85c
+PACK EXT_STATUS=external-package deliveryStage=0.4（内部发布，对外发行准备中；BL-40 外部评审签字未执行）
+PACK SMOKE validate-0.4-tictactoe=ok validate-0.4-tetris=ok execute-0.4-place=ok license-notice=ok

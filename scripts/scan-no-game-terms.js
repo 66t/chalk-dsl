@@ -124,7 +124,8 @@ function scanMcpServer(file, text, hits) {
 
 // ---------- 规则 5：workbench/server.js require 白名单 + 仅绑定 127.0.0.1 ----------
 const WB_SERVER_FILE = 'workbench/server.js';
-const WB_SERVER_REQUIRE_WHITELIST = ['http', 'fs', 'path', '../src/host/api.js'];
+// 2027-01-01 结构编辑（ADR-0032 D3）：放行 crypto（sha256）与 ../src/core/loader.js（语言层校验）；仍仅绑定 127.0.0.1
+const WB_SERVER_REQUIRE_WHITELIST = ['http', 'fs', 'path', 'crypto', '../src/host/api.js', '../src/core/loader.js'];
 
 function scanWorkbenchServer(file, text, hits) {
   REQUIRE_RE.lastIndex = 0;

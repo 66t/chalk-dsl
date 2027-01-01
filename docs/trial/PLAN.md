@@ -144,7 +144,7 @@ cp -r examples-v0.3 "$KIT/trial/examples-v0.3"
 | **L1 语言设计对抗** | 表达力与语义 | 用目标游戏提出 CHALK 做不到/很别扭的表达（含 `set` 的批量写、聚合、排序连续段、跨表谓词/子查询、`RANDOM`、事件/定时器、条件效果）；挑战"规范说能写、实际写不顺"的点 |
 | **L2 规范↔实现一致性** | 规范当合同、实际行为比对 | 按条款构造正/反例；错误码与报错文本/定位是否与 ERROR-CODES、规范一致；版本门控（0.1/0.2/0.3 对 `VISIBLE WHEN`、`VIEWER`、限定名模板、`MACRO`、编译期 `IF`/`FOR`、`OR`、批量写是否按规拒绝） |
 | **L3 边界与健壮性** | 上限、畸形输入、CLI 行为 | 字段块 64/65、模板/FOR 上限、空/缺失/畸形输入、非法 UTF-8、重复声明与命名卫生；`--json` 输出是否总可解析；退出码 0/1/2 是否符合；未知旗标/缺值旗标的行为；`--root` 越界 |
-| **L4 可见性与存档安全** | 读路径裁剪与状态完整性 | 尝试绕过 `VISIBLE WHEN` / `--visibility` 策略：缺 `--viewer`、换 viewer、只给其一、写命令后再读、`query`/`table`/`explain`/`prove`/`objects`/`save.inspect`/`save.verify`/`load` 各出口；`save`/`replay`/`load` 的"系统模式全量"口径；篡改存档/重放/`relabel`；期望是读路径必须裁剪且失败关闭（缺视角报错而非给全量）。**具体问题清单见 [L4-CHECKLIST.md](L4-CHECKLIST.md)：48 条、分 A–G 组（门控与缺视角 / 谓词语义与语法边界 / 读出口逐一核对 / `--visibility` 与 H1∧H2 叠加 / 写路径·存档·重放 / 绕过与健壮性 / 版本门控），15 条标 ★ 为建议优先** |
+| **L4 可见性与存档安全** | 读路径裁剪与状态完整性 | 尝试绕过 `VISIBLE WHEN` / `--visibility` 策略：缺 `--viewer`、换 viewer、只给其一、写命令后再读、`query`/`table`/`explain`/`prove`/`objects`/`save.inspect`/`save.verify`/`load` 各出口；`save`/`replay`/`load` 的"系统模式全量"口径；篡改存档/重放/`relabel`；期望是读路径必须裁剪且失败关闭（缺视角报错而非给全量）。**具体问题清单见 [L4-CHECKLIST.md](L4-CHECKLIST.md)：48 条、分 A–G 组（门控与缺视角 / 谓词语义与语法边界 / 读出口逐一核对 / `--visibility` 与 H1∧H2 叠加 / 写路径·存档·重放 / 绕过与健壮性 / 版本门控），15 条标 ★ 为建议优先**；2027-01-01 注：`L4-E7` 的 `--request-id` 幂等期望已按 OP-12（幂等键 `(workspaceId, instanceId, requestId)`，跨实例不命中幂等、正常执行）修正，`L4-F4` 重复旗标改按报错口径、`L4-F2` 缺值报 `E_ARG_MISSING` |
 | L5 元对抗（可选） | 流程与文档本身 | 任务书/文档/沙箱是否让人踩坑；"这一段我为什么看不懂" |
 
 ### 5.3 硬性配额（任务 C 的验收下限）

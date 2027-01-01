@@ -63,6 +63,24 @@
       <div id="log-view" data-testid="log-view" class="result"></div>
     </section>
 
+    <section class="panel" id="panel-source">
+      <h2>7. 结构编辑（.chalk 源文件）</h2>
+      <div class="row">
+        <label for="source-path">源文件（相对工作区根，仅 .chalk）</label>
+        <input id="source-path" data-testid="source-path" type="text" value="system.chalk" spellcheck="false" autocomplete="off" />
+        <button id="btn-source-load" data-testid="btn-source-load" type="button">载入源码</button>
+      </div>
+      <div class="row">
+        <textarea id="source-input" data-testid="source-input" rows="12" spellcheck="false" autocomplete="off" placeholder="载入 .chalk 源文件后在此编辑结构（表 / 列 / 规则 / 约束 / 命令声明）；保存前先经语言层校验"></textarea>
+      </div>
+      <div class="row buttons">
+        <button id="btn-source-validate" data-testid="btn-source-validate" type="button">校验源码</button>
+        <button id="btn-source-save" data-testid="btn-source-save" type="button" class="danger">保存到 .chalk（需确认）</button>
+      </div>
+      <div id="source-message" class="message" aria-live="polite"></div>
+      <div id="source-result" data-testid="source-result" class="result"><div class="hint">结构编辑只写 .chalk 源文件（需 --enable-write 与确认）；数据写入仍只走命令（COMMAND）。</div></div>
+    </section>
+
     <section class="panel" id="panel-tree">
       <h2>2. 对象树</h2>
       <div class="row buttons">
@@ -180,7 +198,7 @@
 </div>
 
 <footer class="footer">
-  <span>边界：所有数据经同源 Host API（/api/invoke）获取；默认只读模式（写方法一律 403），启动加 --enable-write 进入可写模式，写方法每次须经确认对话框（confirm:true）且带 expectedRevision 与 requestId。</span>
+  <span>边界：所有数据经同源 Host API（/api/invoke）获取；默认只读模式（写方法一律 403），启动加 --enable-write 进入可写模式，写方法每次须经确认对话框（confirm:true）且带 expectedRevision 与 requestId。结构编辑只写工作区内的 .chalk 源文件（/api/source*，写回需写模式 + confirm:true，且先经语言层校验），数据写入仍只走命令（/api/invoke → command.execute）。</span>
 </footer>
 
 <script src="/app.js"></script>

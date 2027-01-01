@@ -157,8 +157,9 @@ check('workbench/ 存在 server.js 与原生前端 public/{index.html,app.js,sty
     .every(p => fs.existsSync(path.join(ROOT, p))), wbFiles);
 const wbText = read('workbench/server.js');
 const wbRequires = [...wbText.matchAll(/require\(['"]([^'"]+)['"]\)/g)].map(m => m[1]).sort();
-check('workbench/server.js 仅 require Host API 与 Node 内置模块',
-  JSON.stringify(wbRequires) === JSON.stringify(['../src/host/api.js', 'fs', 'http', 'path']), wbRequires);
+// 2027-01-01 结构编辑（ADR-0032 D3）：放行 crypto（sha256）与 ../src/core/loader.js（语言层校验），仍仅 127.0.0.1
+check('workbench/server.js 仅 require Host API + 语言层校验 + Node 内置模块',
+  JSON.stringify(wbRequires) === JSON.stringify(['../src/core/loader.js', '../src/host/api.js', 'crypto', 'fs', 'http', 'path']), wbRequires);
 // R4-10：默认只读仍以 allowWrite:false 语义构造 Host；写模式经 --enable-write 显式开启（allowWrite: enableWrite）
 // R4-10 实现回写：Host 选项先聚合为 hostOpts（可选透传 schemaVersion 供迁移联调），再 createHost(hostOpts)
 check('workbench/server.js 以 allowWrite:false 构造 Host 且仅绑定 127.0.0.1',

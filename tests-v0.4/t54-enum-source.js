@@ -90,7 +90,7 @@ t('T-54-01/source-names', '0.4：生成枚举类型名仍改名（Tone__Gen_1）
 });
 
 // ---------- T-54-02 版本边界 ----------
-t('T-54-02/version-boundary', '0.1/0.2/0.3 保持旧行为（值改名、内容包写 @On__Gen_1）；0.4 用源名（@On）；默认仍 0.1', () => {
+t('T-54-02/version-boundary', '0.1/0.2/0.3 保持旧行为（值改名、内容包写 @On__Gen_1）；0.4 用源名（@On）；默认 0.4', () => {
   for (const id of ['0.1', '0.2', '0.3']) {
     lang.set(id);
     const m = loadMem(read(SYS), read(C_RENAMED));
@@ -107,12 +107,12 @@ t('T-54-02/version-boundary', '0.1/0.2/0.3 保持旧行为（值改名、内容�
   const bad04 = cliJson(runCli(['validate', '--system', SYS, '--content', C_RENAMED, '--json'], { lang: '0.4' }), '0.4 validate renamed');
   assert.strictEqual(bad04.ok, false, '0.4 用改名值应被拒');
   assert.strictEqual(bad04.code, 'E_CONTENT_TYPE', '0.4 用改名值应为 E_CONTENT_TYPE');
-  // 默认（不传 --lang / CHALK_LANG）仍 0.1：改名值通过、源名拒绝
-  const defOk = cliJson(runCli(['validate', '--system', SYS, '--content', C_RENAMED, '--json']), 'default validate renamed');
-  assert.strictEqual(defOk.ok, true, '默认语言版本应仍为 0.1（改名值通过）');
-  assert.strictEqual(defOk.data.summary.languageVersion, '0.9-r1');
-  const defBad = cliJson(runCli(['validate', '--system', SYS, '--content', C_SRC, '--json']), 'default validate source');
-  assert.strictEqual(defBad.ok, false, '默认 0.1 下源名应被拒');
+  // 默认（不传 --lang / CHALK_LANG）为 0.4：源名通过、改名值拒绝
+  const defOk = cliJson(runCli(['validate', '--system', SYS, '--content', C_SRC, '--json']), 'default validate source');
+  assert.strictEqual(defOk.ok, true, '默认语言版本应为 0.4（源名通过）');
+  assert.strictEqual(defOk.data.summary.languageVersion, '0.4');
+  const defBad = cliJson(runCli(['validate', '--system', SYS, '--content', C_RENAMED, '--json']), 'default validate renamed');
+  assert.strictEqual(defBad.ok, false, '默认 0.4 下改名值应被拒');
   assert.strictEqual(defBad.code, 'E_CONTENT_TYPE');
 });
 

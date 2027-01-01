@@ -9,7 +9,7 @@
  * （启动打包后的 workbench/server.js → GET /api/mode 与 GET / 校验）。
  *
  * 用法：node scripts/package-workbench.js [--out <dir>] [--no-smoke] [--json]
- *   --out <dir>  输出目录（缺省 dist/chalk-workbench-v0.1；相对仓库根解析）
+ *   --out <dir>  输出目录（缺省 dist/chalk-workbench-v0.4；相对仓库根解析）
  *   --no-smoke   跳过打包后启动冒烟
  *   --json       以 JSON 输出结果摘要
  *
@@ -23,12 +23,12 @@ const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGE_NAME = 'chalk-workbench';
-const PACKAGE_VERSION = '0.1.0';
+const PACKAGE_VERSION = '0.4.0';
 const MANIFEST_SCHEMA = 'chalk-workbench-package/1';
-const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-v0.1`;
+const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-v0.4`;
 
 /** 运行所需文件集合（目录递归 / 单文件），按相对仓库根的 POSIX 路径输出。 */
-const INCLUDE_DIRS = ['src', 'workbench', 'examples'];
+const INCLUDE_DIRS = ['src', 'workbench', 'lib', 'examples-v0.4', 'examples'];
 const INCLUDE_FILES = ['migrations/chalk-migrations.json', 'README.md', 'docs/WORKBENCH-MANUAL.md', 'docs/manual/workbench.html'];
 /** workbench 目录只打包运行所需文件（不含版本库元数据/临时文件）。 */
 const WORKBENCH_ALLOW = new Set(['workbench/server.js', 'workbench/public/index.html', 'workbench/public/app.js', 'workbench/public/styles.css']);
@@ -118,7 +118,7 @@ function writeLaunchers(outDir) {
 function startServerSmoke(outDir) {
   return new Promise((resolve, reject) => {
     const serverPath = path.join(outDir, 'workbench', 'server.js');
-    const rootDir = path.join(outDir, 'examples', 'buy-item');
+    const rootDir = path.join(outDir, 'examples-v0.4', 'tictactoe');
     const child = spawn(process.execPath, [serverPath, '--root', rootDir, '--port', '0'], {
       cwd: outDir,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -230,11 +230,11 @@ async function main() {
       server: 'workbench/server.js',
       launchers: ['bin/chalk-workbench.cmd', 'bin/chalk-workbench.sh'],
       manual: 'docs/WORKBENCH-MANUAL.md',
-      examples: 'examples/',
+      examples: 'examples-v0.4/',
     },
     start: {
-      readonly: 'bin/chalk-workbench.cmd --root examples/buy-item --port 8787',
-      write: 'bin/chalk-workbench.cmd --root examples/buy-item --port 8787 --enable-write',
+      readonly: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787',
+      write: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787 --enable-write',
       url: 'http://127.0.0.1:8787',
     },
     totals: { files: files.length, bytes: totalBytes },

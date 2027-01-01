@@ -2,11 +2,9 @@
     <id>dev.chalk.rider</id>
     <name>CHALK Language Support</name>
     <vendor>CHALK</vendor>
-    <description>CHALK 语言（0.2：0.1 冻结语法 + S-06 条件糖 IF/ELSE + S-07 边界函数 MAX/MIN/CLAMP）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图，以及 0.2 规则数据模型 L1 标注（annotations.json）的校验/补全/跳转。</description>
+    <description>CHALK 语言（0.1–0.4：0.1 冻结语法 + 0.2 条件糖 IF/ELSE 与边界函数 MAX/MIN/CLAMP + 0.3 字段块 + 0.4 表级可见性谓词 VISIBLE WHEN / VIEWER、模板命名空间、MACRO 宏与编译期 IF/FOR）的编辑器支持：词法/语法高亮、语义检查、符号解析与跳转、补全、折叠、格式化、结构视图。</description>
 
     <depends>com.intellij.modules.platform</depends>
-    <!-- JSON 为 Rider / IntelliJ IDEA 内置插件：用于 0.2 的 annotations.json 规则标注（L1 sidecar） -->
-    <depends>com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="CHALK System Model"
@@ -50,15 +48,6 @@
         <!-- 结构视图 -->
         <lang.psiStructureViewFactory language="CHALK"
                                       implementationClass="dev.chalk.rider.structure.ChalkStructureViewFactory"/>
-
-        <!-- 0.2 规则数据模型 L1：annotations.json（规则标注 sidecar）校验、补全与跳转 -->
-        <annotator language="JSON"
-                   implementationClass="dev.chalk.rider.rule.ChalkAnnotationsAnnotator"/>
-        <completion.contributor language="JSON"
-                                order="before JsonCompletionContributor"
-                                implementationClass="dev.chalk.rider.rule.ChalkAnnotationsCompletionContributor"/>
-        <psi.referenceContributor language="JSON"
-                                  implementation="dev.chalk.rider.rule.ChalkAnnotationsReferenceContributor"/>
 
         <!-- CLI 校验输出通知 -->
         <notificationGroup id="CHALK Validation" displayType="BALLOON" notificationType="INFORMATION"/>

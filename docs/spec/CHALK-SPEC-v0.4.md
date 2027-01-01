@@ -6,7 +6,8 @@ LANGUAGE-VERSION: "0.4"
 BASE: docs/spec/CHALK-SPEC-v0.3.md（0.3 规范内部收口 2026-12-31；卷 B 逐字内嵌）
 INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0.2/11 DEC-12（S-10 模板生成枚举值源名可见，2026-12-31 补落）+ 0.2/11 DEC-25/26/27（S-11 模板命名空间与限定名、S-12 目标宏 `MACRO`、S-13 编译期 `IF`/`FOR`；RM-61 补齐，2026-12-31）+ 0.2/11 DEC-28/29/30（S-14 规则体析取 `OR`、S-15 受限批量写 E1、S-16 L2 标准库约定；R6 其余 RM-62/63/64/65，2026-12-31）
 
-> 状态：**v0.4 规范版本（R5-2 收口 2026-12-31；R6 补齐元编程与生态；R6 后续 0.4 发布包 → 0.4 内部发布）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本记 **0.4 内部发布**；默认语言版本仍为 0.1）。
+> 状态：**v0.4 规范版本（R5-2 收口 2026-12-31；R6 补齐元编程与生态；R6 后续 0.4 发布包 → 0.4 内部发布）**。0.x 期间属**内部版本**，不是 1.0、不是正式发布；对外版本口径见 [VERSIONING.md](../VERSIONING.md)（产品当前版本记 **0.4 内部发布**；默认语言版本仍为 0.1——2026-12-31 收口时点口径，2027-01-01 起默认 0.4，见下注）。
+> **2027-01-01 口径（[ADR-0029](../adr/0029-product-delivery-decisions.md) / [VERSIONING §14](../VERSIONING.md)）**：默认语言版本已切到 **0.4**（`--lang 0.4` 不再必需；0.1 冻结基线 / 0.2 / 0.3 经 `--lang` / `CHALK_LANG` / `createHost({lang})` 显式回退）；四件交付物（语言规范、解释器、Rider 插件、类 Navicat 可视化工具）以 0.4 为基线对外发行（对外交付清单完成前外部材料写「0.4（内部发布，对外发行准备中）」）。本文件卷 A 正文中「默认语言版本仍为 0.1」「默认仍 0.1」等均为 2026-12-31 0.4 规范收口时点的历史表述，一律以本注记为准；卷 B（v0.3 逐字内嵌）不动。
 > 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
 > 机器校验：0.4 套件 `node tests-v0.4/run.js`（T-54-01…04 + T-55-01…05 + T-56-01…04 + T-57-01…04 + T-58-01…04 + T-59-01…03 + T-60-01…05 = 核心 **29/29** + T-61-01…08 发布包校验 8 用例 = **37/37**）；R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12 + T-53-01…07，**34/34**）；0.3 套件 `node tests-v0.3/run.js`（**26/26**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
@@ -18,7 +19,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 
 | 卷 | 章节 | 内容 | 性质 |
 |---|---|---|---|
-| 卷 A | A.1–A.16 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12）、模板命名空间与限定名（S-11-01…03，DEC-25）、目标宏 `MACRO`（S-12-01…02，DEC-26）、编译期 `IF` / `FOR`（S-13-01…03，DEC-27）、规则体析取 `OR`（S-14-01…03，DEC-28）、受限批量写 E1（S-15-01…02，DEC-28）、L2 标准库约定（S-16-01，DEC-29） | **规范性**；与卷 B 冲突处以卷 A 为准 |
+| 卷 A | A.1–A.17 | 0.4 增补条款：范围与变更摘要、`VISIBLE WHEN` / `VIEWER` 语法（S-09-01/02）、谓词语义与校验（S-09-03）、读路径 actor 与系统模式（S-09-04）、宿主门槛与三端（S-09-05）、版本与存档（S-09-06）、测试互查、未纳入项、变更记录、模板生成枚举值源名可见（S-10-01…03，DEC-12）、模板命名空间与限定名（S-11-01…03，DEC-25）、目标宏 `MACRO`（S-12-01…02，DEC-26）、编译期 `IF` / `FOR`（S-13-01…03，DEC-27）、规则体析取 `OR`（S-14-01…03，DEC-28）、受限批量写 E1（S-15-01…02，DEC-28）、L2 标准库约定（S-16-01，DEC-29）、MCP 2026-07-28 协议合规修正（A.17，ADR-0031） | **规范性**；与卷 B 冲突处以卷 A 为准 |
 | 卷 B | v0.3 全文 | v0.3 规范全文（`SPEC-VERSION: 0.3`，0.3 内部发布 2026-12-31）：其卷 A 为 0.3 增补条款（S-08 结构化字段块实参），其卷 B 为 v0.2 规范全文（内含 v0.1 冻结基线全文） | 逐字内嵌（块与 `docs/spec/CHALK-SPEC-v0.3.md` 全文逐字相等；`BEGIN`/`END` 标记各恰 1 处，T-52-12 校验），不改 |
 
 ---
@@ -83,9 +84,9 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 ### A.2.1 产生式
 
 ```ebnf
-(* 在卷 B 表体产生式基础上增量；其余产生式不变 *)
-TableBodyItem ::= ... | "VISIBLE" "WHEN" Expr     (* 仅 0.4；每表至多一处 *)
-PrimaryExpr   ::= ... | "VIEWER"                  (* 0.4 保留字；语义上仅 VISIBLE WHEN 内合法 *)
+// 在卷 B 表体产生式基础上增量；其余产生式不变
+TableBodyItem ::= ... | "VISIBLE" "WHEN" Expr     // 仅 0.4；每表至多一处
+PrimaryExpr   ::= ... | "VIEWER"                  // 0.4 保留字；语义上仅 VISIBLE WHEN 内合法
 ```
 
 - 以上两处扩展**仅在 0.4 语言版本下**生效（`src/core/lang.js` 的 edition `0.4` 与 `is04()` 门控）。
@@ -155,11 +156,12 @@ SAVE TABLE Hand {
 2. **viewer 双角色**：`viewer` 同时作为宿主视角（H1）与语言谓词的 `VIEWER`（H2 actor）；标量范围与 H1 相同（非空字符串 / 有限数字 / 布尔；`"*"` 为裁判视角）；固定视角不可被逐调用覆盖（`E_ARG_TYPE`）。
 3. **0.4 可选 actor**：0.4 且无策略/无谓词时，`viewer` 可单独传入（作 actor，不裁剪）也可不传；`< 0.4` 且无策略时传 `viewer` 仍 `E_ARG_TYPE`（未配置可见性策略（visibility），viewer 不可用）。`0.4` 无策略也可构造 `createHost({ lang:'0.4', viewer })` 固定 actor。
 4. **三端**：
-   - CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`；非 0.4 仅 `--viewer` 仍报 `--viewer 需要同时提供 --visibility <策略文件>`；`--visibility` 仍须配 `--viewer`；
+   - CLI：`--lang <0.1|0.2|0.3|0.4>`（或 `CHALK_LANG`）；0.4 下可仅 `--viewer <v>`；非 0.4 仅 `--viewer` 仍报 `E_ARG_TYPE`（`--viewer 需要同时提供 --visibility <策略文件>`）；`--visibility` 缺 `--viewer` → `E_ARG_MISSING`（消息含 `--viewer`）；取值旗标缺值 → `E_ARG_MISSING`。CLI 预检顺序：未知旗标（`E_ARG_TYPE`）→ 重复取值旗标（`E_ARG_TYPE`，`重复旗标: --<名>`；`--json` 等布尔开关幂等可重复）→ 必填缺失（`E_ARG_MISSING`）→ 值类型（`E_ARG_TYPE`）。`--viewer <v>` 解析：`'*'` 为裁判视角；可 JSON 解析为数字 / 布尔 / 非空字符串时取解析值（`1` → 数字 `1`、`true` → 布尔 `true`、`'"1"'` → 字符串 `"1"`），否则按原文字符串（`alice` → `"alice"`、`NaN` → `"NaN"`）；非有限数字（`1e999`）→ `E_ARG_TYPE`；
    - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 actor）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`；
    - Workbench：`createWorkbenchServer({ lang:'0.4', viewer })` / CLI `--lang 0.4 --viewer <v>` 允许单给 `viewer`；非 0.4 仍须成对；未知 `lang` 拒绝。
 5. **不要求视角**：`objects.list`、`workspace.validate/open/close/list/source`、`command.dryRun/execute`、`analyze.explainUnavailable/impact`、`save.save/replay/list/migrate`（与 H1 一致）。
 6. **H1 策略文件与配置 fail-closed（2027-01-01 修订）**：`--visibility` / `CHALK_VISIBILITY` / Workbench `--visibility` 策略文件按装载根解析，与模型路径同一词法 + `realpath` `isInside` 校验；越界 → `E_HOST_PATH_OUTSIDE_WORKSPACE`，且不回显越界文件内容。策略 `tables` 指向视图/规则、列不存在、**表名不存在**均 → `E_ARG_TYPE`（成员与裁判视角、受约束读出口与 `objects.describe` 一致拒绝），不得在不报错的情况下使策略失效；此条取代 16 号设计书 §2.1「不存在的表忽略」旧口径。
+7. **`requestId` 幂等作用域（2027-01-01 澄清，不改实现）**：写请求幂等键为 `(workspaceId, instanceId, requestId)`（OP-12 / HOST-06）；`instanceId` 为工作区打开的运行时实例标识，`save.load` 换实例（SAVE-06），CLI 每次 `--save-in` 亦为新实例。故同一 `requestId` 只在**同一实例**内幂等：同实例同参重放返回首次结果且不再执行、同实例异参 `E_HOST_DUPLICATE_REQUEST`；**跨实例**（不同 `--save-in` / `save.load` 换实例后）复用同一 `requestId` 不命中幂等、按新实例正常执行（不报 duplicate；`actionLog` 会记录新的条目）。`save.save` / `save.migrate` 幂等键含 `revision`（同实例同 revision 才命中）；`save.load` 幂等指纹含 `viewer`（同实例同 `requestId` 换视角 → `E_HOST_DUPLICATE_REQUEST`）。
 
 ---
 
@@ -307,7 +309,7 @@ APPLY Gen(Device, Mode);
 ### A.11.2 示例
 
 ```chalk
-(* lib.chalk *)
+// lib.chalk
 MODULE lib
 EXPORT Shared;
 TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, tag String } END
@@ -315,20 +317,20 @@ TEMPLATE Private($t) BEGIN TABLE $t { id Int PRIMARY KEY } END
 ```
 
 ```chalk
-(* extra.chalk *)
+// extra.chalk
 MODULE extra
 EXPORT Shared;
 TEMPLATE Shared($t) BEGIN TABLE $t { id Int PRIMARY KEY, extra Int } END
 ```
 
 ```chalk
-(* app.chalk *)
+// app.chalk
 MODULE app
 IMPORT "lib.chalk" AS lib;
 IMPORT "extra.chalk" AS ex;
 APPLY lib.Shared(LogA);
 APPLY ex.Shared(LogB);
-APPLY Helper(Device);        (* 非限定：本模块无 Helper 时回退全图唯一导出 *)
+APPLY Helper(Device);        // 非限定：本模块无 Helper 时回退全图唯一导出
 ```
 
 - **0.4**：`LogA` 列 `id` / `tag String`，`LogB` 列 `id` / `extra Int`（跨模块同名模板各按自身实现生成）；若 `app` 写 `APPLY Shared(...)` 非限定 → 因 `lib.Shared` 与 `extra.Shared` 均导出 → `E_SEM_DUPLICATE`（提示 `别名.模板名`）；若 `app` 自己声明 `TEMPLATE Shared` → 非限定 `APPLY Shared` 命中本模块，`APPLY lib.Shared` 仍命中 `lib` 导出。
@@ -524,6 +526,25 @@ RULE Occupied(x, y) { Cell(x, y, _, _) };
 ### A.16.3 测试
 
 `tests-v0.4/run.js`（`t59-lib.js`）T-59-01…03 = **3/3**：0.4 正例（geo + grid 生成表 / 列 / 复合键 / 四方向邻接规则并集、模板声明数 8、三条查询）、结算与版本边界（stage + resources：`pay` 写回与 `unavailable`、0.3 版本门控、空内容包通过）、约定与记录同步（五文件在位、四模块 `MODULE`+`EXPORT`+`TEMPLATE`、`lib/README.md` 约定词、0.3 发布包白名单含 `lib`、规范 S-16 / A.16、DEC-29、发布说明、ROADMAP、README、卷 B 逐字相等）；`t60-r6.js` T-60-02 以 `examples-v0.4/minesweeper` 验证 lib 在第六游戏样本上的复用。
+
+---
+
+## A.17 MCP 2026-07-28 协议合规修正（2027-01-01，ADR-0031；覆盖卷 B §17）
+
+> 依据：[ADR-0031](../adr/0031-mcp-2026-07-28-conformance-round2.md)（第二轮总控审计 P0-1）。本节为规范性；与卷 B §17（MCP-01/MCP-03/MCP-07/MCP-12）冲突处以本节为准。不新增语言语义、Host API 方法、工具清单或错误码。
+
+### A.17.1 规则
+
+1. **A.17-01（缓存字段与分页）**：`server/discover`、`tools/list`、`resources/list`、`resources/read` 结果按 `CacheableResult` 必须携带 `ttlMs`（非负数字，毫秒）与 `cacheScope`（`"public"` 或 `"private"`）；分页结果无下一页时**省略** `nextCursor`（不得输出 `null`）。
+2. **A.17-02（删除 `ping`）**：2026-07-28 已删除 `ping` 方法；调用 `ping` 按未知方法返回 JSON-RPC `-32601`（`data.code:"E_MCP_UNKNOWN_METHOD"`、`data.method:"ping"`）。请求 `_meta` 必填规则不变（覆盖 `server/discover`/`tools/list`/`tools/call`/`resources/*`）。
+3. **A.17-03（工具结果错误语义）**：`tools/call` 成功返回 `isError:false`；工具执行/业务失败（Host 信封 `ok:false`，如 `E_ARG_*`、`E_STALE_REVISION`、`E_APPROVAL_REQUIRED`、`E_MCP_AUDIT_FAILED` 等）返回 `resultType:"complete"`、`isError:true`，并保留 `structuredContent` 的 13 字段 Host 信封与 `content[0].text`。工具参数 schema 校验失败、未知工具、缺少/非法 `_meta`、版本不符、缺客户端能力、资源不存在、限额等仍为 JSON-RPC error。
+4. **A.17-04（MRTR 映射形状）**：`input_required` 的 `inputRequests` 为对象映射 `{ "elicit_<nonce12>": { "method": "elicitation/create", "params": { "mode": "form", "message": "…", "requestedSchema": { … } } } }`；重试的 `inputResponses` 为同键对象映射 `{ "elicit_<nonce12>": { "action": "accept", "content": { "decision": "accept" } } }`。客户端重试的 JSON-RPC `id` 必须与首调不同。
+5. **A.17-05（缺失输入重发）**：重试未提供 `inputResponses` 或缺少对应键时，服务端消费旧 nonce 并**重新返回** `resultType:"input_required"`（新 `requestState` 与新 `inputRequests` 键），不返回错误；`inputResponses` 为非对象/数组等畸形结构返回 JSON-RPC `-32602`（`data.code:"E_MCP_INVALID_PARAMS"`、`data.field:"inputResponses"`、`data.reason:"invalid_type"`）；`decline`/`cancel`/不匹配仍返回 `E_APPROVAL_REQUIRED`（`data.reason:"declined"`/`"response_mismatch"`）。
+6. **A.17-06（不变量）**：0 新错误码（104 行）、0 新保留字（`IF`/`ELSE`/`VIEWER`）、0 新 Host 方法（21）、13 字段信封、工具清单（只读 9 + 写 4）不变。
+
+### A.17.2 测试与证据
+
+`tests/mcp/run.js` 33/33（断言官方映射、缓存字段、`ping` 拒绝、`isError:true`、缺失输入重发与畸形 `inputResponses`）、`tests/consistency/run.js` 18/18、`tests/conformance/run.js` 514/514；独立探针 `docs/audit/2027-01-01/round2-mcp-probe-after.js` → `round2-mcp-probe-after.json`（官方映射重试执行成功、`ping` 返回 `-32601`、四类结果均带缓存字段、业务错误 `isError:true`）。
 
 ---
 

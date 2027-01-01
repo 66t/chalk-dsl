@@ -1,0 +1,119 @@
+# 0.4 五游戏示例（炸金花）：W5-A 核心直写臂移植，2027-01-01 复核；0.4 为 0.1 超集，本文件在 --lang 0.4 下通过 validate/query/prove/run（tests-v0.4 T-62）。
+# W5-A 炸金花 · 核心直写（只用 0.1 语法；无 IMPORT、无库）
+# 8 项：数据 / 初始 / 关键规则 / 合法行动 / 条件 / 状态转移 / 结束 / 失败分支
+# 缺口覆盖：P-02-12 牌型判定 / P-02-08 牌型分支 / P-02-09 封顶钳制 / P-02-13 洗牌(宿主)
+# 简化声明（如实记录）：洗牌发牌由 content 固定牌堆（宿主桩）；只剩一人结束由宿主 finish；未做严格牌型全序比较；封顶为单座累计口径（bet=该座已下注，非全桌最大注/总注，全局封顶需聚合 P-02-10）
+
+TABLE Tile {
+  tid  Int PRIMARY KEY
+  rank Int
+  suit String
+}
+
+SAVE TABLE Hand {
+  seat Int
+  tid  Int
+  KEY (seat, tid)
+}
+
+SAVE TABLE Stack {
+  seat   Int PRIMARY KEY
+  chips  Int
+  bet    Int
+  active Bool
+}
+
+TABLE CapTable {
+  id  Int PRIMARY KEY
+  cap Int
+}
+
+SAVE TABLE Round {
+  id      Int PRIMARY KEY
+  current Int
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+SAVE TABLE MoveLog {
+  seq   Int PRIMARY KEY
+  actor Int
+  px    Int
+  py    Int
+}
+
+RULE HasTile(seat, tid) { Hand(seat, tid) }
+
+# 牌型（P-02-08 同名规则分支）：豹子 / 金花 / 对子
+RULE HandRank(seat, k) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Hand(seat, c)
+  Tile(a, r, _)
+  Tile(b, r, _)
+  Tile(c, r, _)
+  a <> b
+  a <> c
+  b <> c
+  k = "trips"
+}
+RULE HandRank(seat, k) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Hand(seat, c)
+  Tile(a, _, s)
+  Tile(b, _, s)
+  Tile(c, _, s)
+  a <> b
+  a <> c
+  b <> c
+  k = "flush"
+}
+RULE HandRank(seat, k) {
+  Hand(seat, a)
+  Hand(seat, b)
+  Tile(a, r, _)
+  Tile(b, r, _)
+  a <> b
+  k = "pair"
+}
+
+# 加注：受封顶约束（P-02-09 边界拦截写法：超出 cap 则整命令 unavailable；钳制 min 形态待 07）
+# 2026-12-31 修补：chips 已扣除前期 bet，本次只扣 amount；补 amount>0 与 chips>=amount 守卫；封顶仍为单座累计口径
+OPERATION raise(seat: Int, amount: Int) {
+  REQUIRES {
+    Round(1, current)
+    current = seat
+    Stack(seat, chips, bet, true)
+    CapTable(1, cap)
+    amount > 0
+    chips >= amount
+    raw = bet + amount
+    raw <= cap
+  }
+  WHERE { nchips = chips - amount }
+  EFFECTS { set Stack(seat) { chips = nchips, bet = raw } }
+}
+
+# 弃牌
+OPERATION fold(seat: Int) {
+  REQUIRES {
+    Round(1, current)
+    current = seat
+    Stack(seat, _, _, true)
+  }
+  EFFECTS { set Stack(seat) { active = false } }
+}
+
+# 结束：只剩一人由宿主判定后调用
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND raise_cmd(seat: Int, amount: Int) -> raise(seat, amount)
+COMMAND fold_cmd(seat: Int) -> fold(seat)
+COMMAND finish_cmd(z: Int) -> finish(z)

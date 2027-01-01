@@ -35,20 +35,21 @@ td { color: var(--fg-dim); }
     <h1>CHALK Workbench · 手册</h1>
     <a id="help-link" class="help-link" href="/" rel="noopener">返回工作台</a>
   </div>
-  <div class="status"><span class="status-item">v0.1 / Host API 1.0</span></div>
+  <div class="status"><span class="status-item">v0.4 / Host API 1.0</span></div>
 </header>
 
 <main class="manual">
   <h2>1. 启动与模式</h2>
-  <pre><code>node workbench/server.js --root examples/buy-item --port 8787
-node workbench/server.js --root examples/buy-item --port 8787 --enable-write</code></pre>
+  <pre><code>node workbench/server.js --root examples-v0.4/tictactoe --port 8787
+node workbench/server.js --root examples-v0.4/tictactoe --port 8787 --enable-write</code></pre>
   <table>
     <thead><tr><th>参数</th><th>缺省</th><th>含义</th></tr></thead>
     <tbody>
       <tr><td><code>--root &lt;dir&gt;</code></td><td>当前目录</td><td>工作区沙箱根；所有相对路径不得逃出该目录</td></tr>
       <tr><td><code>--port &lt;n&gt;</code></td><td>8787</td><td>监听端口；0 为临时端口；只绑定 127.0.0.1</td></tr>
-      <tr><td><code>--enable-write</code></td><td>关</td><td>放行 command.execute / save.save / save.load / save.migrate，每次须 confirm:true</td></tr>
+      <tr><td><code>--enable-write</code></td><td>关</td><td>放行 command.execute / save.save / save.load / save.migrate，每次须 confirm:true；结构编辑写回 <code>/api/source/save</code> 同样需要它</td></tr>
       <tr><td><code>--schema-version &lt;n&gt;</code></td><td>1</td><td>当前系统契约版本，用于 migrate 的 toVersion 联调</td></tr>
+      <tr><td><code>--lang &lt;id&gt;</code></td><td>0.4</td><td>语言版本 0.1 / 0.2 / 0.3 / 0.4；0.1 需显式回退</td></tr>
     </tbody>
   </table>
   <p>顶栏徽标显示实际模式：<code>只读模式</code>（写方法返回 403 <code>E_WB_READONLY</code>）或 <code>可写模式（逐次确认）</code>；<code>revision</code> 徽标为当前工作区实例修订号。</p>
@@ -64,6 +65,7 @@ node workbench/server.js --root examples/buy-item --port 8787 --enable-write</co
       <tr><td>4</td><td>命令控制台</td><td><code>objects.describe</code> 生成参数表单；<code>command.dryRun</code> 不改 revision；可写模式下 <code>command.execute</code> 经确认对话框提交，展示 diff / RNG / 动作日志</td></tr>
       <tr><td>5</td><td>解释 / 影响 / 证明</td><td><code>analyze.explainUnavailable</code>、<code>analyze.impact</code>、<code>analyze.prove</code>；结果中的 <code>kind:name</code> 可跳转到对象详情</td></tr>
       <tr><td>6</td><td>存档面板</td><td><code>save.list</code> / <code>save.inspect</code> / <code>save.verify</code> / <code>save.replay</code>；可写模式另有 <code>save.save</code> / <code>save.load</code> / <code>save.migrate</code>（均须确认）</td></tr>
+      <tr><td>7</td><td>结构编辑</td><td><code>GET /api/source</code> 读 <code>.chalk</code> → <code>POST /api/source/validate</code>（语言层校验，不落盘）→ 可写模式 <code>POST /api/source/save</code>（confirm:true，先校验后原子写回）；仅限工作区根内既有 <code>.chalk</code>；数据写入仍只走 <code>command.execute</code></td></tr>
     </tbody>
   </table>
 
@@ -91,8 +93,9 @@ node workbench/server.js --root examples/buy-item --port 8787 --enable-write</co
   <table>
     <thead><tr><th>错误码</th><th>含义</th></tr></thead>
     <tbody>
-      <tr><td><code>E_WB_READONLY</code></td><td>只读模式下调用写方法或白名单外方法；未触达 Host</td></tr>
-      <tr><td><code>E_WB_CONFIRM_REQUIRED</code></td><td>写模式写方法缺 <code>input.confirm === true</code></td></tr>
+      <tr><td><code>E_WB_READONLY</code></td><td>只读模式下调用写方法、<code>/api/source/save</code> 或白名单外方法；未触达 Host / 未写盘</td></tr>
+      <tr><td><code>E_WB_CONFIRM_REQUIRED</code></td><td>写模式写方法缺 <code>input.confirm === true</code>；<code>/api/source/save</code> 缺 <code>confirm === true</code></td></tr>
+      <tr><td><code>E_WB_PATH</code></td><td>路径越出工作区、非 <code>.chalk</code> 或源文件不存在（结构编辑仅工作区根内既有 <code>.chalk</code>）</td></tr>
       <tr><td><code>E_WB_CROSS_ORIGIN</code></td><td>跨源请求；请用本地回环地址 <code>127.0.0.1:&lt;port&gt;/</code> 打开</td></tr>
       <tr><td><code>E_STALE_REVISION</code></td><td>本地 revision 落后；刷新工作区后重新检查再执行，不自动重试</td></tr>
       <tr><td><code>E_ARG_MISSING</code></td><td>系统文件在工作区根内不存在；检查相对路径</td></tr>

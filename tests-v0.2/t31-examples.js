@@ -303,7 +303,7 @@ CheckDraw: ;
 
     // ---------- T-31-09 版本门控 ----------
     t('T-31-09/gate', '迁移写法在 0.1 下被拒（battle/dnd/pokemon E_PARSE_EXPECTED、card E_SEM_AGG_POSITION）；quest/tictactoe 0.1 可装载', () => {
-      const v = (set, content) => runCli(['validate', '--system', `${EX}/${set}/system.chalk`, '--content', `${EX}/${set}/${content}`, '--json']).json;
+      const v = (set, content) => runCli(['validate', '--system', `${EX}/${set}/system.chalk`, '--content', `${EX}/${set}/${content}`, '--json'], { lang: '0.1' }).json;
       let r = v('battle', 'content.chalkc');
       assert.ok(r && r.ok === false, 'battle 在 0.1 应被拒');
       assert.strictEqual(r.code, 'E_PARSE_EXPECTED', `battle 0.1 code=${r.code}`);

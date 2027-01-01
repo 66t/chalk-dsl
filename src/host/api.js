@@ -425,7 +425,7 @@ function computeImpact(model, target, inputQueries) {
 
 class Host {
   constructor(options = {}) {
-    // 语言版本（R2/RM-21）：显式选项 > 环境变量 CHALK_LANG > 默认 0.1；进程级单一来源（src/core/lang.js）。
+    // 语言版本（R2/RM-21）：显式选项 > 环境变量 CHALK_LANG > 默认 0.4；进程级单一来源（src/core/lang.js）。
     if (options.lang != null) lang.set(options.lang);
     this.rootDir = path.resolve(options.rootDir || process.cwd());
     this.allowWrite = options.allowWrite !== false;
@@ -1229,13 +1229,29 @@ class Host {
       return evalLeaf(f, row);
     };
     if (filter == null) return rows;
-    // 预检列名（即使 0 行也报非法列）
+    // 预检（即使 0 行也报非法 filter）：组合形状 → 叶字段齐全（点名字段）→ 列存在 → 运算符 → 值类型
     const precheck = (f) => {
       if (f == null) return;
       if (typeof f !== 'object' || Array.isArray(f)) throw hostErr('E_ARG_TYPE', 'filter 必须是对象');
-      if (Array.isArray(f.and)) { f.and.forEach(precheck); return; }
-      if (Array.isArray(f.or)) { f.or.forEach(precheck); return; }
-      if (typeof f.column !== 'string' || !idx.has(f.column)) throw hostErr('E_ARG_TYPE', `未知列: ${f.column}`);
+      if (Object.prototype.hasOwnProperty.call(f, 'and')) {
+        if (!Array.isArray(f.and)) throw hostErr('E_ARG_TYPE', 'filter.and 必须是数组');
+        f.and.forEach(precheck);
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(f, 'or')) {
+        if (!Array.isArray(f.or)) throw hostErr('E_ARG_TYPE', 'filter.or 必须是数组');
+        f.or.forEach(precheck);
+        return;
+      }
+      // 叶缺字段：点名缺失字段 + 给合法形状示例（不再落成「未知列: undefined」）
+      for (const k of ['column', 'op', 'value']) {
+        if (!Object.prototype.hasOwnProperty.call(f, k) || f[k] === undefined) {
+          throw hostErr('E_ARG_TYPE', `filter 谓词缺字段: ${k}（应为 {"column":"owner","op":"=","value":2}）`);
+        }
+      }
+      if (typeof f.column !== 'string' || !f.column) throw hostErr('E_ARG_TYPE', 'filter.column 必须为非空字符串');
+      if (typeof f.op !== 'string' || !f.op) throw hostErr('E_ARG_TYPE', 'filter.op 必须为非空字符串');
+      if (!idx.has(f.column)) throw hostErr('E_ARG_TYPE', `未知列: ${f.column}`);
       const t = colType(f.column);
       if (f.op === 'IN') {
         if (!Array.isArray(f.value)) throw hostErr('E_ARG_TYPE', 'IN 需要数组值');

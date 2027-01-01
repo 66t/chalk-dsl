@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK CLI（语言版本 0.1 默认 / 0.2、0.3、0.4 由 --lang 或 CHALK_LANG 选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+// CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 或 CHALK_LANG 显式选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
 const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('./host/api');
 
-const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 或 CHALK_LANG 选择；全部调用经 Host API）
+const USAGE = `CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 或 CHALK_LANG 显式选择；全部调用经 Host API）
 
 用法:
   node src/cli.js validate --system <system.chalk> --content <content.chalkc> [--json]
   node src/cli.js objects  --system <...> --content <...> [--kind <kind>] [--name <name>] [--json]
-  node src/cli.js table    --system <...> --content <...> --name <Table> [--columns a,b] [--order-by col[:asc|desc],...] [--filter <json>] [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
+  node src/cli.js table    --system <...> --content <...> --name <Table> [--columns a,b] [--order-by col[:asc|desc],...] [--filter '{"column":"owner","op":"=","value":2}'] [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
   node src/cli.js query    --system <...> --content <...> --query "SELECT ..." [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
   node src/cli.js run      --system <...> --content <...> --command <verb> [--args '<json>'] (--dry-run | --execute [--expected-revision N] [--request-id ID] [--save-out save.json]) [--save-in save.json] [--seed N] [--json]
   node src/cli.js dry-run  ...（同 run --dry-run）
@@ -28,12 +28,18 @@ const USAGE = `CHALK CLI（语言版本 0.1 默认；0.2 / 0.3 / 0.4 经 --lang 
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.1；0.3 已内部发布，0.4 当前内部发布；亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.4；0.3 已内部发布，0.4 当前内部发布；0.1 为冻结基线、需显式回退；亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
           --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析且须位于工作区内，越界 E_HOST_PATH_OUTSIDE_WORKSPACE；
                               未知表名/列或指向视图规则均 E_ARG_TYPE fail-closed；R5/RM-51）；
-          --viewer <v> 视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
-                       0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER；R5-2/RM-55）。
+          --viewer <v> 视角解析：'*' 为裁判视角；可 JSON 解析为数字 / 布尔 / 非空字符串时取解析值（1 → 数字 1、true → 布尔 true、'"1"' → 字符串 "1"），
+                       其余按原文字符串（alice → "alice"、NaN → "NaN"）；非有限数字（如 1e999）E_ARG_TYPE；
+                       非 0.4 须与 --visibility 同时给出（缺 --viewer → E_ARG_MISSING）；0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER；R5-2/RM-55。
+          --filter <json>（仅 table）行过滤谓词：叶子 {"column":"owner","op":"=","value":2}
+                       （op ∈ = <> < <= > >= IN；IN 的 value 为数组；来源列须在表中）；组合 {"and":[<谓词>,...]} / {"or":[<谓词>,...]}；
+                       缺 column/op/value、未知列、不支持的运算符或值类型不符均 E_ARG_TYPE。
+          预检顺序：未知旗标（E_ARG_TYPE）→ 重复旗标（E_ARG_TYPE；如 --viewer 1 --viewer 2 → 重复旗标: --viewer，布尔开关 --json 可重复）→
+                    必填缺失（E_ARG_MISSING；如 --visibility 缺 --viewer、取值旗标缺值）→ 值类型（E_ARG_TYPE）。
 `;
 
 // 已知选项白名单（未知选项一律 E_ARG_TYPE 拒绝，避免 --visiblity 之类拼写错误让访问控制静默失效）。
@@ -80,7 +86,7 @@ function checkKnownFlags(flags) {
   throw new Error(`未知选项: --${first}${more}${tail}`);
 }
 
-// 必须取值的选项（缺值时 E_ARG_TYPE，不再静默回落默认值）
+// 必须取值的选项（缺值时 E_ARG_MISSING，不再静默回落默认值）
 const VALUE_FLAGS = new Set([
   'root', 'lang', 'seed', 'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
   'visibility', 'viewer', 'schema-version', 'name', 'kind', 'filter', 'limit', 'cursor', 'columns',
@@ -88,9 +94,18 @@ const VALUE_FLAGS = new Set([
   'queries', 'relation', 'tuple', 'module',
 ]);
 
+// 带 code 的 CLI 参数错误（E_ARG_MISSING：必填缺失；其余默认 E_ARG_TYPE：值类型/形状）。
+function cliArgError(code, message) {
+  const e = new Error(message);
+  e.code = code;
+  return e;
+}
+
 function parseArgv(argv) {
   const flags = {};
   const positional = [];
+  const duplicates = [];
+  const missingValues = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') {
@@ -104,24 +119,41 @@ function parseArgv(argv) {
     if (a.startsWith('--')) {
       const body = a.slice(2);
       const eq = body.indexOf('=');
+      const key = eq >= 0 ? body.slice(0, eq) : body;
+      const isVal = VALUE_FLAGS.has(key);
+      if (isVal && Object.prototype.hasOwnProperty.call(flags, key) && !duplicates.includes(key)) {
+        duplicates.push(key);
+      }
       if (eq >= 0) {
-        flags[body.slice(0, eq)] = body.slice(eq + 1);
-      } else if (VALUE_FLAGS.has(body)) {
+        flags[key] = body.slice(eq + 1);
+      } else if (isVal) {
         const nxt = argv[i + 1];
         if (nxt === undefined || nxt === '-h' || nxt.startsWith('--')) {
-          throw new Error(`选项 --${body} 需要取值`);
+          // 先记录、不立刻抛：预检顺序为 未知旗标 → 重复旗标 → 必填缺失 → 值类型
+          if (!missingValues.includes(key)) missingValues.push(key);
+          flags[key] = undefined;
+        } else {
+          flags[key] = argv[++i];
         }
-        flags[body] = argv[++i];
       } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && argv[i + 1] !== '-h') {
-        flags[body] = argv[++i];
+        flags[key] = argv[++i];
       } else {
-        flags[body] = true;
+        flags[key] = true;
       }
     } else {
       positional.push(a);
     }
   }
-  return { cmd: positional[0] || null, flags, positional: positional.slice(1) };
+  return { cmd: positional[0] || null, flags, positional: positional.slice(1), duplicates, missingValues };
+}
+
+// 预检：未知旗标 → 重复旗标 → 必填缺失（E_ARG_MISSING）→ 值类型（由后续各分支报 E_ARG_TYPE）。
+function checkDuplicateFlags(duplicates) {
+  if (duplicates && duplicates.length) throw cliArgError('E_ARG_TYPE', `重复旗标: --${duplicates[0]}`);
+}
+
+function checkMissingValues(missingValues) {
+  if (missingValues && missingValues.length) throw cliArgError('E_ARG_MISSING', `选项 --${missingValues[0]} 需要取值`);
 }
 
 function cliError(code, message) {
@@ -187,14 +219,20 @@ function requireModel(flags) {
   return { systemPaths: [flags.system], contentPaths: [flags.content] };
 }
 
-/** R5：--viewer 值解析：'*' 裁判；可解析为 JSON 数字/布尔/字符串则用解析值，否则按原文字符串。 */
+/** R5：--viewer 值解析：'*' 裁判；可解析为 JSON 非有限数字则 E_ARG_TYPE；可解析为 JSON 数字/布尔/非空字符串则用解析值；否则按原文字符串（如 alice / NaN）。 */
 function parseViewerValue(raw) {
   const s = String(raw);
   if (s === '*') return '*';
   try {
     const v = JSON.parse(s);
-    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length > 0)) return v;
-  } catch (_) { /* 非 JSON：按字符串 */ }
+    if (typeof v === 'number') {
+      if (!Number.isFinite(v)) throw cliArgError('E_ARG_TYPE', `--viewer 数值必须为有限数字: ${s}`);
+      return v;
+    }
+    if (typeof v === 'boolean' || (typeof v === 'string' && v.length > 0)) return v;
+  } catch (e) {
+    if (e && e.code) throw e; /* 非 JSON：按原文字符串 */
+  }
   return s;
 }
 
@@ -396,6 +434,8 @@ function main(argv) {
   let wsId = null;
   try {
     checkKnownFlags(flags);
+    checkDuplicateFlags(parsed.duplicates);
+    checkMissingValues(parsed.missingValues);
     const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
     if (flags.lang != null) {
       if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');
@@ -408,11 +448,13 @@ function main(argv) {
     }
     // R5/RM-51 + R5-2/RM-55：可见性策略与固定视角（非 0.4 必须成对；0.4 下 --viewer 可单独作 VIEWER 谓词 actor）
     const envLang = (typeof process.env.CHALK_LANG === 'string' && process.env.CHALK_LANG.trim())
-      ? process.env.CHALK_LANG.trim() : '0.1';
+      ? process.env.CHALK_LANG.trim() : '0.4';
     const effectiveLang = typeof flags.lang === 'string' ? flags.lang : envLang;
     if (flags.visibility != null) {
-      if (typeof flags.visibility !== 'string' || !flags.visibility) throw new Error('--visibility 需要策略文件路径');
-      if (flags.viewer == null || flags.viewer === true) throw new Error('--visibility 需要同时提供 --viewer <v>（"*" 为裁判视角）');
+      if (typeof flags.visibility !== 'string' || !flags.visibility) throw cliArgError('E_ARG_TYPE', '--visibility 需要策略文件路径');
+      if (flags.viewer == null || flags.viewer === true) {
+        throw cliArgError('E_ARG_MISSING', '--visibility 需要同时提供 --viewer <v>（"*" 为裁判视角）');
+      }
       let policy;
       try {
         policy = loadVisibilityPolicyFile(root, flags.visibility);
@@ -425,8 +467,10 @@ function main(argv) {
       hostOpts.visibility = policy;
       hostOpts.viewer = parseViewerValue(flags.viewer);
     } else if (flags.viewer != null) {
-      if (flags.viewer === true) throw new Error('--viewer 需要视角值（数字/字符串/布尔，或 "*" 裁判视角）');
-      if (effectiveLang !== '0.4') throw new Error('--viewer 需要同时提供 --visibility <策略文件>（或使用 --lang 0.4 将 --viewer 作 VISIBLE WHEN 的 VIEWER）');
+      if (flags.viewer === true) throw cliArgError('E_ARG_MISSING', '--viewer 需要视角值（数字/字符串/布尔，或 "*" 裁判视角）');
+      if (effectiveLang !== '0.4') {
+        throw cliArgError('E_ARG_TYPE', '--viewer 需要同时提供 --visibility <策略文件>（或使用 --lang 0.4 将 --viewer 作 VISIBLE WHEN 的 VIEWER）');
+      }
       hostOpts.viewer = parseViewerValue(flags.viewer);
     }
     host = createHost(hostOpts);
@@ -629,7 +673,8 @@ function main(argv) {
     }
     return finish(cliError('E_ARG_TYPE', `未知命令: ${cmd}\n\n${USAGE}`), flags, cmd);
   } catch (e) {
-    return finish(cliError('E_ARG_TYPE', e.message), flags, cmd);
+    const code = e && e.code === 'E_ARG_MISSING' ? 'E_ARG_MISSING' : 'E_ARG_TYPE';
+    return finish(cliError(code, e.message), flags, cmd);
   } finally {
     if (host) closeWorkspace(host, wsId);
   }

@@ -167,7 +167,7 @@ function run() {
       } finally { lang.set('0.3'); }
       // F-5a（A2）：0.3 引擎读 0.1 / 0.2 旧档 → E_SAVE_FORMAT（J1），不静默升级
       const s01 = `${tmp.rel}/take-save-v01.json`;
-      const wr01 = cliJson(runCli(['save', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--out', s01, '--json']), 'save 0.1');
+      const wr01 = cliJson(runCli(['save', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--out', s01, '--json'], { lang: '0.1' }), 'save 0.1');
       assert.strictEqual(wr01.ok, true, `${wr01.code} ${wr01.message}`);
       assert.strictEqual(JSON.parse(fs.readFileSync(path.join(ROOT, s01), 'utf8')).languageVersion, '0.9-r1');
       const ld01 = cliJson(runCli(['load', '--lang', '0.3', '--system', 'examples/buy-item/system.chalk', '--content', 'examples/buy-item/content.chalkc', '--save', s01, '--json']), '0.3 load 0.1 save');
@@ -371,7 +371,7 @@ function run() {
 
     // ---------- T-40-10 版本门控 ----------
     t('T-40-10/version-gate', '同源 0.3 通过、0.1/0.2 被拒（E_PARSE_EXPECTED，消息含 --lang 0.3 与当前版本）；入口 --lang/CHALK_LANG/宿主；0.3 ⊇ 0.2 既有样本', () => {
-      const r01 = cliJson(runCli(['validate', '--system', SYN, '--content', SYNC, '--json']), 'validate 默认(0.1)');
+      const r01 = cliJson(runCli(['validate', '--system', SYN, '--content', SYNC, '--json'], { lang: '0.1' }), 'validate 0.1');
       assert.strictEqual(r01.ok, false);
       assert.strictEqual(r01.code, 'E_PARSE_EXPECTED');
       assert.ok(/--lang 0\.3/.test(r01.message) && /当前 0\.1/.test(r01.message), `0.1 版本门控应提示 --lang 0.3 与当前版本: ${r01.message}`);

@@ -1,0 +1,160 @@
+# 0.4 五游戏示例（俄罗斯方块）：W1-A 核心直写臂移植，2027-01-01 复核；0.4 为 0.1 超集，本文件在 --lang 0.4 下通过 validate/query/prove/run（tests-v0.4 T-62）。
+# W1-A 俄罗斯方块 · 核心直写（只用 0.1 语法；无 IMPORT、无库）
+# 8 项：数据 / 初始 / 关键规则 / 合法行动 / 条件 / 状态转移 / 结束 / 失败分支
+# 缺口覆盖：P-02-10 满行聚合（视图绕行）、P-02-11 锁块·消行批量写、P-02-08 计分分支
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+TABLE Offset {
+  kind String
+  dx   Int
+  dy   Int
+  KEY (kind, dx, dy)
+}
+
+SAVE TABLE Cell {
+  x    Int
+  y    Int
+  kind String
+  KEY (x, y)
+}
+
+SAVE TABLE Piece {
+  id   Int PRIMARY KEY
+  kind String
+  x    Int
+  y    Int
+}
+
+SAVE TABLE Score {
+  id    Int PRIMARY KEY
+  score Int
+  lines Int
+}
+
+SAVE TABLE Status {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+# 满行计数：规则内聚合不可（E_SEM_AGG_POSITION，P-02-10）→ 视图预聚合
+VIEW RowFill AS SELECT y, COUNT(*) AS n FROM Cell GROUP BY y;
+
+RULE FullRow(y) {
+  Board(w, _)
+  RowFill(y, n)
+  n >= w
+}
+
+# Blocked：下移一格后任一偏移格越底
+RULE Blocked(id) {
+  Board(w, h)
+  Piece(id, kind, x, y)
+  Offset(kind, dx, dy)
+  yy = y + dy + 1
+  yy >= h
+}
+
+# Blocked：下移一格后任一偏移格已被占（同名规则并集 = OR）
+RULE Blocked(id) {
+  Piece(id, kind, x, y)
+  Offset(kind, dx, dy)
+  xx = x + dx
+  yy = y + dy + 1
+  Cell(xx, yy, _)
+}
+
+# 无生成空间：顶部偏移格被占（结束判定）
+RULE NoSpawn() {
+  Offset("O", dx, dy)
+  Cell(dx, dy, _)
+}
+
+# 计分分支（P-02-08：同名规则拆写代替 IF/ELSE）
+RULE LinePoints(n, pts) { n = 1, pts = 100 }
+RULE LinePoints(n, pts) { n = 2, pts = 300 }
+RULE LinePoints(n, pts) { n = 3, pts = 500 }
+RULE LinePoints(n, pts) { n = 4, pts = 800 }
+
+# 合法行动：下落一格（触底/被占则 REQUIRES 不满足 → unavailable，失败分支）
+OPERATION drop(id: Int) {
+  REQUIRES {
+    Piece(id, kind, x, y)
+    NOT Blocked(id)
+  }
+  WHERE {
+    ny = y + 1
+  }
+  EFFECTS {
+    set Piece(id) { y = ny }
+  }
+}
+
+# 锁定：O 块 4 格固定逐条 add（P-02-11 固定个数可行；动态行集需宿主）
+OPERATION lock(id: Int) {
+  REQUIRES {
+    Piece(id, "O", x, y)
+    Blocked(id)
+  }
+  WHERE {
+    x1 = x + 1
+    y1 = y + 1
+  }
+  EFFECTS {
+    add Cell(x, y, "O")
+    add Cell(x1, y, "O")
+    add Cell(x, y1, "O")
+    add Cell(x1, y1, "O")
+    del Piece(id)
+  }
+}
+
+# 消行：删该行 4 格（固定 w=4 条 del；整行下移为动态行集 → 记宿主/后续）
+OPERATION clearrow(y: Int) {
+  REQUIRES {
+    Board(4, _)
+    FullRow(y)
+  }
+  EFFECTS {
+    del Cell(0, y)
+    del Cell(1, y)
+    del Cell(2, y)
+    del Cell(3, y)
+  }
+}
+
+# 计分：按消行数累加（LinePoints 同名规则匹配 n → pts）
+OPERATION addscore(n: Int) {
+  REQUIRES {
+    Score(1, score, lines)
+    LinePoints(n, pts)
+  }
+  WHERE {
+    ns = score + pts
+    nl = lines + n
+  }
+  EFFECTS {
+    set Score(1) { score = ns, lines = nl }
+  }
+}
+
+# 结束：无生成空间 → over（结果写入存档）
+OPERATION finish(z: Int) {
+  REQUIRES {
+    NoSpawn()
+    Status(1, over)
+    z = 0
+  }
+  EFFECTS {
+    set Status(1) { over = true }
+  }
+}
+
+COMMAND drop_cmd(id: Int) -> drop(id)
+COMMAND lock_cmd(id: Int) -> lock(id)
+COMMAND clear_cmd(y: Int) -> clearrow(y)
+COMMAND score_cmd(n: Int) -> addscore(n)
+COMMAND finish_cmd(z: Int) -> finish(z)

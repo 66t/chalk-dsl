@@ -230,7 +230,7 @@ t('T-60-05/toolchain-docs', 'Rider 插件 0.4.0 与记录同步：Syntax040Test 
   for (const s of ['"MACRO"', '"IF", "FOR"']) assert.ok(comp.includes(s), `ChalkCompletionContributor 应含 ${s}`);
   assert.ok(read('plugins/rider-chalk/src/main/kotlin/dev/chalk/rider/resolve/ChalkResolve.kt').includes('isMacroDeclared'), 'ChalkResolve 应识别 MACRO 声明');
   const pReadme = read('plugins/rider-chalk/README.md');
-  for (const s of ['0.4.0', '30/30', 'Syntax040Test']) assert.ok(pReadme.includes(s), `插件 README 应含 ${s}`);
+  for (const s of ['0.4.0', '20/20', 'Syntax040Test']) assert.ok(pReadme.includes(s), `插件 README 应含 ${s}`);
 
   // 记录同步
   const spec = read('docs/spec/CHALK-SPEC-v0.4.md');
@@ -242,7 +242,7 @@ t('T-60-05/toolchain-docs', 'Rider 插件 0.4.0 与记录同步：Syntax040Test 
     assert.ok(dec.includes(s), `11-DECISIONS.md 应含 ${s}`);
   }
   const rn = read('docs/RELEASE-NOTES-v0.4.md');
-  for (const s of ['RM-62', 'RM-63', 'RM-64', 'RM-65', 'T-58', 'T-59', 'T-60', 'examples-v0.4/minesweeper', '0.4.0', 'Syntax040Test', 'prove', '29/29', '30/30', '规则体析取', '受限批量写', '标准库']) {
+  for (const s of ['RM-62', 'RM-63', 'RM-64', 'RM-65', 'T-58', 'T-59', 'T-60', 'examples-v0.4/minesweeper', '0.4.0', 'Syntax040Test', 'prove', '29/29', '30/30', '20/20', '规则体析取', '受限批量写', '标准库']) {
     assert.ok(rn.includes(s), `RELEASE-NOTES-v0.4.md 应含 ${s}`);
   }
   const rm = read('docs/0.2/10-ROADMAP.md');

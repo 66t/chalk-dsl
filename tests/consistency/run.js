@@ -340,10 +340,13 @@ async function mcpApprove(c, name, args) {
   if (first.result.resultType !== 'input_required') {
     throw new Error(`MCP ${name} 期望 input_required，实际: ${JSON.stringify(first.result).slice(0, 300)}`);
   }
-  const ir = first.result.inputRequests[0];
+  // 2026-07-28 MRTR：inputRequests / inputResponses 都是 { [键]: … } 对象映射
+  const requests = first.result.inputRequests || {};
+  const key = Object.keys(requests)[0];
+  if (!key) throw new Error(`MCP ${name} inputRequests 映射为空`);
   const extra = {
     requestState: first.result.requestState,
-    inputResponses: [{ requestId: ir.requestId, action: 'accept', content: { decision: 'accept' } }],
+    inputResponses: { [key]: { action: 'accept', content: { decision: 'accept' } } },
   };
   const second = await mcpCall(c, name, args, extra);
   if (second.error) throw new Error(`MCP ${name} 重试协议错误: ${JSON.stringify(second.error)}`);
@@ -1244,6 +1247,8 @@ async function main() {
     for (const k of Object.keys(env)) if (k.startsWith('CHALK_')) delete env[k];
     env.CHALK_ROOT = dirs.mcp;
     env.CHALK_MCP_STATE_SECRET = 'consistency-test-secret';
+    // 外层显式固定语言版本时（如 0.1 全量回归 CHALK_LANG=0.1），MCP 子进程须与 CLI/Workbench/Host 同版本
+    if (process.env.CHALK_LANG) env.CHALK_LANG = process.env.CHALK_LANG;
     const child = spawn(process.execPath, [MCP_SERVER, '--enable-write'], { env, stdio: ['pipe', 'pipe', 'pipe'] });
     C.mcp = new McpClient(child);
     const mOpen = await mcpCall(C.mcp, 'chalk_open', {

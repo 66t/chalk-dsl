@@ -129,7 +129,7 @@ t('T-56-01/expansion', '0.4：宏在 RULE / CONSTRAINT / OPERATION REQUIRES 内�
 });
 
 // ---------- T-56-02 版本边界 ----------
-t('T-56-02/version-boundary', '0.1/0.2/0.3 不识别 MACRO（顶层 ident "MACRO" → E_PARSE_UNEXPECTED）；MACRO 作普通表名在 0.1 与 0.4 均可用；默认仍 0.1', () => {
+t('T-56-02/version-boundary', '0.1/0.2/0.3 不识别 MACRO（顶层 ident "MACRO" → E_PARSE_UNEXPECTED）；MACRO 作普通表名在 0.1 与 0.4 均可用；默认 0.4', () => {
   for (const id of ['0.1', '0.2', '0.3']) {
     const bad = validate(MACRO04, id);
     assert.strictEqual(bad.ok, false, `${id} MACRO 应被拒`);
@@ -138,11 +138,9 @@ t('T-56-02/version-boundary', '0.1/0.2/0.3 不识别 MACRO（顶层 ident "MACRO
     lang.set(id);
     expectErr(() => loadMem(read(MACRO04), read(CONTENT)), 'E_PARSE_UNEXPECTED', /ident "MACRO"/, `${id} 内存装载`);
   }
-  // 默认（不传 --lang / CHALK_LANG）仍 0.1
+  // 默认（不传 --lang / CHALK_LANG）为 0.4：MACRO 生效
   const def = validate(MACRO04, undefined);
-  assert.strictEqual(def.ok, false);
-  assert.strictEqual(def.code, 'E_PARSE_UNEXPECTED');
-  assert.ok(def.message.includes('ident "MACRO"'));
+  assert.strictEqual(def.ok, true, `默认 0.4 下 MACRO 应可用: ${def.code} ${def.message}`);
 
   // MACRO 是上下文关键字（不在保留字表）：作表名在 0.1 与 0.4 均可用
   for (const id of ['0.1', '0.4']) {

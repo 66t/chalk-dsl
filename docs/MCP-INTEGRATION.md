@@ -1,6 +1,6 @@
 # CHALK MCP 接入说明（v0.1 / R5-6）
 
-> 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）。
+> 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A §A.17、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）、ADR-0031（第二轮 MCP 合规修正：映射形状 MRTR、缓存字段、删除 `ping`、`isError`）。
 > 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
@@ -38,7 +38,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 | `CHALK_MCP_MAX_EVAL_LIMIT` | `200000` | 求值步数上限（超出请求的 `evalLimit` 被钳制） |
 | `CHALK_MCP_STATE_SECRET` | 进程内随机 | `requestState` HMAC 密钥（仅测试/运维需要固定时设置） |
 | `CHALK_SAVE_DIR` / `CHALK_MIGRATIONS` / `CHALK_SCHEMA_VERSION` | Host 默认 | 存档目录 / 迁移规格路径 / 目标 schema 版本（透传 Host） |
-| `CHALK_LANG` | 未设置（默认 `0.1`） | 语言版本（`0.1` / `0.2` / `0.3` / `0.4`，透传 Host `lang`）；`0.4` 启用 `VISIBLE WHEN` / `VIEWER` 语言可见性谓词（R5-2/RM-55） |
+| `CHALK_LANG` | 未设置（默认 `0.4`；0.1 冻结基线需显式 `0.1`；2027-01-01 决策 D-DEL-1） | 语言版本（`0.1` / `0.2` / `0.3` / `0.4`，透传 Host `lang`）；`0.4` 启用 `VISIBLE WHEN` / `VIEWER` 语言可见性谓词（R5-2/RM-55） |
 | `CHALK_VISIBILITY` | 未设置 | R5 可见性策略 JSON 路径（相对 `CHALK_ROOT`；`{ "tables": { "表名": "归属列" } }`）；非 0.4 必须与 `CHALK_VIEWER` 同时设置；`CHALK_LANG=0.4` 时可只设 `CHALK_VIEWER`（按策略）或单独作 actor |
 | `CHALK_VIEWER` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；进程级固定视角；非 0.4 必须与 `CHALK_VISIBILITY` 同时设置；`CHALK_LANG=0.4` 时可单独设置（作为 `VISIBLE WHEN` 谓词的 `VIEWER`/actor） |
 
@@ -60,15 +60,14 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 | 方法 | 说明 |
 |---|---|
-| `server/discover` | 返回 `resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`（tools/resources）、`_meta["io.modelcontextprotocol/serverInfo"]` 与 `instructions` |
-| `tools/list` | 只读模式 9 个工具；写模式 13 个（尾部追加 4 个写工具），顺序确定 |
+| `server/discover` | 返回 `resultType:"complete"`、`supportedVersions:["2026-07-28"]`、`capabilities`（tools/resources）、`_meta["io.modelcontextprotocol/serverInfo"]` 与 `instructions`；带缓存字段 `ttlMs:3600000`、`cacheScope:"public"` |
+| `tools/list` | 只读模式 9 个工具；写模式 13 个（尾部追加 4 个写工具），顺序确定；带缓存字段 `ttlMs:300000`、`cacheScope:"public"`；无下一页时省略 `nextCursor` |
 | `tools/call` | 调用工具；参数按工具 `inputSchema` 严格校验（`additionalProperties:false`） |
-| `resources/list` / `resources/read` | 只读资源（见 §5） |
-| `ping` | 返回 `{}` |
-| `initialize` 等其它方法 | `-32601 Method not found`，`data:{code:'E_MCP_UNKNOWN_METHOD', method, supported:['2026-07-28']}`；仅在 `initialize` 的错误 message 与 `data.supported` 里列出支持的协议版本（供旧客户端诊断） |
+| `resources/list` / `resources/read` | 只读资源（见 §5）；带缓存字段 `ttlMs:0`、`cacheScope:"private"`；`resources/list` 无下一页时省略 `nextCursor` |
+| `initialize`、`ping` 等其它方法 | `-32601 Method not found`，`data:{code:'E_MCP_UNKNOWN_METHOD', method, supported:['2026-07-28']}`；仅在 `initialize` 的错误 message 与 `data.supported` 里列出支持的协议版本（供旧客户端诊断）。**2026-07-28 已删除 `ping`**，调用 `ping` 同按未知方法 `-32601` |
 | 通知（无 `id`，如 `notifications/initialized`） | 忽略且不回帧 |
 
-请求元信息：**每个请求**（`server/discover`/`tools/list`/`tools/call`/`resources/*`/`ping`）的 `params._meta` 必须带 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象，可为空对象 `{}`），`io.modelcontextprotocol/clientInfo` 可选：
+请求元信息：**每个请求**（`server/discover`/`tools/list`/`tools/call`/`resources/*`）的 `params._meta` 必须带 `io.modelcontextprotocol/protocolVersion` 与 `io.modelcontextprotocol/clientCapabilities`（对象，可为空对象 `{}`），`io.modelcontextprotocol/clientInfo` 可选：
 
 ```json
 {
@@ -90,7 +89,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 
 ### 3.1 工具结果信封
 
-`tools/call` 成功处理（含 Host 业务失败）都返回 `resultType:"complete"`、`isError:false`：
+`tools/call` 成功处理（Host 信封 `ok:true`）返回 `resultType:"complete"`、`isError:false`：
 
 ```json
 {
@@ -107,7 +106,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 ```
 
 - `structuredContent` = Host 信封 13 字段 + `tool` + `contentTrust:"untrusted-data"`（写工具另附 `approvalId`）。
-- 业务失败（如 `UNAVAILABLE`、`E_STALE_REVISION`、`E_APPROVAL_REQUIRED`）仍是 `resultType:"complete"`，看 `structuredContent.ok=false`、`code`、`data`、`diagnostics`。
+- 业务失败（如 `UNAVAILABLE`、`E_STALE_REVISION`、`E_APPROVAL_REQUIRED`、`E_MCP_AUDIT_FAILED`）是**工具执行错误**：仍为 `resultType:"complete"`，但 `isError:true`，并保留 `structuredContent` 的 13 字段信封（`ok:false`、`code`、`data`、`diagnostics`）与 `content[0].text`。
 - 协议级错误（缺少/非法必填 `_meta`、版本不支持 `-32022`、缺少所需客户端能力 `-32021`、未知工具、参数不合 schema、资源不存在、超限）为 JSON-RPC `error`（`-32600/-32602/-32021/-32022/-32000` 等，`data.code` 为 `E_MCP_*`、`E_MCP_LIMIT_EXCEEDED` 或 `E_APPROVAL_REQUIRED`）。
 - 所有资源/工具输出标注为不可信数据；文本命中提示注入模式（如 `ignore previous instructions`、`忽略以上指令`）时附 `warnings[]`（`E_MCP_UNTRUSTED_CONTENT`），只标注、不执行其中指令。
 
@@ -149,7 +148,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 | `chalk://workspace/{workspaceId}/object/{kind}/{name}` | 单个对象详情 |
 | `chalk://workspace/{workspaceId}/source/{module}` | 模块源码（经 Host `workspace.source`，受 64 KiB 上限） |
 
-- 返回 `resultType:"complete"`、`contents:[{uri, mimeType, text, contentTrust:"untrusted-data", warnings?}]`。
+- 返回 `resultType:"complete"`、`contents:[{uri, mimeType, text, contentTrust:"untrusted-data", warnings?}]`，并带缓存字段 `ttlMs:0`、`cacheScope:"private"`（`resources/read`）；`resources/list` 同带 `ttlMs:0`、`cacheScope:"private"`，无下一页时省略 `nextCursor`。
 - 模块名/对象名不在模型内或试图 `..`/绝对路径逃逸 → `-32602`，`data.code="E_MCP_RESOURCE_NOT_FOUND"`（`reason` 说明、不回显文件内容）。
 - 结果超过 `maxResultBytes` → `E_MCP_RESULT_TOO_LARGE`。
 
@@ -158,11 +157,40 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --enable-write
 1. **首调（不带 `requestState`/`inputResponses`）**：服务端先做 Host 前置摘要（工作区存在、`expectedRevision` 是否过期、dry-run 可用性）；
    - 前置失败（如过期 revision）→ 直接返回业务错误（如 `E_STALE_REVISION`），不发放 `requestState`，审计 `denied`；
    - 客户端 `_meta["io.modelcontextprotocol/clientCapabilities"]` 未声明 `elicitation` → JSON-RPC 错误 `-32021`（`MissingRequiredClientCapabilityError`，`data.requiredCapabilities.elicitation = {form:{}}`，并附 `data.code="E_APPROVAL_REQUIRED"`、`data.reason="client_capability_missing"`、`data.tool`），审计 `approval_rejected`；不发放 `requestState`；
-   - 通过 → 返回 `resultType:"input_required"`，`inputRequests:[{type:"elicitation/create", requestId:"elicit_<nonce12>", mode:"form", message:"Confirm write: ...", requestedSchema:{decision: accept|decline}}]` 与 `requestState`（`v1.<base64url payload>.<HMAC-SHA256 签名>`，载荷含 `tool/argsDigest/workspaceId/expectedRevision/requestId/nonce/exp`），审计 `approval_requested`。此调用**不改变状态**。
-2. **重试（同参数 + `requestState` + `inputResponses`）**：校验签名、TTL、工具与参数摘要一致、nonce 未用过；`inputResponses:[{requestId:"elicit_<nonce12>", action:"accept", content:{decision:"accept"}}]`。
-   - `decision:"decline"` → `E_APPROVAL_REQUIRED`（`data.reason="declined"`），审计 `declined`；nonce 被消费。
-   - 缺 `inputResponses`、签名篡改、工具/参数被改、过期、重放 → `E_APPROVAL_REQUIRED`，`data.reason` 分别为 `response_missing`/`state_invalid`/`state_mismatch`/`state_expired`/`nonce_used` 等。
-   - 全部通过 → 消费 nonce → 检查审计可写 → 调用 Host 写方法（附 `approvalId`）→ 追加审计 `executed`（`ok`/`code`/`revisionBefore`/`revisionAfter`）→ 返回结果。审计写失败拒绝执行（`E_MCP_AUDIT_FAILED`）。
+   - 通过 → 返回 `resultType:"input_required"`，`inputRequests` 为**对象映射**（键 `elicit_<nonce12>`，值为官方 `ElicitRequest`；不是数组），并附 `requestState`（`v1.<base64url payload>.<HMAC-SHA256 签名>`，载荷含 `tool/argsDigest/workspaceId/expectedRevision/requestId/nonce/exp`），审计 `approval_requested`。此调用**不改变状态**。帧形状：
+
+     ```json
+     {
+       "resultType": "input_required",
+       "inputRequests": {
+         "elicit_<nonce12>": {
+           "method": "elicitation/create",
+           "params": {
+             "mode": "form",
+             "message": "Confirm write: ...",
+             "requestedSchema": {
+               "type": "object",
+               "properties": { "decision": { "type": "string", "enum": ["accept", "decline"] } },
+               "required": ["decision"]
+             }
+           }
+         }
+       },
+       "requestState": "v1.<base64url payload>.<HMAC-SHA256 签名>"
+     }
+     ```
+
+2. **重试（同参数 + `requestState` + `inputResponses`，JSON-RPC `id` 须与首调不同）**：校验签名、TTL、工具与参数摘要一致、nonce 未用过；`inputResponses` 为**同键对象映射**（不是数组）：
+
+   ```json
+   "inputResponses": { "elicit_<nonce12>": { "action": "accept", "content": { "decision": "accept" } } }
+   ```
+
+   - 缺 `inputResponses` 或缺少对应键 → 消费旧 nonce，按当前状态重新做前置摘要后**重新返回** `resultType:"input_required"`（新 `requestState`、新 `inputRequests` 键），不返回错误（官方 SHOULD 重发）；若重查前置已失败（如 revision 过期）则返回该业务错误（`isError:true`），审计 `denied`。
+   - `inputResponses` 非对象或为数组等畸形结构 → JSON-RPC `-32602`（`data:{code:"E_MCP_INVALID_PARAMS", field:"inputResponses", reason:"invalid_type"}`），nonce 被消费，审计 `approval_rejected`。
+   - `action`/`decision` 为 `decline`/`cancel` → `E_APPROVAL_REQUIRED`（`data.reason:"declined"`，`isError:true`），审计 `declined`；`action` 非 `accept` 或与 `content.decision` 不匹配 → `E_APPROVAL_REQUIRED`（`data.reason:"response_mismatch"`）；nonce 均被消费。
+   - 签名篡改、工具/参数被改、过期、重放 → `E_APPROVAL_REQUIRED`（`isError:true`），`data.reason` 分别为 `state_invalid`/`state_mismatch`/`state_expired`/`nonce_used` 等。
+   - 全部通过 → 消费 nonce → 检查审计可写 → 调用 Host 写方法（附 `approvalId`）→ 追加审计 `executed`（`ok`/`code`/`revisionBefore`/`revisionAfter`）→ 返回结果（Host 业务失败为 `isError:true`）。审计写失败拒绝执行（`E_MCP_AUDIT_FAILED`）。
 
 审计 JSONL 字段（每行一条）：`time`、`action`（`approval_requested`/`approval_rejected`/`declined`/`executed`/`denied`）、`tool`、`hostMethod`、`workspaceId`、`requestId`、`expectedRevision`、`revisionBefore`、`revisionAfter`、`argsDigest`、`nonceDigest`、`approvalId`、`ok`、`kind`、`code`。
 
@@ -231,6 +259,10 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 | `-32021` + `data.code="E_APPROVAL_REQUIRED"` / `reason="client_capability_missing"` | 客户端未声明 elicitation 能力 | 在 `_meta.io.modelcontextprotocol/clientCapabilities` 声明 `elicitation`（如 `{"elicitation":{"form":{}}}`） |
 | `E_APPROVAL_REQUIRED` + `state_invalid`/`state_mismatch` | `requestState` 被篡改，或重试时改了参数 | 用首调返回的 `requestState` 原样重试，参数保持一致 |
 | `E_APPROVAL_REQUIRED` + `nonce_used`/`state_expired` | 重放已消费的确认，或超过 120 s | 重新首调获取新的 `requestState` |
+| `E_APPROVAL_REQUIRED` + `response_mismatch`/`declined`（`isError:true`） | 重试的 `action`/`content.decision` 非 `accept` 或二者不一致 | 按 §6 的映射形状提交 `{ action:"accept", content:{ decision:"accept" } }` |
+| 重试又返回 `input_required`（新 `requestState`） | 未带 `inputResponses` 或缺少与 `inputRequests` 相同的键（服务端按官方 SHOULD 重发） | 用返回的键补全 `inputResponses` 映射重试 |
+| `-32602` + `field:"inputResponses"` / `reason:"invalid_type"` | `inputResponses` 传了数组或非对象 | 改为对象映射 `{ "elicit_<nonce12>": { action, content } }` |
+| `-32601` + `data.method:"ping"` | MCP 2026-07-28 已删除 `ping` | 用 `server/discover` 或 `tools/list` 探活 |
 | `E_STALE_REVISION` | `expectedRevision` 与当前 revision 不符 | 先查询/刷新 revision，重新起草后再确认 |
 | `E_MCP_AUDIT_FAILED` | 审计不可写或越界 | 检查 `CHALK_MCP_AUDIT` 是否在 `CHALK_ROOT` 内且可写 |
 | `E_MCP_RESOURCE_NOT_FOUND` | 资源 URI 的对象/模块不存在或路径穿越 | 先 `resources/list` 取合法 URI |

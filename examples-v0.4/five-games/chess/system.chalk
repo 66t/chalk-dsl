@@ -1,0 +1,100 @@
+# 0.4 五游戏示例（国际象棋）：W3-A 核心直写臂移植，2027-01-01 复核；0.4 为 0.1 超集，本文件在 --lang 0.4 下通过 validate/query/prove/run（tests-v0.4 T-62）。
+# W3-A 国际象棋 · 核心直写（只用 0.1 语法；无 IMPORT、无库）
+# 8 项：数据 / 初始 / 关键规则 / 合法行动 / 条件 / 状态转移 / 结束 / 失败分支
+# 缺口覆盖：P-02-15 历史（moved 列）、P-02-11 易位/升变多行原子写、P-02-26 升变条件效果、P-02-08 易位分支
+# 简化声明（如实记录）：castle 硬编码 id1=王/id2=车（content 固定）；升变/吃子用显式参数
+
+TABLE Board {
+  w Int PRIMARY KEY
+  h Int
+}
+
+TABLE Offset {
+  kind String
+  dx   Int
+  dy   Int
+  KEY (kind, dx, dy)
+}
+
+SAVE TABLE Piece {
+  id    Int PRIMARY KEY
+  side  Int
+  kind  String
+  x     Int
+  y     Int
+  moved Bool
+}
+
+SAVE TABLE MoveState {
+  id   Int PRIMARY KEY
+  turn Int
+}
+
+SAVE TABLE ResultState {
+  id   Int PRIMARY KEY
+  over Bool
+}
+
+SAVE TABLE MoveLog {
+  seq   Int PRIMARY KEY
+  actor Int
+  px    Int
+  py    Int
+}
+
+RULE OwnAt(side, x, y) { Piece(_, side, _, x, y, _) }
+RULE Occupied(x, y) { Piece(_, _, _, x, y, _) }
+
+RULE CanStep(id, x2, y2) {
+  Piece(id, side, kind, x, y, _)
+  Board(w, h)
+  Offset(kind, dx, dy)
+  x2 = x + dx
+  y2 = y + dy
+  x2 >= 0
+  x2 < w
+  y2 >= 0
+  y2 < h
+  NOT OwnAt(side, x2, y2)
+}
+
+# 易位就绪（P-02-15 历史：王/车未动 moved=false；中间空）
+RULE CastleReady(side) {
+  Piece(_, side, "K", 4, 0, false)
+  Piece(_, side, "R", 7, 0, false)
+  NOT Occupied(5, 0)
+  NOT Occupied(6, 0)
+}
+
+OPERATION move(id: Int, x2: Int, y2: Int) {
+  REQUIRES { CanStep(id, x2, y2) }
+  EFFECTS { set Piece(id) { x = x2, y = y2, moved = true } }
+}
+
+# 易位：王 + 车同一提交原子改两行（P-02-11）
+OPERATION castle(side: Int) {
+  REQUIRES { CastleReady(side) }
+  EFFECTS {
+    set Piece(1) { x = 6, moved = true }
+    set Piece(2) { x = 5, moved = true }
+  }
+}
+
+# 升变：删兵 + 加后（P-02-11 del+add；P-02-26 条件由 REQUIRES 底线判定，否则整命令不可用）
+OPERATION promote(pid: Int, nid: Int) {
+  REQUIRES { Piece(pid, side, "P", x, 7, _) }
+  EFFECTS {
+    del Piece(pid)
+    add Piece(nid, side, "Q", x, 7, false)
+  }
+}
+
+OPERATION finish(z: Int) {
+  REQUIRES { ResultState(1, over)  z = 0 }
+  EFFECTS { set ResultState(1) { over = true } }
+}
+
+COMMAND move_cmd(id: Int, x2: Int, y2: Int) -> move(id, x2, y2)
+COMMAND castle_cmd(side: Int) -> castle(side)
+COMMAND promote_cmd(pid: Int, nid: Int) -> promote(pid, nid)
+COMMAND finish_cmd(z: Int) -> finish(z)

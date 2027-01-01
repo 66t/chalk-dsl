@@ -101,7 +101,7 @@ t('T-58-01/rule-or', '0.4 正例：规则体 OR 装载期脱糖为同名规则�
 });
 
 // ---------- T-58-02 版本边界 ----------
-t('T-58-02/version-boundary', '版本边界：0.1–0.3 规则体 OR 仍 E_PARSE_UNEXPECTED；0.4 空备选 E_PARSE_EXPECTED；默认仍 0.1', () => {
+t('T-58-02/version-boundary', '版本边界：0.1–0.3 规则体 OR 仍 E_PARSE_UNEXPECTED；0.4 空备选 E_PARSE_EXPECTED；默认 0.4', () => {
   for (const ed of ['0.1', '0.2', '0.3']) {
     const j = validate(ed, OR, OR_C);
     assert.strictEqual(j.ok, false, `${ed} 不应接受规则体 OR`);
@@ -112,9 +112,9 @@ t('T-58-02/version-boundary', '版本边界：0.1–0.3 规则体 OR 仍 E_PARSE
       expectErr(() => loadMem(read(OR), read(OR_C)), 'E_PARSE_UNEXPECTED', /期望表达式，实际 'OR'/, `${ed} 内存装载`);
     } finally { lang.reset(); }
   }
-  // 默认（不传 --lang）仍为 0.1
+  // 默认（不传 --lang）为 0.4：规则体 OR 通过
   const r = runCli(['validate', '--system', OR, '--content', OR_C, '--json']);
-  assert.strictEqual(cliJson(r, 'default validate').code, 'E_PARSE_UNEXPECTED');
+  assert.strictEqual(cliJson(r, 'default validate').ok, true);
 
   lang.set('0.4');
   try {

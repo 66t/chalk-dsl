@@ -711,13 +711,13 @@ reg('E_MIGRATION_OP', HOST, 'CHALK-R4-SUBSET + src/persist/migrate.js',
 // ---- MCP（R3/R4）----
 reg('E_MCP_INVALID_REQUEST', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleRequest(null)),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', mcpWithMeta({}))));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', mcpWithMeta({}))));
 reg('E_MCP_PARSE_ERROR', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleLine('{oops')),
-  () => tryCode(() => F.mcpSrv.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }))));
+  () => tryCode(() => F.mcpSrv.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: mcpWithMeta({}) }))));
 reg('E_MCP_UNKNOWN_METHOD', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpReq(F.mcpSrv, 'initialize', {})),
-  () => tryCode(() => mcpReq(F.mcpSrv, 'ping', mcpWithMeta({}))));
+  () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', mcpWithMeta({}))));
 reg('E_MCP_INVALID_PARAMS', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => F.mcpSrv.handleRequest({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: mcpWithMeta({}) })),
   () => tryCode(() => mcpReq(F.mcpSrv, 'tools/list', mcpWithMeta({}))));
@@ -725,8 +725,8 @@ reg('E_MCP_UNKNOWN_TOOL', MCP, 'CHALK-R3-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpCall(F.mcpSrv, 'nope_tool', {})),
   () => tryCode(() => mcpCall(F.mcpSrv, 'chalk_list_objects', { workspaceId: F.mcpWs })));
 reg('E_MCP_LIMIT_EXCEEDED', MCP, 'CHALK-R4-SUBSET + src/mcp/server.js',
-  () => tryCode(() => F.mcpLine.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(200) } }))),
-  () => tryCode(() => F.mcpSrv.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }))));
+  () => tryCode(() => F.mcpLine.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: mcpWithMeta({ pad: 'x'.repeat(200) }) }))),
+  () => tryCode(() => F.mcpSrv.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: mcpWithMeta({}) }))));
 reg('E_MCP_RESULT_TOO_LARGE', MCP, 'CHALK-R4-SUBSET + src/mcp/server.js',
   () => tryCode(() => mcpCall(F.mcpSmall, 'chalk_list_objects', { workspaceId: F.mcpWs })),
   () => tryCode(() => mcpCall(F.mcpSrv, 'chalk_list_objects', { workspaceId: F.mcpWs })));

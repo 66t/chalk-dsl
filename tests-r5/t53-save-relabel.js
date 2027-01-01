@@ -347,7 +347,7 @@ t('T-53-04/cli-file-relabel', '离线脚本 save-relabel：0.2 存档默认 0.1 
     }
     // 0.1 存档拒绝重标 0.2（语义变化档）
     const s01 = `${tmp.rel}/s01.json`;
-    const mk01 = runCli(['save', '--system', sys, '--content', content, '--out', s01]);
+    const mk01 = runCli(['save', '--system', sys, '--content', content, '--out', s01], { env: { CHALK_LANG: '0.1' } });
     assert.strictEqual(mk01.status, 0, mk01.stdout);
     assert.strictEqual(JSON.parse(read(s01)).languageVersion, '0.9-r1');
     const ref = runRelabel(['--save', s01, '--to', '0.2', '--out', `${tmp.rel}/s01to02.json`, '--json']);
@@ -430,11 +430,11 @@ t('T-53-06/invariants', '不变量：API 1.0；Host 方法仍 21（无 save.rela
   assert.strictEqual(codeRows, 104, `错误码表应保持 104 行，实际 ${codeRows}`);
   lang.reset();
   assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4']);
-  assert.strictEqual(lang.DEFAULT_EDITION, '0.1');
+  assert.strictEqual(lang.DEFAULT_EDITION, '0.4');
   // relabel 不影响当前语言版本
   lang.reset();
   relabelSave(rawSave('0.2'), { to: '0.4' });
-  assert.strictEqual(lang.id(), '0.1', 'relabel 不得改动当前语言版本（默认仍 0.1）');
+  assert.strictEqual(lang.id(), '0.4', 'relabel 不得改动当前语言版本（默认 0.4）');
   lang.reset();
 });
 

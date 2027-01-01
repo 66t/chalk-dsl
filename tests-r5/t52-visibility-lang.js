@@ -49,7 +49,7 @@ function t(id, title, fn) { TESTS.push({ id, title, fn }); }
 t('T-52-01/edition-meta', '0.4 edition：lang 列表含 0.4；0.4 元信息与 is02/is03/is04；0.1–0.3 保持原元信息；未知版本拒绝；打开 0.4 样本 languageVersion=0.4', () => {
   lang.reset();
   assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4'], 'lang.list 应含 0.4');
-  assert.strictEqual(lang.DEFAULT_EDITION, '0.1', '默认语言版本仍为 0.1');
+  assert.strictEqual(lang.DEFAULT_EDITION, '0.4', '默认语言版本为 0.4（2027-01-01 决策 D1）');
 
   lang.set('0.4');
   assert.strictEqual(lang.id(), '0.4');
@@ -736,7 +736,7 @@ t('T-52-09/cli-adapter', 'CLI：--lang 0.1|0.2|0.3|0.4；--lang 0.4 可仅 --vie
     assert.ok(/VISIBLE WHEN/.test(miss.json.message), `消息应含 VISIBLE WHEN: ${miss.json.message}`);
 
     // 非 0.4：仅 --viewer 仍须 --visibility
-    for (const extra of [[], ['--lang', '0.3']]) {
+    for (const extra of [['--lang', '0.1'], ['--lang', '0.3']]) {
       const bad = tbl(['--name', 'Hand', '--viewer', '1'].concat(extra));
       assert.strictEqual(bad.status, 1, `非 0.4 仅 --viewer 应失败: ${bad.stdout}`);
       assert.ok(bad.json && bad.json.code === 'E_ARG_TYPE' && /--visibility/.test(bad.json.message),
@@ -851,7 +851,7 @@ t('T-52-10/mcp-adapter', 'MCP：CHALK_LANG=0.4 + CHALK_VIEWER 可单独设（固
     assert.deepStrictEqual(toolEnvelope(andRun.responses[1]).data.rows, [[1, 901, 1]]);
 
     // 非 0.4 仍须成对：仅 CHALK_VIEWER（无 CHALK_LANG）启动失败
-    const legacy = runMcp({ root: tmp.abs, env: { CHALK_VIEWER: '1' }, requests: [] });
+    const legacy = runMcp({ root: tmp.abs, env: { CHALK_LANG: '0.1', CHALK_VIEWER: '1' }, requests: [] });
     assert.notStrictEqual(legacy.status, 0, '非 0.4 仅 CHALK_VIEWER 应启动失败');
     assert.match(legacy.stderr, /CHALK_VISIBILITY/);
   } finally { removeTmpDir(tmp); }
@@ -921,7 +921,7 @@ t('T-52-11/workbench-adapter', 'Workbench：createWorkbenchServer({lang:"0.4", v
     wb2 = null;
 
     // 非 0.4 仍须成对；未知 lang 拒绝
-    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, viewer: 1 }), /visibility/);
+    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.1', viewer: 1 }), /visibility/);
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.3', viewer: 1 }), /visibility/);
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.5' }), /不支持的语言版本/);
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, visibility: 'policy.json' }), /viewer/);
@@ -932,7 +932,7 @@ t('T-52-11/workbench-adapter', 'Workbench：createWorkbenchServer({lang:"0.4", v
     assert.strictEqual(help.status, 0);
     assert.ok(help.stdout.includes('--lang <0.1|0.2|0.3|0.4>'), 'Workbench --help 应列 --lang 0.4');
     assert.ok(help.stdout.includes('--viewer'));
-    const badViewer = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--viewer', '1'], { encoding: 'utf8' });
+    const badViewer = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--lang', '0.1', '--viewer', '1'], { encoding: 'utf8' });
     assert.strictEqual(badViewer.status, 2);
     assert.match(badViewer.stderr, /必须同时提供/);
     const badLang = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--lang', '0.5'], { encoding: 'utf8' });

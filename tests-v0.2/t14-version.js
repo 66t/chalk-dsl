@@ -42,7 +42,7 @@ function run() {
   const memo = {};
   function ensure01() {
     if (memo.s01) return memo.s01;
-    const j = jsonOf(runCli(takeArgs(s01)), '生成 0.1 档');
+    const j = jsonOf(runCli(takeArgs(s01), { lang: '0.1' }), '生成 0.1 档');
     assert.strictEqual(j.ok, true, `0.1 档生成失败: ${j.code} ${j.message}`);
     memo.s01 = readSave(s01);
     return memo.s01;
@@ -94,7 +94,7 @@ function run() {
       const j02 = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', badRel, '--json'], { lang: '0.2' }), '0.2 load');
       assert.strictEqual(j02.ok, false);
       assert.strictEqual(j02.code, 'E_SAVE_FORMAT', `0.2 应先报版本: ${j02.code}`);
-      const j01 = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', badRel, '--json']), '0.1 load');
+      const j01 = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', badRel, '--json'], { lang: '0.1' }), '0.1 load');
       assert.strictEqual(j01.ok, false);
       assert.strictEqual(j01.code, 'E_SAVE_CHECKSUM', `0.1 应报校验和: ${j01.code}`);
     });
@@ -109,13 +109,16 @@ function run() {
       assert.strictEqual(doc.revision, 1);
     });
 
-    t('T-14-04/validate', 'validate 摘要 system.languageVersion：0.2->"0.2"，0.1->"0.9-r1"', () => {
+    t('T-14-04/validate', 'validate 摘要 system.languageVersion：0.2->"0.2"，0.1->"0.9-r1"，默认（不传）->"0.4"', () => {
       const a = validate('0.2');
       assert.strictEqual(a.ok, true, `${a.code} ${a.message}`);
       assert.strictEqual(a.data.summary.languageVersion, '0.2');
-      const b = validate(undefined);
+      const b = validate('0.1');
       assert.strictEqual(b.ok, true, `${b.code} ${b.message}`);
       assert.strictEqual(b.data.summary.languageVersion, '0.9-r1');
+      const d = validate(undefined);
+      assert.strictEqual(d.ok, true, `${d.code} ${d.message}`);
+      assert.strictEqual(d.data.summary.languageVersion, '0.4');
     });
 
     t('T-14-04/inspect', '0.2 save.inspect 回显 languageVersion="0.2" 且 checksum 与档一致', () => {
@@ -156,7 +159,7 @@ function run() {
     t('T-14-04/v01-save', '0.1 引擎新写档仍为 "0.9-r1"（基线不被 0.2 实现改写）', () => {
       const doc = ensure01();
       assert.strictEqual(doc.languageVersion, '0.9-r1');
-      const j = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', s01, '--json']), '0.1 load');
+      const j = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', s01, '--json'], { lang: '0.1' }), '0.1 load');
       assert.strictEqual(j.ok, true, `${j.code} ${j.message}`);
       assert.strictEqual(j.data.revision, 1);
     });
@@ -164,7 +167,7 @@ function run() {
     // ---------- T-14-05 反向格 ----------
     t('T-14-05/load', '0.1 引擎 load 0.2 档 -> E_SAVE_FORMAT', () => {
       ensure02();
-      const j = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', s02, '--json']), '0.1 load');
+      const j = jsonOf(runCli(['load', '--system', SYS, '--content', CONTENT, '--save', s02, '--json'], { lang: '0.1' }), '0.1 load');
       assert.strictEqual(j.ok, false, '应为拒绝');
       assert.strictEqual(j.code, 'E_SAVE_FORMAT');
       assert.ok(/不支持的 languageVersion/.test(j.message), `message=${j.message}`);
@@ -173,7 +176,7 @@ function run() {
 
     t('T-14-05/replay', '0.1 引擎 replay 0.2 档 -> E_SAVE_FORMAT', () => {
       ensure02();
-      const j = jsonOf(runCli(['replay', '--system', SYS, '--content', CONTENT, '--save', s02, '--json']), '0.1 replay');
+      const j = jsonOf(runCli(['replay', '--system', SYS, '--content', CONTENT, '--save', s02, '--json'], { lang: '0.1' }), '0.1 replay');
       assert.strictEqual(j.ok, false, '应为拒绝');
       assert.strictEqual(j.code, 'E_SAVE_FORMAT');
     });
@@ -209,10 +212,13 @@ function run() {
       assert.strictEqual(j.data.summary.languageVersion, '0.2');
     });
 
-    t('T-14-06/default', '不设语言版本 -> 默认 0.1（"0.9-r1"）', () => {
+    t('T-14-06/default', '不设语言版本 -> 默认 0.4（"0.4"）；显式 0.1 回退（"0.9-r1"）', () => {
       const j = validate(undefined);
       assert.strictEqual(j.ok, true, `${j.code} ${j.message}`);
-      assert.strictEqual(j.data.summary.languageVersion, '0.9-r1');
+      assert.strictEqual(j.data.summary.languageVersion, '0.4');
+      const k = validate('0.1');
+      assert.strictEqual(k.ok, true, `${k.code} ${k.message}`);
+      assert.strictEqual(k.data.summary.languageVersion, '0.9-r1');
     });
 
     t('T-14-06/unknown-flag', '--lang 9.9 -> 拒绝（E_ARG_TYPE，不支持的语言版本）', () => {
