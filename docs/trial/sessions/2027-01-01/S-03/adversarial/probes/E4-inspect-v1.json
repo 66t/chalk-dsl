@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_SAVE_CHECKSUM",
+  "message": "存档校验和不匹配",
+  "data": {},
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": "save",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_SAVE_CHECKSUM",
+      "message": "存档校验和不匹配",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "save"
+    }
+  ],
+  "apiVersion": "1.0"
+}

@@ -1,0 +1,3 @@
+# VISIBLE 不跟 WHEN 时仍可作列名（0.4）
+MODULE bvisc
+TABLE T { id Int PRIMARY KEY, VISIBLE Int }

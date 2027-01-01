@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "proven": false,
+    "relation": "Victor",
+    "tuple": [
+      1
+    ],
+    "proof": null,
+    "nodes": 0,
+    "truncated": false,
+    "nextCursor": null
+  },
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

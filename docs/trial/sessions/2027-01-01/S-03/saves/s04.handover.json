@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "result": {
+      "status": "committed",
+      "diff": [
+        {
+          "table": "Game",
+          "added": [],
+          "removed": [],
+          "changed": [
+            {
+              "key": [
+                1
+              ],
+              "before": [
+                1,
+                2,
+                "DEPLOY"
+              ],
+              "after": [
+                1,
+                1,
+                "DEPLOY"
+              ],
+              "changes": [
+                {
+                  "column": "turn",
+                  "before": 2,
+                  "after": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rngDraws": [],
+      "requestId": "cli_handover_r3_56702d72",
+      "command": "handover",
+      "operation": "Handover",
+      "revisionBefore": 3,
+      "revisionAfter": 4
+    },
+    "saved": {
+      "saveId": "saves/s04.json",
+      "savePath": "saves/s04.json",
+      "checksum": "fnv1a:fbc3682a",
+      "revision": 4,
+      "formatVersion": 1
+    }
+  },
+  "revision": 4,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

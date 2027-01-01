@@ -1,0 +1,3 @@
+# 0.4 下 VIEWER 作列名应被拒
+MODULE bvcol
+TABLE T { id Int PRIMARY KEY, VIEWER Int }

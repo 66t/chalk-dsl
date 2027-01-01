@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_HOST_PATH_OUTSIDE_WORKSPACE",
+  "message": "--visibility 路径越出工作区: ../policy-outside.json（装载根默认 cwd；CLI 可用 --root <dir> 指定，MCP 用 CHALK_ROOT）",
+  "data": {},
+  "revision": 0,
+  "workspaceId": null,
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

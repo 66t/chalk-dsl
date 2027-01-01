@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "name": "T",
+    "kind": "table",
+    "columns": [
+      {
+        "name": "id",
+        "type": "Int"
+      },
+      {
+        "name": "sec",
+        "type": "Int"
+      }
+    ],
+    "rows": [
+      [
+        2,
+        2
+      ]
+    ],
+    "rowCount": 1,
+    "total": 1,
+    "revision": 0
+  },
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

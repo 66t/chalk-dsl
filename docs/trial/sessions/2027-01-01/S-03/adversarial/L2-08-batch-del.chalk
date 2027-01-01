@@ -1,0 +1,8 @@
+# 期望：EFFECTS 全 del、REQUIRES 多解 → 一次提交、一条 diff（S-15）
+MODULE bdel
+SAVE TABLE Row { id Int PRIMARY KEY, v Int }
+OPERATION Clear() {
+  REQUIRES { Row(id, 0) }
+  EFFECTS { del Row(id) }
+}
+COMMAND clear() -> Clear()

@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_TYPE",
+  "message": "未知列: nope",
+  "data": {},
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_ARG_TYPE",
+      "message": "未知列: nope",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "host"
+    }
+  ],
+  "apiVersion": "1.0"
+}

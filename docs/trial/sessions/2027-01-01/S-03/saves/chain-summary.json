@@ -1,0 +1,477 @@
+[
+ {
+  "step": "s02",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 2
+ },
+ {
+  "step": "s03",
+  "cmd": "deploy",
+  "args": {
+   "id": 6,
+   "side": 2,
+   "kind": 3,
+   "x": 2,
+   "y": 4
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 3
+ },
+ {
+  "step": "s04",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 4
+ },
+ {
+  "step": "s05",
+  "cmd": "begin_battle",
+  "args": {},
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 5
+ },
+ {
+  "step": "s06",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 1,
+   "ny": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 6
+ },
+ {
+  "step": "s07",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 7
+ },
+ {
+  "step": "s08",
+  "cmd": "move",
+  "args": {
+   "u": 6,
+   "nx": 2,
+   "ny": 3
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 8
+ },
+ {
+  "step": "s09",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 9
+ },
+ {
+  "step": "s10",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 1,
+   "ny": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 10
+ },
+ {
+  "step": "s11",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 11
+ },
+ {
+  "step": "s12",
+  "cmd": "move",
+  "args": {
+   "u": 6,
+   "nx": 1,
+   "ny": 3
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 12
+ },
+ {
+  "step": "s13",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 13
+ },
+ {
+  "step": "s14",
+  "cmd": "attack",
+  "args": {
+   "u": 2,
+   "v": 6
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 14
+ },
+ {
+  "step": "s15",
+  "cmd": "purge",
+  "args": {},
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 15
+ },
+ {
+  "step": "s16",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 16
+ },
+ {
+  "step": "s17",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 17
+ },
+ {
+  "step": "s18",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 1,
+   "ny": 3
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 18
+ },
+ {
+  "step": "s19",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 19
+ },
+ {
+  "step": "s20",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 20
+ },
+ {
+  "step": "s21",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 2,
+   "ny": 3
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 21
+ },
+ {
+  "step": "s22",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 22
+ },
+ {
+  "step": "s23",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 23
+ },
+ {
+  "step": "s24",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 3,
+   "ny": 3
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 24
+ },
+ {
+  "step": "s25",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 25
+ },
+ {
+  "step": "s26",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 0,
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "revision": 26
+ },
+ {
+  "step": "s27",
+  "cmd": "move",
+  "args": {
+   "u": 2,
+   "nx": 3,
+   "ny": 4
+  },
+  "exit": 2,
+  "ok": false,
+  "kind": "unavailable",
+  "code": "UNAVAILABLE",
+  "message": "前置条件不满足",
+  "revision": 26
+ },
+ {
+  "step": "s28",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s27.json",
+  "revision": 0
+ },
+ {
+  "step": "s29",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s28.json",
+  "revision": 0
+ },
+ {
+  "step": "s30",
+  "cmd": "attack",
+  "args": {
+   "u": 2,
+   "v": 3
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s29.json",
+  "revision": 0
+ },
+ {
+  "step": "s31",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s30.json",
+  "revision": 0
+ },
+ {
+  "step": "s32",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s31.json",
+  "revision": 0
+ },
+ {
+  "step": "s33",
+  "cmd": "attack",
+  "args": {
+   "u": 2,
+   "v": 3
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s32.json",
+  "revision": 0
+ },
+ {
+  "step": "s34",
+  "cmd": "handover",
+  "args": {
+   "side": 1
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s33.json",
+  "revision": 0
+ },
+ {
+  "step": "s35",
+  "cmd": "handover",
+  "args": {
+   "side": 2
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s34.json",
+  "revision": 0
+ },
+ {
+  "step": "s36",
+  "cmd": "attack",
+  "args": {
+   "u": 2,
+   "v": 3
+  },
+  "exit": 1,
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_MISSING",
+  "message": "文件不存在: saves/s35.json",
+  "revision": 0
+ }
+]

@@ -1,0 +1,20 @@
+{
+  "ok": false,
+  "kind": "unavailable",
+  "code": "UNAVAILABLE",
+  "message": "前置条件不满足",
+  "data": {
+    "status": "unavailable",
+    "failedStage": "requires",
+    "failedGoal": "NOT Occupied(nx, ny)",
+    "wouldDrawRng": false
+  },
+  "revision": 26,
+  "workspaceId": "ws_1",
+  "phase": "command",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

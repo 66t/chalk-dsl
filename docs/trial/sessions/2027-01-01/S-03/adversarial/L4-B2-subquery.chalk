@@ -1,0 +1,3 @@
+# 期望：谓词内子查询 → E_SEM_SUBQUERY
+MODULE bsub
+SAVE TABLE U { id Int PRIMARY KEY, side Int, VISIBLE WHEN side IN (SELECT id FROM U) }

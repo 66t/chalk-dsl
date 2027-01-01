@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "result": {
+      "status": "committed",
+      "diff": [
+        {
+          "table": "Unit",
+          "added": [],
+          "removed": [],
+          "changed": [
+            {
+              "key": [
+                2
+              ],
+              "before": [
+                2,
+                1,
+                2,
+                2,
+                3,
+                2,
+                true
+              ],
+              "after": [
+                2,
+                1,
+                2,
+                3,
+                3,
+                2,
+                true
+              ],
+              "changes": [
+                {
+                  "column": "x",
+                  "before": 2,
+                  "after": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rngDraws": [],
+      "requestId": "cli_move_r23_2e5eb477",
+      "command": "move",
+      "operation": "Move",
+      "revisionBefore": 23,
+      "revisionAfter": 24
+    },
+    "saved": {
+      "saveId": "saves/s24.json",
+      "savePath": "saves/s24.json",
+      "checksum": "fnv1a:f06489b4",
+      "revision": 24,
+      "formatVersion": 1
+    }
+  },
+  "revision": 24,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

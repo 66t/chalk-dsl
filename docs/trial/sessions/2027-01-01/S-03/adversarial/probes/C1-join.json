@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "Int"
+      },
+      {
+        "name": "name",
+        "type": "String"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "赤"
+      ],
+      [
+        2,
+        "赤"
+      ],
+      [
+        5,
+        "赤"
+      ]
+    ],
+    "rowCount": 3,
+    "total": 3,
+    "truncated": false,
+    "nextCursor": null,
+    "revision": 13,
+    "elapsedMs": 1
+  },
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

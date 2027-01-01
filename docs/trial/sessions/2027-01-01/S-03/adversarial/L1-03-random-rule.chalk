@@ -1,0 +1,4 @@
+# 尝试在规则体用 RANDOM 决定先手
+MODULE l103
+TABLE Seat { id Int PRIMARY KEY }
+RULE First(x) { Seat(x), x = RANDOM(1, 2) }

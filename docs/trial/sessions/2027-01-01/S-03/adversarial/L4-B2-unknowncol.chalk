@@ -1,0 +1,3 @@
+# 期望：未知列 → E_SEM_UNDEFINED
+MODULE bunk
+SAVE TABLE U { id Int PRIMARY KEY, side Int, VISIBLE WHEN ghost = VIEWER }

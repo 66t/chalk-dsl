@@ -1,0 +1,7 @@
+# 静态表谓词：读路径应过滤
+MODULE staticv
+TABLE T {
+  id Int PRIMARY KEY
+  sec Int
+  VISIBLE WHEN sec = VIEWER
+}

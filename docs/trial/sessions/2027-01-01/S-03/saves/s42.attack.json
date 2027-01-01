@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "result": {
+      "status": "committed",
+      "diff": [
+        {
+          "table": "Unit",
+          "added": [],
+          "removed": [],
+          "changed": [
+            {
+              "key": [
+                3
+              ],
+              "before": [
+                3,
+                2,
+                1,
+                4,
+                4,
+                1,
+                false
+              ],
+              "after": [
+                3,
+                2,
+                1,
+                4,
+                4,
+                0,
+                false
+              ],
+              "changes": [
+                {
+                  "column": "hp",
+                  "before": 1,
+                  "after": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rngDraws": [],
+      "requestId": "cli_attack_r41_30b5d5fd",
+      "command": "attack",
+      "operation": "Attack",
+      "revisionBefore": 41,
+      "revisionAfter": 42
+    },
+    "saved": {
+      "saveId": "saves/s42.json",
+      "savePath": "saves/s42.json",
+      "checksum": "fnv1a:21b6f043",
+      "revision": 42,
+      "formatVersion": 1
+    }
+  },
+  "revision": 42,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

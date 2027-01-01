@@ -1,0 +1,262 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "items": [
+      {
+        "kind": "command",
+        "name": "attack",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 251,
+        "col": 1,
+        "summary": "-> Attack"
+      },
+      {
+        "kind": "command",
+        "name": "begin_battle",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 249,
+        "col": 1,
+        "summary": "-> BeginBattle"
+      },
+      {
+        "kind": "command",
+        "name": "deploy",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 247,
+        "col": 1,
+        "summary": "-> Deploy"
+      },
+      {
+        "kind": "command",
+        "name": "handover",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 248,
+        "col": 1,
+        "summary": "-> Handover"
+      },
+      {
+        "kind": "command",
+        "name": "move",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 250,
+        "col": 1,
+        "summary": "-> Move"
+      },
+      {
+        "kind": "command",
+        "name": "purge",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 252,
+        "col": 1,
+        "summary": "-> Purge"
+      },
+      {
+        "kind": "constraint",
+        "name": "CampValid",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 148,
+        "col": 1,
+        "summary": "3 个目标"
+      },
+      {
+        "kind": "constraint",
+        "name": "HpNonNegative",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 133,
+        "col": 1,
+        "summary": "2 个目标"
+      },
+      {
+        "kind": "constraint",
+        "name": "OneKingPerSide",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 139,
+        "col": 1,
+        "summary": "5 个目标"
+      },
+      {
+        "kind": "operation",
+        "name": "Attack",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 211,
+        "col": 1,
+        "summary": "(u:Int, v:Int)"
+      },
+      {
+        "kind": "operation",
+        "name": "BeginBattle",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 184,
+        "col": 1,
+        "summary": "()"
+      },
+      {
+        "kind": "operation",
+        "name": "Deploy",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 155,
+        "col": 1,
+        "summary": "(id:Int, side:Int, kind:Int, x:Int, y:Int)"
+      },
+      {
+        "kind": "operation",
+        "name": "Handover",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 170,
+        "col": 1,
+        "summary": "(side:Int)"
+      },
+      {
+        "kind": "operation",
+        "name": "Move",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 196,
+        "col": 1,
+        "summary": "(u:Int, nx:Int, ny:Int)"
+      },
+      {
+        "kind": "operation",
+        "name": "Purge",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 235,
+        "col": 1,
+        "summary": "()"
+      },
+      {
+        "kind": "rule",
+        "name": "Alive",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 74,
+        "col": 1,
+        "summary": "1 条规则 · arity 6"
+      },
+      {
+        "kind": "rule",
+        "name": "HasKing",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 80,
+        "col": 1,
+        "summary": "1 条规则 · arity 1"
+      },
+      {
+        "kind": "rule",
+        "name": "Occupied",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 68,
+        "col": 1,
+        "summary": "1 条规则 · arity 2"
+      },
+      {
+        "kind": "rule",
+        "name": "Step",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 87,
+        "col": 1,
+        "summary": "4 条规则 · arity 3"
+      },
+      {
+        "kind": "rule",
+        "name": "Victor",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 115,
+        "col": 1,
+        "summary": "1 条规则 · arity 1"
+      },
+      {
+        "kind": "save-table",
+        "name": "Game",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 44,
+        "col": 1,
+        "summary": "3 列 · KEY(id)"
+      },
+      {
+        "kind": "save-table",
+        "name": "Unit",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 53,
+        "col": 1,
+        "summary": "7 列 · KEY(id)"
+      },
+      {
+        "kind": "table",
+        "name": "Arm",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 35,
+        "col": 1,
+        "summary": "4 列 · KEY(kind)"
+      },
+      {
+        "kind": "table",
+        "name": "Board",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 23,
+        "col": 1,
+        "summary": "2 列 · KEY(w)"
+      },
+      {
+        "kind": "table",
+        "name": "Camp",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 29,
+        "col": 1,
+        "summary": "2 列 · KEY(side)"
+      },
+      {
+        "kind": "view",
+        "name": "Standing",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 127,
+        "col": 1,
+        "summary": "2 列 · 视图"
+      },
+      {
+        "kind": "view",
+        "name": "Winner",
+        "module": "squarewar",
+        "file": "model/system.chalk",
+        "line": 123,
+        "col": 1,
+        "summary": "1 列 · 视图"
+      }
+    ],
+    "total": 27
+  },
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

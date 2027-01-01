@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "name": "Unit",
+    "kind": "save-table",
+    "columns": [
+      {
+        "name": "id",
+        "type": "Int"
+      },
+      {
+        "name": "side",
+        "type": "Int"
+      },
+      {
+        "name": "kind",
+        "type": "Int"
+      },
+      {
+        "name": "x",
+        "type": "Int"
+      },
+      {
+        "name": "y",
+        "type": "Int"
+      },
+      {
+        "name": "hp",
+        "type": "Int"
+      },
+      {
+        "name": "exposed",
+        "type": "Bool"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        3,
+        false
+      ],
+      [
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        false
+      ],
+      [
+        5,
+        1,
+        3,
+        0,
+        1,
+        1,
+        false
+      ]
+    ],
+    "rowCount": 3,
+    "total": 3,
+    "revision": 13
+  },
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

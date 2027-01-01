@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "steps": 43,
+    "revision": 43,
+    "rng": {
+      "seed": 0,
+      "state": 0
+    },
+    "tables": [
+      "Game",
+      "Unit"
+    ],
+    "verified": {
+      "steps": 43,
+      "tables": [
+        "Game",
+        "Unit"
+      ],
+      "rng": true,
+      "revision": true,
+      "actionLog": true,
+      "factsPerStep": true
+    }
+  },
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

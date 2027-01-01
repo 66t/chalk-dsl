@@ -1,0 +1,16 @@
+# 最小复现：视图/规则链在裁判视角 "*" 下的读路径
+MODULE starmin
+
+SAVE TABLE Unit {
+  id   Int PRIMARY KEY
+  side Int
+  hp   Int
+  VISIBLE WHEN side = VIEWER OR hp = 0
+}
+
+RULE Dead(side) {
+  Unit(_, side, 0)
+}
+
+VIEW AllUnits AS SELECT id, side FROM Unit;
+VIEW DeadSide AS SELECT DISTINCT side FROM Dead;

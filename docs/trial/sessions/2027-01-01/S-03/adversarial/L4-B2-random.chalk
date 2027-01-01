@@ -1,0 +1,3 @@
+# 期望：谓词内 RANDOM → E_RANDOM_POSITION
+MODULE brand
+SAVE TABLE U { id Int PRIMARY KEY, side Int, VISIBLE WHEN RANDOM(side) > 1 }

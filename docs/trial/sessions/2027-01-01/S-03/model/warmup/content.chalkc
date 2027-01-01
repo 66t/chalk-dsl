@@ -1,0 +1,4 @@
+CONTENT PACK "warmup" VERSION 1;
+
+Depot: (1, "北哨");
+Crate: (1, 0);

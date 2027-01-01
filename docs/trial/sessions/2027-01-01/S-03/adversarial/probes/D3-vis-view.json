@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_ARG_TYPE",
+  "message": "可见性策略只能指向表（不能指向视图/规则）: Winner",
+  "data": {},
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": "host",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_ARG_TYPE",
+      "message": "可见性策略只能指向表（不能指向视图/规则）: Winner",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "host"
+    }
+  ],
+  "apiVersion": "1.0"
+}

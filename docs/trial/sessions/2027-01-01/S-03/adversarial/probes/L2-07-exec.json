@@ -1,0 +1,28 @@
+{
+  "ok": false,
+  "kind": "error",
+  "code": "E_AMBIGUOUS_BINDING",
+  "message": "REQUIRES 对变量 id 产生多组不同绑定",
+  "data": {
+    "variable": "id"
+  },
+  "revision": 0,
+  "workspaceId": "ws_1",
+  "phase": "command",
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "E_AMBIGUOUS_BINDING",
+      "message": "REQUIRES 对变量 id 产生多组不同绑定",
+      "file": null,
+      "line": null,
+      "col": null,
+      "related": [],
+      "phase": "command"
+    }
+  ],
+  "apiVersion": "1.0"
+}

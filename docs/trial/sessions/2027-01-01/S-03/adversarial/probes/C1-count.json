@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "columns": [
+      {
+        "name": "n",
+        "type": "Int"
+      }
+    ],
+    "rows": [
+      [
+        3
+      ]
+    ],
+    "rowCount": 1,
+    "total": 1,
+    "truncated": false,
+    "nextCursor": null,
+    "revision": 13,
+    "elapsedMs": 1
+  },
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}

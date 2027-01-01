@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "kind": null,
+  "code": null,
+  "message": null,
+  "data": {
+    "instanceId": "inst_2",
+    "revision": 13,
+    "saveId": "saves/s13.json",
+    "summary": {
+      "tables": {
+        "Game": 1,
+        "Unit": 6
+      },
+      "actionLogCount": 13,
+      "contentPack": {
+        "name": "squarewar",
+        "version": 1
+      },
+      "systemVersion": "1.0"
+    }
+  },
+  "revision": 13,
+  "workspaceId": "ws_1",
+  "phase": null,
+  "truncated": false,
+  "nextCursor": null,
+  "citations": [],
+  "diagnostics": [],
+  "apiVersion": "1.0"
+}
