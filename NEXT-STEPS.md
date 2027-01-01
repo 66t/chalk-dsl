@@ -35,7 +35,9 @@
 
 **追加记录（非审计项，2027-01-01）**：0.4 示例集并入 `examples-v0.4/{gomoku,blackjack,workshop,darkhand}/`（带完整中文注释；棋类 / 牌类计分 / 经营与批量写 E1 / 隐藏信息 `VISIBLE WHEN`），新增 `tests-v0.4/t64-examples.js` T-64-01…05（`node tests-v0.4/run.js` → `suites=11 total=58 passed=58 failed=0`）；`examples-v0.4/README.md`、`tests-v0.4/README.md`、`RELEASE-NOTES-v0.4.md`、`VERSIONING.md` §16、规范卷 A（A.9 变更记录 / A.17.2）同步；**0 新条款 / 错误码 / 保留字 / Host 方法 / 信封字段**，阶段 3 的 S3-1 / S3-3 / S3-5 未开始状态与对外口径不变。
 
-## 阶段 3 — 对外发布（进行中：S3-2、S3-4 已完成；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
+## 阶段 3 — 对外发布（进行中：S3-2、S3-3、S3-4 已完成；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
+
+> 阶段 3 时点状态与 S3-3 完成记录汇总见 [docs/0.2/data/stage3/README.md](docs/0.2/data/stage3/README.md)。
 
 | # | 任务 | 为什么 / 现状 | 验收判据 | 主要涉及 |
 |---|---|---|---|---|

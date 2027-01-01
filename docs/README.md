@@ -14,7 +14,7 @@
 | 发布说明 | [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)（现行）；旧版见 [archive/history/](archive/history/) 与 [RELEASE-NOTES-v0.1.md](RELEASE-NOTES-v0.1.md)、[v0.2](RELEASE-NOTES-v0.2.md)、[v0.3](RELEASE-NOTES-v0.3.md) |
 | 用户材料 | [CHALK-TUTORIAL.md](CHALK-TUTORIAL.md)、[CHALK-BOOK.md](CHALK-BOOK.md)、[manual/index.html](manual/index.html)、[WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)、[MCP-INTEGRATION.md](MCP-INTEGRATION.md) |
 | 决策与验收 | [adr/README.md](adr/README.md)（现行 ADR 总表）、[ACCEPTANCE.md](ACCEPTANCE.md)（0.1 验收 A1–A18，A18 部分通过） |
-| 问题与计划 | 根目录 `NEXT-STEPS.md`、[RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) §5、`docs/audit/2027-01-01/A6-charter-alignment.md`、[trial/sessions/2026-12-31/trial-summary-2026-12-31.md](trial/sessions/2026-12-31/trial-summary-2026-12-31.md) |
+| 问题与计划 | 根目录 `NEXT-STEPS.md`、[RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) §5、`docs/audit/2027-01-01/A6-charter-alignment.md`、[trial/sessions/2026-12-31/trial-summary-2026-12-31.md](trial/sessions/2026-12-31/trial-summary-2026-12-31.md)、[0.2/data/stage3/README.md](0.2/data/stage3/README.md)（阶段 3 总览 + S3-3 完成记录，2027-01-01） |
 
 ## 目录分区
 
