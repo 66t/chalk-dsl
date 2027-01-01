@@ -66,6 +66,10 @@ const REQUIRED = [
   'docs/manual/workbench.html',
   'examples-v0.4/tictactoe/system.chalk', 'examples-v0.4/tictactoe/content.chalkc',
   'examples-v0.4/five-games/tetris/system.chalk',
+  'examples-v0.4/gomoku/system.chalk', 'examples-v0.4/gomoku/content.chalkc',
+  'examples-v0.4/blackjack/system.chalk', 'examples-v0.4/blackjack/content.chalkc',
+  'examples-v0.4/workshop/system.chalk', 'examples-v0.4/workshop/content.chalkc',
+  'examples-v0.4/darkhand/system.chalk', 'examples-v0.4/darkhand/content.chalkc',
   'workbench/server.js', 'workbench/public/index.html',
   'plugins/rider-chalk/README.md',
 ];

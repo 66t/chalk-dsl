@@ -1,0 +1,14 @@
+# 暗牌对决初始内容包：4 张牌全在牌堆（owner=0, faceup=false），两名玩家，阶段 DEAL
+CONTENT PACK "darkhand" VERSION 1;
+
+# Card: (id, name, rank)
+Card: (1, "3", 3), (2, "7", 7), (3, "9", 9), (4, "K", 10);
+
+# Seat: (id, name)
+Seat: (1, "甲"), (2, "乙");
+
+# CardState: (card, owner, faceup) —— 初始都在牌堆
+CardState: (1, 0, false), (2, 0, false), (3, 0, false), (4, 0, false);
+
+# Round: (id, phase)
+Round: (1, "DEAL");

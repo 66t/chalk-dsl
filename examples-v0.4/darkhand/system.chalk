@@ -1,0 +1,138 @@
+# ============================================================================
+# 暗牌对决（每人一张暗牌，摊牌比大小）
+# —— CHALK 0.4 示例：隐藏信息游戏 / 行级可见性（VISIBLE WHEN + VIEWER）
+# ----------------------------------------------------------------------------
+# 演示要点：
+#   1. VISIBLE WHEN 谓词写在存档表 CardState 里：
+#        faceup = true OR owner = VIEWER OR owner = 0
+#      含义：摊亮(faceup)的牌人人可见；自己的手牌只有本人可见；owner=0 表示牌堆里尚未发出的明牌
+#   2. VIEWER 是 0.4 保留字，只在 VISIBLE WHEN 谓词内合法；查询时用 --viewer 指定视角
+#      （--viewer 1 / --viewer 2 为玩家视角；--viewer '*' 为裁判视角，看全量）。
+#   3. 可见性只裁剪「读路径」：table/query/prove 按视角过滤；
+#      写路径（REQUIRES / WHERE / EFFECTS / 约束）始终按全量数据执行（系统模式），
+#      所以 draw 能检查牌堆、settle 能看到两张摊亮的牌。
+#   4. 规则 Higher 在摊牌后判定大小；摊牌前因他人暗牌对当前视角不可见，规则自然查不到对手牌。
+#   5. 约束 OneCardPerSeat：同一玩家不能同时持有多张牌（真不变量）。
+# ============================================================================
+MODULE darkhand
+
+# ---- 静态表：牌面（点数为整数，只比大小，不区分花色）-------------------------
+TABLE Card {
+  id   Int PRIMARY KEY
+  name String
+  rank Int
+}
+
+# ---- 静态表：座位（1=甲，2=乙）-----------------------------------------------
+TABLE Seat {
+  id   Int PRIMARY KEY
+  name String
+}
+
+# ---- 存档表：每张牌的状态 ----------------------------------------------------
+# card   = 牌 id（主键，一牌一行）
+# owner  = 0 表示还在牌堆（未发出）；1/2 表示在对应玩家手里
+# faceup = 是否已摊亮（摊亮后任意视角可见）
+#
+# VISIBLE WHEN 是行级 Bool 谓词：
+#   裸列名 faceup / owner 绑定本行值；VIEWER 是本次读请求的请求者标量。
+#   三个分支用 OR 连接：任一成立该行对当前视角可见。
+SAVE TABLE CardState {
+  card   Int PRIMARY KEY
+  owner  Int
+  faceup Bool
+  VISIBLE WHEN faceup = true OR owner = VIEWER OR owner = 0
+}
+
+# ---- 存档表：牌局阶段 --------------------------------------------------------
+# phase：DEAL（发牌）→ SHOW（摊牌）→ END（结束）
+SAVE TABLE Round {
+  id    Int PRIMARY KEY
+  phase String
+}
+
+# ---- 规则：某玩家是否已经拿到牌 ---------------------------------------------
+RULE HasCard(player) {
+  CardState(_, player, _)
+}
+
+# ---- 规则：摊牌后比大小 ------------------------------------------------------
+# 读法：winner 与 loser 是两名不同玩家，各自有一张已摊亮(faceup=true)的牌，
+#       且 winner 那场的点数 ra 严格大于 loser 的 rb。
+# 摊牌前：任意非裁判视角下对方暗牌不可见，该规则查不出结果（不会泄露暗牌点数）。
+# 摊牌后：两张牌面已公开，任意视角都可查询；也支持 --viewer '*' 裁判视角。
+RULE Higher(winner, loser) {
+  Seat(winner, _)
+  Seat(loser, _)
+  winner <> loser
+  CardState(ca, winner, true)
+  CardState(cb, loser, true)
+  Card(ca, _, ra)
+  Card(cb, _, rb)
+  ra > rb
+}
+
+# ---- 约束：同一玩家不能持有多张牌 --------------------------------------------
+# 约束体成立即违规：存在两个不同 card 但同一非 0 owner → 回滚。
+CONSTRAINT OneCardPerSeat {
+  CardState(c1, owner, _)
+  CardState(c2, owner, _)
+  owner <> 0
+  c1 <> c2
+}
+
+# ---- 操作：发牌（玩家从牌堆抽一张暗牌）---------------------------------------
+# 仅在 DEAL 阶段、该玩家还没有牌、目标牌还在牌堆(owner=0)时可执行。
+# 效果只改 owner 列；faceup 保持 false（暗牌，对手不可见）。
+OPERATION Draw(player: Int, card: Int) {
+  REQUIRES {
+    Round(1, "DEAL")
+    Seat(player, _)
+    NOT HasCard(player)
+    CardState(card, 0, false)
+  }
+  EFFECTS {
+    set CardState(card) { owner = player }
+  }
+}
+
+# ---- 操作：进入摊牌阶段 ------------------------------------------------------
+OPERATION StartShow() {
+  REQUIRES {
+    Round(1, "DEAL")
+  }
+  EFFECTS {
+    set Round(1) { phase = "SHOW" }
+  }
+}
+
+# ---- 操作：摊亮某玩家手里的牌 ------------------------------------------------
+# 只能摊亮自己的、尚未摊亮的牌。摊亮后 owner 不变，但 faceup=true 使人人可见。
+OPERATION Reveal(player: Int, card: Int) {
+  REQUIRES {
+    Round(1, "SHOW")
+    CardState(card, player, false)
+  }
+  EFFECTS {
+    set CardState(card) { faceup = true }
+  }
+}
+
+# ---- 操作：结束牌局 ----------------------------------------------------------
+# 要求两名玩家都已摊牌；把阶段置为 END。
+OPERATION Settle() {
+  REQUIRES {
+    Round(1, "SHOW")
+    CardState(ca, 1, true)
+    CardState(cb, 2, true)
+  }
+  EFFECTS {
+    set Round(1) { phase = "END" }
+  }
+}
+
+# ---- 对外命令 ----------------------------------------------------------------
+COMMAND draw(player: Int, card: Int) -> Draw(player, card)
+COMMAND start_show() -> StartShow()
+COMMAND reveal(player: Int, card: Int) -> Reveal(player, card)
+COMMAND settle() -> Settle()

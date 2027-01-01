@@ -1,0 +1,162 @@
+# ============================================================================
+# 工坊经营（原料 → 加工 → 出售 → 发货）
+# —— CHALK 0.4 示例：经营模拟 / 资源与库存 / 批量发货（E1）
+# ----------------------------------------------------------------------------
+# 演示要点：
+#   1. 静态表 Recipe / Price 是「配方与价目」设计数据；存档表 Stock / Wallet / Order / Shipment 是状态
+#   2. 视图 StockTotal：用 SUM 汇总全局库存（聚合只出现在视图/查询层）
+#   3. 约束 StockNonNegative / GoldNonNegative：库存与金币不得为负——
+#      这是真不变量；正常业务边界（买不起）由 REQUIRES 的守卫挡住（返回 unavailable，不改状态）
+#   4. 操作 Produce：REQUIRES 检查原料够、WHERE 算中间量、EFFECTS 同时改两行（一条事务）
+#   5. 操作 Buy / Sell：金币与库存双向结算（加减乘、参数校验）
+#   6. 操作 ShipAll（0.4 受限批量写 E1）：EFFECTS 全部是 add / del（没有 set）时，
+#      REQUIRES 的多个解逐解执行：每个解都 add 一行 Shipment + del 一行 Order，
+#      整批只产生一条 diff、一次 revision 推进。含 set 的操作不享受批量（仍要求唯一绑定）。
+# ============================================================================
+MODULE workshop
+
+# ---- 静态表：配方 ------------------------------------------------------------
+# 每张配方：消耗 in_amount 个 in_kind 原料，产出 out_amount 个 out_kind。
+TABLE Recipe {
+  id         Int PRIMARY KEY
+  name       String
+  in_kind    String
+  in_amount  Int
+  out_kind   String
+  out_amount Int
+}
+
+# ---- 静态表：价目（单价，金币）----------------------------------------------
+TABLE Price {
+  kind  String PRIMARY KEY
+  price Int
+}
+
+# ---- 存档表：库存 ------------------------------------------------------------
+# 复合键 (owner, kind)；每个 owner 对每种 kind 有一行 amount。
+SAVE TABLE Stock {
+  owner  Int
+  kind   String
+  amount Int
+  KEY (owner, kind)
+}
+
+# ---- 存档表：钱包 ------------------------------------------------------------
+SAVE TABLE Wallet {
+  owner Int PRIMARY KEY
+  gold  Int
+}
+
+# ---- 存档表：待发货订单 / 已发货记录 ----------------------------------------
+SAVE TABLE Order {
+  id    Int PRIMARY KEY
+  owner Int
+  kind  String
+}
+
+SAVE TABLE Shipment {
+  id    Int PRIMARY KEY
+  owner Int
+  kind  String
+}
+
+# ---- 视图：全局库存汇总 ------------------------------------------------------
+# 按 kind 汇总所有 owner 的库存数量。
+VIEW StockTotal AS
+SELECT kind, SUM(amount) AS total
+FROM Stock
+GROUP BY kind;
+
+# ---- 约束：库存与金币的非负不变量 -------------------------------------------
+# 约束体是「存在即违规」：只要有一行 amount < 0 / gold < 0，提交后校验失败并整笔回滚。
+CONSTRAINT StockNonNegative {
+  Stock(_, _, amount)
+  amount < 0
+}
+
+CONSTRAINT GoldNonNegative {
+  Wallet(_, gold)
+  gold < 0
+}
+
+# ---- 操作：按配方加工 --------------------------------------------------------
+# 例：produce(1, 1) → 1 份小麦变 1 份面粉。
+# 要求原料行与成品行都已存在（库存表预置 0 行），这样 set 才能定位到行。
+OPERATION Produce(owner: Int, recipe: Int) {
+  REQUIRES {
+    Recipe(recipe, _, in_kind, in_amount, out_kind, out_amount)
+    Stock(owner, in_kind, have_in)
+    Stock(owner, out_kind, have_out)
+    have_in >= in_amount
+  }
+  WHERE {
+    next_in = have_in - in_amount
+    next_out = have_out + out_amount
+  }
+  EFFECTS {
+    set Stock(owner, in_kind) { amount = next_in }
+    set Stock(owner, out_kind) { amount = next_out }
+  }
+}
+
+# ---- 操作：购买 --------------------------------------------------------------
+# 先校验数量与金币，再一次性扣钱、加库存。
+OPERATION Buy(owner: Int, kind: String, qty: Int) {
+  REQUIRES {
+    Price(kind, price)
+    Wallet(owner, gold)
+    Stock(owner, kind, have)
+    qty > 0
+    gold >= price * qty
+  }
+  WHERE {
+    next_gold = gold - price * qty
+    next_have = have + qty
+  }
+  EFFECTS {
+    set Wallet(owner) { gold = next_gold }
+    set Stock(owner, kind) { amount = next_have }
+  }
+}
+
+# ---- 操作：出售 --------------------------------------------------------------
+# 库存不足时 REQUIRES 失败 → unavailable，金币与库存都不变。
+OPERATION Sell(owner: Int, kind: String, qty: Int) {
+  REQUIRES {
+    Price(kind, price)
+    Wallet(owner, gold)
+    Stock(owner, kind, have)
+    qty > 0
+    have >= qty
+  }
+  WHERE {
+    next_gold = gold + price * qty
+    next_have = have - qty
+  }
+  EFFECTS {
+    set Wallet(owner) { gold = next_gold }
+    set Stock(owner, kind) { amount = next_have }
+  }
+}
+
+# ---- 操作：批量发货（0.4 S-15 受限批量写 E1）--------------------------------
+# REQUIRES 只有一条原子：每个满足的 Order 产生一个解（绑定 id / kind）。
+# EFFECTS 只有 add / del（无 set），所以多解不再算歧义，而是逐解叠加执行：
+#   解 1：add Shipment(id1, owner, kind1), del Order(id1)
+#   解 2：add Shipment(id2, owner, kind2), del Order(id2) ……
+# 整批一次提交：一条 diff、一次 revision；任一解失败（如键冲突）整批回滚。
+OPERATION ShipAll(owner: Int) {
+  REQUIRES {
+    Order(id, owner, kind)
+  }
+  EFFECTS {
+    add Shipment(id, owner, kind)
+    del Order(id)
+  }
+}
+
+# ---- 对外命令 ----------------------------------------------------------------
+COMMAND produce(owner: Int, recipe: Int) -> Produce(owner, recipe)
+COMMAND buy(owner: Int, kind: String, qty: Int) -> Buy(owner, kind, qty)
+COMMAND sell(owner: Int, kind: String, qty: Int) -> Sell(owner, kind, qty)
+COMMAND ship_all(owner: Int) -> ShipAll(owner)

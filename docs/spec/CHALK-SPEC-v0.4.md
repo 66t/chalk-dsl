@@ -257,6 +257,7 @@ SAVE TABLE Hand {
 
 | 日期 | 变更 | 说明 |
 |---|---|---|
+| 2027-01-01 | **0.4 示例集并入 `examples-v0.4/` 与 T-64（非语言条款，无条款变更）** | 新增 `examples-v0.4/{gomoku,blackjack,workshop,darkhand}/`（五子棋 / 21 点 / 工坊经营 / 暗牌对决，带完整中文注释；仅使用既有 0.1–0.4 语言面：`MACRO`、`IF / ELSE IF / ELSE`、`JOIN` + `SUM` 视图、`OR`、`ship_all` 受限批量写 E1、`VISIBLE WHEN … VIEWER`）与 `tests-v0.4/t64-examples.js` T-64-01…05（validate / query / prove / run、版本门控、不变量与记录同步）；0.4 套件 **58/58**（11 套件）；**0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封 13 字段不变**；卷 B 未动 |
 | 2026-12-31 | **R5-2 0.4 规范收口（RM-55）** | 本文件建立：卷 A 承载 S-09-01…06（语法 / 语义与校验 / actor 与系统模式 / 宿主门槛与三端 / 版本与存档 / 测试互查）；卷 B 逐字内嵌 v0.3 规范全文（含其 v0.2 / v0.1 基线）；`RELEASE-NOTES-v0.4.md`；`17-R5-VISIBILITY-LANG.md`；`ADR-0028`（Accepted）；`src/cli.js` 用法 `--lang <0.1|0.2|0.3|0.4>`；`tests-r5/` 增 T-52-01…12（R5 套件 27/27）；0 新错误码 / 0 新 Host 方法 / 信封 13 字段不变 |
 | 2026-12-31 | **DEC-12 补落：S-10 模板生成枚举值源名可见（0.4 生效）** | 复核发现 DEC-12「随 0.2/R2 修复」在 R2 漏做（0.1–0.4 仍走 `env.renames` 外泄 `On__Gen_1`）；0.2/0.3 已发布冻结不原地改，于未对外发布的 0.4 以卷 A S-10-01…03 补落（枚举类型名仍卫生改名、枚举值保留源名；0.1–0.3 保持旧行为；重复源值按 TYP-06 `E_SEM_DUPLICATE`）；`src/sema/template.js` `is04()` 门控；新增 `tests-v0.4/` T-54-01…04 = 4/4；`RELEASE-NOTES-v0.4.md` / 11 DEC-12 / 10 RM-61 / VERSIONING / 审计索引同步；卷 B 未动；0 新错误码/关键字/Host 方法 |
 | 2026-12-31 | **RM-61 补齐：S-11 模板命名空间与限定名 + S-12 目标宏 + S-13 编译期 IF/FOR（0.4 生效）** | 补全 RM-61 其余三项（LIM-05 命名空间隔离、`MODULE` 语义完善、宏/编译期生成），均仅 0.4 生效：卷 A 新增 A.11（S-11-01…03，DEC-25）、A.12（S-12-01…02，DEC-26）、A.13（S-13-01…03，DEC-27）；`src/core/ast.js`（`QualifiedName`、`MacroDecl`）、`parser.js`（限定模板名、`MACRO` / `FOR` 上下文关键字、模板体 `IF`/`FOR`、`inMacro`）、`src/sema/modules.js`（`imp.resolvedRel`）、`template.js`（模块级模板命名空间与解析、静态条件与编译期迭代、宏声明收集）、新增 `src/sema/macro.js`、`loader.js` 接宏展开；新增 `tests-v0.4/` T-55-01…05 + T-56-01…04 + T-57-01…04（0.4 套件 **17/17**）；卷 B 未动；0 新错误码 / 0 新保留字 / 0 新 Host 方法 / 信封不变 |
@@ -550,7 +551,7 @@ RULE Occupied(x, y) { Cell(x, y, _, _) };
 
 ### A.17.2 测试与证据
 
-`tests/mcp/run.js` 33/33（断言官方映射、缓存字段、`ping` 拒绝、`isError:true`、缺失输入重发与畸形 `inputResponses`；默认路径）、`tests/consistency/run.js` 18/18、`tests/conformance/run.js` 514/514；`tests-v0.4/t63-mcp-legacy-init.js` 10/10（T-63-01…10：默认关闭、握手与版本协商、legacy 只读全链路与裁剪、受控写 accept/decline/未声明能力/超时、双代际共存；`node tests-v0.4/run.js` 合计 53/53）；官方客户端 SDK 联调 `scripts/mcp-client-interop.mjs` 29/29（`docs/0.2/data/mcp-interop/interop-report.json`，legacy 证据 `docs/0.2/data/mcp-legacy-init/`）；独立探针 `docs/audit/2027-01-01/round2-mcp-probe-after.js` → `round2-mcp-probe-after.json`（官方映射重试执行成功、`ping` 返回 `-32601`、四类结果均带缓存字段、业务错误 `isError:true`）。
+`tests/mcp/run.js` 33/33（断言官方映射、缓存字段、`ping` 拒绝、`isError:true`、缺失输入重发与畸形 `inputResponses`；默认路径）、`tests/consistency/run.js` 18/18、`tests/conformance/run.js` 514/514；`tests-v0.4/t63-mcp-legacy-init.js` 10/10（T-63-01…10：默认关闭、握手与版本协商、legacy 只读全链路与裁剪、受控写 accept/decline/未声明能力/超时、双代际共存；`node tests-v0.4/run.js` 合计 58/58，含 T-64 示例集 5 项）；官方客户端 SDK 联调 `scripts/mcp-client-interop.mjs` 29/29（`docs/0.2/data/mcp-interop/interop-report.json`，legacy 证据 `docs/0.2/data/mcp-legacy-init/`）；独立探针 `docs/audit/2027-01-01/round2-mcp-probe-after.js` → `round2-mcp-probe-after.json`（官方映射重试执行成功、`ping` 返回 `-32601`、四类结果均带缓存字段、业务错误 `isError:true`）。
 
 ---
 

@@ -25,7 +25,7 @@ node src/cli.js validate --lang 0.4 \
 node scripts/run-all.js --with-verify   # 0.1 全量 20/20
 node tests-v0.2/run.js                  # 0.2 套件 78/78
 node tests-v0.3/run.js                  # 0.3 套件 26/26
-node tests-v0.4/run.js                  # 0.4 套件 53/53（10 套件：含 T-63 MCP legacy 适配层）
+node tests-v0.4/run.js                  # 0.4 套件 58/58（11 套件：含 T-63 MCP legacy 适配层、T-64 0.4 示例集）
 node tests-r5/run.js                    # R5 可见性 34/34
 node tests-p2/run.js                    # 阶段 1 套件 6/6
 node tests/workbench/structure-edit.js  # Workbench 结构编辑 7/7

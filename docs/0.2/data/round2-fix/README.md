@@ -23,7 +23,7 @@
 CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify   # 0.1 全量（冻结面）20/20
 node tests-v0.2/run.js                                                  # 78/78
 node tests-v0.3/run.js                                                  # 26/26
-node tests-v0.4/run.js                                                  # 43/43（9 套件：核心 29 + T-61 9 + T-62 5；本目录为 2027-01-01 整改时点，后由 T-63 扩至 53/53，见 docs/0.2/data/mcp-legacy-init/）
+node tests-v0.4/run.js                                                  # 43/43（9 套件：核心 29 + T-61 9 + T-62 5；本目录为 2027-01-01 整改时点，后由 T-63 扩至 53/53（见 docs/0.2/data/mcp-legacy-init/）、再加 T-64 5 项为 58/58）
 node tests-r5/run.js                                                    # 34/34
 node tests-p2/run.js                                                    # 6/6
 node tests/mcp/run.js                                                   # 需 CHALK_LANG=0.1：MCP-TESTS total=33 passed=33 failed=0

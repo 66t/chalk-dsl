@@ -39,7 +39,7 @@ const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}`;
 /** 运行 / 测试 / 示例 / L2 标准库 / 插件 / 文档 / R5 套件 / 原型所需目录（递归收集，过滤构建产物与临时目录）。 */
 const INCLUDE_DIRS = [
   'src', 'lib', 'workbench', 'examples', 'examples-v0.2', 'examples-v0.3', 'examples-v0.4', 'migrations',
-  // tests-v0.4 随包进包（0.4 套件 37/37；包内冒烟跑 T-54…T-60 核心 29/29）
+  // tests-v0.4 随包进包（0.4 套件 58/58；包内冒烟跑 T-54…T-60 核心 29/29）
   'tests', 'tests-v0.2', 'tests-v0.3', 'tests-v0.4', 'tests-r5', 'tests-p2',
   'scripts', 'plugins', 'prototypes', 'docs',
 ];
@@ -85,6 +85,14 @@ const REQUIRED = [
   'examples-v0.4/minesweeper/content.chalkc',
   'examples-v0.4/tictactoe/system.chalk',
   'examples-v0.4/tictactoe/content.chalkc',
+  'examples-v0.4/gomoku/system.chalk',
+  'examples-v0.4/gomoku/content.chalkc',
+  'examples-v0.4/blackjack/system.chalk',
+  'examples-v0.4/blackjack/content.chalkc',
+  'examples-v0.4/workshop/system.chalk',
+  'examples-v0.4/workshop/content.chalkc',
+  'examples-v0.4/darkhand/system.chalk',
+  'examples-v0.4/darkhand/content.chalkc',
   'tests-v0.4/run.js',
   'tests-v0.4/t61-package04.js',
   'tests-v0.4/fixtures/t59/app.chalk',

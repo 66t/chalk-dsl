@@ -16,6 +16,7 @@
 //   T-61 0.4 发布包与发布校验（0.4 内部发布；含对外包边界）—— T-61-01…09
 //   T-62 五类游戏 0.4 示例（G3 复核）—— T-62-01…05
 //   T-63 MCP legacy `initialize` 适配层（ADR-0033）—— T-63-01…10
+//   T-64 0.4 示例集（gomoku / blackjack / workshop / darkhand）—— T-64-01…05
 
 const SUITES = [
   { id: 'T-54', title: '模板生成枚举值源名可见（DEC-12 / 0.4 S-10）', file: './t54-enum-source.js' },
@@ -28,6 +29,7 @@ const SUITES = [
   { id: 'T-61', title: '0.4 发布包与发布校验（0.4 内部发布；含对外包边界）', file: './t61-package04.js' },
   { id: 'T-62', title: '五类游戏 0.4 示例（G3 复核）', file: './t62-five-games.js' },
   { id: 'T-63', title: 'MCP legacy initialize 适配层（ADR-0033）', file: './t63-mcp-legacy-init.js' },
+  { id: 'T-64', title: '0.4 示例集（gomoku / blackjack / workshop / darkhand）', file: './t64-examples.js' },
 ];
 
 async function main() {

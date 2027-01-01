@@ -1,0 +1,106 @@
+# ============================================================================
+# 21 点（Blackjack，简化计分：A=1 点、J/Q/K=10 点，不做软 A 变 11）
+# —— CHALK 0.4 示例：牌类 / 聚合计分 / 约束不变量
+# ----------------------------------------------------------------------------
+# 演示要点：
+#   1. 静态牌表 Card + 存档表 Pile/Hand/TableState：
+#      牌面与点数是设计数据，牌堆与手牌是会被命令改写的状态
+#   2. 视图 HandTotal：聚合（SUM）只能写在 VIEW / 查询里，规则与操作读视图
+#   3. 规则 Status：用 0.2 起的 IF / ELSE IF / ELSE 条件糖写出三档状态
+#   4. 操作 Hit / Stand：REQUIRES 即前置条件；DEL Pile + ADD Hand 是同一事务
+#   5. 约束 CardNotInTwoPlaces：一张牌不能同时在牌堆和手牌里；
+#      约束在每次提交后检查，违反则整个事务回滚（真不变量，不用于业务边界）
+# ============================================================================
+MODULE blackjack
+
+# ---- 静态牌表：13 张单副牌（只为演示，未区分花色） ---------------------------
+TABLE Card {
+  id     Int PRIMARY KEY
+  name   String
+  points Int
+}
+
+# ---- 存档表：牌堆（还没被抽走的牌） -----------------------------------------
+SAVE TABLE Pile {
+  card Int PRIMARY KEY
+}
+
+# ---- 存档表：手牌（owner 拥有 card） ----------------------------------------
+SAVE TABLE Hand {
+  owner Int
+  card  Int
+  KEY (owner, card)
+}
+
+# ---- 存档表：牌桌阶段 --------------------------------------------------------
+# phase 取值约定："PLAYING"（可要牌/停牌）或 "SETTLED"（已停牌结算）。
+SAVE TABLE TableState {
+  id    Int PRIMARY KEY
+  phase String
+}
+
+# ---- 视图：每个玩家的手牌总点数 ---------------------------------------------
+# 聚合（SUM）只允许出现在最外层 SELECT / HAVING / ORDER BY，因此这里用 VIEW 固化。
+# Hand 与 Card 通过 card = id 连接，按 owner 分组求和。
+VIEW HandTotal AS
+SELECT h.owner AS owner, SUM(c.points) AS total
+FROM Hand AS h JOIN Card AS c ON h.card = c.id
+GROUP BY h.owner;
+
+# ---- 规则：爆牌（总点数 > 21） ----------------------------------------------
+# 规则可以直接引用视图（视图是只读关系）。
+RULE Bust(owner) {
+  HandTotal(owner, total)
+  total > 21
+}
+
+# ---- 规则：三档状态（IF / ELSE IF / ELSE 条件糖）----------------------------
+# 同一条规则按条件互斥分支，脱糖为同名多条规则并集。
+# 注意：空手牌没有 HandTotal 行，因此不会产生 Status 行。
+RULE Status(owner, status) {
+  HandTotal(owner, total)
+  IF total > 21 {
+    status = "BUST"
+  } ELSE IF total = 21 {
+    status = "BLACKJACK"
+  } ELSE {
+    status = "HIT"
+  }
+}
+
+# ---- 约束：牌不能同时待在牌堆与手牌里（真不变量，违反则整笔事务回滚）--------
+CONSTRAINT CardNotInTwoPlaces {
+  Pile(card)
+  Hand(_, card)
+}
+
+# ---- 操作：要一张牌 ----------------------------------------------------------
+# REQUIRES：牌桌仍在 PLAYING、这张牌还在牌堆、当前玩家尚未爆牌。
+# EFFECTS：从牌堆删掉，加入玩家手牌——两步在同一事务里原子生效。
+OPERATION Hit(owner: Int, card: Int) {
+  REQUIRES {
+    TableState(1, "PLAYING")
+    Pile(card)
+    NOT Bust(owner)
+  }
+  EFFECTS {
+    del Pile(card)
+    add Hand(owner, card)
+  }
+}
+
+# ---- 操作：停牌 --------------------------------------------------------------
+# 至少要有一张手牌才能停牌；停牌后阶段切成 SETTLED。
+OPERATION Stand(owner: Int) {
+  REQUIRES {
+    TableState(1, "PLAYING")
+    HandTotal(owner, _)
+  }
+  EFFECTS {
+    set TableState(1) { phase = "SETTLED" }
+  }
+}
+
+# ---- 对外命令 ----------------------------------------------------------------
+COMMAND hit(owner: Int, card: Int) -> Hit(owner, card)
+COMMAND stand(owner: Int) -> Stand(owner)

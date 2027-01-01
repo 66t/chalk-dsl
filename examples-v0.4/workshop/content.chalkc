@@ -1,0 +1,24 @@
+# 工坊经营初始内容包：两张配方、三种价目、owner=1 的库存/钱包/订单
+CONTENT PACK "workshop" VERSION 1;
+
+# Recipe: (id, name, in_kind, in_amount, out_kind, out_amount)
+#   配方 1：1 小麦(wheat)  → 1 面粉(flour)
+#   配方 2：1 面粉(flour)  → 2 面包(bread)
+Recipe:
+  (1, "磨面粉", "wheat", 1, "flour", 1),
+  (2, "烤面包", "flour", 1, "bread", 2);
+
+# Price: (kind, price)
+Price: ("wheat", 2), ("flour", 5), ("bread", 8);
+
+# Stock: (owner, kind, amount) —— 三种货物都预置一行（可为 0），供 set 定位
+Stock: (1, "wheat", 3), (1, "flour", 0), (1, "bread", 0);
+
+# Wallet: (owner, gold)
+Wallet: (1, 10);
+
+# Order: (id, owner, kind) —— 三张待发货订单，用于 ship_all 批量演示
+Order: (101, 1, "bread"), (102, 1, "bread"), (103, 1, "flour");
+
+# Shipment: 初始为空
+Shipment: ;
