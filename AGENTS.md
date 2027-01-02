@@ -38,7 +38,7 @@ CHALK 是**面向游戏规则的声明式语言 + 严格解释器 + 规则书工
 ```bash
 # 产品启动
 node workbench/server.js                       # 规则书工作台（缺省写模式，写入界面逐次确认）
-node workbench/server.js --root examples-v0.4/tictactoe --port 8787 --readonly
+node workbench/server.js --port 8787 --readonly   # 只读模式（仓库根=工作区根，首页列内置示例）
 node src/cli.js projects
 node src/cli.js open tictactoe
 node src/cli.js new 我的规则

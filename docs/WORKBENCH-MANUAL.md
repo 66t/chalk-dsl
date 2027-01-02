@@ -27,12 +27,12 @@ node workbench/server.js
 node workbench/server.js --readonly
 
 # 指定工作区根与端口（--port 0 表示由系统分配临时端口）
-node workbench/server.js --root examples-v0.4/tictactoe --port 8787
+node workbench/server.js --root . --port 8787
 ```
 
 `--enable-write` 仍可写，等同缺省（保留以兼容旧启动脚本）。
 
-**工作区根**决定能看到哪些规则书与资源：根下有 `examples-v0.4/` 时才会列出内置示例；自建规则书在根下的 `projects/<名称>/`。
+**工作区根**决定能看到哪些规则书与资源：根下有 `examples-v0.4/` 时才会列出内置示例；自建规则书在根下的 `projects/<名称>/`。所以想在首页看到并打开井字棋，`--root` 必须指向仓库根（或省略，默认就是当前目录）；把 `--root` 指到 `examples-v0.4/tictactoe` 这类单个工程目录时首页列表为空，只适合打包冒烟这类直接探 `/` 与 `/api/mode` 的场景。
 
 ### 2.1 启动参数
 
@@ -51,10 +51,10 @@ node workbench/server.js --root examples-v0.4/tictactoe --port 8787
 
 打开服务地址即到首页：
 
-- **最近**：最近打开的规则书（写模式记录到 `.chalk-workbench/recent.json`）。
+- **最近打开**：最近打开的规则书（写模式记录到 `.chalk-workbench/recent.json`）。
 - **我的规则书**：`projects/<名称>/`（含 `system.chalk`）自动列出。
-- **内置示例**：`examples-v0.4/` 下的示例（含 `five-games/`）：井字棋、五子棋、21 点、工坊经营、暗牌对决、扫雷、国际象棋、中国象棋、斗地主、俄罗斯方块、炸金花。
-- **新建**：填名称（1–32 个中文、字母、数字、下划线或连字符）→ 在 `projects/<名称>/` 生成模板规则书：
+- **示例**：`examples-v0.4/` 下的示例（含 `five-games/`）：井字棋、五子棋、21 点、工坊经营、暗牌对决、扫雷、国际象棋、中国象棋、斗地主、俄罗斯方块、炸金花。
+- **新建规则书**：填名称（1–32 个中文、字母、数字、下划线或连字符）→ 在 `projects/<名称>/` 生成模板规则书：
   - 内容表 `Config(id, limit)`、状态表 `Counter(id, n)`；
   - 规则 `WithinLimit(id)`、`ReachedLimit(id)`；
   - 操作 `Bump(id)` 与动作 `bump(id)`；初始 `limit = 3, n = 0`。
