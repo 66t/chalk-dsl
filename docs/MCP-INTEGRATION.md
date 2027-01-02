@@ -1,7 +1,7 @@
 # CHALK MCP 接入说明（v0.1 / R5-6）
 
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A §A.17、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）、ADR-0031（第二轮 MCP 合规修正：映射形状 MRTR、缓存字段、删除 `ping`、`isError`）、ADR-0033（阶段 3 / S3-4：可选 legacy `initialize` 适配层，opt-in `--legacy-init`）。
-> 配套实测日志：MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档）（§1–§7 为 2026-12-27 原始 stdio 会话；§8 为 2027-01-01 官方 2026-07-28 客户端 SDK 联调；§9 为 2027-01-01 legacy `initialize` 适配层实测）；官方 SDK 联调证据与复跑脚本见 `docs/0.2/data/mcp-interop/`，legacy 适配层证据见 `docs/0.2/data/mcp-legacy-init/`。
+> 配套实测日志：MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档）（§1–§7 为 2026-12-27 原始 stdio 会话；§8 为 2027-01-01 官方 2026-07-28 客户端 SDK 联调；§9 为 2027-01-01 legacy `initialize` 适配层实测）；官方 SDK 联调证据与复跑脚本见 `docs/0.2/data/mcp-interop/`，legacy 适配层证据见 `docs/0.2/data/mcp-legacy-init/`（两目录已归档）；**2027-01-02 清理后复跑的报告**见 `docs/reports/2027-01-02-mcp-interop-report.json`（29/29，`ok:true`）。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
 ## 1. 它是什么
@@ -302,9 +302,9 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 ## 12. 官方 2026-07-28 客户端 SDK 实测（2027-01-01）
 
 - **客户端**：`@modelcontextprotocol/client@2.6.0`（官方 TypeScript SDK v2 稳定线，实现 MCP 2026-07-28；Apache-2.0；安装在仓库外临时目录，仓库保持零第三方依赖）。
-- **驱动与证据**：`scripts/mcp-client-interop.mjs`（经 `--sdk <node_modules>` 加载外部 SDK，真实 stdio 子进程；现代会话固定 `versionNegotiation: { mode: { pin: '2026-07-28' } }`，legacy 会话用 `{ mode: 'legacy' }`）；实跑日志/报告/安装信息见 `docs/0.2/data/mcp-interop/{README.md,interop.log,interop-report.json,sdk-install.json}`；legacy 证据见 `docs/0.2/data/mcp-legacy-init/`；会话记录见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §8（现代）/ §9（legacy）。
+- **驱动与证据**：`scripts/mcp-client-interop.mjs`（经 `--sdk <node_modules>` 加载外部 SDK，真实 stdio 子进程；现代会话固定 `versionNegotiation: { mode: { pin: '2026-07-28' } }`，legacy 会话用 `{ mode: 'legacy' }`）；2027-01-02 清理后复跑的实跑报告见 `docs/reports/2027-01-02-mcp-interop-report.json`（旧证据目录 `docs/0.2/data/mcp-interop/` 与 `docs/0.2/data/mcp-legacy-init/` 已归档）；会话记录见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §8（现代）/ §9（legacy）。
 - **结果（29/29 检查通过 = 现代 19 + legacy 10）**。现代三组会话：① 只读——协议代际 `modern`、`server/discover` 缓存字段齐全、9 个只读工具、validate/open/read_table/query/dry_run/impact 全 `ok:true`、资源 `ttlMs=0`/`cacheScope=private` 且 `contentTrust:"untrusted-data"`、业务错误 `isError:true`、未知工具为 JSON-RPC `-32602`；② 写会话——13 个工具、SDK 自动完成 MRTR（`elicitation/create` → `accept` → 新 id 重试）提交 `place`（revision 0→1，Cell 5→6 行）；`decline` → `isError:true` + `E_APPROVAL_REQUIRED`/`declined` 且状态不变；审计 JSONL 落盘；③ 未声明 elicitation 的客户端被 `-32021` 拒绝（`MissingRequiredClientCapabilityError`），状态不变。legacy 四组会话见 §13。
-- **复跑**：`npm install --prefix <temp-dir> @modelcontextprotocol/client@2.6.0`，再 `node scripts/mcp-client-interop.mjs --sdk <temp-dir>/node_modules --out docs/0.2/data/mcp-interop/interop-report.json`（退出码 0 且末行 `checks=29 failed=0 ok=true`）。
+- **复跑**：`npm install --prefix <temp-dir> @modelcontextprotocol/client@2.6.0`，再 `node scripts/mcp-client-interop.mjs --sdk <temp-dir>/node_modules --out docs/reports/2027-01-02-mcp-interop-report.json`（退出码 0 且末行 `[interop] checks=29 failed=0 ok=true`）。2027-01-02 实测：SDK 2.6.0（装于 `C:/Users/pc/WorkBuddy/tmp/mcp-sdk`）、Node v22.23.4，输出 29/29 通过。
 - **边界**：这是**参考客户端 SDK 库**的真实联调（审批由驱动注册的处理器模拟用户接受/拒绝），不是桌面 AI 宿主应用联调；桌面宿主的人工会话仍属 S3-5。
 
 ## 13. legacy `initialize` 适配层（opt-in，2027-01-01，阶段 3 / S3-4）
