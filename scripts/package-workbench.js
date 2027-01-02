@@ -5,8 +5,8 @@
  * CHALK Workbench 本地 Web 打包脚本（R5-5；D11=B 本地 Web）
  *
  * 形态：零构建、零第三方依赖——把运行所需的最小文件集合拷贝到目标目录并生成
- * 带 SHA-256 清单的 MANIFEST.json 与 start 脚本；默认对打包结果做一次真实启动冒烟
- * （启动打包后的 workbench/server.js → GET /api/mode 与 GET / 校验）。
+ * 带 SHA-256 清单的 MANIFEST.json 与 start 脚本；默认对打包结果做两次真实启动冒烟
+ * （缺省写模式启动、--readonly 只读启动，分别 GET /api/mode 与 GET / 校验）。
  *
  * 用法：node scripts/package-workbench.js [--out <dir>] [--no-smoke] [--json]
  *   --out <dir>  输出目录（缺省 dist/chalk-workbench-v0.4；相对仓库根解析）
@@ -115,11 +115,11 @@ function writeLaunchers(outDir) {
   fs.writeFileSync(path.join(outDir, 'bin', 'chalk-workbench.sh'), sh, 'utf8');
 }
 
-function startServerSmoke(outDir) {
+function startServerSmoke(outDir, extraArgs, expectMode) {
   return new Promise((resolve, reject) => {
     const serverPath = path.join(outDir, 'workbench', 'server.js');
     const rootDir = path.join(outDir, 'examples-v0.4', 'tictactoe');
-    const child = spawn(process.execPath, [serverPath, '--root', rootDir, '--port', '0'], {
+    const child = spawn(process.execPath, [serverPath, '--root', rootDir, '--port', '0'].concat(extraArgs || []), {
       cwd: outDir,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -148,12 +148,15 @@ function startServerSmoke(outDir) {
         const mode = await modeResp.json();
         const indexResp = await fetch(`${base}/`);
         const html = await indexResp.text();
+        const expectWrite = expectMode === 'write';
+        const methods = Array.isArray(mode.writeMethods) ? mode.writeMethods : [];
         finish(null, {
-          ok: modeResp.status === 200 && mode.ok === true && mode.mode === 'readonly' && Array.isArray(mode.writeMethods) && mode.writeMethods.length === 0
-            && indexResp.status === 200 && html.includes('CHALK Workbench'),
+          ok: modeResp.status === 200 && mode.ok === true && mode.mode === expectMode
+            && (expectWrite ? methods.length > 0 : methods.length === 0)
+            && indexResp.status === 200 && html.includes('CHALK 规则书工作台'),
           modeStatus: modeResp.status,
           mode: mode.mode,
-          writeMethods: mode.writeMethods,
+          writeMethods: methods,
           indexStatus: indexResp.status,
         });
       } catch (e) {
@@ -233,8 +236,8 @@ async function main() {
       examples: 'examples-v0.4/',
     },
     start: {
-      readonly: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787',
-      write: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787 --enable-write',
+      default: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787',
+      readonly: 'bin/chalk-workbench.cmd --root examples-v0.4/tictactoe --port 8787 --readonly',
       url: 'http://127.0.0.1:8787',
     },
     totals: { files: files.length, bytes: totalBytes },
@@ -244,10 +247,16 @@ async function main() {
   fs.writeFileSync(path.join(outDir, 'MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
   let smoke = null;
+  let smokeReadonly = null;
   if (!args.noSmoke) {
-    smoke = await startServerSmoke(outDir);
+    smoke = await startServerSmoke(outDir, [], 'write');
     if (!smoke.ok) {
-      process.stderr.write(`PACK FAIL: 打包后启动冒烟未通过 ${JSON.stringify(smoke)}\n`);
+      process.stderr.write(`PACK FAIL: 打包后启动冒烟（缺省写模式）未通过 ${JSON.stringify(smoke)}\n`);
+      process.exit(1);
+    }
+    smokeReadonly = await startServerSmoke(outDir, ['--readonly'], 'readonly');
+    if (!smokeReadonly.ok) {
+      process.stderr.write(`PACK FAIL: 打包后启动冒烟（--readonly）未通过 ${JSON.stringify(smokeReadonly)}\n`);
       process.exit(1);
     }
   }
@@ -255,10 +264,11 @@ async function main() {
   const manifestSha = sha256(fs.readFileSync(path.join(outDir, 'MANIFEST.json')));
   const relOut = path.relative(ROOT, outDir).split(path.sep).join('/');
   if (args.json) {
-    process.stdout.write(JSON.stringify({ out: relOut, files: manifest.totals.files, bytes: totalBytes, filesDigest, manifestSha256: manifestSha, smoke }, null, 2) + '\n');
+    process.stdout.write(JSON.stringify({ out: relOut, files: manifest.totals.files, bytes: totalBytes, filesDigest, manifestSha256: manifestSha, smoke, smokeReadonly }, null, 2) + '\n');
   } else {
     process.stdout.write(`PACK PASS files=${manifest.totals.files} bytes=${totalBytes} out=${relOut} filesDigest=${filesDigest.slice(0, 16)} manifestSha256=${manifestSha.slice(0, 16)}\n`);
     if (smoke) process.stdout.write(`PACK SMOKE mode=${smoke.mode} modeStatus=${smoke.modeStatus} writeMethods=${smoke.writeMethods.length} indexStatus=${smoke.indexStatus}\n`);
+    if (smokeReadonly) process.stdout.write(`PACK SMOKE readonly mode=${smokeReadonly.mode} modeStatus=${smokeReadonly.modeStatus} writeMethods=${smokeReadonly.writeMethods.length} indexStatus=${smokeReadonly.indexStatus}\n`);
   }
 }
 

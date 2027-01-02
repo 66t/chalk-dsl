@@ -2,18 +2,17 @@
 'use strict';
 
 /**
- * F-6 · 浏览器级首次打开冒烟（Chrome headless + CDP，零第三方依赖）
+ * 阶段 B · 浏览器级首次打开冒烟（Chrome headless + CDP，零第三方依赖）
  *
  * 运行：node tests/workbench/first-open-smoke.js
  *
- * 用真实示例 examples/buy-item 的 system.chalk + content.chalkc 作工作区根（不自建 main.chalk），
- * 启动 Workbench 只读服务，在真实浏览器里验证：
- *   1) 默认系统文件 system.chalk、自动探测 content.chalkc、只读徽标、手册入口；
- *   2) 点击「打开工作区」后建立实例、revision 0、对象树与表格选择器加载真实示例；
- *   3) 只读表格浏览读取 Item，前端渲染出真实行数据；
- *   4) 内置手册页可打开。
+ * 用真实示例 examples/buy-item 的 system.chalk + content.chalkc 拷入工作区的 examples-v0.4/，
+ * 启动可写 Workbench，在真实浏览器里验证：
+ *   1) 首页「规则工程」列出示例 buy-item、模式徽标「可写」；
+ *   2) 点开示例直接进入规则书：内容区有 Item、状态区有 Player/Inventory、动作区有 buy、源码区是 system.chalk；
+ *   3) 初始为第 0 步。
  *
- * 该脚本不并入 run-all 的 0.1 冻结 20 项口径（依赖本机 Chrome/Edge，属 F-6 产品冒烟）。
+ * 该脚本不并入 run-all 的 0.1 冻结 20 项口径（依赖本机 Chrome/Edge，属产品冒烟）。
  */
 
 const fs = require('fs');
@@ -152,8 +151,8 @@ async function launchBrowser(browserPath) {
 // ---------------------------------------------------------------- 主流程
 
 let checks = 0;
-function assert(cond, label) {
-  if (!cond) throw new Error(`断言失败: ${label}`);
+function assert(cond, label, detail) {
+  if (!cond) throw new Error(`断言失败: ${label}${detail ? '（' + detail + '）' : ''}`);
   checks++;
 }
 
@@ -163,11 +162,11 @@ async function main() {
     process.stdout.write('FIRST-OPEN-SMOKE SKIP reason=未找到本机 Chrome/Edge\n');
     return;
   }
-  fs.mkdirSync(ROOT_DIR, { recursive: true });
+  fs.mkdirSync(path.join(ROOT_DIR, 'examples-v0.4', 'buy-item'), { recursive: true });
   for (const name of ['system.chalk', 'content.chalkc']) {
-    fs.copyFileSync(path.join(EXAMPLE_DIR, name), path.join(ROOT_DIR, name));
+    fs.copyFileSync(path.join(EXAMPLE_DIR, name), path.join(ROOT_DIR, 'examples-v0.4', 'buy-item', name));
   }
-  const wb = await createWorkbenchServer({ root: ROOT_DIR, port: 0 });
+  const wb = await createWorkbenchServer({ root: ROOT_DIR, port: 0, enableWrite: true });
   let chrome = null;
   try {
     chrome = await launchBrowser(browser);
@@ -175,49 +174,30 @@ async function main() {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
     await cdp.send('Page.navigate', { url: wb.url + '/' });
-    await cdp.waitFor("document.readyState === 'complete' && !!document.getElementById('input-system')", '页面加载');
+    await cdp.waitFor("document.readyState === 'complete' && !!document.querySelector('#example-list .proj-card')", '首页示例加载');
 
-    const init = await cdp.eval(`({
-      system: document.getElementById('input-system').value,
-      content: document.getElementById('input-content').value,
-      badge: document.getElementById('readonly-badge').textContent,
-      help: document.getElementById('help-link').getAttribute('href'),
-      ws: document.getElementById('ws-status').textContent
+    const home = await cdp.eval(`({
+      title: document.title,
+      cards: [].map.call(document.querySelectorAll('#example-list .proj-card'), function (b) { return b.textContent; }),
+      badge: document.getElementById('mode-badge').textContent
     })`);
-    assert(init.system === 'system.chalk', '默认系统文件 system.chalk（实际 ' + init.system + '）');
-    assert(init.badge === '只读模式', '只读徽标');
-    assert(init.help === '/manual.html', '手册入口');
-    assert(init.ws === '未打开工作区', '初始未打开工作区');
+    assert(home.title.indexOf('规则书工作台') >= 0, '页面标题', home.title);
+    assert(home.cards.some((t) => t.indexOf('buy-item') >= 0), '首页示例含 buy-item', home.cards.join('|'));
+    assert(home.badge === '可写', '默认可写徽标', home.badge);
 
-    // 自动探测回填内容包（由 workspace.validate 决定，不做教程提示）
-    const probed = await cdp.waitFor("document.getElementById('input-content').value === 'content.chalkc'", '自动探测 content.chalkc', 6000);
-    assert(Boolean(probed), '自动探测 content.chalkc');
+    await cdp.eval("(function(){var list=[].slice.call(document.querySelectorAll('#example-list .proj-card'));list[0].click();return true;})()");
+    await cdp.waitFor("document.getElementById('project-title').textContent === 'buy-item'", '打开 buy-item 工程');
+    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Item') >= 0", '内容区加载 Item');
+    assert((await cdp.eval("document.getElementById('step-badge').textContent")) === '第 0 步', '初始第 0 步');
 
-    await cdp.eval("document.getElementById('btn-open').click()");
-    await cdp.waitFor("document.getElementById('ws-status').textContent.includes('ws_1')", '打开工作区 ws_1');
-    await cdp.waitFor("document.getElementById('object-tree').textContent.includes('Inventory')", '对象树加载 buy-item 真实对象');
-    const opened = await cdp.eval(`({
-      rev: document.getElementById('rev-badge').textContent,
-      tree: document.getElementById('object-tree').textContent,
-      tableOptions: document.getElementById('table-select').options.length,
-      msg: document.getElementById('workspace-message').textContent,
-      summary: document.getElementById('session-summary').textContent
-    })`);
-    assert(opened.rev === 'revision 0', 'revision 0');
-    assert(opened.tree.includes('Item') && opened.tree.includes('Player') && opened.tree.includes('buy'), '对象树含 Item/Player/buy');
-    assert(opened.tableOptions > 3, '表格选择器含真实表/视图');
-    assert(opened.msg.includes('已打开工作区'), '打开结果状态');
-    assert(opened.summary.includes('systemVersion'), '会话摘要显示系统版本');
+    await cdp.eval("document.querySelector('#section-nav button[data-section=state]').click()");
+    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Inventory') >= 0 && document.getElementById('book-main').textContent.indexOf('Player') >= 0", '状态区加载 Player/Inventory');
 
-    await cdp.eval("document.getElementById('table-select').value = 'table::Item'; document.getElementById('btn-table-read').click()");
-    await cdp.waitFor("document.getElementById('table-result').textContent.includes('Potion')", '只读表格读取 Item 行');
-    const grid = await cdp.eval("document.getElementById('table-result').textContent");
-    assert(grid.includes('Sword') && grid.includes('2 行'), '表格渲染 2 行 Potion/Sword');
+    await cdp.eval("document.querySelector('#section-nav button[data-section=actions]').click()");
+    await cdp.waitFor("!!document.querySelector('[data-testid=action-card]')", '动作列表加载 buy');
 
-    await cdp.send('Page.navigate', { url: wb.url + '/manual.html' });
-    await cdp.waitFor("document.readyState === 'complete' && document.body.textContent.includes('CHALK Workbench · 手册')", '内置手册页加载');
-    const manual = await cdp.eval("document.title + '|' + (document.getElementById('help-link') ? '1' : '0')");
-    assert(manual.includes('CHALK Workbench · 手册') && manual.endsWith('|1'), '手册标题与返回入口');
+    await cdp.eval("document.querySelector('#section-nav button[data-section=source]').click()");
+    await cdp.waitFor("!!document.getElementById('source-input') && document.getElementById('source-input').value.indexOf('OPERATION BuyItem') >= 0", '源码区加载 system.chalk');
 
     process.stdout.write(`FIRST-OPEN-SMOKE PASS checks=${checks} failed=0 browser=${path.basename(browser)}\n`);
   } finally {

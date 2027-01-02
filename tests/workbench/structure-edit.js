@@ -293,10 +293,12 @@ test('H07 跨源拒绝与前端结构编辑契约', async () => {
 
   const html = (await requestOn(ctx.portR, '/')).body;
   const js = (await requestOn(ctx.portR, '/app.js')).body;
-  for (const tid of ['source-path', 'source-input', 'btn-source-load', 'btn-source-validate', 'btn-source-save', 'source-result']) {
-    assertHas(html, `data-testid="${tid}"`, `结构编辑 testid: ${tid}`);
+  // 源码编辑在工程视图内动态构建：页面提供挂载点，app.js 提供源码编辑元素与接口
+  for (const marker of ['book-main', 'section-nav']) {
+    assertHas(html, `data-testid="${marker}"`, `规则书挂载点: ${marker}`);
   }
-  for (const marker of ["'/api/source/'", 'onSourceLoad', 'onSourceValidate', 'onSourceSave', 'openConfirm']) {
+  for (const marker of ["'/api/source/'", 'onSourceSave', 'validateSource', 'openConfirm',
+    'source-input', 'source-gutter', 'btn-source-save', 'source-status', 'source-diags']) {
     assertHas(js, marker, `app.js 结构编辑标记: ${marker}`);
   }
   assert(!/https?:\/\//i.test(html) && !/https?:\/\//i.test(js), '不得含外链 URL');

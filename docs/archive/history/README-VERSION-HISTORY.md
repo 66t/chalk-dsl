@@ -156,7 +156,7 @@ scripts/              run-all.js、demo-three-cases.js、package-workbench.js、
 migrations/           迁移示例声明
 docs/                 理念/方向/规范/契约/ADR/手册/验收快照/研究稿/归档（见 docs/README.md；当前版本状态 + 规范 + 归档区）
 archive/              只读历史：M0–M4 legacy 源码、旧 DRPG MAKER zip、PROJECT_REVIEW/（旧多智能体评审 115 文件）、PROJECT_OVERVIEW_AND_STATUS-2026-12-28.md（旧全景快照）
-video/                纪录片成片 + 可复现工程源码（构建物不入库）
+video/                纪录片成片 + 可复现工程源码（2026-12-27 快照；已于 2027-01-01 按项目方决定删除）
 ```
 
 ## 文档导览

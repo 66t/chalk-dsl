@@ -1,87 +1,58 @@
 'use strict';
 
 /**
- * CHALK Workbench MVP 前端（R3-8 只读外壳 → R4-10 MVP；原生 JS，无第三方依赖、无构建、无外部资源）
+ * CHALK 规则书工作台 · 前端（原生 JS，无第三方依赖、无构建、无外部资源）
  *
- * 边界（docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8）：
- *  - 全部数据经同源 POST /api/invoke 调 Host API；不解析源码、不直接读文件；
- *  - 模式由服务端只读自描述 GET /api/mode 决定：默认只读（写入口禁用）；
- *    服务以 --enable-write 启动时进入可写模式，写方法（command.execute/save.save/save.load/
- *    save.migrate）必须经确认对话框并附 confirm:true，同时携带 expectedRevision 与 requestId；
- *  - 安全：渲染只用 createElement + textContent，绝不把数据当 HTML 注入（不用任何 HTML 字符串 API）；
- *  - 只读/写语义由服务端白名单 + Host 权限双保险，前端不是安全边界。
+ * 用户心智：规则书（四区：内容 / 状态 / 规则 / 动作）+ 裁判（预演）+ 棋局（历史）+ 源码。
+ * 交互边界：
+ *  - 所有数据经同源接口：/api/projects、/api/project/*、/api/session/*、/api/source*，语义仍由 Host 决定；
+ *  - 写操作（执行、退回、保存规则书）一律先经过确认对话框，再带 confirm:true 提交；服务端仍是权威判定点；
+ *  - 渲染只用 createElement + textContent，绝不把数据当 HTML 注入；
+ *  - 界面只展示真实状态与结果，不出现操作引导提示。
  */
 
 (function () {
-  // 界面用到的只读方法（服务端白名单是权威判定点）；写方法仅在可写模式经确认后调用。
-  const READONLY_METHODS = [
-    'workspace.validate', 'workspace.open', 'workspace.close', 'workspace.list', 'workspace.source',
-    'objects.list', 'objects.describe', 'table.read', 'query.run', 'command.dryRun',
-    'analyze.explainUnavailable', 'analyze.impact', 'analyze.prove',
-    'save.list', 'save.inspect', 'save.verify', 'save.replay',
-  ];
-  const WRITE_METHODS = ['command.execute', 'save.save', 'save.load', 'save.migrate'];
-  void READONLY_METHODS;
-  void WRITE_METHODS;
-
-  const KIND_GROUPS = [
-    { kind: 'type', label: '类型' },
-    { kind: 'enum', label: '枚举' },
-    { kind: 'table', label: '静态表' },
-    { kind: 'save-table', label: '存档表' },
-    { kind: 'rule', label: '规则' },
-    { kind: 'view', label: '视图' },
-    { kind: 'constraint', label: '约束' },
-    { kind: 'operation', label: '操作' },
-    { kind: 'command', label: '命令' },
-  ];
-  const TABLE_KINDS = { 'table': true, 'save-table': true, 'view': true };
-  const OBJECT_PAGE = 200;
-  const DEFAULT_TABLE_LIMIT = 50;
-  const DEFAULT_QUERY_LIMIT = 100;
-  const DEFAULT_QUERY = 'SELECT i.id AS id, i.kind AS kind\nFROM Item AS i\nORDER BY id ASC';
-
-  const KEY_LABELS = {
-    module: '模块', storage: '存储', columns: '列', keys: '键', span: '定义位置',
-    dependsOn: '依赖', ruleCount: '规则数', rules: '规则', definition: '定义',
-    recursive: '递归', goalCount: '目标数', params: '参数', requiresRefs: 'REQUIRES 引用',
-    where: 'WHERE', effects: '效果', operation: '操作', values: '枚举值',
-    file: '文件', line: '行', col: '列',
+  const KIND_LABEL = {
+    table: '内容表',
+    'save-table': '状态表',
+    rule: '规则',
+    constraint: '约束',
+    view: '视图',
+    operation: '操作',
+    command: '动作',
+    enum: '枚举',
+    type: '类型',
   };
+  const STAGE_LABEL = { requires: '前置条件', where: '计算条件', effects: '效果', constraint: '约束' };
+  const PAGE_LIMIT = 500;
 
   const state = {
-    mode: 'readonly',
-    enableWrite: false,
-    writeMethods: [],
-    workspaceId: null,
-    revision: 0,
-    system: null,
-    contentPack: null,
-    summary: null,
-    modules: [],
+    write: false,
+    examples: [],
+    projects: [],
+    recent: [],
+    project: null,
     objects: [],
-    objectsCursor: null,
-    objectsTruncated: false,
-    objectsTotal: 0,
-    selected: null,
-    commands: [],
-    commandName: null,
-    commandParams: [],
-    enumValues: {},
-    lastDry: null,
-    lastPreview: null,
+    enums: {},
+    tables: {},
+    details: {},
+    section: 'content',
+    cmd: { name: null, def: null, params: [] },
+    preview: null,
+    historySelected: 0,
+    renderSeq: 0,
+    source: {
+      file: null, original: '', text: '', dirty: false, valid: true,
+      diagnostics: [], checking: false, timer: null, seq: 0,
+    },
   };
 
-  const tableState = { name: null, cursor: null, next: null, prev: [], limit: DEFAULT_TABLE_LIMIT };
-  const queryState = { next: null };
-  let requestSeq = 0;
   let pendingConfirm = null;
+  let revealLine = null;
 
-  // ------------------------------------------------------------ DOM helpers
+  // ------------------------------------------------------------ DOM 基础
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -96,65 +67,17 @@
     return node;
   }
 
-  function setMsg(id, text, kind) {
-    const box = $(id);
-    if (!box) return;
-    box.textContent = text == null ? '' : String(text);
-    box.className = 'message' + (kind ? ' message-' + kind : '');
-  }
+  function idx(v) { return Array.isArray(v) ? v : []; }
 
-  function on(id, evName, fn) {
-    const node = $(id);
-    if (node) node.addEventListener(evName, fn);
-  }
-
-  function formatValue(v) {
-    if (v === null || v === undefined) return 'null';
+  function fmt(v) {
+    if (v === null || v === undefined) return '空';
     if (typeof v === 'string') return v;
     if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-    try {
-      return JSON.stringify(v);
-    } catch (e) {
-      return String(v);
-    }
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
   }
 
-  function normalizeColumns(cols) {
-    if (!Array.isArray(cols)) return [];
-    return cols.map(function (c) {
-      if (c && typeof c === 'object') {
-        return { name: c.name == null ? '' : String(c.name), type: c.type == null ? null : String(c.type) };
-      }
-      return { name: String(c), type: null };
-    });
-  }
-
-  function normalizeRows(rows, columns) {
-    if (!Array.isArray(rows)) return [];
-    return rows.map(function (r) {
-      if (Array.isArray(r)) return r;
-      if (r && typeof r === 'object') return columns.map(function (c) { return r[c.name]; });
-      return [r];
-    });
-  }
-
-  function parseLimit(text, fallback) {
-    const n = Number(String(text == null ? '' : text).trim());
-    if (!Number.isInteger(n) || n <= 0) return fallback;
-    return n;
-  }
-
-  function newRequestId(prefix) {
-    requestSeq++;
-    return prefix + '-' + requestSeq + '-' + Math.random().toString(36).slice(2, 10);
-  }
-
-  function idxArray(v) {
-    return Array.isArray(v) ? v : [];
-  }
-
-  // ------------------------------------------------------------ Host 调用
-
+  // invoke / failed 是前端唯一调用 Host 的入口。两份函数须自包含（不引用闭包状态），
+  // 因为错误码一致性套件会把它们原样提取到 vm 中，用桩 fetch 验证 E_WB_NETWORK / E_WB_BAD_RESPONSE。
   async function invoke(method, input) {
     let resp;
     try {
@@ -165,98 +88,123 @@
         credentials: 'same-origin',
       });
     } catch (e) {
-      return failed('E_WB_NETWORK', '无法连接本地 Workbench 服务');
+      return failed('E_WB_NETWORK', '无法连接本地规则书服务');
     }
     let body = null;
-    try {
-      body = await resp.json();
-    } catch (e) {
-      body = null;
-    }
+    try { body = await resp.json(); } catch (e) { body = null; }
     if (!body || typeof body !== 'object') {
-      return failed('E_WB_BAD_RESPONSE', '服务返回非 JSON 响应（HTTP ' + resp.status + '）');
+      return failed('E_WB_BAD_RESPONSE', '本地服务返回异常响应（HTTP ' + resp.status + '）');
     }
     return body;
   }
 
   function failed(code, message) {
-    return {
-      ok: false, kind: 'error', code: code, message: message, data: {},
-      revision: 0, workspaceId: null, phase: 'workbench',
-      truncated: false, nextCursor: null, citations: [], diagnostics: [], apiVersion: null,
-    };
+    return { ok: false, kind: 'error', code: code, message: message || '操作未完成', data: {}, diagnostics: [], citations: [] };
   }
 
-  /** 写方法统一入口：在确认对话框通过后才调用，并附 HTTP 层 confirm:true（服务端转发 Host 前剥离）。 */
-  function invokeWrite(method, input) {
-    const out = Object.assign({}, input);
-    out.confirm = true;
-    return invoke(method, out);
+  async function readJsonResponse(resp) {
+    let body = null;
+    try { body = await resp.json(); } catch (e) { body = null; }
+    if (!body || typeof body !== 'object') {
+      return failed('E_WB_BAD_RESPONSE', '本地服务返回异常响应（HTTP ' + resp.status + '）');
+    }
+    return body;
   }
 
-  // ------------------------------------------------------------ 模式（只读 / 可写）
-
-  async function loadMode() {
-    let info = null;
+  async function postApp(path, payload) {
+    let resp;
     try {
-      const r = await fetch('/api/mode', { credentials: 'same-origin' });
-      info = await r.json();
+      resp = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+        credentials: 'same-origin',
+      });
     } catch (e) {
-      info = null;
+      return failed('E_WB_NETWORK', '无法连接本地规则书服务');
     }
-    if (info && info.ok) {
-      state.mode = info.mode === 'write' ? 'write' : 'readonly';
-      state.enableWrite = info.enableWrite === true;
-      state.writeMethods = idxArray(info.writeMethods);
-    } else {
-      state.mode = 'readonly';
-      state.enableWrite = false;
-      state.writeMethods = [];
-    }
-    renderMode();
+    return readJsonResponse(resp);
   }
 
-  function renderMode() {
-    const badge = $('readonly-badge');
-    if (badge) {
-      if (state.enableWrite) {
-        badge.textContent = '可写模式（逐次确认）';
-        badge.className = 'badge badge-write';
-        badge.title = '可写模式：写方法（' + state.writeMethods.join('、') + '）每次调用须经确认对话框并带 confirm:true';
-      } else {
-        badge.textContent = '只读模式';
-        badge.className = 'badge badge-readonly';
-        badge.title = '只读模式：数据全部经只读 Host API 获取，界面不提供执行/保存/迁移入口';
-      }
+  async function postSource(action, payload) {
+    let resp;
+    try {
+      resp = await fetch('/api/source/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        credentials: 'same-origin',
+      });
+    } catch (e) {
+      return failed('E_WB_NETWORK', '无法连接本地规则书服务');
     }
-    syncWriteControls();
+    return readJsonResponse(resp);
   }
 
-  function syncWriteControls() {
-    const writable = Boolean(state.enableWrite && state.workspaceId);
-    const ids = ['btn-execute', 'btn-save-snapshot', 'btn-save-load', 'btn-migrate-dry', 'btn-migrate'];
-    for (const id of ids) {
-      const b = $(id);
-      if (b) b.disabled = !writable;
+  function setMsg(id, text, kind) {
+    const box = $(id);
+    if (!box) return;
+    box.textContent = text == null ? '' : String(text);
+    box.className = 'message' + (kind === 'error' ? ' message-error' : '');
+  }
+
+  // ------------------------------------------------------------ 错误与诊断呈现
+
+  function friendlyMessage(env) {
+    const code = env && env.code;
+    if (code === 'E_STALE_REVISION') return '局面已在别处改变，请重新读取后再试';
+    if (code === 'E_PERMISSION_DENIED' || code === 'E_WB_READONLY') return '当前为只读模式';
+    return (env && env.message) ? String(env.message) : '操作未完成';
+  }
+
+  function prettyGoal(text) {
+    return String(text == null ? '' : text)
+      .replace(/\bNOT\b/g, '非')
+      .replace(/\bAND\b/g, '且')
+      .replace(/\bOR\b/g, '或');
+  }
+
+  function appendDiagLines(box, diagnostics) {
+    for (const d of idx(diagnostics)) {
+      if (!d || typeof d !== 'object') continue;
+      const line = el('div', 'diag-line');
+      const loc = [];
+      if (d.file) loc.push(String(d.file).split('/').pop());
+      if (d.line != null) loc.push('第 ' + d.line + ' 行');
+      if (d.col != null) loc.push('第 ' + d.col + ' 列');
+      if (loc.length) line.appendChild(el('span', 'loc', loc.join(' ')));
+      line.appendChild(el('span', null, d.message || ''));
+      box.appendChild(line);
     }
-    const srcSave = $('btn-source-save');
-    if (srcSave) srcSave.disabled = !state.enableWrite;
+  }
+
+  function errBox(env) {
+    const box = el('div', 'error-box');
+    box.appendChild(el('div', 'err-msg', friendlyMessage(env)));
+    appendDiagLines(box, env && env.diagnostics);
+    const code = env && env.code;
+    if (code) {
+      const det = el('details', 'err-detail');
+      det.appendChild(el('summary', null, '细节'));
+      det.appendChild(el('div', 'mono', '错误码 ' + code));
+      box.appendChild(det);
+    }
+    return box;
   }
 
   // ------------------------------------------------------------ 确认对话框
 
-  function openConfirm(title, note, pairs, onAccept) {
+  function openConfirm(title, facts, onAccept) {
     const titleBox = $('confirm-title');
     if (titleBox) titleBox.textContent = title;
     const sum = clear($('confirm-summary'));
     if (sum) {
-      if (note) sum.appendChild(el('div', 'hint', note));
-      const dl = el('dl', 'kv');
-      for (const p of pairs || []) {
-        dl.appendChild(el('dt', null, String(p[0])));
-        dl.appendChild(el('dd', null, p[1] == null ? '—' : String(p[1])));
+      for (const p of idx(facts)) {
+        const row = el('div', 'kv-row');
+        row.appendChild(el('div', 'kv-k', String(p[0])));
+        row.appendChild(el('div', 'kv-v', p[1] == null ? '—' : String(p[1])));
+        sum.appendChild(row);
       }
-      sum.appendChild(dl);
     }
     pendingConfirm = typeof onAccept === 'function' ? onAccept : null;
     const dlg = $('confirm-dialog');
@@ -271,91 +219,334 @@
     if (accepted && fn) fn();
   }
 
-  // ------------------------------------------------------------ 错误/诊断渲染
+  // ------------------------------------------------------------ 顶栏 / 视图
 
-  function describeRelated(r) {
-    if (!r || typeof r !== 'object') return formatValue(r);
-    const parts = [];
-    if (r.kind) parts.push(String(r.kind));
-    if (r.template) parts.push('模板 ' + r.template);
-    if (r.file) parts.push(String(r.file));
-    if (r.line != null) parts.push('行 ' + r.line);
-    if (r.col != null) parts.push('列 ' + r.col);
-    const skip = { kind: 1, template: 1, file: 1, line: 1, col: 1 };
-    for (const k of Object.keys(r)) {
-      if (skip[k]) continue;
-      parts.push(k + '=' + formatValue(r[k]));
+  function renderHeader() {
+    const title = $('project-title');
+    if (title) title.textContent = state.project ? state.project.name : '';
+    const badge = $('mode-badge');
+    if (badge) {
+      badge.textContent = state.write ? '可写' : '只读';
+      badge.className = 'badge ' + (state.write ? 'badge-write' : 'badge-readonly');
     }
-    return parts.join(' · ');
+    const step = $('step-badge');
+    if (step) {
+      step.textContent = state.project ? ('第 ' + state.project.currentStep + ' 步') : '';
+      step.className = 'badge badge-step' + (state.project ? '' : ' hidden');
+    }
   }
 
-  function appendDiagnostics(container, diagnostics) {
-    if (!Array.isArray(diagnostics) || diagnostics.length === 0) return;
-    const list = el('ul', 'diag-list');
-    for (const d of diagnostics) {
-      if (!d || typeof d !== 'object') continue;
-      const li = el('li', 'diag-item');
-      const head = el('div', 'diag-head');
-      head.appendChild(el('span', 'diag-code', d.code || 'DIAG'));
-      if (d.severity) head.appendChild(el('span', 'diag-sev', String(d.severity)));
-      const pos = [];
-      if (d.file) pos.push(String(d.file));
-      if (d.line != null) pos.push('行 ' + d.line);
-      if (d.col != null) pos.push('列 ' + d.col);
-      if (d.phase) pos.push('阶段 ' + d.phase);
-      if (pos.length) head.appendChild(el('span', 'diag-pos', pos.join(' · ')));
-      li.appendChild(head);
-      if (d.message) li.appendChild(el('div', 'diag-msg', d.message));
-      if (Array.isArray(d.related) && d.related.length) {
-        const rel = el('ul', 'diag-related');
-        for (const r of d.related) rel.appendChild(el('li', null, describeRelated(r)));
-        li.appendChild(rel);
+  function showHome() {
+    $('view-home').classList.remove('hidden');
+    $('view-project').classList.add('hidden');
+    renderHeader();
+  }
+
+  function showProject() {
+    $('view-home').classList.add('hidden');
+    $('view-project').classList.remove('hidden');
+  }
+
+  // ------------------------------------------------------------ 首页：规则工程
+
+  async function loadProjects() {
+    let info = null;
+    try {
+      const resp = await fetch('/api/projects', { credentials: 'same-origin' });
+      info = await resp.json();
+    } catch (e) {
+      info = null;
+    }
+    if (info && info.ok) {
+      state.write = info.write === true;
+      state.examples = idx(info.examples);
+      state.projects = idx(info.projects);
+      state.recent = idx(info.recent);
+    } else {
+      state.examples = [];
+      state.projects = [];
+      state.recent = [];
+    }
+    renderMode();
+  }
+
+  async function loadMode() {
+    let info = null;
+    try {
+      const resp = await fetch('/api/mode', { credentials: 'same-origin' });
+      info = await resp.json();
+    } catch (e) {
+      info = null;
+    }
+    state.write = Boolean(info && info.ok && info.mode === 'write');
+    renderMode();
+  }
+
+  function renderMode() {
+    renderHeader();
+    const btn = $('btn-new-project');
+    if (btn) btn.disabled = !state.write;
+  }
+
+  function projectCard(p) {
+    const btn = el('button', 'proj-card');
+    btn.type = 'button';
+    btn.setAttribute('data-testid', 'project-card');
+    btn.appendChild(el('span', 'proj-name', p.name || p.id));
+    const desc = p.description || p.system || '';
+    if (desc) btn.appendChild(el('span', 'proj-desc', desc));
+    btn.addEventListener('click', function () { openProject(p.id); });
+    return btn;
+  }
+
+  function renderHome() {
+    const rl = clear($('recent-list'));
+    if (rl) {
+      if (state.recent.length === 0) rl.appendChild(el('div', 'muted', '暂无'));
+      for (const r of state.recent) rl.appendChild(projectCard(r));
+    }
+    const pl = clear($('project-list'));
+    if (pl) {
+      if (state.projects.length === 0) pl.appendChild(el('div', 'muted', '暂无'));
+      for (const p of state.projects) pl.appendChild(projectCard(p));
+    }
+    const xl = clear($('example-list'));
+    if (xl) {
+      for (const e of state.examples) xl.appendChild(projectCard(e));
+      if (state.examples.length === 0) xl.appendChild(el('div', 'muted', '暂无'));
+    }
+    renderMode();
+  }
+
+  function renderHomeError(res) {
+    const box = clear($('home-error'));
+    if (!box) return;
+    const wrap = el('div', 'error-box');
+    wrap.appendChild(el('div', 'err-msg',
+      res && res.stage === 'validate' ? '规则书未通过校验' : '无法打开规则书'));
+    if (res && res.message) wrap.appendChild(el('div', 'preview-line', res.message));
+    appendDiagLines(wrap, res && res.diagnostics);
+    box.appendChild(wrap);
+  }
+
+  async function openProject(id) {
+    clear($('home-error'));
+    const res = await postApp('/api/project/open', { id: id });
+    if (!res.ok) {
+      showHome();
+      renderHomeError(res);
+      return;
+    }
+    await loadProjects();
+    await enterProject(res.data);
+  }
+
+  async function onNewProject() {
+    const input = $('new-project-name');
+    const name = input ? input.value.trim() : '';
+    if (!name) return;
+    setMsg('new-project-msg', '');
+    const res = await postApp('/api/project/new', { name: name });
+    if (!res.ok) {
+      setMsg('new-project-msg', friendlyMessage(res), 'error');
+      return;
+    }
+    input.value = '';
+    await openProject(res.data.project.id);
+  }
+
+  // ------------------------------------------------------------ 进入工程
+
+  async function enterProject(data, opts) {
+    const p = data.project || {};
+    state.project = {
+      id: p.id, name: p.name, system: p.system, content: p.content, language: p.language || null,
+      workspaceId: data.workspaceId,
+      revision: data.revision != null ? data.revision : 0,
+      steps: idx(data.steps),
+      currentStep: data.currentStep || 0,
+    };
+    state.objects = [];
+    state.enums = {};
+    state.tables = {};
+    state.details = {};
+    state.cmd = { name: null, def: null, params: [] };
+    state.preview = null;
+    state.historySelected = state.project.currentStep;
+    state.section = (opts && opts.section) || 'content';
+    state.source = {
+      file: state.project.system, original: '', text: '', dirty: false, valid: true,
+      diagnostics: [], checking: false, timer: null, seq: 0,
+    };
+    showProject();
+    renderHeader();
+    await loadObjects();
+    await Promise.all([loadSource(), loadTables(), loadEnums()]);
+    renderHistory();
+    await renderSection();
+  }
+
+  async function loadObjects() {
+    if (!state.project) return;
+    const env = await invoke('objects.list', { workspaceId: state.project.workspaceId, limit: PAGE_LIMIT });
+    state.objects = env.ok ? idx(env.data && env.data.items) : [];
+  }
+
+  async function loadEnums() {
+    state.enums = {};
+    const items = state.objects.filter(function (o) { return o && o.kind === 'enum'; });
+    for (const it of items) {
+      const env = await invoke('objects.describe', {
+        workspaceId: state.project.workspaceId, kind: 'enum', name: it.name,
+      });
+      if (!env.ok) continue;
+      const d = env.data || {};
+      const vals = Array.isArray(d.values) ? d.values : (Array.isArray(d.members) ? d.members : []);
+      state.enums[it.name] = vals.slice();
+    }
+  }
+
+  async function loadTables() {
+    if (!state.project) return;
+    const items = state.objects.filter(function (o) {
+      return o && (o.kind === 'table' || o.kind === 'save-table' || o.kind === 'view');
+    });
+    for (const it of items) {
+      const env = await invoke('table.read', {
+        workspaceId: state.project.workspaceId, name: it.name, limit: PAGE_LIMIT,
+      });
+      if (env.ok) {
+        const cols = idx(env.data && env.data.columns).map(function (c) {
+          if (c && typeof c === 'object') return { name: String(c.name == null ? '' : c.name), type: c.type == null ? null : String(c.type) };
+          return { name: String(c), type: null };
+        });
+        state.tables[it.name] = {
+          ok: true, columns: cols, rows: idx(env.data && env.data.rows),
+          total: env.data && env.data.total != null ? env.data.total : 0, error: null,
+        };
+      } else {
+        state.tables[it.name] = { ok: false, columns: [], rows: [], total: 0, error: env };
       }
-      list.appendChild(li);
     }
-    container.appendChild(list);
   }
 
-  function renderError(container, env) {
-    clear(container);
-    const box = el('div', 'error-box');
-    box.appendChild(el('div', 'err-code', '错误 ' + (env.code || 'UNKNOWN')));
-    if (env.message) box.appendChild(el('div', 'err-msg', env.message));
-    if (env.phase) box.appendChild(el('div', 'err-phase', '阶段 ' + env.phase + (env.apiVersion ? ' · API ' + env.apiVersion : '')));
-    appendDiagnostics(box, env.diagnostics);
-    container.appendChild(box);
-  }
-
-  function renderKv(container, pairs) {
-    const dl = el('dl', 'kv');
-    for (const p of pairs) {
-      dl.appendChild(el('dt', null, String(p[0])));
-      dl.appendChild(el('dd', null, p[1] == null ? '—' : formatValue(p[1])));
+  async function loadSource() {
+    const s = state.source;
+    if (!state.project || !s.file) return;
+    let data = null;
+    try {
+      const resp = await fetch('/api/source?path=' + encodeURIComponent(s.file), { credentials: 'same-origin' });
+      data = await resp.json();
+    } catch (e) { data = null; }
+    if (data && data.ok) {
+      s.original = data.source;
+      s.text = data.source;
+    } else {
+      s.original = '';
+      s.text = '';
     }
-    container.appendChild(dl);
-    return dl;
+    s.dirty = false;
+    s.valid = true;
+    s.diagnostics = [];
+    s.checking = false;
   }
 
-  function renderCitations(container, citations) {
-    if (!Array.isArray(citations) || citations.length === 0) return;
-    container.appendChild(el('div', 'detail-title', '引用（citations）'));
-    const ul = el('ul', 'kv-list');
-    for (const c of citations) ul.appendChild(el('li', null, formatValue(c)));
-    container.appendChild(ul);
+  // ------------------------------------------------------------ 章节导航
+
+  function setNavActive() {
+    const nav = $('section-nav');
+    if (!nav) return;
+    const btns = nav.querySelectorAll('button[data-section]');
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      if (b.getAttribute('data-section') === state.section) b.classList.add('active');
+      else b.classList.remove('active');
+    }
+  }
+
+  async function switchSection(name, opts) {
+    if (!state.project) return;
+    state.section = name;
+    if (opts && opts.line != null) revealLine = opts.line;
+    await renderSection();
+  }
+
+  function sectionHead(title, sub) {
+    const head = el('div', 'section-head');
+    head.appendChild(el('h2', null, title));
+    if (sub) head.appendChild(el('span', 'sub', sub));
+    return head;
+  }
+
+  async function renderSection() {
+    if (!state.project) return;
+    const seq = ++state.renderSeq;
+    const main = clear($('book-main'));
+    setNavActive();
+    const name = state.section;
+    if (name === 'content') await buildContent(main, seq);
+    else if (name === 'state') await buildState(main, seq);
+    else if (name === 'rules') await buildRules(main, seq);
+    else if (name === 'actions') await buildActions(main, seq);
+    else if (name === 'source') buildSource(main);
+  }
+
+  // ------------------------------------------------------------ 诊断 → 条目映射
+
+  function sourceLineFor(o) {
+    if (!o || o.line == null) return null;
+    const s = state.source;
+    if (!o.file) return null;
+    const sameFile = o.file === s.file || String(o.file).split('/').pop() === String(s.file).split('/').pop();
+    return sameFile ? o.line : null;
+  }
+
+  function diagsForObject(o) {
+    const start = sourceLineFor(o);
+    if (start == null) return [];
+    const sameObjs = state.objects.filter(function (x) {
+      const l = sourceLineFor(x);
+      return l != null;
+    }).sort(function (a, b) { return sourceLineFor(a) - sourceLineFor(b); });
+    let end = Infinity;
+    for (const x of sameObjs) {
+      const l = sourceLineFor(x);
+      if (l > start) { end = l - 1; break; }
+    }
+    return state.source.diagnostics.filter(function (d) {
+      if (!d || d.line == null) return false;
+      if (d.file && d.file !== state.source.file
+        && String(d.file).split('/').pop() !== String(state.source.file).split('/').pop()) return false;
+      return d.line >= start && d.line <= end;
+    });
+  }
+
+  function attachObjectErrors(card, o) {
+    const errs = diagsForObject(o);
+    if (!errs.length) return;
+    card.classList.add('has-error');
+    const box = el('div', 'card-errors');
+    for (const d of errs) {
+      const line = el('div', null, '第 ' + d.line + ' 行：' + (d.message || ''));
+      box.appendChild(line);
+    }
+    card.appendChild(box);
+  }
+
+  function lineButton(o) {
+    const line = sourceLineFor(o);
+    if (line == null) return null;
+    const btn = el('button', 'line-link', '源码第 ' + line + ' 行');
+    btn.type = 'button';
+    btn.addEventListener('click', function () { switchSection('source', { line: line }); });
+    return btn;
   }
 
   // ------------------------------------------------------------ 表格渲染
 
-  function renderGrid(container, columns, rows, meta) {
-    clear(container);
-    if (meta && meta.length) {
-      const info = el('div', 'meta');
-      for (const m of meta) info.appendChild(el('span', 'meta-item', m));
-      container.appendChild(info);
-    }
+  function renderGrid(box, columns, rows) {
     const wrap = el('div', 'grid-wrap');
     const table = el('table', 'grid');
-
     const thead = el('thead');
     const hr = el('tr');
     for (const c of columns) {
@@ -367,1132 +558,187 @@
     if (columns.length === 0) hr.appendChild(el('th', null, '（无列）'));
     thead.appendChild(hr);
     table.appendChild(thead);
-
     const tbody = el('tbody');
     for (const row of rows) {
       const tr = el('tr');
       for (let i = 0; i < columns.length; i++) {
-        tr.appendChild(el('td', null, formatValue(Array.isArray(row) ? row[i] : undefined)));
+        const v = Array.isArray(row) ? row[i] : undefined;
+        tr.appendChild(el('td', null, fmt(v)));
       }
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);
     wrap.appendChild(table);
-    container.appendChild(wrap);
-    if (rows.length === 0) container.appendChild(el('div', 'hint', '没有数据行'));
+    box.appendChild(wrap);
   }
 
-  // ------------------------------------------------------------ 顶部状态 / 会话
-
-  function updateHeader() {
-    const revBadge = $('rev-badge');
-    if (revBadge) revBadge.textContent = state.workspaceId ? ('revision ' + state.revision) : 'revision —';
-    const box = clear($('ws-status'));
-    if (!box) return;
-    if (!state.workspaceId) {
-      box.appendChild(el('span', 'status-item status-none', '未打开工作区'));
-      return;
-    }
-    box.appendChild(el('span', 'status-item status-ws', '工作区 ' + state.workspaceId));
-    box.appendChild(el('span', 'status-item status-rev', 'revision ' + state.revision));
-    if (state.system) {
-      box.appendChild(el('span', 'status-item',
-        'system ' + state.system.systemVersion + ' / language ' + state.system.languageVersion));
-    }
-    if (state.contentPack) {
-      box.appendChild(el('span', 'status-item',
-        '内容包 ' + state.contentPack.name + ' v' + state.contentPack.version));
-    }
-  }
-
-  function summaryPairs(summary) {
-    if (!summary || typeof summary !== 'object') return [];
-    const pairs = [];
-    const push = function (k, v) { pairs.push([k, v]); };
-    if (summary.systemVersion != null) push('systemVersion', summary.systemVersion);
-    if (summary.languageVersion != null) push('languageVersion', summary.languageVersion);
-    if (summary.types != null) push('类型', summary.types);
-    if (summary.enums != null) push('枚举', summary.enums);
-    if (summary.tables && typeof summary.tables === 'object') {
-      push('静态表', summary.tables.static);
-      push('存档表', summary.tables.save);
-    }
-    if (summary.rules != null) push('规则', summary.rules);
-    if (summary.ruleRelations != null) push('规则关系', summary.ruleRelations);
-    if (summary.views != null) push('视图', summary.views);
-    if (summary.constraints != null) push('约束', summary.constraints);
-    if (summary.operations != null) push('操作', summary.operations);
-    if (summary.commands != null) push('命令', summary.commands);
-    if (summary.strata != null) push('分层', summary.strata);
-    if (summary.contentPack && typeof summary.contentPack === 'object') {
-      push('内容包', summary.contentPack.name + ' v' + summary.contentPack.version);
-    }
-    return pairs;
-  }
-
-  function renderSession() {
-    const box = clear($('session-summary'));
-    if (!box || !state.workspaceId) return;
-    box.appendChild(el('div', 'detail-title', '当前工作区'));
-    const dl = el('dl', 'kv');
-    dl.appendChild(el('dt', null, 'workspaceId'));
-    dl.appendChild(el('dd', null, state.workspaceId));
-    dl.appendChild(el('dt', null, 'revision'));
-    dl.appendChild(el('dd', null, String(state.revision)));
-    dl.appendChild(el('dt', null, '模式'));
-    dl.appendChild(el('dd', null, state.enableWrite ? '可写（写操作需逐次确认）' : '只读'));
-    if (state.modules.length) {
-      dl.appendChild(el('dt', null, '模块'));
-      const dd = el('dd');
-      const ul = el('ul', 'kv-list');
-      for (const m of state.modules) {
-        ul.appendChild(el('li', null,
-          (m.name || '?') + ' · ' + (m.file || '?') + (m.entry ? '（入口）' : '')));
-      }
-      dd.appendChild(ul);
-      dl.appendChild(dd);
-    }
-    const pairs = summaryPairs(state.summary);
-    for (const p of pairs) {
-      dl.appendChild(el('dt', null, String(p[0])));
-      dl.appendChild(el('dd', null, p[1] == null ? '—' : String(p[1])));
-    }
-    box.appendChild(dl);
-  }
-
-  function resetSession() {
-    state.workspaceId = null;
-    state.revision = 0;
-    state.system = null;
-    state.contentPack = null;
-    state.summary = null;
-    state.modules = [];
-    state.objects = [];
-    state.objectsCursor = null;
-    state.objectsTruncated = false;
-    state.objectsTotal = 0;
-    state.selected = null;
-    state.commands = [];
-    state.commandName = null;
-    state.commandParams = [];
-    state.enumValues = {};
-    state.lastDry = null;
-    state.lastPreview = null;
-    tableState.name = null;
-    tableState.cursor = null;
-    tableState.next = null;
-    tableState.prev = [];
-    queryState.next = null;
-    for (const id of ['object-tree', 'objects-meta', 'object-detail', 'table-result', 'query-result',
-      'table-select', 'command-select', 'command-form', 'dryrun-view', 'diff-view', 'rng-view',
-      'log-view', 'explain-view', 'impact-view', 'proof-view', 'save-list', 'save-inspect-view',
-      'save-verify-view', 'migrate-view', 'replay-view']) {
-      const box = $(id);
-      if (box) clear(box);
-    }
-    setMsg('table-message', '', null);
-    setMsg('query-message', '', null);
-    setMsg('command-message', '', null);
-    setMsg('save-message', '', null);
-    const form = $('command-form');
-    if (form) form.appendChild(el('div', 'hint', '打开工作区后选择命令，表单按参数类型生成。'));
-    const diffView = $('diff-view');
-    if (diffView) diffView.appendChild(el('div', 'hint', '尚无执行结果（diff 按表分组 added / removed / changed）'));
-    const proofView = $('proof-view');
-    if (proofView) proofView.appendChild(el('div', 'hint', '选择关系与元组后点击「证明」查看证明树。'));
-    const saveList = $('save-list');
-    if (saveList) saveList.appendChild(el('div', 'hint', '打开工作区后点击「刷新存档列表」（save.list）。'));
-    renderTree();
-    renderSession();
-    updateHeader();
-    updateTableButtons();
-    updateQueryButtons();
-    syncWriteControls();
-  }
-
-  // ------------------------------------------------------------ 工作区面板
-
-  const DEFAULT_SYSTEM = 'system.chalk';
-  const DEFAULT_CONTENT = 'content.chalkc';
-
-  function readWorkspaceInput() {
-    const sys = $('input-system').value.trim();
-    const content = $('input-content').value.trim();
-    const input = { systemPaths: [sys || DEFAULT_SYSTEM] };
-    if (content) input.contentPaths = [content];
-    return input;
-  }
-
-  /** 首次加载时按工作区根自动探测默认系统文件与内容包，只回填输入框，不产生状态变化。 */
-  async function probeWorkspaceDefaults() {
-    const sysInput = $('input-system');
-    const contentInput = $('input-content');
-    if (!sysInput) return;
-    const sys = sysInput.value.trim();
-    if (!sys || sys === 'main.chalk') {
-      const probe = await invoke('workspace.validate', { systemPaths: [DEFAULT_SYSTEM] });
-      if (probe.ok) sysInput.value = DEFAULT_SYSTEM;
-    }
-    if (contentInput && !contentInput.value.trim()) {
-      const current = sysInput.value.trim() || DEFAULT_SYSTEM;
-      const probe = await invoke('workspace.validate', {
-        systemPaths: [current], contentPaths: [DEFAULT_CONTENT],
-      });
-      if (probe.ok) contentInput.value = DEFAULT_CONTENT;
-    }
-  }
-
-  async function onValidate() {
-    const input = readWorkspaceInput();
-    if (!input.systemPaths.length) {
-      setMsg('workspace-message', '请填写系统文件路径（相对工作区根）', 'error');
-      return;
-    }
-    setMsg('workspace-message', '校验中…', 'info');
-    const env = await invoke('workspace.validate', input);
-    const box = clear($('validate-result'));
-    if (!env.ok) {
-      setMsg('workspace-message', '校验失败：' + (env.code || 'UNKNOWN'), 'error');
-      renderError(box, env);
-      return;
-    }
-    setMsg('workspace-message', '校验通过', 'ok');
-    box.appendChild(el('div', 'detail-title', '校验结果'));
-    const dl = el('dl', 'kv');
-    dl.appendChild(el('dt', null, 'valid'));
-    dl.appendChild(el('dd', null, String(env.data && env.data.valid === true)));
-    const pairs = summaryPairs(env.data && env.data.summary);
-    for (const p of pairs) {
-      dl.appendChild(el('dt', null, String(p[0])));
-      dl.appendChild(el('dd', null, p[1] == null ? '—' : String(p[1])));
-    }
-    box.appendChild(dl);
-    if (Array.isArray(env.diagnostics) && env.diagnostics.length) appendDiagnostics(box, env.diagnostics);
-  }
-
-  async function onOpen() {
-    const input = readWorkspaceInput();
-    if (!input.systemPaths.length) {
-      setMsg('workspace-message', '请填写系统文件路径（相对工作区根）', 'error');
-      return;
-    }
-    setMsg('workspace-message', '校验中…', 'info');
-    const v = await invoke('workspace.validate', input);
-    const vbox = clear($('validate-result'));
-    if (!v.ok) {
-      setMsg('workspace-message', '校验失败：' + (v.code || 'UNKNOWN'), 'error');
-      renderError(vbox, v);
-      return;
-    }
-    setMsg('workspace-message', '打开中…', 'info');
-    const env = await invoke('workspace.open', input);
-    if (!env.ok) {
-      setMsg('workspace-message', '打开失败：' + (env.code || 'UNKNOWN'), 'error');
-      renderError(vbox, env);
-      return;
-    }
-    resetSession();
-    state.workspaceId = env.data.workspaceId;
-    state.revision = env.revision != null ? env.revision : 0;
-    state.system = env.data.system || null;
-    state.contentPack = env.data.contentPack || null;
-    setMsg('workspace-message',
-      '已打开工作区 ' + state.workspaceId + '（revision ' + state.revision + '）', 'ok');
-    updateHeader();
-    await refreshWorkspaces();
-    await loadObjects(false);
-    await loadEnums();
-    await refreshCommands();
-    await refreshSaveList();
-    renderSession();
-    syncWriteControls();
-  }
-
-  async function refreshWorkspaces() {
-    const env = await invoke('workspace.list', {});
-    const box = clear($('workspace-list'));
-    if (!env.ok) {
-      renderError(box, env);
-      return;
-    }
-    const list = idxArray(env.data && env.data.workspaces);
-    if (list.length === 0) {
-      box.appendChild(el('div', 'hint', '当前没有已打开的工作区'));
-    }
-    let current = null;
-    for (const w of list) {
-      if (!w || typeof w !== 'object') continue;
-      if (w.workspaceId === state.workspaceId) current = w;
-      box.appendChild(renderWorkspaceCard(w));
-    }
-    if (current) {
-      state.summary = current.summary || null;
-      state.modules = idxArray(current.modules);
-      state.revision = current.revision != null ? current.revision : state.revision;
-      renderSession();
-    }
-    updateHeader();
-  }
-
-  function renderWorkspaceCard(w) {
-    const card = el('div', 'card' + (w.workspaceId === state.workspaceId ? ' card-current' : ''));
+  function tableCard(o) {
+    const card = el('div', 'card table-card');
     const head = el('div', 'card-head');
-    head.appendChild(el('span', 'card-title', w.workspaceId || '?'));
-    head.appendChild(el('span', 'card-rev', 'revision ' + (w.revision == null ? '?' : w.revision)));
-    const closeBtn = el('button', 'small', '关闭');
-    closeBtn.type = 'button';
-    closeBtn.addEventListener('click', function () { onCloseWorkspace(w.workspaceId); });
-    head.appendChild(closeBtn);
+    head.appendChild(el('span', 'card-title', o.name));
+    head.appendChild(el('span', 'card-kind', KIND_LABEL[o.kind] || o.kind));
+    const data = state.tables[o.name];
+    head.appendChild(el('span', 'card-meta',
+      data && data.ok ? data.total + ' 行' : ''));
     card.appendChild(head);
-
-    const dl = el('dl', 'kv');
-    dl.appendChild(el('dt', null, '系统文件'));
-    dl.appendChild(el('dd', null, w.systemFile == null ? '—' : String(w.systemFile)));
-    dl.appendChild(el('dt', null, '内容包'));
-    dl.appendChild(el('dd', null, w.contentFile == null ? '（无）' : String(w.contentFile)));
-    if (idxArray(w.modules).length) {
-      dl.appendChild(el('dt', null, '模块'));
-      const dd = el('dd');
-      const ul = el('ul', 'kv-list');
-      for (const m of idxArray(w.modules)) {
-        if (!m || typeof m !== 'object') continue;
-        ul.appendChild(el('li', null, String(m.name || '?') + ' · ' + String(m.file || '?') + (m.entry ? '（入口）' : '')));
-      }
-      dd.appendChild(ul);
-      dl.appendChild(dd);
+    if (!data) {
+      card.appendChild(el('div', 'muted', '尚未读取'));
+    } else if (!data.ok) {
+      card.appendChild(errBox(data.error));
+    } else {
+      card.appendChild(el('div', 'card-sub',
+        data.columns.map(function (c) { return c.name + (c.type ? '：' + c.type : ''); }).join(' · ')));
+      if (data.rows.length === 0) card.appendChild(el('div', 'muted', '没有数据行'));
+      else renderGrid(card, data.columns, data.rows);
     }
-    for (const p of summaryPairs(w.summary)) {
-      dl.appendChild(el('dt', null, String(p[0])));
-      dl.appendChild(el('dd', null, p[1] == null ? '—' : String(p[1])));
-    }
-    card.appendChild(dl);
+    attachObjectErrors(card, o);
     return card;
   }
 
-  async function onCloseWorkspace(workspaceId) {
-    if (!workspaceId) return;
-    const env = await invoke('workspace.close', { workspaceId: workspaceId });
-    if (!env.ok) {
-      setMsg('workspace-message', '关闭失败：' + (env.code || 'UNKNOWN') + ' ' + (env.message || ''), 'error');
-      return;
-    }
-    if (workspaceId === state.workspaceId) {
-      resetSession();
-      setMsg('workspace-message', '已关闭工作区 ' + workspaceId, 'ok');
-    }
-    await refreshWorkspaces();
-  }
+  // ------------------------------------------------------------ 章节：内容 / 状态
 
-  // ------------------------------------------------------------ 对象树
-
-  function renderTree() {
-    const box = clear($('object-tree'));
-    const more = $('btn-objects-more');
-    if (!box) return;
-    if (!state.workspaceId) {
-      box.appendChild(el('div', 'hint', '请先打开工作区'));
-      if (more) more.classList.add('hidden');
-      return;
-    }
-    if (state.objects.length === 0) {
-      box.appendChild(el('div', 'hint', '没有对象'));
-      if (more) more.classList.add('hidden');
-      return;
-    }
-    const byKind = new Map();
-    for (const g of KIND_GROUPS) byKind.set(g.kind, []);
-    for (const it of state.objects) {
-      if (!it || typeof it !== 'object') continue;
-      if (!byKind.has(it.kind)) byKind.set(it.kind, []);
-      byKind.get(it.kind).push(it);
-    }
-    const order = KIND_GROUPS.map(function (g) { return g.kind; });
-    for (const k of byKind.keys()) if (!order.includes(k)) order.push(k);
-
-    for (const kind of order) {
-      const items = byKind.get(kind) || [];
-      if (!items.length) continue;
-      const group = KIND_GROUPS.find(function (g) { return g.kind === kind; });
-      const sec = el('section', 'tree-group');
-      sec.appendChild(el('h4', 'tree-group-head', (group ? group.label : kind) + '（' + items.length + '）'));
-      const ul = el('ul', 'tree-list');
-      for (const it of items) {
-        const li = el('li');
-        const btn = el('button', 'tree-item');
-        btn.type = 'button';
-        if (state.selected && state.selected.kind === it.kind && state.selected.name === it.name) {
-          btn.className = 'tree-item selected';
-        }
-        btn.appendChild(el('span', 'obj-name', it.name));
-        btn.appendChild(el('span', 'obj-module', it.module || 'main'));
-        if (it.summary) btn.title = kind + ' ' + it.name + ' · ' + it.summary;
-        btn.addEventListener('click', function () { selectObject(it.kind, it.name); });
-        li.appendChild(btn);
-        ul.appendChild(li);
+  async function buildContent(main, seq) {
+    const tables = state.objects.filter(function (o) { return o.kind === 'table'; });
+    main.appendChild(sectionHead('内容', tables.length + ' 张内容表'));
+    for (const o of tables) main.appendChild(tableCard(o));
+    const enums = state.objects.filter(function (o) { return o.kind === 'enum'; });
+    if (enums.length) {
+      const block = el('div', 'block');
+      block.appendChild(el('h3', null, '枚举'));
+      for (const e of enums) {
+        const card = el('div', 'card');
+        const head = el('div', 'card-head');
+        head.appendChild(el('span', 'card-title', e.name));
+        head.appendChild(el('span', 'card-kind', '枚举'));
+        card.appendChild(head);
+        const vals = state.enums[e.name] || [];
+        card.appendChild(el('div', 'card-sub', vals.length ? vals.map(fmt).join(' · ') : (e.summary || '')));
+        attachObjectErrors(card, e);
+        block.appendChild(card);
       }
-      sec.appendChild(ul);
-      box.appendChild(sec);
-    }
-    if (more) {
-      if (state.objectsTruncated && state.objectsCursor) {
-        more.classList.remove('hidden');
-        more.textContent = '加载更多（已 ' + state.objects.length + ' / 共 ' + state.objectsTotal + '）';
-      } else {
-        more.classList.add('hidden');
-      }
+      main.appendChild(block);
     }
   }
 
-  function renderObjectsMeta() {
-    const box = clear($('objects-meta'));
-    if (!box || !state.workspaceId) return;
-    box.appendChild(el('span', 'meta-item',
-      '已加载 ' + state.objects.length + ' / 共 ' + state.objectsTotal + ' 个对象'));
-    if (state.objectsTruncated) box.appendChild(el('span', 'meta-item meta-warn', '结果被截断（可加载更多）'));
-  }
-
-  async function loadObjects(appendMore) {
-    if (!state.workspaceId) return;
-    const input = { workspaceId: state.workspaceId, limit: OBJECT_PAGE };
-    const filter = $('object-filter').value.trim();
-    if (filter) input.filter = filter;
-    if (appendMore && state.objectsCursor) input.cursor = state.objectsCursor;
-    const env = await invoke('objects.list', input);
-    if (!env.ok) {
-      state.objects = [];
-      state.objectsCursor = null;
-      state.objectsTruncated = false;
-      state.objectsTotal = 0;
-      renderTree();
-      renderError(clear($('objects-meta')), env);
-      updateTableSelect();
+  async function buildState(main, seq) {
+    const tables = state.objects.filter(function (o) { return o.kind === 'save-table'; });
+    main.appendChild(sectionHead('状态', tables.length + ' 张状态表'));
+    if (seq !== state.renderSeq) return;
+    if (tables.length === 0) {
+      main.appendChild(el('div', 'muted', '没有状态表'));
       return;
     }
-    const items = idxArray(env.data && env.data.items);
-    state.objects = appendMore ? state.objects.concat(items) : items;
-    state.objectsCursor = env.nextCursor || null;
-    state.objectsTruncated = Boolean(env.truncated);
-    state.objectsTotal = env.data && typeof env.data.total === 'number' ? env.data.total : state.objects.length;
-    if (env.revision != null) state.revision = env.revision;
-    renderTree();
-    renderObjectsMeta();
-    updateTableSelect();
-    updateHeader();
+    for (const o of tables) main.appendChild(tableCard(o));
   }
 
-  async function selectObject(kind, name) {
-    state.selected = { kind: kind, name: name };
-    renderTree();
-    const box = $('object-detail');
-    if (!box) return;
-    if (!state.workspaceId) return;
-    const env = await invoke('objects.describe', { workspaceId: state.workspaceId, kind: kind, name: name });
-    if (!env.ok) {
-      renderError(box, env);
-      return;
-    }
-    const obj = env.data || {};
-    clear(box);
-    box.appendChild(el('div', 'detail-title', kind + ' · ' + name + (obj.module ? '（模块 ' + obj.module + '）' : '')));
-    const dl = el('dl', 'kv');
-    for (const key of Object.keys(obj)) {
-      if (key === 'kind' || key === 'name') continue;
-      dl.appendChild(el('dt', null, KEY_LABELS[key] || key));
-      dl.appendChild(buildValueNode(obj[key]));
-    }
-    box.appendChild(dl);
-    box.appendChild(el('div', 'meta-item', 'revision ' + (env.revision == null ? '?' : env.revision)));
-    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
-  }
+  // ------------------------------------------------------------ 章节：规则
 
-  function buildValueNode(value) {
-    const dd = el('dd');
-    if (value === null || value === undefined) {
-      dd.textContent = '—';
-      return dd;
-    }
-    if (Array.isArray(value)) {
-      if (value.length === 0) {
-        dd.textContent = '（空）';
-        return dd;
-      }
-      const ul = el('ul', 'kv-list');
-      for (const item of value) {
-        const li = el('li');
-        if (item && typeof item === 'object') {
-          const parts = [];
-          for (const k of Object.keys(item)) parts.push(k + ': ' + formatValue(item[k]));
-          li.textContent = parts.join(', ');
-        } else {
-          li.textContent = formatValue(item);
-        }
-        ul.appendChild(li);
-      }
-      dd.appendChild(ul);
-      return dd;
-    }
-    if (typeof value === 'object') {
-      const keys = Object.keys(value);
-      if (keys.length === 0) {
-        dd.textContent = formatValue(value);
-        return dd;
-      }
-      for (const k of keys) {
-        dd.appendChild(el('div', 'kv-sub', (KEY_LABELS[k] || k) + ': ' + formatValue(value[k])));
-      }
-      return dd;
-    }
-    dd.textContent = formatValue(value);
-    return dd;
-  }
-
-  // ------------------------------------------------------------ 只读表格浏览
-
-  function updateTableSelect() {
-    const sel = $('table-select');
-    if (!sel) return;
-    const prev = sel.value;
-    clear(sel);
-    const placeholder = el('option', null, '（选择表 / 存档表 / 视图）');
-    placeholder.value = '';
-    sel.appendChild(placeholder);
-    const names = [];
-    for (const it of state.objects) {
-      if (!it || !TABLE_KINDS[it.kind]) continue;
-      if (names.some(function (n) { return n === it.kind + '::' + it.name; })) continue;
-      const id = it.kind + '::' + it.name;
-      names.push(id);
-      const opt = el('option', null, it.kind + ' · ' + it.name + (it.module ? '（模块 ' + it.module + '）' : ''));
-      opt.value = id;
-      sel.appendChild(opt);
-    }
-    if (prev && names.includes(prev)) sel.value = prev;
-  }
-
-  function updateTableButtons() {
-    const nextBtn = $('btn-table-next');
-    const prevBtn = $('btn-table-prev');
-    if (nextBtn) nextBtn.disabled = !(state.workspaceId && tableState.next);
-    if (prevBtn) prevBtn.disabled = !(state.workspaceId && tableState.prev.length > 0);
-  }
-
-  async function tableRead(reset) {
-    if (!state.workspaceId) {
-      setMsg('table-message', '请先打开工作区', 'error');
-      return;
-    }
-    if (reset) {
-      const sel = $('table-select');
-      const v = sel ? sel.value : '';
-      if (!v) {
-        setMsg('table-message', '请选择表 / 存档表 / 视图', 'error');
-        return;
-      }
-      const idx = v.indexOf('::');
-      tableState.name = idx >= 0 ? v.slice(idx + 2) : v;
-      tableState.cursor = null;
-      tableState.next = null;
-      tableState.prev = [];
-    }
-    if (!tableState.name) {
-      setMsg('table-message', '请选择表 / 存档表 / 视图', 'error');
-      return;
-    }
-    const limit = parseLimit($('table-limit').value, DEFAULT_TABLE_LIMIT);
-    tableState.limit = limit;
-    const input = { workspaceId: state.workspaceId, name: tableState.name, limit: limit };
-    if (tableState.cursor) input.cursor = tableState.cursor;
-    setMsg('table-message', '读取中…', 'info');
-    const env = await invoke('table.read', input);
-    const box = $('table-result');
-    if (!env.ok) {
-      tableState.next = null;
-      setMsg('table-message', '读取失败：' + (env.code || 'UNKNOWN'), 'error');
-      renderError(box, env);
-      updateTableButtons();
-      return;
-    }
-    tableState.next = env.nextCursor || null;
-    const columns = normalizeColumns(env.data.columns);
-    const rows = normalizeRows(env.data.rows, columns);
-    const meta = [
-      '表 ' + formatValue(env.data.name),
-      '类别 ' + formatValue(env.data.kind),
-      '本页 ' + env.data.rowCount + ' 行',
-      '总计 ' + env.data.total + ' 行',
-      'revision ' + env.revision,
-      env.truncated ? '还有下一页' : '已到末页',
-    ];
-    renderGrid(box, columns, rows, meta);
-    setMsg('table-message',
-      '已读取 ' + env.data.name + '（本页 ' + env.data.rowCount + ' / 共 ' + env.data.total + '）', 'ok');
-    updateTableButtons();
-  }
-
-  function tableNext() {
-    if (!tableState.next) return;
-    tableState.prev.push(tableState.cursor);
-    tableState.cursor = tableState.next;
-    tableState.next = null;
-    tableRead(false);
-  }
-
-  function tablePrev() {
-    if (!tableState.prev.length) return;
-    tableState.cursor = tableState.prev.pop();
-    tableState.next = null;
-    tableRead(false);
-  }
-
-  // ------------------------------------------------------------ 查询编辑器
-
-  function updateQueryButtons() {
-    const btn = $('btn-query-more');
-    if (btn) btn.disabled = !(state.workspaceId && queryState.next);
-  }
-
-  async function runQuery(reset) {
-    if (!state.workspaceId) {
-      setMsg('query-message', '请先打开工作区', 'error');
-      return;
-    }
-    const query = $('query-input').value;
-    if (!query || !query.trim()) {
-      setMsg('query-message', '请输入查询语句', 'error');
-      return;
-    }
-    const limit = parseLimit($('query-limit').value, DEFAULT_QUERY_LIMIT);
-    const input = { workspaceId: state.workspaceId, query: query, limit: limit };
-    if (!reset && queryState.next) input.cursor = queryState.next;
-    setMsg('query-message', '查询中…', 'info');
-    const env = await invoke('query.run', input);
-    const box = $('query-result');
-    if (!env.ok) {
-      queryState.next = null;
-      setMsg('query-message',
-        '查询失败：' + (env.code || 'UNKNOWN') + (env.message ? ' · ' + env.message : ''), 'error');
-      renderError(box, env);
-      updateQueryButtons();
-      return;
-    }
-    queryState.next = env.nextCursor || null;
-    const columns = normalizeColumns(env.data.columns);
-    const rows = normalizeRows(env.data.rows, columns);
-    renderGrid(box, columns, rows, [
-      env.data.rowCount + ' 行（总计 ' + env.data.total + '）',
-      '耗时 ' + env.data.elapsedMs + ' ms',
-      'revision ' + env.revision,
-      env.data.truncated ? '结果被截断（可继续下一页）' : '完整结果',
-    ]);
-    setMsg('query-message',
-      '查询成功：' + env.data.rowCount + ' 行 / 共 ' + env.data.total + ' 行（' + env.data.elapsedMs + ' ms）', 'ok');
-    updateQueryButtons();
-  }
-
-  // ------------------------------------------------------------ 命令控制台
-
-  async function loadEnums() {
-    state.enumValues = {};
-    if (!state.workspaceId) return;
-    const env = await invoke('objects.list', { workspaceId: state.workspaceId, kinds: ['enum'], limit: OBJECT_PAGE });
-    if (!env.ok) return;
-    for (const it of idxArray(env.data && env.data.items)) {
-      if (!it || typeof it !== 'object' || !it.name) continue;
-      const d = await invoke('objects.describe', { workspaceId: state.workspaceId, kind: 'enum', name: it.name });
-      if (d.ok && d.data && Array.isArray(d.data.values)) {
-        state.enumValues[it.name] = d.data.values.slice();
-      } else {
-        state.enumValues[it.name] = [];
-      }
-    }
-  }
-
-  async function refreshCommands() {
-    const sel = $('command-select');
-    if (!sel) return;
-    const prev = state.commandName;
-    clear(sel);
-    state.commands = [];
-    const placeholder = el('option', null, '（选择命令）');
-    placeholder.value = '';
-    sel.appendChild(placeholder);
-    if (!state.workspaceId) {
-      updateCommandControls();
-      return;
-    }
-    const env = await invoke('objects.list', { workspaceId: state.workspaceId, kinds: ['command'], limit: OBJECT_PAGE });
-    if (!env.ok) {
-      renderError(clear($('command-message')), env);
-      updateCommandControls();
-      return;
-    }
-    const items = idxArray(env.data && env.data.items);
-    for (const it of items) {
-      if (!it || typeof it !== 'object' || it.kind !== 'command' || !it.name) continue;
-      state.commands.push(it.name);
-      const opt = el('option', null, it.name);
-      opt.value = it.name;
-      sel.appendChild(opt);
-    }
-    if (prev && state.commands.includes(prev)) {
-      sel.value = prev;
-    } else {
-      state.commandName = null;
-      state.commandParams = [];
-    }
-    updateCommandControls();
-    if (state.commandName) await loadCommandDef(state.commandName);
-  }
-
-  function updateCommandControls() {
-    const sel = $('command-select');
-    const btnDry = $('btn-dry-run');
-    if (btnDry) btnDry.disabled = !(state.workspaceId && state.commandName);
-    if (sel) sel.disabled = !state.workspaceId;
-  }
-
-  async function onCommandChange() {
-    const sel = $('command-select');
-    const name = sel ? sel.value : '';
-    const form = $('command-form');
-    if (!name) {
-      state.commandName = null;
-      state.commandParams = [];
-      state.lastDry = null;
-      if (form) {
-        clear(form);
-        form.appendChild(el('div', 'hint', '打开工作区后选择命令，表单按参数类型生成。'));
-      }
-      updateCommandControls();
-      return;
-    }
-    await loadCommandDef(name);
-  }
-
-  async function loadCommandDef(name) {
-    const form = $('command-form');
-    if (!form) return;
-    if (!state.workspaceId) return;
-    const env = await invoke('objects.describe', { workspaceId: state.workspaceId, kind: 'command', name: name });
-    if (!env.ok) {
-      renderError(form, env);
-      return;
-    }
-    const def = env.data || {};
-    state.commandName = name;
-    state.commandParams = Array.isArray(def.params) ? def.params : [];
-    state.lastDry = null;
-    clear(form);
-    form.appendChild(el('div', 'detail-title',
-      '命令 ' + name + (def.operation ? ' → 操作 ' + def.operation : '') + (def.module ? '（模块 ' + def.module + '）' : '')));
-    if (state.commandParams.length === 0) {
-      form.appendChild(el('div', 'hint', '该命令没有参数'));
-    }
-    for (const p of state.commandParams) {
-      if (!p || !p.name) continue;
-      const row = el('div', 'arg-row');
-      const lab = el('label', 'arg-label', p.name + ' · ' + (p.type == null ? '?' : p.type));
-      lab.setAttribute('for', 'cmd-arg-' + p.name);
-      row.appendChild(lab);
-      let ctl;
-      if (p.type === 'Bool') {
-        ctl = el('select', 'arg-input');
-        for (const opt of [['', '（未填）'], ['true', 'true'], ['false', 'false']]) {
-          const o = el('option', null, opt[1]);
-          o.value = opt[0];
-          ctl.appendChild(o);
-        }
-      } else if (Object.prototype.hasOwnProperty.call(state.enumValues, String(p.type))) {
-        ctl = el('select', 'arg-input');
-        const ph = el('option', null, '（选择 ' + p.type + '）');
-        ph.value = '';
-        ctl.appendChild(ph);
-        for (const v of state.enumValues[String(p.type)]) {
-          const o = el('option', null, formatValue(v));
-          o.value = String(v);
-          ctl.appendChild(o);
-        }
-      } else {
-        ctl = el('input', 'arg-input');
-        ctl.type = 'text';
-        ctl.placeholder = p.type == null ? '' : String(p.type);
-        ctl.spellcheck = false;
-        ctl.autocomplete = 'off';
-      }
-      ctl.id = 'cmd-arg-' + p.name;
-      ctl.setAttribute('data-arg', String(p.name));
-      ctl.setAttribute('data-type', p.type == null ? '' : String(p.type));
-      row.appendChild(ctl);
-      form.appendChild(row);
-    }
-    updateCommandControls();
-    setMsg('command-message', '已选择命令 ' + name + '，可先「检查可用性」（不改 revision）', 'info');
-  }
-
-  function parseArgValue(type, raw) {
-    const t = String(type == null ? '' : type);
-    const s = String(raw == null ? '' : raw).trim();
-    if (t === 'String') return String(raw);
-    if (t === 'Bool') {
-      if (s === 'true') return true;
-      if (s === 'false') return false;
-      return s;
-    }
-    if (t === 'Int') return /^-?\d+$/.test(s) ? Number(s) : s;
-    if (t === 'Float') return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s;
-    if (Object.prototype.hasOwnProperty.call(state.enumValues, t)) return String(raw);
-    // 实体引用 / 其它命名类型：整数文本按整数发送，其余保留字符串
-    return /^-?\d+$/.test(s) ? Number(s) : String(raw);
-  }
-
-  function readCommandArgs() {
-    const args = {};
-    const form = $('command-form');
-    if (!form) return args;
-    const nodes = form.querySelectorAll('[data-arg]');
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const name = node.getAttribute('data-arg');
-      const type = node.getAttribute('data-type');
-      const raw = node.value;
-      if (raw == null || String(raw).trim() === '') continue;
-      args[name] = parseArgValue(type, raw);
-    }
-    return args;
-  }
-
-  function goalText(env) {
-    if (env && env.data && env.data.failedGoal) return String(env.data.failedGoal);
-    return env && env.message ? String(env.message) : '';
-  }
-
-  function renderDryRun(env) {
-    const box = clear($('dryrun-view'));
-    if (!box) return;
-    if (env.ok) {
-      const d = env.data || {};
-      box.appendChild(el('div', 'detail-title', '可用性检查：可用'));
-      renderKv(box, [
-        ['available', String(d.available === true)],
-        ['status', d.status],
-        ['command', d.command],
-        ['operation', d.operation],
-        ['bindings', formatValue(d.bindings || {})],
-        ['wouldDrawRng', String(d.wouldDrawRng === true)],
-        ['revision（未变化）', env.revision],
-      ]);
-      return;
-    }
-    if (env.kind === 'unavailable') {
-      const d = env.data || {};
-      const warn = el('div', 'unavailable-box');
-      warn.appendChild(el('div', 'err-code', '不可用（unavailable）'));
-      warn.appendChild(el('div', 'err-msg', env.message || '前置条件不满足'));
-      renderKv(warn, [
-        ['available', String(d.available === true)],
-        ['failedStage', d.failedStage],
-        ['failedGoal', d.failedGoal],
-        ['wouldDrawRng', String(d.wouldDrawRng === true)],
-        ['revision（未变化）', env.revision],
-      ]);
-      box.appendChild(warn);
-      return;
-    }
-    renderError(box, env);
-  }
-
-  async function onDryRun() {
-    if (!state.workspaceId) {
-      setMsg('command-message', '请先打开工作区', 'error');
-      return null;
-    }
-    if (!state.commandName) {
-      setMsg('command-message', '请选择命令', 'error');
-      return null;
-    }
-    const args = readCommandArgs();
-    setMsg('command-message', '检查可用性中…', 'info');
-    const env = await invoke('command.dryRun', { workspaceId: state.workspaceId, command: state.commandName, args: args });
-    state.lastDry = env;
-    renderDryRun(env);
-    if (env.ok) setMsg('command-message', '命令可用（revision 未变化）', 'ok');
-    else if (env.kind === 'unavailable') setMsg('command-message', '命令当前不可用：' + goalText(env) + '（revision 未变化）', 'error');
-    else setMsg('command-message', '检查失败：' + (env.code || 'UNKNOWN') + (env.message ? ' · ' + env.message : ''), 'error');
-    return env;
-  }
-
-  async function onExecute() {
-    if (!state.enableWrite) {
-      setMsg('command-message', '只读模式不提供执行入口（服务以 --enable-write 启动后可用）', 'error');
-      return;
-    }
-    if (!state.workspaceId) {
-      setMsg('command-message', '请先打开工作区', 'error');
-      return;
-    }
-    if (!state.commandName) {
-      setMsg('command-message', '请选择命令', 'error');
-      return;
-    }
-    const command = state.commandName;
-    const args = readCommandArgs();
-    setMsg('command-message', '执行前检查中…', 'info');
-    const dry = await invoke('command.dryRun', { workspaceId: state.workspaceId, command: command, args: args });
-    state.lastDry = dry;
-    renderDryRun(dry);
-    if (!dry.ok) {
-      if (dry.kind === 'unavailable') setMsg('command-message', '命令不可用：' + goalText(dry) + '（无状态变化）', 'error');
-      else setMsg('command-message', '检查失败：' + (dry.code || 'UNKNOWN') + '（无状态变化）', 'error');
-      return;
-    }
-    const rev = state.revision;
-    const pairs = [
-      ['命令', command],
-      ['操作', dry.data.operation],
-      ['参数', formatValue(args)],
-      ['绑定（dry-run）', formatValue(dry.data.bindings || {})],
-      ['当前 revision（expectedRevision）', rev],
-      ['成功后的 revision', rev + 1],
-    ];
-    openConfirm('确认执行命令 ' + command,
-      '将写入存档表并推进 revision；确认后以 expectedRevision=' + rev + ' 与一次性 requestId 提交，失败不产生状态变化。',
-      pairs, function () { doExecute(command, args, rev); });
-  }
-
-  async function doExecute(command, args, expectedRevision) {
-    if (!state.workspaceId) return null;
-    setMsg('command-message', '执行中…', 'info');
-    const env = await invokeWrite('command.execute', {
-      workspaceId: state.workspaceId,
-      command: command,
-      args: args,
-      expectedRevision: expectedRevision,
-      requestId: newRequestId('cmd'),
+  async function describeObject(kind, name) {
+    const key = kind + ':' + name;
+    if (state.details[key]) return state.details[key];
+    const env = await invoke('objects.describe', {
+      workspaceId: state.project.workspaceId, kind: kind, name: name,
     });
-    if (!env.ok) {
-      renderError(clear($('diff-view')), env);
-      clear($('rng-view'));
-      clear($('log-view'));
-      if (env.code === 'E_STALE_REVISION') {
-        const cur = env.data && env.data.currentRevision != null ? env.data.currentRevision : '?';
-        setMsg('command-message',
-          'revision 已过期（当前 ' + cur + '）：请刷新工作区后重新检查再执行，不会自动重试（无状态变化）', 'error');
-        await refreshWorkspaces();
-      } else if (env.kind === 'unavailable') {
-        setMsg('command-message', '命令不可用：' + goalText(env) + '（无状态变化）', 'error');
+    if (!env.ok) return null;
+    state.details[key] = env.data || {};
+    return state.details[key];
+  }
+
+  async function buildRules(main, seq) {
+    const rules = state.objects.filter(function (o) { return o.kind === 'rule'; });
+    const constraints = state.objects.filter(function (o) { return o.kind === 'constraint'; });
+    const views = state.objects.filter(function (o) { return o.kind === 'view'; });
+    main.appendChild(sectionHead('规则', rules.length + ' 条规则 · ' + constraints.length + ' 条约束'));
+
+    const list = el('div', 'rule-list');
+    for (const o of rules) {
+      const d = await describeObject('rule', o.name);
+      if (seq !== state.renderSeq) return;
+      const card = el('div', 'card rule-card');
+      const head = el('div', 'card-head');
+      head.appendChild(el('span', 'card-title', o.name));
+      head.appendChild(el('span', 'card-kind', '规则'));
+      if (d && d.ruleCount) head.appendChild(el('span', 'card-meta', d.ruleCount + ' 条定义'));
+      card.appendChild(head);
+      const body = el('div', 'rule-body');
+      const params = idx(d && d.columns).map(function (c) { return c.name + (c.type ? '：' + c.type : ''); });
+      if (d) {
+        if (params.length) body.appendChild(el('div', null, '参数：' + params.join('，')));
+        const dep = idx(d.dependsOn);
+        if (dep.length) body.appendChild(el('div', null, '依赖：' + dep.join('、')));
+        const strata = idx(d.rules).map(function (r) { return r.stratum; }).filter(function (v) { return v != null; });
+        if (strata.length) body.appendChild(el('div', null, '分层：' + Array.from(new Set(strata)).join(' / ')));
       } else {
-        setMsg('command-message',
-          '执行失败：' + (env.code || 'UNKNOWN') + (env.message ? ' · ' + env.message : '') + '（无状态变化）', 'error');
+        body.appendChild(el('div', null, o.summary || ''));
       }
-      return env;
+      card.appendChild(body);
+      const foot = el('div', 'rule-foot');
+      const lb = lineButton(o);
+      if (lb) foot.appendChild(lb);
+      card.appendChild(foot);
+      attachObjectErrors(card, o);
+      list.appendChild(card);
     }
-    const res = (env.data && env.data.result) || {};
-    setMsg('command-message', '执行成功：revision ' + res.revisionBefore + ' → ' + res.revisionAfter, 'ok');
-    state.revision = env.revision != null ? env.revision : state.revision;
-    updateHeader();
-    renderDiff(res.diff);
-    renderRng(res.rngDraws);
-    renderLog(res, args);
-    await refreshWorkspaces();
-    if ($('table-select').value) tableRead(true);
-    return env;
-  }
+    for (const o of constraints) {
+      const d = await describeObject('constraint', o.name);
+      if (seq !== state.renderSeq) return;
+      const card = el('div', 'card rule-card');
+      const head = el('div', 'card-head');
+      head.appendChild(el('span', 'card-title', o.name));
+      head.appendChild(el('span', 'card-kind', '约束'));
+      if (d && d.goalCount != null) head.appendChild(el('span', 'card-meta', d.goalCount + ' 个目标'));
+      card.appendChild(head);
+      const foot = el('div', 'rule-foot');
+      const lb = lineButton(o);
+      if (lb) foot.appendChild(lb);
+      card.appendChild(foot);
+      attachObjectErrors(card, o);
+      list.appendChild(card);
+    }
+    main.appendChild(list);
 
-  function renderDiff(diff) {
-    const box = clear($('diff-view'));
-    if (!box) return;
-    box.appendChild(el('div', 'detail-title', 'diff（按表分组）'));
-    if (!Array.isArray(diff) || diff.length === 0) {
-      box.appendChild(el('div', 'hint', '无表变更（diff 为空）'));
-      return;
-    }
-    for (const td of diff) {
-      if (!td || typeof td !== 'object') continue;
-      const added = idxArray(td.added);
-      const removed = idxArray(td.removed);
-      const changed = idxArray(td.changed);
-      const sec = el('div', 'diff-table');
-      sec.appendChild(el('h4', 'tree-group-head',
-        '表 ' + formatValue(td.table) + '：added ' + added.length + ' / removed ' + removed.length + ' / changed ' + changed.length));
-      for (const row of added) sec.appendChild(el('div', 'diff-line diff-added', '+ ' + formatValue(row)));
-      for (const row of removed) sec.appendChild(el('div', 'diff-line diff-removed', '- ' + formatValue(row)));
-      for (const ch of changed) {
-        if (!ch || typeof ch !== 'object') continue;
-        const parts = [];
-        for (const c of idxArray(ch.changes)) {
-          parts.push(String(c.column) + ': ' + formatValue(c.before) + ' → ' + formatValue(c.after));
+    if (views.length) {
+      const block = el('div', 'block');
+      block.appendChild(el('h3', null, '视图'));
+      for (const o of views) {
+        const d = await describeObject('view', o.name);
+        if (seq !== state.renderSeq) return;
+        const card = el('div', 'card');
+        const head = el('div', 'card-head');
+        head.appendChild(el('span', 'card-title', o.name));
+        head.appendChild(el('span', 'card-kind', '视图'));
+        card.appendChild(head);
+        if (d && d.definition) card.appendChild(el('div', 'card-sub mono', String(d.definition)));
+        const data = state.tables[o.name];
+        if (data && data.ok) {
+          card.appendChild(el('div', 'card-sub', '当前结果：' + data.total + ' 行'));
+          if (data.rows.length) renderGrid(card, data.columns, data.rows);
         }
-        sec.appendChild(el('div', 'diff-line diff-changed',
-          '~ key ' + formatValue(ch.key) + ' · ' + parts.join('; ')));
+        attachObjectErrors(card, o);
+        block.appendChild(card);
       }
-      box.appendChild(sec);
+      main.appendChild(block);
     }
-  }
 
-  function renderRng(draws) {
-    const box = clear($('rng-view'));
-    if (!box) return;
-    const list = idxArray(draws);
-    box.appendChild(el('div', 'detail-title', 'RNG 抽取（' + list.length + '）'));
-    if (list.length === 0) {
-      box.appendChild(el('div', 'hint', '本次未消耗随机数'));
-      return;
-    }
-    const ul = el('ul', 'kv-list');
-    for (let i = 0; i < list.length; i++) {
-      const d = list[i] || {};
-      ul.appendChild(el('li', null,
-        '#' + (i + 1) + ' RANDOM(' + formatValue(d.lo) + ', ' + formatValue(d.hi) + ') = '
-        + formatValue(d.value) + ' · stateAfter=' + formatValue(d.stateAfter)));
-    }
-    box.appendChild(ul);
-  }
-
-  function renderLog(res, args) {
-    const box = clear($('log-view'));
-    if (!box) return;
-    box.appendChild(el('div', 'detail-title', '动作日志（最新一条）'));
-    renderKv(box, [
-      ['requestId', res.requestId],
-      ['command', res.command],
-      ['operation', res.operation],
-      ['args', formatValue(args || {})],
-      ['status', res.status],
-      ['revision', formatValue(res.revisionBefore) + ' → ' + formatValue(res.revisionAfter)],
-      ['rngDraws', idxArray(res.rngDraws).length + ' 次'],
-      ['diff 表数', idxArray(res.diff).length],
-    ]);
-  }
-
-  // ------------------------------------------------------------ 解释 / 影响 / 证明
-
-  function objectLink(kind, name) {
-    const btn = el('button', 'link-btn', kind + ':' + name);
-    btn.type = 'button';
-    btn.addEventListener('click', function () { selectObject(kind, name); });
-    return btn;
-  }
-
-  function renderNameList(container, title, names, kind) {
-    const list = idxArray(names);
-    container.appendChild(el('div', 'detail-title', title + '（' + list.length + '）'));
-    if (list.length === 0) {
-      container.appendChild(el('div', 'hint', '（无）'));
-      return;
-    }
-    const ul = el('ul', 'kv-list');
-    for (const n of list) {
-      const li = el('li');
-      li.appendChild(objectLink(kind, String(n)));
-      ul.appendChild(li);
-    }
-    container.appendChild(ul);
-  }
-
-  function renderKindObjects(container, title, objs) {
-    const list = idxArray(objs);
-    container.appendChild(el('div', 'detail-title', title + '（' + list.length + '）'));
-    if (list.length === 0) {
-      container.appendChild(el('div', 'hint', '（无）'));
-      return;
-    }
-    const ul = el('ul', 'kv-list');
-    for (const o of list) {
-      if (!o || typeof o !== 'object') continue;
-      const li = el('li');
-      li.appendChild(objectLink(String(o.kind || 'unknown'), String(o.name || '')));
-      ul.appendChild(li);
-    }
-    container.appendChild(ul);
-  }
-
-  async function onExplain() {
-    const box = clear($('explain-view'));
-    if (!box) return;
-    if (!state.workspaceId) {
-      setMsg('command-message', '请先打开工作区', 'error');
-      return;
-    }
-    if (!state.commandName) {
-      setMsg('command-message', '请先在命令控制台选择命令', 'error');
-      return;
-    }
-    const args = readCommandArgs();
-    const env = await invoke('analyze.explainUnavailable', {
-      workspaceId: state.workspaceId, command: state.commandName, args: args,
-    });
-    box.appendChild(el('div', 'detail-title', '不可用解释：' + state.commandName + ' ' + formatValue(args)));
-    if (env.ok) {
-      const d = env.data || {};
-      box.appendChild(el('div', 'hint', '命令当前可用（available=true），无失败目标。'));
-      renderKv(box, [
-        ['available', String(d.available === true)],
-        ['bindings', formatValue(d.bindings || {})],
-        ['wouldDrawRng', String(d.wouldDrawRng === true)],
-      ]);
-      renderCitations(box, env.citations);
-      return;
-    }
-    if (env.kind === 'unavailable') {
-      const d = env.data || {};
-      box.appendChild(el('div', 'hint', '首个失败目标：' + formatValue(d.failedGoal)));
-      renderKv(box, [
-        ['available', String(d.available === true)],
-        ['failedStage', d.failedStage],
-        ['failedGoal', d.failedGoal],
-        ['wouldDrawRng', String(d.wouldDrawRng === true)],
-      ]);
-      renderCitations(box, env.citations);
-      return;
-    }
-    renderError(box, env);
-  }
-
-  async function onImpact() {
-    const box = clear($('impact-view'));
-    if (!box) return;
-    if (!state.workspaceId) {
-      setMsg('command-message', '请先打开工作区', 'error');
-      return;
-    }
-    const target = ($('impact-target').value || '').trim();
-    if (!target) {
-      box.appendChild(el('div', 'hint', '请填写影响目标（如 Score）。'));
-      return;
-    }
-    const env = await invoke('analyze.impact', { workspaceId: state.workspaceId, target: target });
-    if (!env.ok) {
-      renderError(box, env);
-      return;
-    }
-    const d = env.data || {};
-    box.appendChild(el('div', 'detail-title', '影响分析：' + target));
-    renderKindObjects(box, '直接受影响', d.directlyAffected);
-    renderKindObjects(box, '传递受影响', d.transitivelyAffected);
-    renderNameList(box, '受影响规则', d.affectedRules, 'rule');
-    renderNameList(box, '受影响视图', d.affectedViews, 'view');
-    renderNameList(box, '受影响操作', d.affectedOperations, 'operation');
-    renderNameList(box, '受影响命令', d.affectedCommands, 'command');
-    renderKindObjects(box, '上游依赖（upstream）', d.upstream);
-    renderNameList(box, '受影响约束', d.affectedConstraints, 'constraint');
-    const qs = idxArray(d.queries);
-    box.appendChild(el('div', 'detail-title', '相关查询（queries，' + qs.length + '）'));
-    if (qs.length === 0) {
-      box.appendChild(el('div', 'hint', '（未提供 queries 或无可解析查询）'));
-    } else {
-      const ul = el('ul', 'kv-list');
-      for (const q of qs) {
-        if (!q || typeof q !== 'object') continue;
-        const li = el('li');
-        if (q.ok) {
-          li.textContent = '#' + q.index + ' affected=' + String(q.affected === true) + ' refs=' + formatValue(q.refs || []);
-        } else {
-          li.textContent = '#' + q.index + ' 解析失败：' + formatValue(q.error);
-        }
-        ul.appendChild(li);
-      }
-      box.appendChild(ul);
-    }
+    // 高级：证明树（就地解释的进阶入口）
+    const adv = el('details', 'advanced');
+    adv.appendChild(el('summary', null, '证明'));
+    const body = el('div', 'adv-body');
+    const row = el('div', 'adv-row');
+    row.appendChild(el('label', null, '关系'));
+    const rel = el('input'); rel.type = 'text'; rel.id = 'prove-relation'; rel.spellcheck = false; rel.autocomplete = 'off';
+    row.appendChild(rel);
+    row.appendChild(el('label', null, '元组'));
+    const tup = el('input'); tup.type = 'text'; tup.id = 'prove-tuple'; tup.placeholder = '如 1, 2'; tup.spellcheck = false; tup.autocomplete = 'off';
+    row.appendChild(tup);
+    const btn = el('button'); btn.type = 'button'; btn.id = 'btn-prove'; btn.textContent = '证明';
+    btn.addEventListener('click', runProve);
+    row.appendChild(btn);
+    body.appendChild(row);
+    const out = el('div', 'result'); out.id = 'proof-view';
+    body.appendChild(out);
+    adv.appendChild(body);
+    main.appendChild(adv);
   }
 
   function parseTuple(raw) {
@@ -1513,57 +759,43 @@
     return out;
   }
 
-  function spanText(span) {
-    if (!span || typeof span !== 'object') return formatValue(span);
-    if (span.file) {
-      return String(span.file) + (span.line != null ? ':' + span.line : '') + (span.col != null ? ':' + span.col : '');
+  async function runProve() {
+    const box = clear($('proof-view'));
+    if (!box) return;
+    const rel = ($('prove-relation') && $('prove-relation').value || '').trim();
+    if (!rel) return;
+    const tuple = parseTuple($('prove-tuple') && $('prove-tuple').value);
+    const env = await invoke('analyze.prove', {
+      workspaceId: state.project.workspaceId, relation: rel, tuple: tuple,
+    });
+    if (!env.ok) { box.appendChild(errBox(env)); return; }
+    if (!env.data || env.data.proven !== true) {
+      box.appendChild(el('div', 'muted', '该元组不成立'));
+      return;
     }
-    return formatValue(span);
+    if (env.data.proof) box.appendChild(buildProofNode(env.data.proof));
   }
 
   function proofLabel(node) {
-    const rel = formatValue(node.relation) + ' ' + formatValue(node.tuple || []);
+    const rel = fmt(node.relation) + ' ' + fmt(node.tuple || []);
     if (node.kind === 'fact') {
       const src = node.source || {};
-      return '事实 ' + rel + (src.kind ? '（' + src.kind + '）' : '') + (src.span ? ' · ' + spanText(src.span) : '');
+      return '事实 ' + rel + (src.kind ? '（' + src.kind + '）' : '');
     }
     if (node.kind === 'rule') {
       const r = node.rule || {};
-      return '规则 ' + (r.id == null ? '?' : r.id) + '：' + rel
-        + (r.span ? ' · ' + spanText(r.span) : '') + ' · 绑定 ' + formatValue(node.binding || {});
+      const sp = r.span || {};
+      return '规则 ' + (r.id == null ? '?' : r.id) + '：' + rel + (sp.line != null ? ' · 第 ' + sp.line + ' 行' : '');
     }
     if (node.kind === 'cycle') return '循环 ' + rel;
-    if (node.kind === 'truncated') return '截断占位 ' + rel;
-    return formatValue(node.kind) + ' ' + rel;
+    return fmt(node.kind) + ' ' + rel;
   }
 
   function buildProofNode(node) {
-    if (!node || typeof node !== 'object') return el('div', 'proof-node', formatValue(node));
-    const children = idxArray(node.children);
+    if (!node || typeof node !== 'object') return el('div', 'proof-node', fmt(node));
     const wrap = el('div', 'proof-node');
-    const isRule = node.kind === 'rule';
-    const head = el(isRule && children.length ? 'details' : 'div', 'proof-head-wrap');
-    if (isRule && children.length) {
-      head.open = true;
-      const summary = el('summary', 'proof-summary');
-      const btn = el('button', 'link-btn', proofLabel(node));
-      btn.type = 'button';
-      btn.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        selectObject('rule', String(node.relation));
-      });
-      summary.appendChild(btn);
-      head.appendChild(summary);
-    } else {
-      const btn = el('button', 'link-btn', proofLabel(node));
-      btn.type = 'button';
-      btn.addEventListener('click', function () {
-        const kind = node.source && node.source.kind ? String(node.source.kind) : (node.kind === 'fact' ? 'table' : null);
-        if (kind) selectObject(kind, String(node.relation));
-      });
-      head.appendChild(btn);
-    }
-    wrap.appendChild(head);
+    wrap.appendChild(el('div', 'link-btn', proofLabel(node)));
+    const children = idx(node.children);
     if (children.length) {
       const ul = el('ul', 'proof-children');
       for (const c of children) {
@@ -1576,585 +808,646 @@
     return wrap;
   }
 
-  async function onProve() {
-    const box = clear($('proof-view'));
-    if (!box) return;
-    if (!state.workspaceId) {
-      setMsg('command-message', '请先打开工作区', 'error');
-      return;
-    }
-    const relation = ($('prove-relation').value || '').trim();
-    if (!relation) {
-      box.appendChild(el('div', 'hint', '请填写证明关系（如 High）。'));
-      return;
-    }
-    const tuple = parseTuple($('prove-tuple').value);
-    const env = await invoke('analyze.prove', { workspaceId: state.workspaceId, relation: relation, tuple: tuple });
-    if (!env.ok) {
-      renderError(box, env);
-      return;
-    }
-    const d = env.data || {};
-    box.appendChild(el('div', 'detail-title',
-      '证明 ' + relation + ' ' + formatValue(tuple) + ' · proven=' + String(d.proven === true)
-      + ' · 节点 ' + formatValue(d.nodes) + (env.truncated || d.truncated ? ' · 已截断' : '')));
-    if (!d.proven) {
-      box.appendChild(el('div', 'hint', '该元组在关系中不成立，无可展示证明。'));
-      return;
-    }
-    if (!d.proof) {
-      box.appendChild(el('div', 'hint', '无证明树（proof 为空）。'));
-      return;
-    }
-    box.appendChild(buildProofNode(d.proof));
-    if (env.nextCursor) box.appendChild(el('div', 'meta-item', 'nextCursor: ' + String(env.nextCursor)));
-  }
+  // ------------------------------------------------------------ 章节：动作 / 试跑台
 
-  // ------------------------------------------------------------ 存档面板
-
-  function currentSavePath() {
-    const input = $('save-path');
-    const p = input ? String(input.value || '').trim() : '';
-    return p;
-  }
-
-  function requireWorkspace(messageId) {
-    if (!state.workspaceId) {
-      setMsg(messageId, '请先打开工作区', 'error');
-      return false;
-    }
-    return true;
-  }
-
-  async function refreshSaveList() {
-    const box = $('save-list');
-    if (!box) return;
-    if (!state.workspaceId) {
-      clear(box);
-      box.appendChild(el('div', 'hint', '打开工作区后点击「刷新存档列表」（save.list）。'));
-      return;
-    }
-    const env = await invoke('save.list', { workspaceId: state.workspaceId, limit: OBJECT_PAGE });
-    clear(box);
-    if (!env.ok) {
-      renderError(box, env);
-      return;
-    }
-    const items = idxArray(env.data && env.data.saves);
-    if (items.length === 0) {
-      box.appendChild(el('div', 'hint', '存档目录中没有存档（可在可写模式保存快照生成）。'));
-      return;
-    }
-    for (const it of items) {
-      if (!it || typeof it !== 'object') continue;
-      const btn = el('button', 'save-item' + (it.saveId === currentSavePath() ? ' selected' : ''));
+  async function buildActions(main, seq) {
+    const cmds = state.objects.filter(function (o) { return o.kind === 'command'; });
+    main.appendChild(sectionHead('动作', cmds.length + ' 个动作'));
+    const layout = el('div', 'actions-layout');
+    const list = el('div', 'action-list');
+    list.setAttribute('data-testid', 'command-list');
+    for (const o of cmds) {
+      const btn = el('button', 'action-card' + (state.cmd.name === o.name ? ' active' : ''));
       btn.type = 'button';
-      const parts = [
-        String(it.saveId || '?'),
-        'rev ' + formatValue(it.revision),
-        'valid ' + String(it.valid === true),
-        'size ' + formatValue(it.sizeBytes) + 'B',
-      ];
-      if (it.error && it.error.code) parts.push('错误 ' + it.error.code);
-      btn.textContent = parts.join(' · ');
-      btn.addEventListener('click', function () {
-        const input = $('save-path');
-        if (input) input.value = it.saveId;
-        onSaveInspect();
-      });
-      box.appendChild(btn);
+      btn.setAttribute('data-testid', 'action-card');
+      btn.appendChild(el('span', 'action-name', o.name));
+      if (o.summary) btn.appendChild(el('span', 'action-op', String(o.summary)));
+      btn.addEventListener('click', function () { selectCommand(o.name); });
+      list.appendChild(btn);
     }
-  }
+    if (cmds.length === 0) list.appendChild(el('div', 'muted', '没有动作'));
+    const bench = el('div', 'bench');
+    bench.id = 'bench';
+    bench.setAttribute('data-testid', 'action-bench');
+    layout.appendChild(list);
+    layout.appendChild(bench);
+    main.appendChild(layout);
 
-  async function onSaveInspect() {
-    const box = clear($('save-inspect-view'));
-    if (!box) return;
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return;
-    }
-    const env = await invoke('save.inspect', { workspaceId: state.workspaceId, savePath: p });
-    if (!env.ok) {
-      setMsg('save-message', '查看元数据失败：' + (env.code || 'UNKNOWN'), 'error');
-      renderError(box, env);
-      return;
-    }
-    setMsg('save-message', '已读取存档元数据：' + p, 'ok');
-    box.appendChild(el('div', 'detail-title', '存档元数据'));
-    const dl = el('dl', 'kv');
-    const data = env.data || {};
-    for (const key of Object.keys(data)) {
-      dl.appendChild(el('dt', null, KEY_LABELS[key] || key));
-      dl.appendChild(buildValueNode(data[key]));
-    }
-    box.appendChild(dl);
-  }
-
-  async function onSaveVerify() {
-    const box = clear($('save-verify-view'));
-    if (!box) return;
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return;
-    }
-    const env = await invoke('save.verify', { workspaceId: state.workspaceId, savePath: p });
-    if (!env.ok) {
-      setMsg('save-message', '校验请求失败：' + (env.code || 'UNKNOWN'), 'error');
-      renderError(box, env);
-      return;
-    }
-    const d = env.data || {};
-    box.appendChild(el('div', 'detail-title', '存档校验：' + (d.valid === true ? '通过' : '未通过')));
-    renderKv(box, [
-      ['saveId', d.saveId],
-      ['valid', String(d.valid === true)],
-      ['checksumOk', String(d.checksumOk === true)],
-      ['contractOk', String(d.contractOk === true)],
-      ['invariantsOk', String(d.invariantsOk === true)],
-    ]);
-    if (Array.isArray(d.diagnostics) && d.diagnostics.length) appendDiagnostics(box, d.diagnostics);
-    if (d.valid === true) setMsg('save-message', '存档校验通过（checksum / 契约 / 不变量）', 'ok');
-    else {
-      const first = Array.isArray(d.diagnostics) && d.diagnostics.length ? d.diagnostics[0].code : '未知原因';
-      setMsg('save-message', '存档校验未通过：' + first, 'error');
-    }
-  }
-
-  async function onReplay() {
-    const box = clear($('replay-view'));
-    if (!box) return;
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return;
-    }
-    const env = await invoke('save.replay', { workspaceId: state.workspaceId, savePath: p });
-    box.appendChild(el('div', 'detail-title', '重放验证：' + p));
-    if (env.ok) {
-      const d = env.data || {};
-      const v = d.verified || {};
-      renderKv(box, [
-        ['steps', d.steps],
-        ['revision', d.revision],
-        ['rng', formatValue(d.rng)],
-        ['tables', formatValue(d.tables)],
-        ['verified.steps', formatValue(v.steps)],
-        ['verified.rng', String(v.rng === true)],
-        ['verified.revision', String(v.revision === true)],
-        ['verified.actionLog', String(v.actionLog === true)],
-        ['verified.factsPerStep', String(v.factsPerStep === true)],
-      ]);
-      setMsg('save-message', '重放一致：' + d.steps + ' 步全部匹配（verified 全 true）', 'ok');
-      return;
-    }
-    setMsg('save-message', '重放不一致：' + (env.code || 'UNKNOWN'), 'error');
-    const errBox = el('div', 'error-box');
-    errBox.appendChild(el('div', 'err-code', '错误 ' + (env.code || 'UNKNOWN')));
-    if (env.message) errBox.appendChild(el('div', 'err-msg', env.message));
-    const d = env.data || {};
-    if (d.step != null || d.reason != null) {
-      renderKv(errBox, [
-        ['首个不一致 step', d.step],
-        ['totalSteps', d.totalSteps],
-        ['reason', d.reason],
-        ['expected', d.expected],
-        ['actual', d.actual],
-      ]);
-    }
-    appendDiagnostics(errBox, env.diagnostics);
-    box.appendChild(errBox);
-    if (d.diffReport) {
-      box.appendChild(el('div', 'detail-title', 'diffReport（首个不一致项）'));
-      const pre = el('pre', 'json-pre', formatValue(d.diffReport));
-      box.appendChild(pre);
-    }
-  }
-
-  async function onSaveSnapshot() {
-    if (!state.enableWrite) {
-      setMsg('save-message', '只读模式不提供保存入口（服务以 --enable-write 启动后可用）', 'error');
-      return;
-    }
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return;
-    }
-    const rev = state.revision;
-    openConfirm('确认保存存档快照',
-      '将把当前实例的存档表写入目标路径；目标路径已存在时会被覆盖。',
-      [['目标路径', p], ['当前 revision（expectedRevision）', rev], ['requestId', '确认时生成']],
-      async function () {
-        setMsg('save-message', '保存中…', 'info');
-        const env = await invokeWrite('save.save', {
-          workspaceId: state.workspaceId, savePath: p, expectedRevision: rev, requestId: newRequestId('save'),
-        });
-        if (!env.ok) {
-          setMsg('save-message', '保存失败：' + (env.code || 'UNKNOWN') + (env.message ? ' · ' + env.message : ''), 'error');
-          if (env.code === 'E_STALE_REVISION') await refreshWorkspaces();
-          renderError(clear($('save-inspect-view')), env);
-          return;
-        }
-        const d = env.data || {};
-        setMsg('save-message', '已保存：' + d.savePath + '（checksum ' + String(d.checksum || '').slice(0, 16) + '…）', 'ok');
-        await refreshSaveList();
-      });
-  }
-
-  async function onSaveLoad() {
-    if (!state.enableWrite) {
-      setMsg('save-message', '只读模式不提供载入入口（服务以 --enable-write 启动后可用）', 'error');
-      return;
-    }
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return;
-    }
-    const rev = state.revision;
-    const insp = await invoke('save.inspect', { workspaceId: state.workspaceId, savePath: p });
-    const targetRev = insp.ok ? formatValue(insp.data && insp.data.revision) : ('未知（' + (insp.code || 'inspect 失败') + '）');
-    openConfirm('确认载入存档',
-      '将用目标存档替换当前实例（实例会被替换；替换后 revision 变为存档内 revision）。',
-      [['目标存档', p], ['存档内 revision', targetRev], ['当前 revision（expectedRevision）', rev]],
-      async function () {
-        setMsg('save-message', '载入中…', 'info');
-        const env = await invokeWrite('save.load', {
-          workspaceId: state.workspaceId, savePath: p, expectedRevision: rev, requestId: newRequestId('load'),
-        });
-        if (!env.ok) {
-          setMsg('save-message', '载入失败：' + (env.code || 'UNKNOWN') + (env.message ? ' · ' + env.message : ''), 'error');
-          if (env.code === 'E_STALE_REVISION') await refreshWorkspaces();
-          renderError(clear($('save-inspect-view')), env);
-          return;
-        }
-        const d = env.data || {};
-        state.revision = env.revision != null ? env.revision : state.revision;
-        setMsg('save-message',
-          '已载入：' + d.saveId + '（实例 ' + d.instanceId + '，revision ' + d.revision + '）', 'ok');
-        updateHeader();
-        await refreshWorkspaces();
-        await loadObjects(false);
-        await refreshSaveList();
-        if ($('table-select').value) tableRead(true);
-        renderSession();
-      });
-  }
-
-  function renderMigrate(env) {
-    const box = clear($('migrate-view'));
-    if (!box) return;
-    if (!env.ok) {
-      renderError(box, env);
-      box.appendChild(el('div', 'hint', '迁移失败：原档字节保持不变，未写入任何临时文件。'));
-      return;
-    }
-    const d = env.data || {};
-    box.appendChild(el('div', 'detail-title',
-      '存档迁移：' + formatValue(d.fromVersion) + ' → ' + formatValue(d.toVersion)
-      + ' · ' + formatValue(d.result)));
-    renderKv(box, [
-      ['saveId', d.saveId],
-      ['fromVersion', d.fromVersion],
-      ['toVersion', d.toVersion],
-      ['checksum', d.checksum],
-      ['formatVersion', d.formatVersion],
-    ]);
-    const steps = idxArray(d.steps);
-    box.appendChild(el('div', 'detail-title', '迁移步骤（' + steps.length + '）'));
-    if (steps.length === 0) {
-      box.appendChild(el('div', 'hint', '（无步骤）'));
+    if (state.cmd.name && state.cmd.def) {
+      buildBench(bench);
     } else {
-      const ul = el('ul', 'kv-list');
-      for (let i = 0; i < steps.length; i++) {
-        ul.appendChild(el('li', null, '#' + (i + 1) + ' ' + formatValue(steps[i])));
-      }
-      box.appendChild(ul);
+      bench.appendChild(el('div', 'muted', '未选择动作'));
     }
   }
 
-  function readToVersion() {
-    const raw = String(($('migrate-to') || {}).value || '').trim();
-    if (!/^\d+$/.test(raw)) return raw;
-    const n = Number(raw);
-    return Number.isSafeInteger(n) ? n : raw;
-  }
-
-  async function onMigrateDry() {
-    if (!state.enableWrite) {
-      setMsg('save-message', '只读模式不提供迁移入口（服务以 --enable-write 启动后可用）', 'error');
-      return null;
-    }
-    if (!requireWorkspace('save-message')) return null;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
-      return null;
-    }
-    const toVersion = readToVersion();
-    setMsg('save-message', '迁移预览中…', 'info');
-    const env = await invokeWrite('save.migrate', {
-      workspaceId: state.workspaceId, savePath: p, toVersion: toVersion,
-      expectedRevision: state.revision, requestId: newRequestId('mig'), dryRun: true,
+  async function selectCommand(name) {
+    const env = await invoke('objects.describe', {
+      workspaceId: state.project.workspaceId, kind: 'command', name: name,
     });
-    renderMigrate(env);
-    if (!env.ok) {
-      setMsg('save-message', '迁移预览失败：' + (env.code || 'UNKNOWN') + '（原档未改动）', 'error');
-      state.lastPreview = null;
-      return env;
+    if (!env.ok) return;
+    const def = env.data || {};
+    state.cmd = { name: name, def: def, params: idx(def.params) };
+    state.preview = null;
+    await renderSection();
+  }
+
+  function buildBench(bench) {
+    const cmd = state.cmd;
+    const head = el('div', 'bench-head');
+    head.appendChild(el('h3', null, cmd.name));
+    if (cmd.def.operation) head.appendChild(el('span', 'muted', '→ ' + cmd.def.operation));
+    if (cmd.params.length) head.appendChild(el('span', 'muted', '参数 ' + cmd.params.length + ' 个'));
+    bench.appendChild(head);
+
+    const form = el('div', 'command-form');
+    form.id = 'command-form';
+    form.setAttribute('data-testid', 'command-form');
+    for (const p of cmd.params) {
+      if (!p || !p.name) continue;
+      const row = el('div', 'arg-row');
+      const lab = el('label');
+      lab.setAttribute('for', 'arg-' + p.name);
+      lab.appendChild(el('span', null, p.name));
+      if (p.type) lab.appendChild(el('span', 'arg-type', '(' + p.type + ')'));
+      row.appendChild(lab);
+      let ctl;
+      if (p.type === 'Bool') {
+        ctl = el('select', 'arg-input');
+        for (const opt of [['', '—'], ['true', '真'], ['false', '假']]) {
+          const o = el('option', null, opt[1]); o.value = opt[0]; ctl.appendChild(o);
+        }
+      } else if (Object.prototype.hasOwnProperty.call(state.enums, String(p.type))) {
+        ctl = el('select', 'arg-input');
+        const ph = el('option', null, '—'); ph.value = ''; ctl.appendChild(ph);
+        for (const v of state.enums[String(p.type)]) {
+          const o = el('option', null, fmt(v)); o.value = String(v); ctl.appendChild(o);
+        }
+      } else {
+        ctl = el('input', 'arg-input');
+        ctl.type = 'text'; ctl.spellcheck = false; ctl.autocomplete = 'off';
+      }
+      ctl.id = 'arg-' + p.name;
+      ctl.setAttribute('data-arg', String(p.name));
+      ctl.setAttribute('data-type', p.type == null ? '' : String(p.type));
+      row.appendChild(ctl);
+      form.appendChild(row);
     }
-    const d = env.data || {};
-    state.lastPreview = { savePath: p, toVersion: toVersion, env: env };
-    setMsg('save-message',
-      '迁移预览完成（dry-run，未改动原档）：' + formatValue(d.fromVersion) + ' → ' + formatValue(d.toVersion), 'ok');
+    bench.appendChild(form);
+
+    const actions = el('div', 'bench-actions');
+    const dry = el('button'); dry.type = 'button'; dry.id = 'btn-dry-run'; dry.setAttribute('data-testid', 'btn-dry-run'); dry.textContent = '预演';
+    dry.addEventListener('click', runDryRun);
+    const exec = el('button'); exec.type = 'button'; exec.id = 'btn-execute'; exec.setAttribute('data-testid', 'btn-execute'); exec.className = 'primary'; exec.textContent = '执行';
+    exec.disabled = true;
+    exec.addEventListener('click', runExecuteRequest);
+    actions.appendChild(dry);
+    actions.appendChild(exec);
+    bench.appendChild(actions);
+
+    const dryView = el('div'); dryView.id = 'dryrun-view'; dryView.setAttribute('data-testid', 'dryrun-view');
+    bench.appendChild(dryView);
+    const diffView = el('div'); diffView.id = 'diff-view'; diffView.setAttribute('data-testid', 'diff-view');
+    bench.appendChild(diffView);
+
+    if (state.preview) renderPreview(state.preview);
+  }
+
+  function parseArgValue(type, raw) {
+    const t = String(type == null ? '' : type);
+    const s = String(raw == null ? '' : raw).trim();
+    if (t === 'String') return String(raw);
+    if (t === 'Bool') {
+      if (s === 'true') return true;
+      if (s === 'false') return false;
+      return s;
+    }
+    if (t === 'Int') return /^-?\d+$/.test(s) ? Number(s) : s;
+    if (t === 'Float') return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s;
+    if (Object.prototype.hasOwnProperty.call(state.enums, t)) return String(raw);
+    return /^-?\d+$/.test(s) ? Number(s) : String(raw);
+  }
+
+  function readArgs() {
+    const args = {};
+    const form = $('command-form');
+    if (!form) return args;
+    const nodes = form.querySelectorAll('[data-arg]');
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const raw = node.value;
+      if (raw == null || String(raw).trim() === '') continue;
+      args[node.getAttribute('data-arg')] = parseArgValue(node.getAttribute('data-type'), raw);
+    }
+    return args;
+  }
+
+  function argText(args) {
+    if (!args || typeof args !== 'object') return '';
+    return Object.keys(args).map(function (k) { return k + ' = ' + fmt(args[k]); }).join('，');
+  }
+
+  function setExecuteEnabled(on) {
+    const btn = $('btn-execute');
+    if (btn) btn.disabled = !(on && state.write);
+  }
+
+  function renderPreview(env) {
+    const box = clear($('dryrun-view'));
+    if (!box) return;
+    if (env && env.ok) {
+      const card = el('div', 'preview-card preview-ok');
+      card.appendChild(el('div', 'preview-title', '可以做'));
+      const bind = env.data && env.data.bindings;
+      if (bind && typeof bind === 'object' && Object.keys(bind).length) {
+        card.appendChild(el('div', 'preview-line', '绑定：' + argText(bind)));
+      }
+      if (env.data && env.data.wouldDrawRng === true) {
+        card.appendChild(el('div', 'preview-line', '这一步会用到随机数'));
+      }
+      box.appendChild(card);
+      setExecuteEnabled(true);
+      return;
+    }
+    setExecuteEnabled(false);
+    if (env && env.kind === 'unavailable') {
+      const card = el('div', 'preview-card preview-no');
+      card.appendChild(el('div', 'preview-title', '不能做'));
+      const d = env.data || {};
+      const stage = d.failedStage ? (STAGE_LABEL[d.failedStage] || String(d.failedStage)) : '';
+      if (d.failedGoal) {
+        card.appendChild(el('div', 'preview-line', (stage ? stage + '未满足：' : '未满足：') + prettyGoal(d.failedGoal)));
+      } else if (env.message) {
+        card.appendChild(el('div', 'preview-line', String(env.message)));
+      }
+      box.appendChild(card);
+      return;
+    }
+    if (env) box.appendChild(errBox(env));
+  }
+
+  async function runDryRun() {
+    if (!state.cmd.name || !state.project) return;
+    const args = readArgs();
+    const env = await invoke('command.dryRun', {
+      workspaceId: state.project.workspaceId, command: state.cmd.name, args: args,
+    });
+    state.preview = env;
+    renderPreview(env);
     return env;
   }
 
-  async function onMigrate() {
-    if (!state.enableWrite) {
-      setMsg('save-message', '只读模式不提供迁移入口（服务以 --enable-write 启动后可用）', 'error');
+  async function runExecuteRequest() {
+    if (!state.write || !state.cmd.name || !state.project) return;
+    const dry = await runDryRun();
+    if (!dry || !dry.ok) return;
+    const args = readArgs();
+    const nextStep = state.project.currentStep + 1;
+    openConfirm('执行 ' + state.cmd.name, [
+      ['动作', state.cmd.name + '（' + (argText(args) || '无参数') + '）'],
+      ['当前', '第 ' + state.project.currentStep + ' 步'],
+      ['执行后', '第 ' + nextStep + ' 步（可在历史中退回）'],
+    ], function () { doExecute(args); });
+  }
+
+  async function doExecute(args) {
+    const res = await postApp('/api/session/execute', {
+      command: state.cmd.name, args: args, confirm: true,
+    });
+    if (!res.ok) {
+      if (res.code === 'E_STALE_REVISION') {
+        const opened = await postApp('/api/project/open', { id: state.project.id });
+        if (opened.ok) await enterProject(opened.data, { section: 'actions' });
+        return;
+      }
+      const box = clear($('dryrun-view'));
+      if (box) box.appendChild(errBox(res));
+      setExecuteEnabled(false);
       return;
     }
-    if (!requireWorkspace('save-message')) return;
-    const p = currentSavePath();
-    if (!p) {
-      setMsg('save-message', '请填写存档路径', 'error');
+    state.project.steps = idx(res.data.steps);
+    state.project.currentStep = res.data.currentStep;
+    state.project.revision = res.data.revision;
+    state.historySelected = res.data.currentStep;
+    await loadTables();
+    renderHeader();
+    renderHistory();
+    const dryBox = clear($('dryrun-view'));
+    if (dryBox) dryBox.appendChild(el('div', 'preview-card preview-ok', '已执行'));
+    const diffBox = clear($('diff-view'));
+    if (diffBox) renderChangeList(diffBox, res.data.step);
+  }
+
+  // ------------------------------------------------------------ 变化清单（可读 diff）
+
+  function columnNames(table) {
+    const t = state.tables[table];
+    if (t && Array.isArray(t.columns) && t.columns.length) return t.columns.map(function (c) { return c.name; });
+    return null;
+  }
+
+  function rowText(table, row) {
+    const cols = columnNames(table);
+    if (cols && Array.isArray(row)) {
+      return row.map(function (v, i) { return (cols[i] || ('#' + (i + 1))) + ' = ' + fmt(v); }).join('，');
+    }
+    return fmt(row);
+  }
+
+  function renderChangeList(box, step) {
+    box.appendChild(el('div', 'block-title',
+      step && step.command ? ('第 ' + step.step + ' 步的变化') : '变化'));
+    const diff = idx(step && step.diff);
+    if (!diff.length) {
+      box.appendChild(el('div', 'muted', '没有数据变化'));
       return;
     }
-    const toVersion = readToVersion();
-    const preview = state.lastPreview;
-    if (!preview || preview.savePath !== p || preview.toVersion !== toVersion) {
-      const env = await onMigrateDry();
-      if (!env || !env.ok) return;
+    for (const td of diff) {
+      if (!td || typeof td !== 'object') continue;
+      const table = td.table;
+      for (const row of idx(td.added)) {
+        box.appendChild(el('div', 'change-line change-add', table + ' 新增行：' + rowText(table, row)));
+      }
+      for (const row of idx(td.removed)) {
+        box.appendChild(el('div', 'change-line change-del', table + ' 删除行：' + rowText(table, row)));
+      }
+      for (const ch of idx(td.changed)) {
+        if (!ch || typeof ch !== 'object') continue;
+        const key = Array.isArray(ch.key) ? ch.key.map(fmt).join(', ') : fmt(ch.key);
+        const parts = idx(ch.changes).map(function (c) {
+          return String(c.column) + '：' + fmt(c.before) + ' → ' + fmt(c.after);
+        }).join('；');
+        box.appendChild(el('div', 'change-line', table + ' · 键 ' + key + '：' + parts));
+      }
     }
-    const d = (state.lastPreview.env.data) || {};
-    const steps = idxArray(d.steps);
-    const rev = state.revision;
-    openConfirm('确认执行存档迁移',
-      '将按迁移规格改写目标存档为目标版本；任一步失败时原档字节不变（不写临时文件）。',
-      [
-        ['目标存档', p],
-        ['版本', formatValue(d.fromVersion) + ' → ' + formatValue(d.toVersion)],
-        ['步骤数', steps.length],
-        ['当前 revision（expectedRevision）', rev],
-      ],
-      async function () {
-        setMsg('save-message', '迁移执行中…', 'info');
-        const env = await invokeWrite('save.migrate', {
-          workspaceId: state.workspaceId, savePath: p, toVersion: toVersion,
-          expectedRevision: rev, requestId: newRequestId('mig'), dryRun: false,
-        });
-        state.lastPreview = null;
-        renderMigrate(env);
-        if (!env.ok) {
-          setMsg('save-message', '迁移失败：' + (env.code || 'UNKNOWN') + '（原档未改动）', 'error');
-          await refreshSaveList();
-          return;
-        }
-        const out = env.data || {};
-        setMsg('save-message',
-          '迁移完成：' + formatValue(out.fromVersion) + ' → ' + formatValue(out.toVersion)
-          + '（checksum ' + String(out.checksum || '').slice(0, 16) + '…）', 'ok');
-        await refreshSaveList();
+  }
+
+  // ------------------------------------------------------------ 历史
+
+  function renderHistory() {
+    const ol = clear($('history-list'));
+    if (!ol || !state.project) return;
+    for (const s of state.project.steps) {
+      const li = el('li');
+      const btn = el('button', 'history-item'
+        + (s.step === state.project.currentStep ? ' is-current' : '')
+        + (s.step === state.historySelected ? ' is-selected' : ''));
+      btn.type = 'button';
+      btn.setAttribute('data-testid', 'history-item');
+      btn.appendChild(el('span', 'h-step', s.step === 0 ? '初始局面' : ('第 ' + s.step + ' 步')));
+      btn.appendChild(el('span', 'h-cmd',
+        s.step === 0 ? '开局' : (s.command + (s.args && Object.keys(s.args).length ? '(' + argText(s.args) + ')' : ''))));
+      btn.addEventListener('click', function () {
+        state.historySelected = s.step;
+        renderHistory();
       });
+      li.appendChild(btn);
+      ol.appendChild(li);
+    }
+    renderHistoryDetail();
   }
 
-  // ------------------------------------------------------------ 结构编辑（.chalk 源文件）
+  function renderHistoryDetail() {
+    const box = clear($('history-detail'));
+    if (!box || !state.project) return;
+    const s = state.project.steps[state.historySelected];
+    if (!s) return;
+    box.appendChild(el('div', 'block-title', s.step === 0 ? '初始局面' : ('第 ' + s.step + ' 步 · ' + s.command)));
+    if (s.step !== 0) box.appendChild(el('div', 'muted', '参数：' + (argText(s.args) || '无')));
+    if (idx(s.diff).length) renderChangeList(box, s);
+    else box.appendChild(el('div', 'muted', s.step === 0 ? '内容包给出的起始状态' : '没有数据变化'));
 
-  const sourceState = { path: null, sha256: null };
+    const actions = el('div', 'history-actions');
+    if (s.step !== state.project.currentStep) {
+      const go = el('button', 'primary');
+      go.type = 'button';
+      go.id = 'btn-goto-step';
+      go.setAttribute('data-testid', 'btn-goto-step');
+      go.textContent = '退回到这里';
+      go.disabled = !state.write || !s.snapshot;
+      go.addEventListener('click', function () { gotoStep(s.step); });
+      actions.appendChild(go);
+    }
+    if (s.snapshot) {
+      const rp = el('button');
+      rp.type = 'button';
+      rp.id = 'btn-replay-step';
+      rp.setAttribute('data-testid', 'btn-replay-step');
+      rp.textContent = '重放校验';
+      rp.addEventListener('click', function () { replayStep(s.step); });
+      actions.appendChild(rp);
+    }
+    if (actions.childNodes.length) box.appendChild(actions);
 
-  async function postSource(action, payload) {
-    let resp;
-    try {
-      resp = await fetch('/api/source/' + action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        credentials: 'same-origin',
-      });
-    } catch (e) {
-      return { ok: false, code: 'E_WB_NETWORK', message: '无法连接本地 Workbench 服务', diagnostics: [] };
+    if (s.step !== state.project.currentStep && !s.snapshot) {
+      box.appendChild(el('div', 'muted', '这一步没有保存快照'));
     }
-    let body = null;
-    try { body = await resp.json(); } catch (e) { body = null; }
-    if (!body || typeof body !== 'object') {
-      return { ok: false, code: 'E_WB_BAD_RESPONSE', message: '服务返回非 JSON 响应（HTTP ' + resp.status + '）', diagnostics: [] };
-    }
-    return body;
+    const replayOut = el('div', 'result');
+    replayOut.id = 'replay-result';
+    replayOut.setAttribute('data-testid', 'replay-result');
+    box.appendChild(replayOut);
   }
 
-  function readSourceInput() {
-    return {
-      path: $('source-path') ? $('source-path').value.trim() : '',
-      source: $('source-input') ? $('source-input').value : '',
-    };
+  function gotoStep(step) {
+    if (!state.write) return;
+    openConfirm('退回第 ' + step + ' 步？', [
+      ['退回后', '第 ' + (step + 1) + ' 步及之后的历史会被移除'],
+      ['当前', '第 ' + state.project.currentStep + ' 步'],
+    ], async function () {
+      const res = await postApp('/api/session/goto', { step: step, confirm: true });
+      if (!res.ok) {
+        const out = $('replay-result');
+        if (out) { clear(out); out.appendChild(errBox(res)); }
+        return;
+      }
+      state.project.steps = idx(res.data.steps);
+      state.project.currentStep = res.data.currentStep;
+      state.project.revision = res.data.revision;
+      state.historySelected = res.data.currentStep;
+      state.preview = null;
+      await loadTables();
+      renderHeader();
+      renderHistory();
+      await renderSection();
+    });
   }
 
-  function renderSourceResult(res, label) {
-    const box = clear($('source-result'));
-    if (!box) return;
-    const dl = el('dl', 'kv');
-    dl.appendChild(el('dt', null, '操作'));
-    dl.appendChild(el('dd', null, label));
-    dl.appendChild(el('dt', null, 'valid'));
-    dl.appendChild(el('dd', null, String(Boolean(res && res.valid))));
-    if (res && res.path) {
-      dl.appendChild(el('dt', null, 'path'));
-      dl.appendChild(el('dd', null, String(res.path)));
-    }
-    if (res && res.sha256) {
-      dl.appendChild(el('dt', null, 'sha256'));
-      dl.appendChild(el('dd', null, String(res.sha256)));
-    }
-    if (res && !res.ok) {
-      dl.appendChild(el('dt', null, '错误码'));
-      dl.appendChild(el('dd', null, String(res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : '')));
-    }
-    box.appendChild(dl);
-    if (res && Array.isArray(res.diagnostics) && res.diagnostics.length) {
-      appendDiagnostics(box, res.diagnostics);
-    }
-  }
-
-  async function onSourceLoad() {
-    const p = $('source-path') ? $('source-path').value.trim() : '';
-    if (!p) {
-      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
-      return;
-    }
-    setMsg('source-message', '载入中…', 'info');
-    let data = null;
-    try {
-      const resp = await fetch('/api/source?path=' + encodeURIComponent(p), { credentials: 'same-origin' });
-      data = await resp.json();
-    } catch (e) {
-      data = null;
-    }
-    if (!data || !data.ok) {
-      const code = data && data.code ? data.code : 'E_WB_NETWORK';
-      const message = data && data.message ? data.message : '载入失败';
-      setMsg('source-message', '载入失败：' + code + ' · ' + message, 'error');
-      renderSourceResult({ ok: false, code: code, message: message, diagnostics: [] }, '载入源码');
-      return;
-    }
-    $('source-path').value = data.path;
-    $('source-input').value = data.source;
-    sourceState.path = data.path;
-    sourceState.sha256 = data.sha256;
-    setMsg('source-message', '已载入：' + data.path + '（' + data.bytes + ' 字节）', 'ok');
-    renderSourceResult({ ok: true, valid: null, path: data.path, sha256: data.sha256, diagnostics: [] }, '载入源码');
-  }
-
-  async function onSourceValidate() {
-    const input = readSourceInput();
-    if (!input.path) {
-      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
-      return;
-    }
-    setMsg('source-message', '校验中…', 'info');
-    const res = await postSource('validate', { path: input.path, source: input.source });
-    renderSourceResult(res, '校验源码（不落盘）');
+  async function replayStep(step) {
+    const res = await postApp('/api/session/replay', { step: step });
+    const out = $('replay-result');
+    if (!out) return;
+    clear(out);
     if (res.ok) {
-      setMsg('source-message', '校验通过（未写入文件）', 'ok');
+      const steps = res.data && res.data.steps != null ? res.data.steps : step;
+      out.appendChild(el('div', 'preview-card preview-ok', '重放一致：' + steps + ' 步全部吻合'));
     } else {
-      setMsg('source-message', '校验失败：' + (res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : ''), 'error');
+      out.appendChild(errBox(res));
     }
   }
 
-  function onSourceSave() {
-    if (!state.enableWrite) {
-      setMsg('source-message', '只读模式不提供结构编辑写回（服务以 --enable-write 启动后可用）', 'error');
-      return;
+  // ------------------------------------------------------------ 章节：源码
+
+  function buildSource(main) {
+    const s = state.source;
+    main.appendChild(sectionHead('源码', s.file));
+    const bar = el('div', 'source-bar');
+    const saveBtn = el('button', 'primary');
+    saveBtn.type = 'button';
+    saveBtn.id = 'btn-source-save';
+    saveBtn.setAttribute('data-testid', 'btn-source-save');
+    saveBtn.textContent = '保存规则书';
+    saveBtn.addEventListener('click', onSourceSave);
+    bar.appendChild(saveBtn);
+    const status = el('div', 'source-status');
+    status.id = 'source-status';
+    status.setAttribute('data-testid', 'source-status');
+    bar.appendChild(status);
+    main.appendChild(bar);
+
+    const editor = el('div', 'editor');
+    const gutter = el('div', 'gutter');
+    gutter.id = 'source-gutter';
+    const ta = el('textarea', 'source-text');
+    ta.id = 'source-input';
+    ta.setAttribute('data-testid', 'source-input');
+    ta.spellcheck = false;
+    ta.setAttribute('wrap', 'off');
+    ta.value = s.text;
+    ta.addEventListener('input', onSourceInput);
+    ta.addEventListener('scroll', function () { gutter.scrollTop = ta.scrollTop; });
+    ta.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + '  ' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 2;
+        onSourceInput();
+      }
+    });
+    editor.appendChild(gutter);
+    editor.appendChild(ta);
+    main.appendChild(editor);
+
+    const diags = el('div', 'diags');
+    diags.id = 'source-diags';
+    diags.setAttribute('data-testid', 'source-diags');
+    main.appendChild(diags);
+
+    const adv = el('details', 'advanced');
+    adv.appendChild(el('summary', null, '查询'));
+    const body = el('div', 'adv-body');
+    const qta = el('textarea', 'query-text');
+    qta.id = 'query-input';
+    qta.setAttribute('data-testid', 'query-input');
+    qta.rows = 3;
+    qta.spellcheck = false;
+    body.appendChild(qta);
+    const qrow = el('div', 'adv-row');
+    const qbtn = el('button');
+    qbtn.type = 'button';
+    qbtn.id = 'btn-query-run';
+    qbtn.setAttribute('data-testid', 'btn-query-run');
+    qbtn.textContent = '运行';
+    qbtn.addEventListener('click', runQuery);
+    qrow.appendChild(qbtn);
+    body.appendChild(qrow);
+    const qres = el('div', 'result');
+    qres.id = 'query-result';
+    body.appendChild(qres);
+    adv.appendChild(body);
+    main.appendChild(adv);
+
+    renderSourceState();
+    if (revealLine != null) {
+      const line = revealLine;
+      revealLine = null;
+      jumpToLine(line);
     }
-    const input = readSourceInput();
-    if (!input.path) {
-      setMsg('source-message', '请填写 .chalk 源文件路径（相对工作区根）', 'error');
-      return;
+  }
+
+  function renderSourceState() {
+    const s = state.source;
+    const saveBtn = $('btn-source-save');
+    if (saveBtn) saveBtn.disabled = !(state.write && s.dirty && s.valid !== false);
+    const status = $('source-status');
+    if (status) {
+      let text = '';
+      let cls = 'source-status ';
+      if (s.checking) { text = '校验中'; cls += 'muted'; }
+      else if (s.valid === false) { text = s.diagnostics.length + ' 处错误'; cls += 'status-err'; }
+      else { text = '校验通过'; cls += 'status-ok'; }
+      if (s.dirty) text += ' · 未保存';
+      status.textContent = text;
+      status.className = cls;
     }
-    openConfirm('确认保存 .chalk 结构修改',
-      '将先经语言层校验；通过后把编辑内容写回目标 .chalk 源文件（数据表内容不在此写入，数据变更仍只走 COMMAND）。',
-      [['目标源文件', input.path], ['字符数', String(input.source.length)], ['写回前校验', '语言层（当前语言版本）']],
-      async function () {
-        setMsg('source-message', '校验并保存中…', 'info');
-        const res = await postSource('save', { path: input.path, source: input.source, confirm: true });
-        renderSourceResult(res, '保存到 .chalk');
-        if (res.ok) {
-          sourceState.path = res.path;
-          sourceState.sha256 = res.sha256;
-          setMsg('source-message',
-            '已写回 ' + res.path + '（sha256 ' + String(res.sha256 || '').slice(0, 16) + '…）；已打开的工作区需重新打开以装载新模型',
-            'ok');
-          refreshWorkspaces();
-        } else {
-          setMsg('source-message',
-            '保存失败（文件未改动）：' + (res.code || 'UNKNOWN') + (res.message ? ' · ' + res.message : ''), 'error');
-        }
-      });
+    const gutter = $('source-gutter');
+    if (gutter) {
+      const lines = String(s.text).split('\n');
+      const errLines = new Set();
+      for (const d of s.diagnostics) {
+        if (d && d.line != null && d.line > 0) errLines.add(d.line);
+      }
+      clear(gutter);
+      for (let i = 1; i <= lines.length; i++) {
+        gutter.appendChild(el('div', 'gl' + (errLines.has(i) ? ' gl-err' : ''), i));
+      }
+      const ta = $('source-input');
+      if (ta) gutter.scrollTop = ta.scrollTop;
+    }
+    renderSourceDiags();
+  }
+
+  function renderSourceDiags() {
+    const box = $('source-diags');
+    if (!box) return;
+    clear(box);
+    const s = state.source;
+    if (!idx(s.diagnostics).length) return;
+    for (const d of s.diagnostics) {
+      if (!d) continue;
+      const item = el('button', 'diag-item');
+      item.type = 'button';
+      const loc = [];
+      if (d.line != null) loc.push('第 ' + d.line + ' 行');
+      if (d.col != null) loc.push('第 ' + d.col + ' 列');
+      item.appendChild(el('span', 'diag-loc', loc.length ? loc.join(' ') : '规则书'));
+      item.appendChild(el('span', 'diag-msg', d.message || ''));
+      if (d.code) item.title = d.code;
+      const lineNo = d.line;
+      item.addEventListener('click', function () { jumpToLine(lineNo); });
+      box.appendChild(item);
+    }
+  }
+
+  function jumpToLine(line) {
+    const ta = $('source-input');
+    if (!ta || line == null || !(line >= 1)) return;
+    const lines = ta.value.split('\n');
+    let pos = 0;
+    for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+    const lineEnd = pos + (lines[line - 1] != null ? lines[line - 1].length : 0);
+    ta.focus();
+    ta.setSelectionRange(pos, lineEnd);
+    const lh = parseFloat(window.getComputedStyle(ta).lineHeight) || 20;
+    ta.scrollTop = Math.max(0, (line - 1) * lh - 80);
+    if ($('source-gutter')) $('source-gutter').scrollTop = ta.scrollTop;
+  }
+
+  function onSourceInput() {
+    const s = state.source;
+    const ta = $('source-input');
+    if (!ta) return;
+    s.text = ta.value;
+    s.dirty = s.text !== s.original;
+    s.checking = true;
+    s.valid = s.valid === false ? false : true;
+    renderSourceState();
+    if (s.timer) clearTimeout(s.timer);
+    s.timer = setTimeout(function () { validateSource(); }, 320);
+  }
+
+  async function validateSource() {
+    const s = state.source;
+    const text = s.text;
+    const seq = ++s.seq;
+    s.checking = true;
+    renderSourceState();
+    const res = await postSource('validate', { path: s.file, source: text });
+    if (seq !== s.seq) return;
+    s.checking = false;
+    if (res.ok) {
+      s.valid = true;
+      s.diagnostics = [];
+    } else {
+      s.valid = false;
+      s.diagnostics = idx(res.diagnostics);
+      if (!s.diagnostics.length) {
+        s.diagnostics = [{ severity: 'error', code: res.code || null, message: res.message || '校验失败', file: s.file, line: null, col: null }];
+      }
+    }
+    renderSourceState();
+    return res;
+  }
+
+  async function onSourceSave() {
+    if (!state.write) return;
+    const s = state.source;
+    if (!s.dirty) return;
+    const check = await validateSource();
+    if (!check || !check.ok) return;
+    openConfirm('保存规则书', [
+      ['文件', s.file],
+      ['保存后', '重新装载规则书，对局回到初始局面'],
+    ], async function () {
+      const res = await postSource('save', { path: s.file, source: s.text, confirm: true });
+      if (!res.ok) {
+        s.valid = false;
+        const diags = idx(res.diagnostics);
+        s.diagnostics = diags.length ? diags : [{ severity: 'error', code: res.code || null, message: res.message || '保存失败', file: s.file, line: null, col: null }];
+        renderSourceState();
+        return;
+      }
+      s.original = s.text;
+      s.dirty = false;
+      const opened = await postApp('/api/project/open', { id: state.project.id });
+      if (opened.ok) {
+        clear($('home-error'));
+        await enterProject(opened.data, { section: 'source' });
+      }
+    });
+  }
+
+  async function runQuery() {
+    if (!state.project) return;
+    const input = $('query-input');
+    const box = clear($('query-result'));
+    if (!input || !box) return;
+    const query = input.value;
+    if (!query || !query.trim()) return;
+    const env = await invoke('query.run', { workspaceId: state.project.workspaceId, query: query, limit: 100 });
+    if (!env.ok) { box.appendChild(errBox(env)); return; }
+    const cols = idx(env.data && env.data.columns).map(function (c) {
+      if (c && typeof c === 'object') return { name: String(c.name == null ? '' : c.name), type: c.type == null ? null : String(c.type) };
+      return { name: String(c), type: null };
+    });
+    box.appendChild(el('div', 'muted', (env.data && env.data.rowCount != null ? env.data.rowCount : 0) + ' 行'));
+    renderGrid(box, cols, idx(env.data && env.data.rows));
   }
 
   // ------------------------------------------------------------ 初始化
 
-  function init() {
-    on('btn-validate', 'click', onValidate);
-    on('btn-open', 'click', onOpen);
-    on('btn-refresh-ws', 'click', refreshWorkspaces);
-    on('btn-refresh-objects', 'click', function () { loadObjects(false); });
-    on('btn-objects-more', 'click', function () { loadObjects(true); });
-    on('btn-table-read', 'click', function () { tableRead(true); });
-    on('btn-table-next', 'click', tableNext);
-    on('btn-table-prev', 'click', tablePrev);
-    on('btn-query-run', 'click', function () { runQuery(true); });
-    on('btn-query-more', 'click', function () { runQuery(false); });
-    on('table-select', 'change', function () { updateTableButtons(); });
-    on('object-filter', 'keydown', function (ev) {
-      if (ev.key === 'Enter') loadObjects(false);
-    });
-    on('btn-command-refresh', 'click', refreshCommands);
-    on('command-select', 'change', onCommandChange);
-    on('btn-dry-run', 'click', onDryRun);
-    on('btn-execute', 'click', onExecute);
-    on('btn-explain', 'click', onExplain);
-    on('btn-impact', 'click', onImpact);
-    on('btn-prove', 'click', onProve);
-    on('btn-save-refresh', 'click', refreshSaveList);
-    on('btn-save-inspect', 'click', onSaveInspect);
-    on('btn-save-verify', 'click', onSaveVerify);
-    on('btn-replay', 'click', onReplay);
-    on('btn-save-snapshot', 'click', onSaveSnapshot);
-    on('btn-save-load', 'click', onSaveLoad);
-    on('btn-migrate-dry', 'click', onMigrateDry);
-    on('btn-migrate', 'click', onMigrate);
-    on('btn-source-load', 'click', onSourceLoad);
-    on('btn-source-validate', 'click', onSourceValidate);
-    on('btn-source-save', 'click', onSourceSave);
-    on('confirm-accept', 'click', function () { closeConfirm(true); });
-    on('confirm-cancel', 'click', function () { closeConfirm(false); });
-    const qi = $('query-input');
-    if (qi) qi.value = DEFAULT_QUERY;
-
-    renderTree();
-    renderObjectsMeta();
-    renderSession();
-    updateHeader();
-    updateTableButtons();
-    updateQueryButtons();
-    updateCommandControls();
-    syncWriteControls();
-    refreshWorkspaces();
-    loadMode();
-    probeWorkspaceDefaults();
+  function bind() {
+    const home = $('btn-home');
+    if (home) home.addEventListener('click', function () { showHome(); renderHome(); });
+    const nav = $('section-nav');
+    if (nav) {
+      const btns = nav.querySelectorAll('button[data-section]');
+      for (let i = 0; i < btns.length; i++) {
+        (function (b) {
+          b.addEventListener('click', function () { switchSection(b.getAttribute('data-section')); });
+        })(btns[i]);
+      }
+    }
+    const newBtn = $('btn-new-project');
+    if (newBtn) newBtn.addEventListener('click', onNewProject);
+    const nameInput = $('new-project-name');
+    if (nameInput) {
+      nameInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') onNewProject(); });
+    }
+    const ok = $('confirm-accept');
+    if (ok) ok.addEventListener('click', function () { closeConfirm(true); });
+    const cancel = $('confirm-cancel');
+    if (cancel) cancel.addEventListener('click', function () { closeConfirm(false); });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  async function init() {
+    bind();
+    await loadMode();
+    await loadProjects();
+    renderHome();
+    showHome();
   }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

@@ -34,7 +34,7 @@
 
 - 7 套规则模型：`buy-item`、`battle`、`quest`（必验三案例）+ `card`、`dnd`、`mud`、`pokemon`（跨类型，统一引擎、统一 Host API）。
 - `scripts/`：`run-all.js`（一条命令全量回归）、`demo-three-cases.js`（三案例 48 步/291 断言，固定 seed）、`package-workbench.js`（打包 + 启动冒烟）、`scan-no-game-terms.js`（静态扫描与自测）。
-- 教学与对外材料：[CHALK-BOOK.md](CHALK-BOOK.md)（5 部 16 章，`tests/book/verify-book.js` 22/22）、[manual/index.html](manual/index.html)（单页教程）、20 分钟纪录片 `video/chalk-documentary-1080p.mp4`、论文 [CHALK-PROJECT-MANAGEMENT-PAPER.md](archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md)（2026-12-28 重写）。
+- 教学与对外材料：[CHALK-BOOK.md](CHALK-BOOK.md)（5 部 16 章，`tests/book/verify-book.js` 22/22）、[manual/index.html](manual/index.html)（单页教程）、20 分钟纪录片 `video/chalk-documentary-1080p.mp4`（**已于 2027-01-01 按项目方决定删除**）、论文 [CHALK-PROJECT-MANAGEMENT-PAPER.md](archive/plans/CHALK-PROJECT-MANAGEMENT-PAPER.md)（2026-12-28 重写）。
 
 ### 3.3 回归基线（0.1 收口实测）
 

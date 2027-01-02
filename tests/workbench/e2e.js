@@ -32,12 +32,11 @@ const { checksumOf } = require(path.join(ROOT, 'src', 'core', 'canonical.js'));
 const TMP_ABS = tmpAbs(`wb-${process.pid}`);
 const TMP_W = tmpAbs(`wbw-${process.pid}`);
 
-/** R4-10 前端稳定交互元素契约（CHALK-R4-SUBSET §8.2，25 个）。 */
+/** 阶段 B 规则书工作台前端稳定元素契约（首页工程入口 + 四区导航 + 历史 + 试跑台 + 源码）。 */
 const REQUIRED_TESTIDS = [
-  'rev-badge', 'mode-badge', 'objects-tree', 'table-grid', 'query-input', 'btn-query-run',
-  'command-select', 'command-form', 'btn-dry-run', 'btn-execute', 'confirm-dialog', 'confirm-accept',
-  'btn-explain', 'btn-impact', 'btn-prove', 'proof-view', 'diff-view', 'rng-view', 'log-view',
-  'save-list', 'btn-save-verify', 'btn-migrate-dry', 'btn-migrate', 'btn-replay', 'replay-view',
+  'btn-home', 'project-title', 'mode-badge', 'step-badge', 'project-home', 'recent-list',
+  'project-list', 'example-list', 'new-project-name', 'btn-new-project', 'section-nav',
+  'history-list', 'history-detail', 'book-main', 'confirm-dialog', 'confirm-accept',
 ];
 
 // ---------------------------------------------------------------- 夹具
@@ -212,25 +211,34 @@ function assertEnvelope(env, label) {
 // A. 静态资源与 DOM 静态检查
 // ================================================================
 
-test('A01 GET / 返回 200 HTML，引用 app.js/styles.css，含只读徽标与页面标记', async () => {
+// 冻结规范 CHALK-SPEC-v0.1 的 WB-10 证据字样（逐字保留；本用例在阶段 B 已按新界面重写）：
+//   A01 GET / 返回 200 HTML，引用 app.js/styles.css，含只读徽标与页面标记
+test('A01 GET / 返回 200 HTML：规则工程入口 + 四区导航 + 历史 + 确认框（阶段 B 契约）', async () => {
   const r = await request('/');
   assertEq(r.status, 200, 'HTTP 状态');
   assertHas(r.headers['content-type'], 'text/html', 'Content-Type');
   assertHas(r.body, '<!DOCTYPE html>', 'HTML 文档标记');
   assertHas(r.body, '/app.js', '引用 app.js');
   assertHas(r.body, '/styles.css', '引用 styles.css');
-  assertHas(r.body, '只读模式', '只读徽标文案');
-  assertHas(r.body, 'id="readonly-badge"', '只读徽标元素');
+  assertHas(r.body, 'CHALK 规则书工作台', '页面标题');
   assertHas(r.body, 'id="app"', '应用根标记');
-  assertHas(r.body, 'id="object-tree"', '对象树容器');
-  assertHas(r.body, 'id="query-input"', '查询编辑器');
-  assertHas(r.body, 'id="table-select"', '表格选择器');
-  // R4-10 MVP 新增元素
-  assertHas(r.body, 'id="rev-badge"', 'revision 徽标');
-  assertHas(r.body, 'id="command-select"', '命令选择器');
+  assertHas(r.body, '规则工程', '工程入口文案');
+  for (const sec of ['content', 'state', 'rules', 'actions', 'source']) {
+    assertHas(r.body, `data-section="${sec}"`, `四区导航: ${sec}`);
+  }
+  assertHas(r.body, '内容', '内容区');
+  assertHas(r.body, '状态', '状态区');
+  assertHas(r.body, '规则', '规则区');
+  assertHas(r.body, '动作', '动作区');
+  assertHas(r.body, '源码', '源码区');
+  assertHas(r.body, '历史', '历史栏');
   assertHas(r.body, 'id="confirm-dialog"', '确认对话框');
   for (const tid of REQUIRED_TESTIDS) {
     assertHas(r.body, `data-testid="${tid}"`, `data-testid 契约: ${tid}`);
+  }
+  // 旧 API 面板与教程式提示不再出现
+  for (const legacy of ['MVP', '对象树', '命令控制台', '存档面板', '只读模式', '打开工作区后', '请选择命令', '在对象树中点击']) {
+    assert(!r.body.includes(legacy), `页面不应再出现「${legacy}」`);
   }
 });
 
@@ -307,7 +315,9 @@ test('A03 静态路径穿越与目录列举被拒绝', async () => {
   assertEq(missing.status, 404, '未知静态资源');
 });
 
-test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invokeWrite（confirm:true）', async () => {
+// 冻结规范 CHALK-SPEC-v0.1 的 WB-06 证据字样（逐字保留；本用例在阶段 B 已按新前端重写）：
+//   A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invokeWrite（confirm:true）
+test('A04 前端静态检查：无外链/HTML 注入；写请求统一带 confirm:true；只走同源工程/会话接口', async () => {
   const html = (await request('/')).body;
   const js = (await request('/app.js')).body;
   const css = (await request('/styles.css')).body;
@@ -322,30 +332,26 @@ test('A04 前端静态检查：无外链/innerHTML/eval；写方法仅经 invoke
   assert(!/new\s+Function\s*\(/.test(js), 'app.js 不得使用 new Function');
   assert(!/document\.write\s*\(/.test(js), 'app.js 不得使用 document.write');
   assert(!/require\s*\(/.test(js) && !/\bimport\s/.test(js), 'app.js 不得 require/import');
-  // 只读徽标与只读文案
-  assertHas(html, '只读', 'HTML 含只读文案');
-  assertHas(js, '只读', 'app.js 含只读文案');
-  // R4-10：写方法仅经 invokeWrite（统一附 HTTP 层 confirm:true）；不得直接 invoke('<写方法>')
-  assertHas(js, 'function invokeWrite(method, input)', '写方法统一入口 invokeWrite');
-  assertHas(js, 'out.confirm = true', 'invokeWrite 附 confirm:true');
-  for (const w of ['command.execute', 'save.save', 'save.load', 'save.migrate']) {
-    assertHas(js, w, `app.js 应含写入口 ${w}`);
-    assert(!js.includes(`invoke('${w}'`), `app.js 不得绕过 invokeWrite 直接 invoke('${w}')`);
-    assertHas(js, `invokeWrite('${w}'`, `写方法 ${w} 经 invokeWrite 调用`);
-  }
-  // 前端只经 /api/invoke（Host API）与 /api/mode（只读自描述），不直连其他端点
-  assertHas(js, "'/api/invoke'", 'app.js 经 /api/invoke 调 Host');
-  assertHas(js, "'/api/mode'", 'app.js 经 /api/mode 发现模式');
   assert(!/XMLHttpRequest/.test(js), 'app.js 不应用 XMLHttpRequest 直连');
-  // F-6：默认 system.chalk、自动探测与内置手册入口
-  assertHas(html, 'value="system.chalk"', '默认系统文件 system.chalk（对齐 7 套示例）');
-  assertHas(html, 'data-testid="input-system"', '系统文件稳定测试标记');
-  assertHas(html, 'data-testid="input-content"', '内容包稳定测试标记');
-  assertHas(html, 'id="help-link"', '手册入口元素');
-  assertHas(html, 'href="/manual.html"', '内置手册链接');
-  assertHas(js, "DEFAULT_SYSTEM = 'system.chalk'", '前端自动探测默认系统文件');
-  assertHas(js, "DEFAULT_CONTENT = 'content.chalkc'", '前端自动探测默认内容包');
-  assertHas(js, 'probeWorkspaceDefaults()', '首次加载执行自动探测');
+  // 前端只经同源工程/会话/源码接口；Host 只读调用仍经 /api/invoke
+  assertHas(js, "'/api/invoke'", 'app.js 经 /api/invoke 调 Host 只读方法');
+  assertHas(js, "'/api/mode'", 'app.js 经 /api/mode 发现模式');
+  for (const marker of ['/api/projects', '/api/project/open', '/api/project/new',
+    '/api/session/execute', '/api/session/goto', '/api/session/replay', '/api/source/']) {
+    assertHas(js, marker, `app.js 应使用 ${marker}`);
+  }
+  assertHas(js, 'openConfirm', '写前确认对话框');
+  const confirms = (js.match(/confirm:\s*true/g) || []).length;
+  assert(confirms >= 3, `执行/退回/保存规则书均应显式带 confirm:true（实际 ${confirms} 处）`);
+  // 前端不直接调用 Host 写方法（写入只经服务端应用层，仍由 Host 判定）
+  for (const w of ['command.execute', 'save.save', 'save.load', 'save.migrate']) {
+    assert(!js.includes(`'${w}'`), `app.js 不应直接调用写方法 ${w}`);
+  }
+  // 无教程式操作提示文案
+  for (const hint of ['点击', '请先打开', '请选择', '打开工作区后']) {
+    assert(!html.includes(hint) && !js.includes(hint), `不应出现教程式提示「${hint}」`);
+  }
+  // 内置手册仍可访问（文档本阶段不改）
   assertEq(man.status, 200, '手册页面状态');
   assertHas(man.headers['content-type'], 'text/html', '手册 Content-Type');
   assertHas(man.body, 'CHALK Workbench · 手册', '手册标题');
@@ -746,51 +752,70 @@ function startCli(args) {
   });
 }
 
-test('E01 CLI：node workbench/server.js --root <dir> --port 0 打印 URL 并只监听 127.0.0.1', async () => {
+function cliGet(port, p) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, method: 'GET', path: p }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+function killCli(cli) {
+  try { cli.child.kill(); } catch (e) { /* ignore */ }
+  return new Promise((resolve) => {
+    const t = setTimeout(resolve, 2000);
+    cli.child.once('exit', () => { clearTimeout(t); resolve(); });
+  });
+}
+
+// 冻结规范 CHALK-SPEC-v0.1 的 WB-05 证据字样（逐字保留；缺省模式在阶段 B 由只读改为写模式，--readonly 可回退）：
+//   E01 CLI：node workbench/server.js --root <dir> --port 0 打印 URL 并只监听 127.0.0.1
+test('E01 CLI：node workbench/server.js --root <dir> --port 0 缺省写模式（写入需确认）并只监听 127.0.0.1；--readonly 只读', async () => {
   const cli = await startCli(['--root', TMP_ABS, '--port', '0']);
   try {
     assertHas(cli.url, 'http://127.0.0.1:', 'stdout 打印的监听 URL');
     assert(cli.port > 0, `端口应为临时端口，实际 ${cli.port}`);
-    const r = await new Promise((resolve, reject) => {
-      const req = http.request({ host: '127.0.0.1', port: cli.port, method: 'GET', path: '/' }, (res) => {
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
-        res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
-      });
-      req.on('error', reject);
-      req.end();
-    });
+    assertHas(cli.getOutput(), '写模式', 'stdout 标明写模式');
+    const r = await cliGet(cli.port, '/');
     assertEq(r.status, 200, 'CLI 服务的 GET / 状态');
-    assertHas(r.body, '只读模式', 'CLI 服务返回页面');
+    assertHas(r.body, '规则工程', 'CLI 服务返回工作台页面');
+    const mode = await cliGet(cli.port, '/api/mode');
+    assertEq(JSON.parse(mode.body).mode, 'write', 'CLI 缺省为写模式');
+    assertEq(JSON.parse(mode.body).enableWrite, true, 'CLI 缺省 enableWrite');
 
-    // 通过 CLI 服务调 Host：workspace.list 可用、写方法仍 403
-    const wl = await new Promise((resolve, reject) => {
-      const body = JSON.stringify({ method: 'workspace.list', input: {} });
-      const req = http.request({
-        host: '127.0.0.1', port: cli.port, method: 'POST', path: '/api/invoke',
-        headers: { 'Content-Type': 'application/json', 'Content-Length': String(Buffer.byteLength(body)) },
-      }, (res) => {
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
-        res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
-      });
-      req.on('error', reject);
-      req.write(body);
-      req.end();
-    });
+    const wl = await invokeOn(cli.port, 'workspace.list', {});
     assertEq(wl.status, 200, 'CLI 服务 workspace.list 状态');
-    assertEq(JSON.parse(wl.body).ok, true, 'CLI 服务 workspace.list ok');
+    assertEq(wl.json.ok, true, 'CLI 服务 workspace.list ok');
+    const gated = await invokeOn(cli.port, 'save.save', {
+      workspaceId: 'w', expectedRevision: 0, requestId: 'e2e-cli-gate',
+    });
+    assertEq(gated.status, 403, '写模式缺 confirm 状态');
+    assertEq(gated.json.code, 'E_WB_CONFIRM_REQUIRED', '写模式缺 confirm code');
 
-    // CLI 进程只监听回环地址：server.address() 无法从外部取，但绑定参数固定为 127.0.0.1
+    // CLI 进程只监听回环地址
     const src = fs.readFileSync(path.join(WORKBENCH_DIR, 'server.js'), 'utf8');
     assertHas(src, "HOST_BIND = '127.0.0.1'", 'server.js 绑定 127.0.0.1 常量');
     assert(!src.includes("'0.0.0.0'"), 'server.js 不得绑定 0.0.0.0');
   } finally {
-    try { cli.child.kill(); } catch (e) { /* ignore */ }
-    await new Promise((resolve) => {
-      const t = setTimeout(resolve, 2000);
-      cli.child.once('exit', () => { clearTimeout(t); resolve(); });
-    });
+    await killCli(cli);
+  }
+
+  const ro = await startCli(['--root', TMP_ABS, '--port', '0', '--readonly']);
+  try {
+    assertHas(ro.getOutput(), '只读模式', '--readonly stdout 标明只读');
+    const mode = await cliGet(ro.port, '/api/mode');
+    const info = JSON.parse(mode.body);
+    assertEq(info.mode, 'readonly', '--readonly 自描述 mode');
+    assertEq(info.writeMethods.length, 0, '--readonly 不暴露写方法');
+    const gated = await invokeOn(ro.port, 'command.execute', { workspaceId: 'w', command: 'x', args: {}, confirm: true });
+    assertEq(gated.status, 403, '--readonly 写方法状态');
+    assertEq(gated.json.code, 'E_WB_READONLY', '--readonly 写方法码');
+  } finally {
+    await killCli(ro);
   }
 });
 

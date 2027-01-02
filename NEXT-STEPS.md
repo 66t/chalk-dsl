@@ -35,6 +35,14 @@
 
 **追加记录（非审计项，2027-01-01）**：0.4 示例集并入 `examples-v0.4/{gomoku,blackjack,workshop,darkhand}/`（带完整中文注释；棋类 / 牌类计分 / 经营与批量写 E1 / 隐藏信息 `VISIBLE WHEN`），新增 `tests-v0.4/t64-examples.js` T-64-01…05（`node tests-v0.4/run.js` → `suites=11 total=58 passed=58 failed=0`）；`examples-v0.4/README.md`、`tests-v0.4/README.md`、`RELEASE-NOTES-v0.4.md`、`VERSIONING.md` §16、规范卷 A（A.9 变更记录 / A.17.2）同步；**0 新条款 / 错误码 / 保留字 / Host 方法 / 信封字段**，阶段 3 的 S3-1 / S3-3 / S3-5 未开始状态与对外口径不变。
 
+**追加记录（非审计项，2027-01-02：阶段 B 产品纠偏）**：按 `output/reorientation/03-工程实现.md` 完成交互、命令行与文档三块重做，语言语义与契约红线未动（0 新错误码 / 保留字 / Host 方法 / 信封字段，`src/core…src/host` 未改）。
+- 工作台（`workbench/`）：重做为「规则书工作台」——首页规则工程入口（最近 / 我的规则书 / 内置示例 / 新建）、内容 / 状态 / 规则 / 动作四区 + 源码区行内诊断、试跑台（预演 → 确认 → 执行 → 变化清单）、历史时间线（退回 / 重放 / 快照）；缺省写模式、写入逐次确认、`--readonly` 只读（`--enable-write` 保留兼容）；应用层共享模块移至 `src/app/projects.js`。
+- 命令行（`src/cli.js`）：新增规则工程命令 `projects` / `new` / `open` / `check`，既有命令接受 `<工程>` 位置参数或 `--project`；`--help` 分「常用（按规则工程）」与「高级（直接给出文件路径）」两段，原有选项与口径说明字样保留。
+- MCP（`src/mcp/server.js`）：仅改工具描述与 `instructions` 文案为规则书/工程措辞，9 只读 + 4 写工具、参数形状、审批与审计不变。
+- 文档：`README.md` 与 `docs/README.md` 重写（保留历史里程碑关键词锚点）；新增产品文档 `docs/01…08-*.md`；重写 `docs/CHALK-TUTORIAL.md`（新教程 + 旧教程作附录）、`docs/WORKBENCH-MANUAL.md`、`docs/manual/workbench.html`；更新 `AGENTS.md`、`scripts/package-workbench.js`（缺省写模式 + `--readonly` 两次启动冒烟，`MANIFEST.start` 改 `default` / `readonly`）。
+- 验收：`node scripts/run-all.js` 15/15；`tests-v0.2` 78/78、`tests-v0.3` 26/26、`tests-v0.4` 58/58、`tests-r5` 34/34、`tests-p2` 6/6；工作台 e2e 37/37、结构编辑 7/7、首屏冒烟 4/4、任务级流程 123/123；`check-doc-links` 0 断链；`scan-no-game-terms` files=29 hits=0；`package-workbench.js` `PACK PASS files=86` + 写模式/只读两次 `PACK SMOKE` 通过。
+- 阶段 3 状态不变（S3-1 / S3-5 未开始，BL-40 未签字，对外口径仍为「0.4 内部发布，对外发行准备中」）。
+
 ## 阶段 3 — 对外发布（进行中：S3-2、S3-3、S3-4 已完成；完成后才可改用「CHALK 0.4 对外发行（非 1.0）」口径）
 
 > 阶段 3 时点状态与 S3-3 完成记录汇总见 [docs/0.2/data/stage3/README.md](docs/0.2/data/stage3/README.md)。

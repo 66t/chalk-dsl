@@ -985,6 +985,14 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
     }
     const effects = [];
     for (const e of d.effects || []) {
+      if (e.guard) {
+        // 0.5 条件效果：条件仅可引用 REQUIRES/WHERE 已绑定变量与常量；禁 RANDOM、聚合与 VIEWER
+        // （无 ctx.agg / allowRandom:false / allowActor 未设，均复用既有错误码）。
+        const gt = inferExpr(e.guard.expr, { bound, allowRandom: false }, model);
+        if (gt != null && !isUnknown(gt) && gt !== 'Bool') {
+          err('E_TYPE_MISMATCH', `条件效果条件必须为 Bool，实际 ${gt}`, e.guard.expr);
+        }
+      }
       const table = model.tables[e.table];
       if (!table) err('E_SEM_UNDEFINED', `效果引用了未知表: ${e.table}`, e);
       if (table.storage !== 'save') err('E_WRITE_STATIC', `操作 ${d.name} 不得写入静态表 ${e.table}`, e);
@@ -1044,6 +1052,7 @@ function analyzeSystem(sysAst, contentAst, options = {}) {
     const refs = new Set();
     for (const b of where) for (const v of walkVars(b.expr)) refs.add(v);
     for (const e of effects) {
+      if (e.guard) for (const v of walkVars(e.guard.expr)) refs.add(v);
       for (const x of e.keyArgs) for (const v of walkVars(x)) refs.add(v);
       for (const a of e.assigns) for (const v of walkVars(a.expr)) refs.add(v);
     }

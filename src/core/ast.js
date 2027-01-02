@@ -41,7 +41,10 @@ const Ast = {
   Exists: (query, negated, span) => node('Exists', span, { query, negated }),
   In: (lhs, items, query, negated, span) => node('In', span, { lhs, items, query, negated }),
   Binding: (name, expr, span) => node('Binding', span, { name, expr }),
-  Effect: (op, table, keyArgs, assigns, span) => node('Effect', span, { op, table, keyArgs, assigns }),
+  // 0.5：guard = { expr, negated } 可选；IF/ELSE 在解析期脱糖为平铺 Effect 上的条件守卫，
+  // 保持 op.effects 平铺形状不变（不动批量写、claimWrite 与影响分析遍历）。
+  Effect: (op, table, keyArgs, assigns, span, guard = null) => node('Effect', span, Object.assign(
+    { op, table, keyArgs, assigns }, guard ? { guard } : {})),
   Assign: (column, expr, span) => node('Assign', span, { column, expr }),
   Query: (props) => node('Query', props.span, {
     distinct: props.distinct, select: props.select, from: props.from, joins: props.joins,

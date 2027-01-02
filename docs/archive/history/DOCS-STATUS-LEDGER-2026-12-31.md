@@ -137,7 +137,7 @@ archive/                         （仓库根）PROJECT_REVIEW/（旧多智能�
 | [archive/phase-reports/](../phase-reports) | R0–R6 报告、审查/返工/复审、`AUDIT-P0.md`、`R1-LEGACY-TEST-MAPPING.md`、`composition-probe/`（可复跑） |
 | [archive/plans/](../plans) | 历史规划与论文（`GRL-PROJECT-PLAN.md`、`M3-M6-PLAN.md`、`NEW-PROJECT-PLAN.md` 等） |
 | [archive/spec/](../spec) | 历史规范草稿（`CHALK-SPEC.md`、`COMPILER-RUNTIME.md`、`CHALK-SPEC-v0.1-draft.md`） |
-| [archive/video/](../video) | 20 分钟纪录片配套稿 |
+| archive/video/ | 20 分钟纪录片配套稿（已于 2027-01-01 按项目方决定删除） |
 | [archive/prompts/](../prompts) | 旧流程元提示词（研发组织、对抗评估、审计提示词） |
 | [archive/analysis-2026-12-30/](../analysis-2026-12-30) | 反馈前三份深度分析（Markdown + 自包含 HTML） |
 | [archive/superseded/2026-12-30/](../superseded/2026-12-30) | **错误方向归档**：旧 0.2 计划、ADR-0021/0022/0024、16/17 研究稿、`comparison` 切片对照与执行包 |

@@ -3,7 +3,7 @@
 const { tokenize } = require('./lexer');
 const { Ast, spanOf } = require('./ast');
 const { ChalkError } = require('./diagnostics');
-const { is03, is04, id: langId } = require('./lang');
+const { is03, is04, is05, id: langId } = require('./lang');
 
 // 版本门控错误统一提示：写明需要/当前语言版本与启用方式（E_PARSE_EXPECTED，0 新错误码）。
 function versionHint(version, what) {
@@ -15,6 +15,9 @@ const COMPARE_OPS = new Set(['=', '<>', '<', '<=', '>', '>=']);
 // 嵌套深度上限（§7 实现护栏）：解析期计数括号/一元运算/子查询每层 +1；解析后再按 AST 深度（左结合长链逐项 +1）复核。
 // 两道计数口径与表达式所处上下文（查询 WHERE、规则目标、约束、操作表达式）无关，边界一致，超限一律 E_PARSE_UNEXPECTED。
 const MAX_NESTING = 200;
+// 0.5 条件效果护栏（复用既有 E_TEMPLATE_LIMIT，0 新错误码）。
+const MAX_EFFECT_IF_DEPTH = 4;
+const MAX_EFFECT_ITEMS = 64;
 // 表达式节点种类：表达式子树深度从表达式根（父节点非表达式）起算为 1；结构节点（System/RuleDecl/SelectItem/Query 等）不计深度。
 const EXPR_KINDS = new Set(['Binary', 'Unary', 'Call', 'In', 'Exists', 'ScalarSubquery', 'Column', 'Lit', 'EnumLit', 'Var', 'Star', 'ParamRef', 'Actor']);
 
@@ -972,14 +975,40 @@ class Parser {
     return bindings;
   }
 
+  // 0.5 条件效果：IF/ELSE 在解析期脱糖为平铺 Effect 的 guard，保持 op.effects 平铺形状不变。
   parseEffectsBlock() {
     this.expectPunct('{');
+    const effects = this.parseEffectItems(0);
+    this.expectPunct('}');
+    return effects;
+  }
+
+  parseEffectItems(depth) {
     const effects = [];
     while (!this.isPunct('}')) {
       this.skipSeps();
       if (this.isPunct('}')) break;
       const t = this.peek();
-      if (t.type === 'kw' && (t.value === 'add' || t.value === 'del')) {
+      if (is05() && this.isKw('IF')) {
+        if (depth >= MAX_EFFECT_IF_DEPTH) {
+          this.error('E_TEMPLATE_LIMIT', `EFFECTS 条件分支嵌套深度超过上限 ${MAX_EFFECT_IF_DEPTH}`, t);
+        }
+        const k = this.next();
+        const cond = this.parseExpr('var');
+        this.expectPunct('{');
+        const thenEffects = this.parseEffectItems(depth + 1);
+        this.expectPunct('}');
+        if (!this.isKw('ELSE')) {
+          this.error('E_PARSE_EXPECTED', 'EFFECTS 条件分支需要 ELSE', this.peek());
+        }
+        this.next();
+        this.expectPunct('{');
+        const elseEffects = this.parseEffectItems(depth + 1);
+        this.expectPunct('}');
+        for (const e of thenEffects) e.guard = { expr: cond, negated: false, span: spanOf(k) };
+        for (const e of elseEffects) e.guard = { expr: cond, negated: true, span: spanOf(k) };
+        effects.push(...thenEffects, ...elseEffects);
+      } else if (t.type === 'kw' && (t.value === 'add' || t.value === 'del')) {
         this.next();
         const tableName = this.expectName('表名');
         const args = this.parseExprArgs();
@@ -1009,11 +1038,15 @@ class Parser {
         }
         effects.push(Ast.Effect('set', tableName, keyArgs, assigns, spanOf(t)));
       } else {
-        this.error('E_PARSE_UNEXPECTED', `EFFECTS 只允许 add/del/set，实际 ${this.describe(t)}`);
+        this.error('E_PARSE_UNEXPECTED', is05()
+          ? `EFFECTS 只允许 add/del/set/IF，实际 ${this.describe(t)}`
+          : `${versionHint('0.5', 'EFFECTS 条件分支')}；EFFECTS 只允许 add/del/set，实际 ${this.describe(t)}`);
+      }
+      if (effects.length > MAX_EFFECT_ITEMS) {
+        this.error('E_TEMPLATE_LIMIT', `操作 EFFECTS 效果数 ${effects.length} 超过上限 ${MAX_EFFECT_ITEMS}`, t);
       }
       this.skipSeps();
     }
-    this.expectPunct('}');
     return effects;
   }
 

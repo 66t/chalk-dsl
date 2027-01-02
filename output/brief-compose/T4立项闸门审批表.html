@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>CHALK T4 立项闸门材料审批表</title>
+<style>
+@page { margin: 2cm 1.8cm; }
+body { font-family: "SimSun", "宋体", serif; font-size: 12pt; color: #1a1a1a; }
+h1 { font-family: "SimHei", "黑体", sans-serif; font-size: 20pt; text-align: center; margin: 0 0 14pt 0; color: #14213d; }
+h2 { font-family: "SimHei", "黑体", sans-serif; font-size: 14pt; margin: 16pt 0 8pt 0; color: #14213d; }
+p { font-family: "SimSun", "宋体", serif; font-size: 12pt; line-height: 1.5; margin: 6pt 0; }
+td, th { font-family: "SimSun", "宋体", serif; font-size: 10.5pt; line-height: 1.35; padding: 5pt 6pt; border: 1px solid #444; vertical-align: top; }
+th { font-family: "SimHei", "黑体", sans-serif; background: #e8edf4; text-align: center; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0; }
+.small { font-family: "SimSun", "宋体", serif; font-size: 10.5pt; color: #444; }
+.center { text-align: center; }
+.sign td { height: 34pt; }
+</style>
+</head>
+<body>
+
+<h1>CHALK T4 立项闸门材料审批表</h1>
+
+<table>
+<tr><th style="width:22%;">审批事项</th><td style="width:78%;">T4.0 规则 / 约束内受限聚合核心假设立项闸门（T4.1 约束内等值键分组计数、T4.2 规则内 ARGMAX 原语）</td></tr>
+<tr><th>闸门性质</th><td>只审设计与立项依据，不交付实现代码；核心假设评估（DEC-18 决议要求单独立项）</td></tr>
+<tr><th>现行口径</th><td>DEC-18（F1 否证局部放开 → E_INTERNAL）、DEC-28（聚合关闭，维持 F3 两段式）；规范卷 A：RULE-04 / RULE-10、CON-03、QRY-05、S-07-01/02</td></tr>
+<tr><th>材料范围</th><td>必交 7 项（M1–M7）；支撑材料 M8–M11 见《CHALK 执行计划与验收标准》T4.0 节</td></tr>
+<tr><th>当前状态</th><td>【待填：Proposed / Accepted / Rejected / Deferred】</td></tr>
+<tr><th>依据文件</th><td>output/CHALK-执行计划与验收标准.md（T4.0）、output/A2-试用证据排序评估.md、docs/adr/0029-product-delivery-decisions.md、docs/0.2/11-DECISIONS.md、docs/spec/CHALK-SPEC-v0.4.md、AGENTS.md §3</td></tr>
+</table>
+
+<h2>一、必交材料逐项审核（M1–M7）</h2>
+
+<table>
+<tr>
+<th style="width:6%;">编号</th>
+<th style="width:14%;">材料名称</th>
+<th style="width:20%;">形式 / 落点</th>
+<th style="width:29%;">必须回答的问题</th>
+<th style="width:17%;">判定依据</th>
+<th style="width:14%;">齐备与审核意见</th>
+</tr>
+<tr>
+<td class="center">M1</td>
+<td>立项 ADR</td>
+<td>docs/adr/0034-*.md；格式同 ADR-0029（状态 Proposed、相关、性质、问题、选项、决定、理由、代价与风险、验证方式）</td>
+<td>选 DEC-18 的 B（分组派生关系）还是维持 A；明确 T4.1 / T4.2 各自边界；项目方是否书面 Accepted</td>
+<td>docs/adr/0029；DEC-18 / DEC-28</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M2</td>
+<td>语法与位置边界草案</td>
+<td>ADR 附件或规范卷 A 增量条款草稿</td>
+<td>等值键分组 COUNT(*)、规则内 ARGMAX 的允许/拒绝形态；与 1 参聚合、2 参 MAX/MIN 标量分派如何不冲突；不新增保留字与错误码</td>
+<td>CHALK-SPEC-v0.4.md S-07-01/02、RULE-10、CON-03、QRY-05</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M3</td>
+<td>分组派生关系与不动点/分层语义草案</td>
+<td>ADR 附件或规范卷 A 增量条款草稿</td>
+<td>分组键推导、派生关系在 SCC 拓扑序中的求值、非单调/递归聚合如何判 E_SEM_UNSTRATIFIED、收敛与终止条件；回答 F1 为什么失败</td>
+<td>RULE-04、RULE-09；DEC-18 F1</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M4</td>
+<td>证明树与诊断草案</td>
+<td>ADR 附件或规范卷 A 增量条款草稿</td>
+<td>prove 分组派生节点形态、explain / 不可达解释是否受影响、沿用既有错误码与 line/col</td>
+<td>RULE-04 分层；E_SEM_AGG_POSITION</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M5</td>
+<td>提交前检查时序与可见性草案</td>
+<td>ADR 附件或规范卷 A 增量条款草稿</td>
+<td>聚合约束在「草稿 → 键唯一 → 约束 → 幂等 → revision」中的确切位置；actor / 系统模式下聚合按全量求值、不受 viewer 裁剪</td>
+<td>CON-03；D-DEL-2；S-09-04.2</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M6</td>
+<td>红线与版本门控对照表</td>
+<td>ADR 一节</td>
+<td>0 新错误码（104）/ 保留字（3）/ Host 方法（21）/ 信封 13 字段；新 edition 号与 0.1–0.4 拒绝行为；卷 B 与逐字内嵌链不动</td>
+<td>AGENTS.md §3；DEC-28</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+<tr>
+<td class="center">M7</td>
+<td>项目方书面决策记录</td>
+<td>ADR 状态行 Accepted / Rejected / Deferred + docs/VERSIONING.md 口径同步</td>
+<td>核心假设是否成立、是否准许进入 T4.1 / T4.2；否决则明确维持 DEC-18 / DEC-28 并直达 T5</td>
+<td>DEC-18「须单独立项按核心假设评估」</td>
+<td>□ 齐备 □ 缺失<br>意见：__________</td>
+</tr>
+</table>
+
+<h2>二、闸门判定规则</h2>
+
+<p><strong>Accepted：</strong>M1–M7 齐备且 M7 为 Accepted，方可进入 T4.1（约束内等值键分组计数）→ T4.2（规则内 ARGMAX 原语），按新 edition 与新规范卷 A 条款实施。</p>
+<p><strong>Rejected / Deferred：</strong>维持 DEC-18 / DEC-28 现行口径「规则内聚合不做」，保持 F3 两段式（查询聚合 + 按行命令），T4.1 / T4.2 不启动，直接进入 T5（B 组其余体验与诊断修补）。</p>
+
+<h2>三、审批签署</h2>
+
+<table class="sign">
+<tr><th style="width:20%;">角色</th><th style="width:26%;">姓名 / 签字</th><th style="width:34%;">意见（含 Accepted / Rejected / Deferred）</th><th style="width:20%;">日期</th></tr>
+<tr><td>材料提交人</td><td>____________________</td><td>____________________________________</td><td>____-__-__</td></tr>
+<tr><td>技术审核</td><td>____________________</td><td>____________________________________</td><td>____-__-__</td></tr>
+<tr><td>项目方决策</td><td>____________________</td><td>□ Accepted　□ Rejected　□ Deferred</td><td>____-__-__</td></tr>
+</table>
+
+<p class="small">审批结论落定后，同步更新 ADR-0034 状态行与 docs/VERSIONING.md 口径；本项目在 BL-40 外部评审签字前对外行文仍为「0.4（内部发布，对外发行准备中）、非 1.0」。</p>
+
+</body>
+</html>

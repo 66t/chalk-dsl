@@ -429,7 +429,7 @@ t('T-53-06/invariants', '不变量：API 1.0；Host 方法仍 21（无 save.rela
   const codeRows = (read('docs/ERROR-CODES.md').match(/^\| `E_[A-Z0-9_]+` \|/gm) || []).length;
   assert.strictEqual(codeRows, 104, `错误码表应保持 104 行，实际 ${codeRows}`);
   lang.reset();
-  assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4']);
+  assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4', '0.5']);
   assert.strictEqual(lang.DEFAULT_EDITION, '0.4');
   // relabel 不影响当前语言版本
   lang.reset();

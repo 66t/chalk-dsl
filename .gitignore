@@ -56,3 +56,6 @@ plugins/rider-chalk/dist/
 
 # F-5 真实用户执行原始记录（本地运行数据，不随仓库分发）
 docs/archive/superseded/2026-12-30/research/comparison/execution/runs/
+
+# Workbench 应用数据（历史快照 / 最近打开）
+.chalk-workbench/

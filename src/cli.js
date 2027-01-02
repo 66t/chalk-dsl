@@ -1,12 +1,36 @@
 #!/usr/bin/env node
 'use strict';
 
-// CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 或 CHALK_LANG 显式选择）：只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+// CHALK CLI（规则工程命令行 + 高级接口；语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 或 CHALK_LANG 显式选择）：
+// 常用命令按「规则工程」工作（工程名 → 自动定位 system.chalk / content.chalkc / 语言版本）；
+// 高级命令直接给文件路径。只做参数适配与结果展示，所有语义/校验/执行/存档都经 Host API。
+const path = require('path');
 const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('./host/api');
+const projects = require('./app/projects');
 
-const USAGE = `CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 或 CHALK_LANG 显式选择；全部调用经 Host API）
+const USAGE = `CHALK CLI（规则工程命令行；全部规则语义、校验、执行、存档经 Host 判定）
 
-用法:
+常用（按规则工程，不写文件路径）:
+  node src/cli.js projects                     列出内置示例、我的规则书与最近打开
+  node src/cli.js new <名称>                    新建一份规则书（projects/<名称>）
+  node src/cli.js open <工程>                   打开并校验规则书，打印规则书与当前局面摘要
+  node src/cli.js check <工程>                  只校验规则书（诊断带行列）
+  node src/cli.js objects <工程> [--kind <kind>] [--name <name>] [--json]
+  node src/cli.js table <工程> --name <Table> [--columns a,b] [--limit N] [--json]
+  node src/cli.js query <工程> --query "SELECT ..." [--limit N] [--json]
+  node src/cli.js run <工程> --command <动作> [--args '<json>'] (--dry-run | --execute) [--json]
+  node src/cli.js explain <工程> --command <动作> [--args '<json>'] [--json]
+  node src/cli.js impact <工程> --target <kind:name|name> [--queries '<json array>'] [--json]
+  node src/cli.js prove <工程> --relation <name> --tuple '<json array>' [--json]
+  node src/cli.js source <工程> [--module <name>] [--json]
+  node src/cli.js save list|inspect|verify|migrate --project <工程> ...
+  node src/cli.js load|replay <工程> --save <save.json> [--json]
+
+  <工程> 写内置示例名（tictactoe / gomoku / blackjack / workshop / darkhand / minesweeper …）、
+  示例 id（examples-v0.4/tictactoe）或自建名（projects/<名称>）；也可统一写 --project <工程>。
+  规则书的语言版本随工程决定，无需 --lang。
+
+高级（直接给出文件路径；自动化/脚本用）:
   node src/cli.js validate --system <system.chalk> --content <content.chalkc> [--json]
   node src/cli.js objects  --system <...> --content <...> [--kind <kind>] [--name <name>] [--json]
   node src/cli.js table    --system <...> --content <...> --name <Table> [--columns a,b] [--order-by col[:asc|desc],...] [--filter '{"column":"owner","op":"=","value":2}'] [--limit N] [--cursor C] [--save-in save.json] [--seed N] [--json]
@@ -28,7 +52,7 @@ const USAGE = `CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 
 
 退出码: 0 成功；1 错误；2 业务 UNAVAILABLE。
 
-公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4> 语言版本（默认 0.4；0.3 已内部发布，0.4 当前内部发布；0.1 为冻结基线、需显式回退；亦可设环境变量 CHALK_LANG）；
+公共选项: --root <dir> 装载根（默认 cwd）；--lang <0.1|0.2|0.3|0.4|0.5> 语言版本（默认 0.4；0.3 已内部发布，0.4 当前内部发布，0.5 条件效果试用版；0.1 为冻结基线、需显式回退；亦可设环境变量 CHALK_LANG）；
           --json 输出信封 JSON；--read-only 禁写；--seed <n>。
           --visibility <file> 可见性策略 JSON（{ "tables": { "表名": "归属列" } }，按 --root 解析且须位于工作区内，越界 E_HOST_PATH_OUTSIDE_WORKSPACE；
                               未知表名/列或指向视图规则均 E_ARG_TYPE fail-closed；R5/RM-51）；
@@ -44,7 +68,7 @@ const USAGE = `CHALK CLI（语言版本 0.4 默认；0.1 / 0.2 / 0.3 经 --lang 
 
 // 已知选项白名单（未知选项一律 E_ARG_TYPE 拒绝，避免 --visiblity 之类拼写错误让访问控制静默失效）。
 const KNOWN_FLAGS = new Set([
-  'root', 'lang', 'json', 'read-only', 'seed', 'help',
+  'root', 'lang', 'json', 'read-only', 'seed', 'help', 'project',
   'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
   'visibility', 'viewer', 'schema-version',
   'name', 'kind', 'filter', 'limit', 'cursor', 'columns', 'order-by', 'query',
@@ -88,7 +112,7 @@ function checkKnownFlags(flags) {
 
 // 必须取值的选项（缺值时 E_ARG_MISSING，不再静默回落默认值）
 const VALUE_FLAGS = new Set([
-  'root', 'lang', 'seed', 'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
+  'root', 'lang', 'seed', 'project', 'system', 'content', 'save-in', 'save-out', 'save', 'save-id', 'out',
   'visibility', 'viewer', 'schema-version', 'name', 'kind', 'filter', 'limit', 'cursor', 'columns',
   'order-by', 'query', 'command', 'args', 'expected-revision', 'request-id', 'to-version', 'target',
   'queries', 'relation', 'tuple', 'module',
@@ -234,6 +258,106 @@ function parseViewerValue(raw) {
     if (e && e.code) throw e; /* 非 JSON：按原文字符串 */
   }
   return s;
+}
+
+function cliOk(data) {
+  return {
+    ok: true, kind: null, code: null, message: null, data: data || {},
+    revision: 0, workspaceId: null, phase: null, truncated: false, nextCursor: null,
+    citations: [], diagnostics: [], apiVersion: API_VERSION,
+  };
+}
+
+const KIND_ZH = {
+  table: '内容表', 'save-table': '状态表', rule: '规则', constraint: '约束',
+  view: '视图', operation: '操作', command: '动作',
+};
+
+/** 工程名解析：完整的相对 id，或示例名/自建名（唯一匹配时）。 */
+function resolveProjectArg(root, raw) {
+  const rootAbs = path.resolve(root);
+  let desc = projects.resolveProject(rootAbs, raw);
+  if (!desc.error) return desc;
+  const all = projects.listExamples(rootAbs).concat(projects.listUserProjects(rootAbs));
+  const matches = all.filter((p) => p.id === raw || p.id.endsWith('/' + raw) || p.name === raw || path.basename(p.id) === raw);
+  if (matches.length === 1) return projects.resolveProject(rootAbs, matches[0].id);
+  if (matches.length > 1) throw new Error(`工程名不唯一：${matches.map((m) => m.id).join('、')}`);
+  throw new Error(`找不到规则工程：${raw}（用 projects 查看现有工程）`);
+}
+
+/** 打开工程：校验 → 打开 → 读对象与状态表行数，拼成规则书摘要。 */
+function openProjectSummary(host, desc) {
+  const model = { systemPaths: [desc.system] };
+  if (desc.content) model.contentPaths = [desc.content];
+  const vEnv = host.invoke('workspace.validate', model);
+  if (!vEnv.ok) return { errorEnv: vEnv };
+  const opened = host.invoke('workspace.open', model);
+  if (!opened.ok) return { error: Object.assign({}, opened, { message: desc.id + '：' + opened.message }) };
+  const wsId = opened.workspaceId;
+  try {
+    const list = host.invoke('objects.list', { workspaceId: wsId, limit: 200 });
+    if (!list.ok) return { opened, wsId, error: list };
+    const items = list.data.items || [];
+    const byKind = {};
+    for (const it of items) {
+      if (!byKind[it.kind]) byKind[it.kind] = [];
+      byKind[it.kind].push(it.name);
+    }
+    const state = [];
+    for (const t of (byKind['save-table'] || [])) {
+      const r = host.invoke('table.read', { workspaceId: wsId, name: t, limit: 1 });
+      if (r.ok) state.push({ table: t, rows: r.data.total });
+    }
+    const summary = vEnv.data.summary || null;
+    const data = {
+      project: { id: desc.id, name: desc.name, system: desc.system, content: desc.content, description: desc.description },
+      languageVersion: summary ? summary.languageVersion : null,
+      summary,
+      objects: items.map((it) => ({ kind: it.kind, name: it.name })),
+      byKind,
+      state,
+    };
+    return { opened, wsId, data };
+  } finally {
+    closeWorkspace(host, wsId);
+  }
+}
+
+function printProjectSummary(data) {
+  const p = data.project;
+  console.log(`规则书：${p.name}（${p.id}）`);
+  console.log(`语言版本：${data.languageVersion || '未知'}`);
+  const order = ['table', 'save-table', 'rule', 'constraint', 'view', 'operation', 'command'];
+  for (const k of order) {
+    const names = (data.byKind && data.byKind[k]) || [];
+    if (!names.length) continue;
+    console.log(`${KIND_ZH[k] || k}：${names.join('、')}`);
+  }
+  if (data.state && data.state.length) {
+    console.log('当前局面：' + data.state.map((s) => `${s.table} ${s.rows} 行`).join('，'));
+  }
+}
+
+function padRight(s, width) {
+  const str = String(s);
+  let w = 0;
+  for (const ch of str) w += ch.charCodeAt(0) > 0xff ? 2 : 1;
+  let out = str;
+  while (w < width) { out += ' '; w++; }
+  return out;
+}
+
+function printProjectList(data) {
+  const row = (p) => `  ${padRight(p.id, 36)} ${padRight(p.name, 10)} ${p.description || ''}`;
+  console.log('内置示例（examples-v0.4）:');
+  for (const p of data.examples) console.log(row(p));
+  if (!data.examples.length) console.log('  （无）');
+  console.log('我的规则书（projects）:');
+  for (const p of data.projects) console.log(row(p));
+  if (!data.projects.length) console.log('  （还没有自建规则书；用 new <名称> 新建）');
+  if (data.recent && data.recent.length) {
+    console.log('最近打开：' + data.recent.map((r) => r.name).join('、'));
+  }
 }
 
 function openWorkspace(host, flags, extra = {}) {
@@ -390,6 +514,13 @@ function humanOutput(cmd, env, ctx) {
     console.log(`replay ok: steps=${env.data.steps} revision=${env.data.revision} rng=${env.data.rng.seed}->${env.data.rng.state}`);
   } else if (cmd === 'prove') {
     printProve(env.data);
+  } else if (cmd === 'projects') {
+    printProjectList(env.data);
+  } else if (cmd === 'new') {
+    const p = env.data && env.data.project;
+    console.log(`已新建规则书：${p.name}（${p.id}）`);
+  } else if (cmd === 'open') {
+    printProjectSummary(env.data);
   } else {
     console.log(JSON.stringify(env, null, 2));
   }
@@ -402,6 +533,11 @@ function finish(env, flags, cmd, ctx = {}) {
   return env.kind === 'unavailable' ? 2 : 1;
 }
 
+const KNOWN_COMMANDS = new Set([
+  'projects', 'new', 'open', 'check', 'validate', 'objects', 'table', 'query',
+  'run', 'dry-run', 'execute', 'save', 'load', 'replay', 'explain', 'impact', 'prove', 'source',
+]);
+
 function main(argv) {
   let parsed;
   try { parsed = parseArgv(argv); }
@@ -411,7 +547,9 @@ function main(argv) {
     else console.log(`ERROR E_ARG_TYPE: ${e.message}`);
     return 1;
   }
-  const { cmd, flags, positional } = parsed;
+  const flags = parsed.flags;
+  const positional = parsed.positional;
+  let cmd = parsed.cmd;
   if (flags.help) {
     if (flags.json) {
       console.log(JSON.stringify({
@@ -432,10 +570,46 @@ function main(argv) {
   const root = typeof flags.root === 'string' ? flags.root : process.cwd();
   let host = null;
   let wsId = null;
+  let projectDesc = null;
   try {
     checkKnownFlags(flags);
     checkDuplicateFlags(parsed.duplicates);
     checkMissingValues(parsed.missingValues);
+
+    // ---- 规则工程（应用层：工程发现 / 新建 / 工程名解析） ----
+    if (cmd === 'projects') {
+      const rootAbs = path.resolve(root);
+      const data = {
+        examples: projects.listExamples(rootAbs),
+        projects: projects.listUserProjects(rootAbs),
+        recent: projects.listRecent(rootAbs),
+      };
+      return finish(cliOk(data), flags, 'projects');
+    }
+    if (cmd === 'new') {
+      if (flags['read-only']) throw new Error('只读模式不能新建规则书');
+      const nameRaw = typeof flags.name === 'string' && flags.name ? flags.name : positional[0];
+      if (!nameRaw) throw cliArgError('E_ARG_MISSING', 'new 需要规则书名称：node src/cli.js new <名称>');
+      const desc = projects.createProject(path.resolve(root), nameRaw);
+      if (desc.error) throw new Error(desc.error);
+      return finish(cliOk({ project: desc }), flags, 'new');
+    }
+    if (cmd === 'check') cmd = 'validate';
+    if (KNOWN_COMMANDS.has(cmd)) {
+      const rawProject = (typeof flags.project === 'string' && flags.project.trim())
+        ? flags.project.trim()
+        : (cmd !== 'save' && positional[0] ? positional[0] : null);
+      const byFlag = typeof flags.project === 'string' && flags.project.trim();
+      const byPositional = !byFlag && !!rawProject && cmd !== 'save' && flags.system == null && flags.content == null;
+      if (cmd === 'open' || byFlag || byPositional) {
+        if (!rawProject) throw cliArgError('E_ARG_MISSING', `${cmd === 'open' ? 'open' : '--project'} 需要规则工程名（用 projects 查看）`);
+        if (byPositional) positional.shift();
+        projectDesc = resolveProjectArg(root, rawProject);
+        if (!flags.system) flags.system = projectDesc.system;
+        if (!flags.content && projectDesc.content) flags.content = projectDesc.content;
+      }
+    }
+
     const hostOpts = { rootDir: root, allowWrite: flags['read-only'] ? false : true };
     if (flags.lang != null) {
       if (typeof flags.lang !== 'string') throw new Error('--lang 需要语言版本值（0.1 / 0.2 / 0.3 / 0.4）');
@@ -468,12 +642,20 @@ function main(argv) {
       hostOpts.viewer = parseViewerValue(flags.viewer);
     } else if (flags.viewer != null) {
       if (flags.viewer === true) throw cliArgError('E_ARG_MISSING', '--viewer 需要视角值（数字/字符串/布尔，或 "*" 裁判视角）');
-      if (effectiveLang !== '0.4') {
+      if (effectiveLang !== '0.4' && effectiveLang !== '0.5') {
         throw cliArgError('E_ARG_TYPE', '--viewer 需要同时提供 --visibility <策略文件>（或使用 --lang 0.4 将 --viewer 作 VISIBLE WHEN 的 VIEWER）');
       }
       hostOpts.viewer = parseViewerValue(flags.viewer);
     }
     host = createHost(hostOpts);
+    if (cmd === 'open') {
+      if (!projectDesc) throw cliArgError('E_ARG_MISSING', 'open 需要规则工程名（用 projects 查看）');
+      const res = openProjectSummary(host, projectDesc);
+      if (res.errorEnv) return finish(res.errorEnv, flags, 'validate');
+      if (res.error) return finish(res.error, flags, cmd);
+      const env = Object.assign({}, res.opened, { data: res.data });
+      return finish(env, flags, cmd);
+    }
     if (cmd === 'validate') {
       const paths = requireModel(flags);
       const env = host.invoke('workspace.validate', paths);

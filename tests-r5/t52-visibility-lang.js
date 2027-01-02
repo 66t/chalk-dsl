@@ -48,7 +48,7 @@ function t(id, title, fn) { TESTS.push({ id, title, fn }); }
 // ---------- T-52-01 0.4 edition 元信息 ----------
 t('T-52-01/edition-meta', '0.4 edition：lang 列表含 0.4；0.4 元信息与 is02/is03/is04；0.1–0.3 保持原元信息；未知版本拒绝；打开 0.4 样本 languageVersion=0.4', () => {
   lang.reset();
-  assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4'], 'lang.list 应含 0.4');
+  assert.deepStrictEqual(lang.list().slice().sort(), ['0.1', '0.2', '0.3', '0.4', '0.5'], 'lang.list 应含 0.4 与 0.5');
   assert.strictEqual(lang.DEFAULT_EDITION, '0.4', '默认语言版本为 0.4（2027-01-01 决策 D1）');
 
   lang.set('0.4');
@@ -74,7 +74,7 @@ t('T-52-01/edition-meta', '0.4 edition：lang 列表含 0.4；0.4 元信息与 i
   assert.strictEqual(lang.is03(), false);
   assert.strictEqual(lang.is04(), false);
   assert.deepStrictEqual(lang.reserved(), []);
-  assert.throws(() => lang.set('0.5'), (e) => e && e.code === 'E_ARG_TYPE', '未知版本应 E_ARG_TYPE');
+  assert.throws(() => lang.set('0.9'), (e) => e && e.code === 'E_ARG_TYPE', '未知版本应 E_ARG_TYPE');
 
   const host = host04();
   const env = host.invoke('workspace.open', { systemPaths: [SYS04], contentPaths: [CONTENT] });
@@ -767,14 +767,14 @@ t('T-52-09/cli-adapter', 'CLI：--lang 0.1|0.2|0.3|0.4；--lang 0.4 可仅 --vie
     assert.strictEqual(v03.status, 1);
     assert.ok(v03.json && v03.json.code === 'E_PARSE_EXPECTED');
     // 未知语言版本
-    const vBad = runCli(['validate', '--root', tmp.abs, '--system', 'hidden04.chalk', '--content', 'content.chalkc', '--lang', '0.5', '--json']);
+    const vBad = runCli(['validate', '--root', tmp.abs, '--system', 'hidden04.chalk', '--content', 'content.chalkc', '--lang', '0.9', '--json']);
     assert.strictEqual(vBad.status, 1);
     assert.ok(vBad.json && vBad.json.code === 'E_ARG_TYPE' && /不支持的语言版本/.test(vBad.json.message));
 
     // --help 文案包含 0.4
     const help = runCli(['--help']);
     assert.strictEqual(help.status, 0);
-    assert.ok(help.stdout.includes('--lang <0.1|0.2|0.3|0.4>'), 'CLI --help 应列 0.4');
+    assert.ok(help.stdout.includes('--lang <0.1|0.2|0.3|0.4|0.5>'), 'CLI --help 应列 0.4 与 0.5');
     assert.ok(help.stdout.includes('0.4 下可单独作'), 'CLI --help 应说明 0.4 下 --viewer 可单独作 VIEWER');
   } finally { removeTmpDir(tmp); }
 });
@@ -923,19 +923,19 @@ t('T-52-11/workbench-adapter', 'Workbench：createWorkbenchServer({lang:"0.4", v
     // 非 0.4 仍须成对；未知 lang 拒绝
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.1', viewer: 1 }), /visibility/);
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.3', viewer: 1 }), /visibility/);
-    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.5' }), /不支持的语言版本/);
+    await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, lang: '0.9' }), /不支持的语言版本/);
     await assert.rejects(createWorkbenchServer({ root: tmp.abs, port: 0, visibility: 'policy.json' }), /viewer/);
 
     // CLI 旗标：--help 含 --lang 与 0.4；缺配对/非法 lang 退出 2
     const { spawnSync } = require('child_process');
     const help = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--help'], { encoding: 'utf8' });
     assert.strictEqual(help.status, 0);
-    assert.ok(help.stdout.includes('--lang <0.1|0.2|0.3|0.4>'), 'Workbench --help 应列 --lang 0.4');
+    assert.ok(help.stdout.includes('--lang <0.1|0.2|0.3|0.4|0.5>'), 'Workbench --help 应列 --lang 0.4 与 0.5');
     assert.ok(help.stdout.includes('--viewer'));
     const badViewer = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--lang', '0.1', '--viewer', '1'], { encoding: 'utf8' });
     assert.strictEqual(badViewer.status, 2);
     assert.match(badViewer.stderr, /必须同时提供/);
-    const badLang = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--lang', '0.5'], { encoding: 'utf8' });
+    const badLang = spawnSync(process.execPath, [path.join(ROOT, 'workbench', 'server.js'), '--root', tmp.abs, '--lang', '0.9'], { encoding: 'utf8' });
     assert.strictEqual(badLang.status, 2);
     assert.match(badLang.stderr, /--lang 需要语言版本值/);
   } finally {

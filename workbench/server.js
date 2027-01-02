@@ -1,29 +1,38 @@
 'use strict';
 
 /**
- * CHALK Workbench · 本地 HTTP 服务（R3-8 只读外壳 → R4-10 MVP 写模式 → 0.4 结构编辑写回 .chalk）
+ * CHALK Workbench · 本地 HTTP 服务（规则书工作台应用层：工程 / 对局会话 / 历史）
  *
  * 依据：docs/spec/CHALK-R3-SUBSET.md §10、CHALK-R4-SUBSET.md §8、docs/HOST-API-V1.md、
  *       ADR-0029（D-DEL-2：结构编辑写入 .chalk 源文件，数据写入只走 COMMAND）。
  *
  * 边界（硬约束）：
- *  - 后端做四件事：静态文件（workbench/public/）；POST /api/invoke 透传 Host API v1；
- *    GET /api/mode 只读自描述（当前模式与白名单，不含任何写能力）；
+ *  - 静态文件（workbench/public/）；POST /api/invoke 原样透传 Host API v1；
+ *    GET /api/mode 模式自描述（当前模式与白名单）；
  *    /api/source* 结构编辑（只作用于工作区根内既有 `.chalk` 源文件：GET 读取、POST validate 语言层校验不落盘、
- *    POST save 校验通过后原子写回；原生 0 新 Host 方法、0 新错误码，写盘不经过 Host）；
- *  - 默认只读：READONLY_METHODS 17 个只读/会话方法（R3 11 个 + R4 新增 workspace.source、
- *    save.list、save.inspect、save.verify、analyze.prove 与只读重放 save.replay）；
+ *    POST save 校验通过后原子写回；0 新 Host 方法、0 新错误码，写盘不经过 Host）；
+ *  - 应用层端点（只搬运 Host 方法，不改写规则语义）：
+ *      GET  /api/projects        内置示例（examples-v0.4）+ 自建规则书（projects/）+ 最近打开
+ *      POST /api/project/open    以 Host workspace.validate/open 打开工程，并在写模式下为初始局面存快照（save.save）
+ *      POST /api/project/new     新建规则书目录与最小模板（仅写模式）
+ *      POST /api/session/execute 以 Host command.execute 执行动作（写前确认），成功一步 = 一条历史并自动存快照
+ *      POST /api/session/goto    以 Host save.load 退回某一步（写前确认），之后的历史与快照被移除
+ *      POST /api/session/replay  以 Host save.replay 重放校验某一步
+ *      GET  /api/session         当前会话（工程 / 步 / 当前步 / revision）
+ *    应用数据（历史快照、最近打开）位于工作区根 `.chalk-workbench/`，由 .gitignore 忽略；
+ *  - 只读/写模式：READONLY_METHODS 17 个只读/会话方法；WRITE_METHODS 4 个写方法
+ *    （command.execute / save.save / save.load / save.migrate）只在写模式放行；
  *  - 白名单外的任何方法（含写方法在只读模式下、未知方法）一律 403 E_WB_READONLY，且**不**调用 Host；
- *  - 写模式（--enable-write / createWorkbenchServer({enableWrite:true})）：放行 WRITE_METHODS 4 个
- *    （command.execute / save.save / save.load / save.migrate），HTTP 层要求 input.confirm === true，
+ *  - 写模式（CLI 缺省即写模式；嵌入默认只读，可用 --readonly / createWorkbenchServer({enableWrite:true}) 切换）：
+ *    /api/invoke 的写方法要求 input.confirm === true；应用层写入端点同样要求 body.confirm === true，
  *    否则 403 E_WB_CONFIRM_REQUIRED；confirm 在转发 Host 前剥离；Host 以 allowWrite:true 构造；
  *  - 结构编辑（/api/source/save）同样只在写模式可用且要求 confirm === true；先经语言层校验
  *    （src/core/loader.js loadModel，当前语言版本），校验失败不落盘；只允许 `.chalk`、仅工作区根内既有文件、
  *    路径做词法 + realpath 双重越界校验；数据写入仍只经 Host `command.execute` 等写方法，不经此端点；
- *  - 默认只读模式 Host 以 allowWrite:false 构造，作为第二道防线；
+ *  - 只读模式 Host 以 allowWrite:false 构造，作为第二道防线；
  *  - 仅监听 127.0.0.1；不写日志文件（只 stdout/stderr）；无第三方依赖。
  *
- * 用法：node workbench/server.js --root <dir> --port <n> [--enable-write] [--schema-version <n>]
+ * 用法：node workbench/server.js --root <dir> --port <n> [--readonly] [--schema-version <n>]
  *       --schema-version 透传 Host 当前系统契约版本（缺省 1），用于迁移链路联调/演示。
  */
 
@@ -34,6 +43,7 @@ const crypto = require('crypto');
 
 const { createHost, API_VERSION, loadVisibilityPolicyFile } = require('../src/host/api.js');
 const { loadModel, modelSummary } = require('../src/core/loader.js');
+const projectsLib = require('../src/app/projects.js');
 
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const MANUAL_ABS = path.resolve(__dirname, '..', 'docs', 'manual', 'workbench.html');
@@ -417,6 +427,263 @@ function createWorkbenchServer(options = {}) {
     return Promise.reject(e);
   }
 
+  // ------------------------------------------------------------ 应用层：规则工程 / 对局会话 / 历史
+  // 产品对象只有三个：工程（规则书）、对局（当前局面 + 步骤）、历史（快照）。
+  // 这一层只搬运 Host 的只读/写方法并把结果记成「步」；不改写规则语义，也不新增 Host 方法。
+  let session = null; // { project, workspaceId, revision, steps:[...], currentStep }
+  let recentMemory = []; // 只读模式不落盘，仅在内存记住本次会话打开过的工程
+  let appSeq = 0;
+
+  function appRequestId(prefix) {
+    appSeq += 1;
+    return `wb-${prefix}-${process.pid}-${Date.now()}-${appSeq}`;
+  }
+
+  /** 读 JSON 请求体；失败时已写出响应并返回 null。 */
+  async function readJsonBody(req, res) {
+    let raw;
+    try {
+      raw = await readBody(req);
+    } catch (e) {
+      const tooLarge = e && e.code === 'E_WB_LIMIT';
+      sendJson(res, tooLarge ? 413 : 400,
+        wbErr(tooLarge ? 'E_WB_LIMIT' : 'E_ARG_TYPE', (e && e.message) || '读取请求体失败'));
+      return null;
+    }
+    if (raw.trim() === '') return {};
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch (e) {
+      sendJson(res, 400, wbErr('E_ARG_TYPE', '请求体不是合法 JSON'));
+      return null;
+    }
+    if (body === null) return {};
+    if (typeof body !== 'object' || Array.isArray(body)) {
+      sendJson(res, 400, wbErr('E_ARG_TYPE', '请求体必须是 JSON 对象'));
+      return null;
+    }
+    return body;
+  }
+
+  /** Host 失败信封 → 应用层失败响应（保留 message/kind/data/diagnostics，不泄漏额外字段）。 */
+  function appFailFromEnv(res, status, env, extra) {
+    const out = {
+      ok: false,
+      kind: (env && env.kind) || 'error',
+      code: (env && env.code) || null,
+      message: (env && env.message) || null,
+      data: (env && env.data) || {},
+      revision: env && env.revision != null ? env.revision : 0,
+      diagnostics: (env && Array.isArray(env.diagnostics)) ? env.diagnostics : [],
+      citations: (env && Array.isArray(env.citations)) ? env.citations : [],
+      apiVersion: API_VERSION,
+    };
+    if (extra && typeof extra === 'object') Object.assign(out, extra);
+    return sendJson(res, status, out);
+  }
+
+  async function handleProjectsGet(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const examples = projectsLib.listExamples(rootDir);
+    const userProjects = projectsLib.listUserProjects(rootDir);
+    const recent = enableWrite ? projectsLib.listRecent(rootDir) : recentMemory;
+    return sendJson(res, 200, {
+      ok: true, write: enableWrite, examples, projects: userProjects, recent, apiVersion: API_VERSION,
+    });
+  }
+
+  async function handleProjectOpen(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const body = await readJsonBody(req, res);
+    if (body == null) return;
+    const desc = projectsLib.resolveProject(rootDir, body.id);
+    if (desc.error) {
+      return sendJson(res, 400, {
+        ok: false, stage: 'resolve', code: 'E_WB_PATH', message: desc.error, diagnostics: [], apiVersion: API_VERSION,
+      });
+    }
+    const input = { systemPaths: [desc.system] };
+    if (desc.content) input.contentPaths = [desc.content];
+    const v = host.invoke('workspace.validate', input);
+    if (!v.ok) {
+      return sendJson(res, 422, {
+        ok: false, stage: 'validate', code: v.code || null, message: v.message || '规则书未通过校验',
+        diagnostics: Array.isArray(v.diagnostics) ? v.diagnostics : [], apiVersion: API_VERSION,
+      });
+    }
+    if (session && session.workspaceId) {
+      try { host.invoke('workspace.close', { workspaceId: session.workspaceId }); } catch (e) { /* ignore */ }
+      session = null;
+    }
+    const o = host.invoke('workspace.open', input);
+    if (!o.ok) return appFailFromEnv(res, 422, o, { stage: 'open' });
+    const wsId = o.data.workspaceId;
+    const revision = o.revision != null ? o.revision : 0;
+    const steps = [{
+      step: 0, command: null, args: null, operation: null, revision,
+      diff: [], rngDraws: [], snapshot: null,
+    }];
+    if (enableWrite) {
+      projectsLib.resetHistory(rootDir, desc.id);
+      const snapRel = projectsLib.stepSnapshotRel(desc.id, 0);
+      const sv = host.invoke('save.save', {
+        workspaceId: wsId, savePath: snapRel, expectedRevision: revision, requestId: appRequestId('init'),
+      });
+      if (sv.ok) steps[0].snapshot = snapRel;
+    }
+    const project = {
+      id: desc.id, name: desc.name, description: desc.description || '',
+      system: desc.system, content: desc.content,
+      language: (o.data.system && o.data.system.languageVersion) || null,
+    };
+    session = { project, workspaceId: wsId, revision, steps, currentStep: 0 };
+    if (enableWrite) {
+      projectsLib.rememberRecent(rootDir, desc);
+    } else {
+      recentMemory = [{ id: desc.id, name: desc.name, system: desc.system, openedAt: new Date().toISOString() }]
+        .concat(recentMemory.filter((r) => r.id !== desc.id)).slice(0, 8);
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      data: {
+        project, workspaceId: wsId, revision, steps, currentStep: 0, write: enableWrite,
+        system: o.data.system || null, contentPack: o.data.contentPack || null,
+      },
+      apiVersion: API_VERSION,
+    });
+  }
+
+  async function handleProjectNew(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const body = await readJsonBody(req, res);
+    if (body == null) return;
+    if (!enableWrite) {
+      return sendJson(res, 403, wbErr('E_WB_READONLY', '只读模式不能新建规则书'));
+    }
+    const created = projectsLib.createProject(rootDir, body.name);
+    if (created.error) {
+      return sendJson(res, 400, { ok: false, code: 'E_WB_PATH', message: created.error, apiVersion: API_VERSION });
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      data: { project: { id: created.id, name: created.name, system: created.system, content: created.content } },
+      apiVersion: API_VERSION,
+    });
+  }
+
+  async function handleSessionExecute(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const body = await readJsonBody(req, res);
+    if (body == null) return;
+    if (!enableWrite) return sendJson(res, 403, wbErr('E_WB_READONLY', '只读模式不能执行动作'));
+    if (body.confirm !== true) return sendJson(res, 403, wbErr('E_WB_CONFIRM_REQUIRED', '执行动作需要确认'));
+    if (!session) return sendJson(res, 400, wbErr('E_ARG_MISSING', '尚未打开规则书'));
+    if (typeof body.command !== 'string' || body.command === '') {
+      return sendJson(res, 400, wbErr('E_ARG_MISSING', '缺少动作名 command'));
+    }
+    const args = (body.args && typeof body.args === 'object' && !Array.isArray(body.args)) ? body.args : {};
+    const env = host.invoke('command.execute', {
+      workspaceId: session.workspaceId, command: body.command, args,
+      expectedRevision: session.revision, requestId: appRequestId('cmd'),
+    });
+    if (!env.ok) return appFailFromEnv(res, 200, env);
+    const result = (env.data && env.data.result) || {};
+    session.revision = env.revision != null ? env.revision : session.revision;
+    session.steps = session.steps.slice(0, session.currentStep + 1);
+    const stepIdx = session.steps.length;
+    projectsLib.removeSnapshotsFrom(rootDir, session.project.id, stepIdx);
+    const step = {
+      step: stepIdx,
+      command: body.command,
+      args,
+      operation: result.operation || null,
+      revisionBefore: result.revisionBefore == null ? null : result.revisionBefore,
+      revisionAfter: result.revisionAfter == null ? null : result.revisionAfter,
+      revision: session.revision,
+      diff: Array.isArray(result.diff) ? result.diff : [],
+      rngDraws: Array.isArray(result.rngDraws) ? result.rngDraws : [],
+      snapshot: null,
+    };
+    const snapRel = projectsLib.stepSnapshotRel(session.project.id, stepIdx);
+    const sv = host.invoke('save.save', {
+      workspaceId: session.workspaceId, savePath: snapRel,
+      expectedRevision: session.revision, requestId: appRequestId('snap'),
+    });
+    if (sv.ok) step.snapshot = snapRel;
+    session.steps.push(step);
+    session.currentStep = stepIdx;
+    return sendJson(res, 200, {
+      ok: true,
+      data: { step, steps: session.steps, currentStep: stepIdx, revision: session.revision },
+      apiVersion: API_VERSION,
+    });
+  }
+
+  async function handleSessionGoto(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const body = await readJsonBody(req, res);
+    if (body == null) return;
+    if (!enableWrite) return sendJson(res, 403, wbErr('E_WB_READONLY', '只读模式不能退回步骤'));
+    if (body.confirm !== true) return sendJson(res, 403, wbErr('E_WB_CONFIRM_REQUIRED', '退回步骤需要确认'));
+    if (!session) return sendJson(res, 400, wbErr('E_ARG_MISSING', '尚未打开规则书'));
+    const stepNo = Number(body.step);
+    if (!Number.isInteger(stepNo) || stepNo < 0 || stepNo >= session.steps.length) {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', '步骤不存在'));
+    }
+    const target = session.steps[stepNo];
+    if (!target || target.step !== stepNo) {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', '步骤不存在'));
+    }
+    if (!target.snapshot) {
+      return sendJson(res, 200, { ok: false, code: null, message: '这一步没有可退回的记录', apiVersion: API_VERSION });
+    }
+    const env = host.invoke('save.load', {
+      workspaceId: session.workspaceId, savePath: target.snapshot,
+      expectedRevision: session.revision, requestId: appRequestId('goto'),
+    });
+    if (!env.ok) return appFailFromEnv(res, 200, env);
+    session.revision = env.revision != null ? env.revision : session.revision;
+    session.steps = session.steps.slice(0, stepNo + 1);
+    session.currentStep = stepNo;
+    projectsLib.removeSnapshotsFrom(rootDir, session.project.id, stepNo + 1);
+    return sendJson(res, 200, {
+      ok: true,
+      data: { steps: session.steps, currentStep: stepNo, revision: session.revision },
+      apiVersion: API_VERSION,
+    });
+  }
+
+  async function handleSessionReplay(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    const body = await readJsonBody(req, res);
+    if (body == null) return;
+    if (!session) return sendJson(res, 400, wbErr('E_ARG_MISSING', '尚未打开规则书'));
+    const stepNo = Number(body.step);
+    if (!Number.isInteger(stepNo) || stepNo < 0 || stepNo >= session.steps.length) {
+      return sendJson(res, 400, wbErr('E_ARG_TYPE', '步骤不存在'));
+    }
+    const target = session.steps[stepNo];
+    if (!target || !target.snapshot) {
+      return sendJson(res, 200, { ok: false, code: null, message: '这一步没有可重放的记录', apiVersion: API_VERSION });
+    }
+    const env = host.invoke('save.replay', { workspaceId: session.workspaceId, savePath: target.snapshot });
+    return sendJson(res, 200, env);
+  }
+
+  async function handleSessionGet(req, res) {
+    if (rejectCrossOrigin(req, res)) return;
+    if (!session) return sendJson(res, 200, { ok: true, data: null, apiVersion: API_VERSION });
+    return sendJson(res, 200, {
+      ok: true,
+      data: {
+        project: session.project, workspaceId: session.workspaceId, revision: session.revision,
+        steps: session.steps, currentStep: session.currentStep, write: enableWrite,
+      },
+      apiVersion: API_VERSION,
+    });
+  }
+
   async function handleInvoke(req, res) {
     if (rejectCrossOrigin(req, res)) return;
     let raw;
@@ -615,6 +882,42 @@ function createWorkbenchServer(options = {}) {
       return res.end(req.method === 'HEAD' ? undefined : buf);
     }
 
+    if (req.method === 'GET' && pathname === '/api/projects') {
+      return handleProjectsGet(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'GET' && pathname === '/api/session') {
+      return handleSessionGet(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/project/open') {
+      return handleProjectOpen(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/project/new') {
+      return handleProjectNew(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/session/execute') {
+      return handleSessionExecute(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/session/goto') {
+      return handleSessionGoto(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/session/replay') {
+      return handleSessionReplay(req, res).catch(() => {
+        try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
+      });
+    }
+
     if (req.method === 'GET' && pathname === '/api/source') {
       return handleSourceGet(req, res, urlObj).catch(() => {
         try { sendJson(res, 500, wbErr('E_WB_INTERNAL', '服务内部错误')); } catch (e) { /* 响应已发出 */ }
@@ -695,19 +998,19 @@ function createWorkbenchServer(options = {}) {
 // ---------------------------------------------------------------- CLI
 
 const SUPPORTED_LANGS = ['0.1', '0.2', '0.3', '0.4'];
-const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--enable-write] [--schema-version <n>]
-                       [--lang <0.1|0.2|0.3|0.4>] [--visibility <file> --viewer <v>]
+const USAGE = `用法: node workbench/server.js [--root <dir>] [--port <n>] [--readonly] [--schema-version <n>]
+                       [--lang <0.1|0.2|0.3|0.4|0.5>] [--visibility <file> --viewer <v>]
   --root <dir>          Host 工作区沙箱根目录（缺省为当前目录）
   --port <n>            监听端口（缺省 ${DEFAULT_PORT}；0 表示临时端口）
-  --enable-write        开启写模式：放行 command.execute/save.save/save.load/save.migrate，
-                        每次调用须在 input 中带 confirm:true（缺省只读）
+  --readonly            只读启动：只浏览/校验，不提供执行、保存与退回（缺省为可写，每次写入在界面确认）
+  --enable-write        与缺省一致（可写）；保留以兼容旧启动脚本
   --schema-version <n>  Host 当前系统契约版本（>=1 整数，缺省 1；用于迁移链路联调）
   --lang <id>           语言版本（0.1 / 0.2 / 0.3 / 0.4；缺省 0.4，亦可设环境变量 CHALK_LANG；R5-2/RM-55）
   --visibility <file>   可见性策略 JSON（{ "tables": { "表名": "归属列" } }；按 --root 解析且须位于工作区内，
                         越界 E_HOST_PATH_OUTSIDE_WORKSPACE；未知表名/列 fail-closed；R5/RM-51）
   --viewer <v>          固定视角（数字/字符串/布尔，"*" 为裁判视角；非 0.4 须与 --visibility 同时给出；
                         0.4 下可单独作 VISIBLE WHEN 谓词的 VIEWER）
-仅监听 ${HOST_BIND}；缺省只读模式。
+仅监听 ${HOST_BIND}；缺省可写（写前逐次确认）；--readonly 只读。
 `;
 
 /** R5：--viewer 值解析：'*' 裁判；可解析为 JSON 数字/布尔/字符串则用解析值，否则按原文字符串。 */
@@ -738,7 +1041,7 @@ function parsePortArg(value) {
 }
 
 function parseArgv(argv) {
-  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, schemaVersion: null, lang: null, visibility: null, viewer: null };
+  const out = { root: process.cwd(), port: DEFAULT_PORT, help: false, enableWrite: false, readonly: false, schemaVersion: null, lang: null, visibility: null, viewer: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') {
@@ -753,6 +1056,8 @@ function parseArgv(argv) {
       out.port = parsePortArg(a.slice('--port='.length));
     } else if (a === '--enable-write') {
       out.enableWrite = true;
+    } else if (a === '--readonly') {
+      out.readonly = true;
     } else if (a === '--schema-version') {
       out.schemaVersion = parseSchemaVersionArg(argv[++i]);
     } else if (a.startsWith('--schema-version=')) {
@@ -814,7 +1119,7 @@ if (require.main === module) {
     process.stdout.write(USAGE);
     process.exit(0);
   }
-  const bootOpts = { root: args.root, port: args.port, enableWrite: args.enableWrite };
+  const bootOpts = { root: args.root, port: args.port, enableWrite: !args.readonly };
   if (args.schemaVersion != null) bootOpts.schemaVersion = args.schemaVersion;
   if (args.lang != null) bootOpts.lang = args.lang;
   if (args.visibility != null) {
@@ -825,8 +1130,8 @@ if (require.main === module) {
   }
   createWorkbenchServer(bootOpts).then((wb) => {
     process.stdout.write(wb.enableWrite
-      ? `CHALK Workbench 写模式服务已启动（写方法需 confirm:true）: ${wb.url}\n`
-      : `CHALK Workbench 只读服务已启动: ${wb.url}\n`);
+      ? `CHALK Workbench 已启动（写模式：写入前逐次确认）: ${wb.url}\n`
+      : `CHALK Workbench 已启动（只读模式）: ${wb.url}\n`);
     process.stdout.write(`工作区根目录: ${wb.root}\n`);
     if (args.schemaVersion != null) process.stdout.write(`系统契约版本: ${args.schemaVersion}\n`);
     if (args.lang != null) process.stdout.write(`语言版本: ${args.lang}\n`);

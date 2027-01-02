@@ -37,6 +37,9 @@ function relabelErr(code, message, data) {
   return new ChalkError(code, message, { phase: 'save', data });
 }
 
+// J3 离线重标目标仅限语义未变档历史版本（0.5 为条件效果新 edition，不在等价重标范围）。
+const RELABEL_TARGETS = ['0.1', '0.2', '0.3', '0.4'];
+
 function argErr(message) {
   return new ChalkError('E_ARG_TYPE', message, { phase: 'host' });
 }
@@ -72,9 +75,9 @@ function allowedTransitions() {
  */
 function relabelSave(save, options = {}) {
   const toId = options.to;
-  const toEd = editionOf(toId);
+  const toEd = RELABEL_TARGETS.includes(toId) ? editionOf(toId) : null;
   if (!toEd) {
-    throw argErr(`不支持的目标语言版本: ${toId == null ? '(缺失)' : toId}（可选 ${listEditions().join(' / ')}）`);
+    throw argErr(`不支持的目标语言版本: ${toId == null ? '(缺失)' : toId}（可选 ${RELABEL_TARGETS.join(' / ')}）`);
   }
 
   // 1) 信封级校验（含 checksum / 日志连续性 / 顶层键白名单）；languageVersion 另行按版本表判定

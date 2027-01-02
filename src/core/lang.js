@@ -9,6 +9,8 @@
 //       0.3 是 0.2 的超集（保留字沿用 IF/ELSE，不新增关键字）。
 // 0.4 = R5-2/RM-55 增量（languageVersion "0.4"）：语言可见性谓词（S-09，表体 VISIBLE WHEN + 保留字 VIEWER）；
 //       0.4 是 0.3 的超集（保留字 IF/ELSE 沿用，另增 VIEWER；仅在 0.4 生效）。
+// 0.5 = 条件效果增量（languageVersion "0.5"）：EFFECTS 内有界 IF/ELSE 条件分支（复用 IF/ELSE/VIEWER，
+//       0 新保留字 / 错误码 / Host 方法）；0.5 是 0.4 的超集，默认仍 0.4，须显式 --lang 0.5 试用。
 //
 // 一个进程只运行一个语言版本（DEC-16：J2 双版本并存不做）。
 // 选择顺序：显式 set()（CLI --lang / createHost({lang})）> 环境变量 CHALK_LANG > 默认 0.4。
@@ -18,7 +20,8 @@
 // 门控语义（R4/R5-2）：is02() =「具备 0.2 语言面」（0.2 / 0.3 / 0.4 均为真；0.1 恒假），
 // 故 analyzer/eval 无需改名即可让条件糖与标量 MAX/MIN/CLAMP 在 0.3/0.4 下生效；
 // is03() =「具备 0.3 语言面」（0.3 / 0.4 为真），供字段块解析/展开门控；
-// is04() =「具备 0.4 语言面」（仅 0.4 为真），供 VISIBLE WHEN / VIEWER 门控（0.1/0.2/0.3 保持拒绝）。
+// is04() =「具备 0.4 语言面」（0.4 / 0.5 为真），供 VISIBLE WHEN / VIEWER 门控（0.1/0.2/0.3 保持拒绝）；
+// is05() =「具备 0.5 语言面」（仅 0.5 为真），供 EFFECTS 条件分支门控。
 
 const { ChalkError } = require('./diagnostics');
 
@@ -27,6 +30,7 @@ const EDITIONS = {
   '0.2': { id: '0.2', languageVersion: '0.2', reserved: ['IF', 'ELSE'] },
   '0.3': { id: '0.3', languageVersion: '0.3', reserved: ['IF', 'ELSE'] },
   '0.4': { id: '0.4', languageVersion: '0.4', reserved: ['IF', 'ELSE', 'VIEWER'] },
+  '0.5': { id: '0.5', languageVersion: '0.5', reserved: ['IF', 'ELSE', 'VIEWER'] },
 };
 const DEFAULT_EDITION = '0.4';
 const ENV_VAR = 'CHALK_LANG';
@@ -52,9 +56,10 @@ function current() {
 }
 
 function id() { return current().id; }
-function is02() { const id = current().id; return id === '0.2' || id === '0.3' || id === '0.4'; }
-function is03() { const id = current().id; return id === '0.3' || id === '0.4'; }
-function is04() { return current().id === '0.4'; }
+function is02() { const id = current().id; return id === '0.2' || id === '0.3' || id === '0.4' || id === '0.5'; }
+function is03() { const id = current().id; return id === '0.3' || id === '0.4' || id === '0.5'; }
+function is04() { const id = current().id; return id === '0.4' || id === '0.5'; }
+function is05() { return current().id === '0.5'; }
 function languageVersion() { return current().languageVersion; }
 function reserved() { return current().reserved; }
 
@@ -70,5 +75,5 @@ function list() { return Object.keys(EDITIONS); }
 
 module.exports = {
   EDITIONS, ENV_VAR, DEFAULT_EDITION,
-  current, id, is02, is03, is04, languageVersion, reserved, set, reset, list,
+  current, id, is02, is03, is04, is05, languageVersion, reserved, set, reset, list,
 };

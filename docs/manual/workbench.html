@@ -5,27 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CHALK Workbench · 手册</title>
 <style>
-:root { --bg: #0f1216; --bg-panel: #171c22; --bg-panel-2: #1d242c; --border: #2b343d; --fg: #e6ecf2; --fg-dim: #9aa7b4; --accent: #4aa3ff; --accent-dark: #2d6fb5; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
+:root { --bg: #f4f5f7; --panel: #ffffff; --border: #d9dde3; --fg: #1d232b; --fg-dim: #5b6472; --accent: #2563c9; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 14px; line-height: 1.5; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 14px; line-height: 1.55; }
 h1 { font-size: 16px; margin: 0; font-weight: 600; }
 h2 { font-size: 15px; margin: 22px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
-h3 { font-size: 13px; margin: 14px 0 6px 0; color: var(--fg); }
+h3 { font-size: 13px; margin: 14px 0 6px 0; }
 p, li { color: var(--fg-dim); }
 a { color: var(--accent); }
-.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--bg-panel-2); border-bottom: 1px solid var(--border); }
-.brand { display: flex; align-items: center; gap: 10px; align-items: center; }
-.help-link { color: var(--accent); text-decoration: none; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-panel); }
-.help-link:hover { border-color: var(--accent-dark); text-decoration: underline; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.help-link { color: var(--accent); text-decoration: none; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); }
 .status { display: flex; gap: 8px; font-size: 12px; color: var(--fg-dim); }
-.status-item { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-panel); font-family: var(--mono); }
+.status-item { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--mono); }
 .manual { max-width: 960px; margin: 0 auto; padding: 20px 24px 48px 24px; }
-code { font-family: var(--mono); font-size: 12px; background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 3px; padding: 1px 4px; color: var(--fg); }
-pre { overflow-x: auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: var(--fg); }
+code { font-family: var(--mono); font-size: 12px; background: #eef1f5; border: 1px solid var(--border); border-radius: 3px; padding: 1px 4px; }
+pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; }
 pre code { background: none; border: none; padding: 0; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0; }
 th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; font-size: 12px; vertical-align: top; }
-th { background: var(--bg-panel-2); color: var(--fg); }
+th { background: #eef1f5; }
 td { color: var(--fg-dim); }
 </style>
 </head>
@@ -35,74 +34,109 @@ td { color: var(--fg-dim); }
     <h1>CHALK Workbench · 手册</h1>
     <a id="help-link" class="help-link" href="/" rel="noopener">返回工作台</a>
   </div>
-  <div class="status"><span class="status-item">v0.4 / Host API 1.0</span></div>
+  <div class="status"><span class="status-item">规则书工作台 · CHALK 0.4</span></div>
 </header>
 
 <main class="manual">
   <h2>1. 启动与模式</h2>
-  <pre><code>node workbench/server.js --root examples-v0.4/tictactoe --port 8787
-node workbench/server.js --root examples-v0.4/tictactoe --port 8787 --enable-write</code></pre>
+  <pre><code>node workbench/server.js                 # 缺省：写模式，界面上每次写入先确认
+node workbench/server.js --readonly      # 只读模式
+node workbench/server.js --root examples-v0.4/tictactoe --port 8787</code></pre>
   <table>
     <thead><tr><th>参数</th><th>缺省</th><th>含义</th></tr></thead>
     <tbody>
-      <tr><td><code>--root &lt;dir&gt;</code></td><td>当前目录</td><td>工作区沙箱根；所有相对路径不得逃出该目录</td></tr>
+      <tr><td><code>--root &lt;dir&gt;</code></td><td>当前目录</td><td>工作区根；根下 <code>examples-v0.4/</code> 被列为内置示例，<code>projects/</code> 被列为自建规则书</td></tr>
       <tr><td><code>--port &lt;n&gt;</code></td><td>8787</td><td>监听端口；0 为临时端口；只绑定 127.0.0.1</td></tr>
-      <tr><td><code>--enable-write</code></td><td>关</td><td>放行 command.execute / save.save / save.load / save.migrate，每次须 confirm:true；结构编辑写回 <code>/api/source/save</code> 同样需要它</td></tr>
-      <tr><td><code>--schema-version &lt;n&gt;</code></td><td>1</td><td>当前系统契约版本，用于 migrate 的 toVersion 联调</td></tr>
-      <tr><td><code>--lang &lt;id&gt;</code></td><td>0.4</td><td>语言版本 0.1 / 0.2 / 0.3 / 0.4；0.1 需显式回退</td></tr>
+      <tr><td><code>--readonly</code></td><td>关</td><td>只读：执行动作、退回、新建、保存规则书均被拒绝</td></tr>
+      <tr><td><code>--enable-write</code></td><td>与缺省一致</td><td>兼容旧脚本的写模式开关</td></tr>
+      <tr><td><code>--schema-version &lt;n&gt;</code></td><td>1</td><td>系统契约版本（迁移联调）</td></tr>
+      <tr><td><code>--lang &lt;id&gt;</code></td><td>0.4</td><td>语言版本（0.4 默认；0.1 为冻结基线，需显式指定）</td></tr>
+      <tr><td><code>--visibility &lt;file&gt;</code></td><td>无</td><td>可见性策略文件（与 <code>--viewer</code> 成对；0.4 可单独给 <code>--viewer</code>）</td></tr>
+      <tr><td><code>--viewer &lt;v&gt;</code></td><td>无</td><td>视角：<code>*</code> 为裁判视角，其余按 JSON 数字/布尔/字符串解析，或原文字符串</td></tr>
     </tbody>
   </table>
-  <p>顶栏徽标显示实际模式：<code>只读模式</code>（写方法返回 403 <code>E_WB_READONLY</code>）或 <code>可写模式（逐次确认）</code>；<code>revision</code> 徽标为当前工作区实例修订号。</p>
+  <p>顶栏徽标显示真实状态：<code>可写</code>（写入前逐次确认）或 <code>只读</code>；右侧 <code>第 N 步</code> 为当前对局步数。</p>
 
-  <h2>2. 面板索引（与界面编号对应）</h2>
+  <h2>2. 首页：规则工程</h2>
+  <ul>
+    <li><strong>最近</strong>：最近打开过的规则书（写模式记录于 <code>.chalk-workbench/recent.json</code>）。</li>
+    <li><strong>我的规则书</strong>：<code>projects/&lt;名称&gt;/</code> 下的规则书。</li>
+    <li><strong>内置示例</strong>：<code>examples-v0.4/</code> 下 11 个示例（含 <code>five-games/</code>）。</li>
+    <li><strong>新建</strong>：填名称后生成模板规则书：<code>Config</code>（内容）、<code>Counter</code>（状态）、规则 <code>WithinLimit</code> / <code>ReachedLimit</code>、操作 <code>Bump</code> 与动作 <code>bump</code>。</li>
+  </ul>
+  <p>点击示例或自建规则书即打开：先校验，通过后进入规则书视图；校验失败时列出诊断并停留在首页。</p>
+
+  <h2>3. 规则书四区</h2>
   <table>
-    <thead><tr><th>界面编号</th><th>面板</th><th>数据来源 / 行为</th></tr></thead>
+    <thead><tr><th>区</th><th>显示什么</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>工作区</td><td><code>workspace.validate</code> → <code>workspace.open</code>；默认系统文件 <code>system.chalk</code>，首次加载自动探测 <code>system.chalk</code> 与 <code>content.chalkc</code>；<code>workspace.list</code> / <code>workspace.close</code></td></tr>
-      <tr><td>2</td><td>对象树</td><td><code>objects.list</code> 按类别分组；点击对象调 <code>objects.describe</code> 在「对象详情」显示定义；过滤框回车生效</td></tr>
-      <tr><td>—</td><td>只读表格浏览</td><td><code>table.read</code> 分页浏览静态表 / 存档表 / 视图；无编辑控件</td></tr>
-      <tr><td>3</td><td>查询编辑器</td><td><code>query.run</code>；显示列类型、行数、耗时、revision、截断与结构化错误</td></tr>
-      <tr><td>4</td><td>命令控制台</td><td><code>objects.describe</code> 生成参数表单；<code>command.dryRun</code> 不改 revision；可写模式下 <code>command.execute</code> 经确认对话框提交，展示 diff / RNG / 动作日志</td></tr>
-      <tr><td>5</td><td>解释 / 影响 / 证明</td><td><code>analyze.explainUnavailable</code>、<code>analyze.impact</code>、<code>analyze.prove</code>；结果中的 <code>kind:name</code> 可跳转到对象详情</td></tr>
-      <tr><td>6</td><td>存档面板</td><td><code>save.list</code> / <code>save.inspect</code> / <code>save.verify</code> / <code>save.replay</code>；可写模式另有 <code>save.save</code> / <code>save.load</code> / <code>save.migrate</code>（均须确认）</td></tr>
-      <tr><td>7</td><td>结构编辑</td><td><code>GET /api/source</code> 读 <code>.chalk</code> → <code>POST /api/source/validate</code>（语言层校验，不落盘）→ 可写模式 <code>POST /api/source/save</code>（confirm:true，先校验后原子写回）；仅限工作区根内既有 <code>.chalk</code>；数据写入仍只走 <code>command.execute</code></td></tr>
+      <tr><td>内容</td><td>内容表（静态表）的列、类型、键与当前行；枚举值</td></tr>
+      <tr><td>状态</td><td>状态表（存档表）与当前局面；动作执行或退回后立即刷新</td></tr>
+      <tr><td>规则</td><td>规则（参数、依赖、分层、源码行链接）；约束；视图当前结果；「证明」折叠为高级调试</td></tr>
+      <tr><td>动作</td><td>左侧动作清单；右侧试跑台（参数表单 → 预演 → 执行 → 变化清单）</td></tr>
+      <tr><td>源码</td><td><code>system.chalk</code> 编辑器：行号槽、即时校验、诊断列表、保存规则书、折叠的查询</td></tr>
     </tbody>
   </table>
 
-  <h2>3. 七步旅程与界面位置</h2>
+  <h2>4. 试跑台：预演与执行</h2>
   <ol>
-    <li>打开工作区、浏览对象树与只读表格 → 区域 1、2 与「只读表格浏览」。</li>
-    <li>运行查询 <code>SELECT p.id AS id, p.gold AS gold FROM Player AS p ORDER BY id ASC</code> → 区域 3。</li>
-    <li>命令参数不可用 <code>player=1, item=1, quantity=6</code> → 区域 4「检查可用性」。</li>
-    <li>合法参数 <code>quantity=2</code> 检查后执行并确认 → 区域 4，diff / RNG / 动作日志。</li>
-    <li>过期 revision <code>E_STALE_REVISION</code> → 区域 4 执行错误提示，不自动重试。</li>
-    <li>不可用解释 / 影响分析 / 证明树 → 区域 5。</li>
-    <li>保存快照 → 校验 → 重放 → 载入 → 迁移（需 <code>--enable-write --schema-version 2</code>）→ 区域 6。</li>
+    <li>选中一个动作，按参数类型填写参数（布尔为下拉、枚举为下拉、其余为文本）。</li>
+    <li><strong>预演</strong>：显示「可以做」（附操作名）或「不能做」（附未满足的阶段与目标，<code>AND / OR / NOT</code> 显示为「且 / 或 / 非」）；预演不改局面。</li>
+    <li><strong>执行</strong>：预演可用且为写模式时可点；先在确认框核对动作、参数与步数，确认后提交。</li>
+    <li><strong>变化</strong>：显示「第 N 步的变化」：<code>表 新增行：列 = 值 …</code>、<code>表 删除行：…</code>、<code>键 k：列：旧值 → 新值</code>。</li>
   </ol>
-  <p>完整操作记录与截图见仓库文档 <code>docs/WORKBENCH-MANUAL.md</code> 与 <code>docs/WORKBENCH-HANDTEST.md</code>。</p>
 
-  <h2>4. 命令行 --args 在 Windows PowerShell 5.1 下的传参</h2>
-  <p>PowerShell 5.1 向原生进程传递参数时会剥掉单引号字符串中的双引号，<code>--args '{"player":1}'</code> 到 Node 侧变成 <code>{player:1}</code>，触发 <code>--args 不是合法 JSON 对象</code>。以下两种写法均已在 PowerShell 5.1 实测通过：</p>
-  <h3>4.1 单引号内转义双引号</h3>
-  <pre><code>node src/cli.js run --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args '{\"player\":1,\"item\":1,\"quantity\":2}' --dry-run --json</code></pre>
-  <h3>4.2 停止解析符号 --%</h3>
-  <pre><code>node src/cli.js run --% --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --command buy --args "{\"player\":1,\"item\":1,\"quantity\":2}" --dry-run --json</code></pre>
-  <p>两种写法传入 Node 的 <code>process.argv</code> 均为合法 JSON 对象 <code>{"player":1,"item":1,"quantity":2}</code>。命令行参数适配与结果展示仍只经 Host API（<code>src/cli.js</code> 仅 require <code>./host/api</code>）。</p>
+  <h2>5. 历史：退回与重放</h2>
+  <ul>
+    <li>每条历史为「开局」或「第 N 步 · 动作(参数)」。点选某步查看该步变化。</li>
+    <li><strong>退回到这里</strong>：确认后载回该步快照，并删除其后的所有步与快照（写模式可用）。</li>
+    <li><strong>重放校验</strong>：从开局重放到该步并逐项比对，显示「重放一致：N 步全部吻合」。</li>
+    <li>快照自动保存在 <code>.chalk-workbench/history/&lt;工程名&gt;/step-N.json</code>；只读模式不保存快照。</li>
+  </ul>
 
-  <h2>5. 常见错误码</h2>
+  <h2>6. 源码区：改规则与诊断</h2>
+  <ul>
+    <li>输入即校验：行号槽标出错误行，下方诊断列出「第 N 行 第 M 列 + 原因」，点击可跳行；四区对应卡片同时标红。</li>
+    <li>状态条：<code>校验中</code> / <code>N 处错误</code> / <code>校验通过</code>，有改动时带 <code>· 未保存</code>。</li>
+    <li><strong>保存规则书</strong>：仅写模式且无错误时可点；确认后写回 <code>system.chalk</code> 并重新装载，对局回到初始局面。</li>
+    <li>界面上没有直接改状态表数据的入口：数据只经动作（<code>COMMAND</code>）改变。</li>
+  </ul>
+
+  <h2>7. 写前确认与保护</h2>
+  <p>执行动作、退回到某步、保存规则书都会先弹确认框；确认后才提交。服务端仍是权威判定点：只读模式、缺少确认、跨源请求、路径越界都会被拒绝，不会触达 Host 或磁盘。工作台只监听 <code>127.0.0.1</code>，前端无外链、无构建依赖。</p>
+
+  <h2>8. 数据目录与接口</h2>
   <table>
-    <thead><tr><th>错误码</th><th>含义</th></tr></thead>
+    <thead><tr><th>项</th><th>位置 / 说明</th></tr></thead>
     <tbody>
-      <tr><td><code>E_WB_READONLY</code></td><td>只读模式下调用写方法、<code>/api/source/save</code> 或白名单外方法；未触达 Host / 未写盘</td></tr>
-      <tr><td><code>E_WB_CONFIRM_REQUIRED</code></td><td>写模式写方法缺 <code>input.confirm === true</code>；<code>/api/source/save</code> 缺 <code>confirm === true</code></td></tr>
-      <tr><td><code>E_WB_PATH</code></td><td>路径越出工作区、非 <code>.chalk</code> 或源文件不存在（结构编辑仅工作区根内既有 <code>.chalk</code>）</td></tr>
-      <tr><td><code>E_WB_CROSS_ORIGIN</code></td><td>跨源请求；请用本地回环地址 <code>127.0.0.1:&lt;port&gt;/</code> 打开</td></tr>
-      <tr><td><code>E_STALE_REVISION</code></td><td>本地 revision 落后；刷新工作区后重新检查再执行，不自动重试</td></tr>
-      <tr><td><code>E_ARG_MISSING</code></td><td>系统文件在工作区根内不存在；检查相对路径</td></tr>
-      <tr><td><code>E_MIGRATION_REQUIRED</code> / <code>E_MIGRATION_VERSION</code></td><td>存档版本不匹配；检查 <code>--schema-version</code> 与 <code>migrations/chalk-migrations.json</code></td></tr>
-      <tr><td><code>E_SAVE_REPLAY_MISMATCH</code></td><td>被迁移改写的旧档重放与存档数据不一致（历史日志不重写，如实报告）</td></tr>
+      <tr><td>规则书</td><td>工程目录下 <code>system.chalk</code>、<code>content.chalkc</code>（唯一权威源）</td></tr>
+      <tr><td>应用数据</td><td>工作区根下 <code>.chalk-workbench/</code>：最近打开与历史快照，可随时删除</td></tr>
+      <tr><td>工程/会话</td><td><code>GET /api/projects</code>、<code>POST /api/project/open</code>、<code>POST /api/project/new</code>、<code>GET /api/session</code>、<code>POST /api/session/execute</code>、<code>POST /api/session/goto</code>、<code>POST /api/session/replay</code></td></tr>
+      <tr><td>源码</td><td><code>GET /api/source</code>、<code>POST /api/source/validate</code>、<code>POST /api/source/save</code></td></tr>
+      <tr><td>Host 代理</td><td><code>POST /api/invoke</code>（只读方法；写方法需写模式 + 确认）</td></tr>
     </tbody>
   </table>
+
+  <h2>9. 命令行 --args 在 Windows PowerShell 5.1 下的传参</h2>
+  <p>PowerShell 5.1 向原生进程传递参数时会剥掉单引号字符串中的双引号，<code>--args '{"id":1}'</code> 到 Node 侧变成 <code>{id:1}</code>，触发 <code>--args 不是合法 JSON 对象</code>。两种可用写法：</p>
+  <h3>9.1 单引号内转义双引号</h3>
+  <pre><code>node src/cli.js run 我的规则 --command bump --args '{\"id\":1}' --json</code></pre>
+  <h3>9.2 停止解析符号 --%</h3>
+  <pre><code>node src/cli.js run --% --command bump --args "{\"id\":1}" --json</code></pre>
+  <p>命令行既有按规则工程的用法（<code>projects</code> / <code>new</code> / <code>open</code> / <code>check</code> 与 <code>&lt;工程&gt;</code> 形式），也保留直接给 <code>--system</code> / <code>--content</code> 的高级用法。</p>
+
+  <h2>10. 常见错误</h2>
+  <table>
+    <thead><tr><th>反馈</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>当前为只读模式</td><td>服务以 <code>--readonly</code> 启动</td></tr>
+      <tr><td>局面已在别处改变，请重新读取后再试</td><td>当前步数已落后，工作台会重新装载工程</td></tr>
+      <tr><td>找不到规则工程 / 已存在同名规则书</td><td>工程名未匹配 / 新建名称重复</td></tr>
+      <tr><td>第 N 行 第 M 列 …</td><td>源码校验诊断，按行号定位</td></tr>
+      <tr><td>E_WB_READONLY / E_WB_CONFIRM_REQUIRED / E_WB_CROSS_ORIGIN / E_WB_PATH</td><td>服务端拒绝原因（只读、缺确认、跨源、路径越界），细节见 <code>docs/WORKBENCH-MANUAL.md</code></td></tr>
+    </tbody>
+  </table>
+  <p>完整手册见仓库文档 <code>docs/WORKBENCH-MANUAL.md</code>；产品规格见 <code>docs/03-PRODUCT-SPECIFICATION.md</code>。</p>
 </main>
 </body>
 </html>

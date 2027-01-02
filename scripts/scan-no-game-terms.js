@@ -125,7 +125,8 @@ function scanMcpServer(file, text, hits) {
 // ---------- 规则 5：workbench/server.js require 白名单 + 仅绑定 127.0.0.1 ----------
 const WB_SERVER_FILE = 'workbench/server.js';
 // 2027-01-01 结构编辑（ADR-0032 D3）：放行 crypto（sha256）与 ../src/core/loader.js（语言层校验）；仍仅绑定 127.0.0.1
-const WB_SERVER_REQUIRE_WHITELIST = ['http', 'fs', 'path', 'crypto', '../src/host/api.js', '../src/core/loader.js'];
+// 2027-01-02 规则书工作台应用层：放行 ../src/app/projects.js（工程/历史快照的纯文件存取，只用 fs/path，不碰引擎）
+const WB_SERVER_REQUIRE_WHITELIST = ['http', 'fs', 'path', 'crypto', '../src/host/api.js', '../src/core/loader.js', '../src/app/projects.js'];
 
 function scanWorkbenchServer(file, text, hits) {
   REQUIRE_RE.lastIndex = 0;

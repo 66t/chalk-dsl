@@ -411,7 +411,7 @@ function run() {
         assert.strictEqual(lang.languageVersion(), '0.3');
         assert.strictEqual(lang.is02(), true);
         assert.strictEqual(lang.is03(), true);
-        assert.strictEqual(lang.list().slice().sort().join(','), '0.1,0.2,0.3,0.4');
+        assert.strictEqual(lang.list().slice().sort().join(','), '0.1,0.2,0.3,0.4,0.5');
         assert.strictEqual(lang.is04(), false, '0.3 不具备 0.4 语言面（R5-2/RM-55 增量）');
         assert.deepStrictEqual(lang.reserved(), ['IF', 'ELSE']);
         const m1 = loadMem('MODULE main\nTEMPLATE T($t) BEGIN TABLE $t { KEY(id) id Int } END\nAPPLY T(X);\n');

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>阶段 3 总览与 S3-3 完成记录汇报</title>
+<style>
+@page {
+  margin: 2.2cm 2.4cm 2.2cm 2.4cm;
+  @bottom-center { content: "第 " counter(page) " 页"; font-family: "SimSun"; font-size: 9pt; color: #595959; }
+}
+@page cover {
+  margin: 2.2cm 2.4cm 2.2cm 2.4cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+
+p { font-family: "SimSun"; font-size: 12pt; line-height: 1.6; color: #1A1A1A; text-align: left; text-indent: 2em; margin: 0 0 6pt 0; }
+h1 { font-family: "SimHei"; font-size: 18pt; font-weight: 700; color: #1F3864; text-align: left; margin: 18pt 0 10pt 0; }
+h2 { font-family: "SimHei"; font-size: 14pt; font-weight: 700; color: #1F3864; text-align: left; margin: 14pt 0 8pt 0; }
+
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-family: "SimSun"; font-size: 10.5pt; color: #1A1A1A; }
+th, td { border: 0.5pt solid #8C9BB5; padding: 4pt 6pt; vertical-align: top; text-align: left; line-height: 1.4; }
+th { background: #E8EDF5; font-family: "SimHei"; font-weight: 700; color: #1F3864; }
+
+.cover-title { font-family: "SimHei"; font-size: 30pt; font-weight: 700; color: #1F3864; text-align: left; text-indent: 0; margin: 170pt 0 14pt 0; line-height: 1.3; }
+.cover-sub { font-family: "SimSun"; font-size: 14pt; color: #4A6491; text-align: left; text-indent: 0; margin: 0 0 120pt 0; }
+.cover-meta { font-family: "SimSun"; font-size: 12pt; color: #1A1A1A; text-align: left; text-indent: 0; margin: 0 0 8pt 0; }
+
+.toc-title { font-family: "SimHei"; font-size: 18pt; font-weight: 700; color: #1F3864; text-align: left; text-indent: 0; margin: 18pt 0 14pt 0; }
+nav.doc-toc { margin: 0; }
+
+.kpi-table td { border: 0.5pt solid #C9D3E3; background: #F4F7FB; padding: 8pt 6pt; text-align: center; vertical-align: middle; }
+.kpi-value { font-family: "SimHei"; font-size: 20pt; font-weight: 700; color: #1F3864; text-align: center; text-indent: 0; margin: 0 0 4pt 0; line-height: 1.2; }
+.kpi-label { font-family: "SimSun"; font-size: 10.5pt; color: #404040; text-align: center; text-indent: 0; margin: 0; }
+
+figure.ooxml-chart { margin: 10pt 0 4pt 0; text-align: center; }
+figcaption { font-family: "SimHei"; font-size: 10.5pt; font-weight: 700; color: #1F3864; text-align: center; margin: 0 0 4pt 0; }
+.viz-source { font-family: "SimSun"; font-size: 9pt; color: #595959; text-align: left; text-indent: 0; margin: 0 0 10pt 0; }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">阶段 3 总览与 S3-3 完成记录汇报</p>
+  <p class="cover-sub">CHALK 0.4 · 对外发布阶段进展 · 2027-01-01</p>
+  <p class="cover-meta">汇报人：【待填：汇报人】</p>
+  <p class="cover-meta">日期：2027-01-01</p>
+</section>
+
+<section role="cover">
+  <nav class="doc-toc" data-levels="2"><p class="toc-title">目　录</p></nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1>执行摘要</h1>
+<p>CHALK 0.4 当前处于「内部发布、对外发行准备中」阶段，在 BL-40 外部评审签字（S3-1）执行前，对外口径不得前移。阶段 3「对外发布」共五项任务，截至 2027-01-01 已完成三项：真实第三方 MCP 客户端联调（S3-2）、第 3 场试用（S3-3）与旧客户端 initialize 适配层（S3-4）；BL-40 外部评审签字（S3-1）与对外发布材料定稿验收（S3-5）尚未开始。</p>
+<p>S3-3 以原创 5×5 方格战棋「方阵争锋」完成第 3 场试用：主设计首轮 validate 通过，43 步执行链全部 committed，重放 43 步 verified 全为 true，三视角重放输出一致；42 个对抗攻击点未发现越权读行或新的 P0/P1 缺陷，试点「≥3 场独立会话」判据达成。</p>
+<p>当前需重点关注三件事：外部签字与对外验收仍卡在人工环节；S3-3 新登记 1 项 P2 与 5 项 P3 文档及口径问题待归口；桌面 AI 宿主应用实测尚未执行。下一步按 S3-1、S3-5 的验收判据推进，不新增语言语义。</p>
+
+<table class="kpi-table">
+<tbody>
+<tr>
+  <td><p class="kpi-value">3 项</p><p class="kpi-label">阶段 3 已完成任务（共 5 项）</p></td>
+  <td><p class="kpi-value">42 点</p><p class="kpi-label">S3-3 对抗测试攻击点</p></td>
+  <td><p class="kpi-value">0 条</p><p class="kpi-label">越权读取隐藏行</p></td>
+  <td><p class="kpi-value">58/58</p><p class="kpi-label">0.4 套件通过（11 套件）</p></td>
+</tr>
+</tbody>
+</table>
+
+<h1>一、背景与目标</h1>
+
+<h2>（一）项目与口径基准</h2>
+<p>CHALK 是面向游戏规则的元编程语言：静态表描述「游戏是什么」，存档表描述「现在是什么」，操作与指令描述「要发生什么」，声明式规则决定「能否发生、如何改变数据」；元编程、声明式规则与类 SQL 查询三门一体，由唯一解释器直解规则，经统一 Host API 支撑 CLI、Workbench 与 MCP Server。</p>
+<p>当前版本口径为「0.4（内部发布，对外发行准备中）」，非 1.0；默认语言版本自 2027-01-01 起为 0.4。整改封存基线为提交 b16a262b5dfc304086317678a3ea9d82a1913963（标签 baseline-round2-fix-2027-01-01），封存时工作树干净，内部包与对外包均为 dirty:false。</p>
+
+<h2>（二）阶段 3 的目标与范围</h2>
+<p>阶段 3 的主题是「对外发布」：在阶段 0 基线封存、阶段 1 对外硬门槛、阶段 2 交付物能力完成后，补齐对外发行前的真实外部验证、试用证据与发布材料，并完成 BL-40 外部评审签字。阶段 3 共五项任务（S3-1 至 S3-5），每项均以可复跑命令与归档证据作为达成依据。</p>
+<p>阶段成功口径：五项任务全部完成、发布说明标注「非 1.0、BL-40 已签字」后，才可改用「CHALK 0.4 对外发行（非 1.0）」的对外口径；在此之前只能保持「0.4（内部发布，对外发行准备中）」。本次汇报合并阶段 3 当前总览与 S3-3 第 3 场试用的完成记录。</p>
+
+<h1>二、进展与成果</h1>
+
+<h2>（一）阶段 3 任务总览</h2>
+<p>截至 2027-01-01，阶段 3 五项任务中三项已完成、两项未开始，阶段整体状态为进行中；已完成的三项均有可复跑命令与归档证据支撑，未开始的两项均依赖人工或外部环节。</p>
+
+<table>
+<thead>
+<tr><th style="width:9%">编号</th><th style="width:20%">任务</th><th style="width:15%">状态</th><th>达成要点与证据</th></tr>
+</thead>
+<tbody>
+<tr><td>S3-1</td><td>BL-40 外部评审签字</td><td>未开始（需人工）</td><td>审计与发布说明均标注未签字；未签字前只能写「0.4（内部发布，对外发行准备中）」；落点为 docs/RELEASE-NOTES-v0.4.md。</td></tr>
+<tr><td>S3-2</td><td>真实第三方 MCP 客户端 stdio 联调</td><td>已完成（2027-01-01）</td><td>官方 2026-07-28 客户端 SDK @modelcontextprotocol/client@2.6.0 与 src/mcp/server.js 真实子进程联调；现代 19 项 + legacy 10 项共 29/29 通过，退出码 0；证据在 docs/0.2/data/mcp-interop/。</td></tr>
+<tr><td>S3-3</td><td>第 3 场试用（题目 2 · 方格战棋「方阵争锋」）</td><td>已完成（2027-01-01）</td><td>原创模型首轮 validate 通过；s00→s43 共 43 步全部 committed（revision 0→43，checksum fnv1a:afa4974e）；replay 43 步 verified 全 true；对抗 42 点零越权、零 P0/P1；试点「≥3 场」判据达成。</td></tr>
+<tr><td>S3-4</td><td>旧客户端 initialize 适配层（opt-in）</td><td>已完成（2027-01-01）</td><td>ADR-0033；默认关闭时 2026-07-28 行为逐字段不变；启用 --legacy-init 后接受 legacy initialize 与 legacy 写审批；t63 专项 10/10、0.4 套件 58/58、SDK 联调 29/29。</td></tr>
+<tr><td>S3-5</td><td>对外发布材料定稿与验收</td><td>未开始</td><td>对外包已可产出并通过 4 步冒烟，但未正式交付；需补安装与快速开始人工验收记录、发布说明终稿（口径引 S3-1）。</td></tr>
+</tbody>
+</table>
+
+<h2>（二）S3-3：第 3 场试用（方阵争锋）</h2>
+<p>本场由内部智能体在独立工作目录、仅使用公开 CLI 与公开文档完成，不是隔离沙箱，独立性弱于前两场（S-01、S-02）。题目 2 要求从零编写方格战棋：5×5 棋盘、两阵营、三兵种（帅/兵/弓）、回合制，并以迷雾与暴露机制作为 0.4 可见性特性的承载场景。</p>
+<p>模型规模为静态表 3 张（Board、Camp、Arm）与存档表 2 张（Game、Unit）；规则 6 名共 8 条（其中 Step 的四向 OR 脱糖为 4 条），关系 5；视图 2 个（Winner、Standing）；约束 3 条；操作与命令各 6 个；目标宏 1 个（InBounds）。用到 0.4 特性包括 VISIBLE WHEN 与 VIEWER、规则体 OR、目标宏 MACRO，以及受限批量写 E1（purge 清场）。</p>
+<p>主设计 validate --lang 0.4 第 1 轮即通过（热身第 2 轮通过，首轮报 E_SEM_NO_KEY：Crate 缺主键）。执行链 s00→s43 共 43 步全部 committed，revision 由 0 推进至 43，终档 saves/s43.json 校验和为 fnv1a:afa4974e；replay 共 43 步，verified 各分项全为 true，三个视角的重放输出一致。</p>
+<p>执行中触发两类真实拦截，验证了规则与约束语义：s27 move(2,3,4) 因目标格被青方兵占位返回 unavailable，据此改道先清除占位再平移；同方第二主帅 deploy 被约束拦截为 E_INVARIANT（OneKingPerSide）。</p>
+
+<h2>（三）S3-3：对抗测试</h2>
+<p>对抗测试共 42 个攻击点，分四层展开：L1 表达力尝试 6 点、L2 语法与版本及批量写 11 点、L3 健壮性与上限 7 点、L4 可见性与安全 18 点，各层分布见图 1。</p>
+
+<figure class="ooxml-chart" data-chart='{"type":"column","dataLabels":true,"colors":["#1F3864","#C00000","#4A6491","#8EA9DB","#D9A3A3","#8C8C8C"]}'>
+<figcaption>图1 L4 可见性与安全层攻击点最多，占 42 点中的 18 点（点）</figcaption>
+<table><thead><tr><th>类别</th><th>攻击点数</th></tr></thead><tbody>
+<tr><th>L1 表达力</th><td>6</td></tr>
+<tr><th>L2 语法与批量写</th><td>11</td></tr>
+<tr><th>L3 健壮性</th><td>7</td></tr>
+<tr><th>L4 可见性与安全</th><td>18</td></tr>
+</tbody></table>
+</figure>
+<p class="viz-source">口径：第 3 场试用对抗测试攻击点数（点）；数据来源：《CHALK 0.4 试用汇总（第 3 场）》。</p>
+
+<p>见图 1：L4 可见性与安全是投入最大的一层，共 18 点。42 个攻击点中 23 个被报错或拒绝，越权读到隐藏行 0 个；7 个受约束出口缺少 --viewer 时全部返回 E_ARG_MISSING，COUNT、JOIN、WHERE、子查询、视图、规则、prove、filter、limit 均只基于可见行；策略越界、坏 JSON、未知表名列名与空 tables 全部 fail-closed 且不回显内容；0.1 至 0.3 的版本门控全部返回 E_PARSE_EXPECTED 并带 0.4 提示。</p>
+
+<h2>（四）S3-3：试点成功判据</h2>
+<p>对照试用计划的成功判据，五项全部达成。三场试用（S-01 竞拍回合、S-02 轮抽组牌、S-03 方格战棋）均为原创模型并完成 validate→execute→save→replay 全流程，攻击点分别为 35、45、42，越权读到隐藏行均为 0。</p>
+
+<table>
+<thead>
+<tr><th style="width:30%">判据</th><th style="width:52%">实际</th><th style="width:18%">结论</th></tr>
+</thead>
+<tbody>
+<tr><td>≥3 个独立会话</td><td>3 场：S-01 竞拍回合、S-02 轮抽组牌、S-03 方格战棋（S-03 独立性较弱，已声明）。</td><td>达成</td></tr>
+<tr><td>≥1 场时间盒内完成非示例原创模型全流程</td><td>3/3 场均完成 validate、execute、save、replay。</td><td>达成</td></tr>
+<tr><td>全部会话合计确认 ≥3 个新缺陷或文档缺口</td><td>S-01 与 S-02 确认 P1 两项、P2 六项、P3 七项（已在 2027-01-01 整改）；S-03 新增 1 项 P2 与 4 项 P3，另 1 项 P3 为再确认。</td><td>达成</td></tr>
+<tr><td>≥1 个 P1 及以上问题有最小复现</td><td>S-01 与 S-02 各一（已修，S-03 复核通过）。</td><td>达成</td></tr>
+<tr><td>所有确认缺陷有归口</td><td>见试用汇总第 2 节问题清单。</td><td>达成</td></tr>
+</tbody>
+</table>
+
+<h2>（五）S3-2 与 S3-4：MCP 外部验证</h2>
+<p>S3-2 使用官方 2026-07-28 客户端 SDK @modelcontextprotocol/client@2.6.0（v2，Apache-2.0），经 StdioClientTransport 与 src/mcp/server.js 真实子进程联调，共 29 项检查全部通过（现代 19 项，S3-4 后扩展 legacy 10 项），failed=0、退出码 0。SDK 安装在仓库外，仓库保持零第三方依赖。</p>
+<p>S3-4 以 ADR-0033 实现旧客户端 initialize 适配层，且为显式 opt-in：默认关闭时 2026-07-28 行为逐字段不变；启用 --legacy-init 或 CHALK_MCP_LEGACY_INIT=1 后，接受 legacy initialize 与 legacy 写审批。t63 专项 10/10、0.4 套件 58/58、SDK 联调 29/29 均通过。</p>
+
+<h2>（六）本轮验证与质量门禁</h2>
+<p>本时点对 S3-3 验收项与回归门禁的实跑结果如下，所列命令均可在仓库根目录直接复现。</p>
+
+<table>
+<thead>
+<tr><th style="width:26%">验证项</th><th style="width:44%">命令</th><th style="width:30%">结果</th></tr>
+</thead>
+<tbody>
+<tr><td>S3-3 模型校验</td><td>node src/cli.js validate --lang 0.4 --system docs/trial/sessions/2027-01-01/S-03/model/system.chalk --content docs/trial/sessions/2027-01-01/S-03/model/content.chalkc --json</td><td>ok:true，languageVersion 为 0.4</td></tr>
+<tr><td>S3-3 重放</td><td>node src/cli.js replay --lang 0.4 --system docs/trial/sessions/2027-01-01/S-03/model/system.chalk --content docs/trial/sessions/2027-01-01/S-03/model/content.chalkc --save docs/trial/sessions/2027-01-01/S-03/saves/s43.json --json</td><td>steps=43，verified 全 true</td></tr>
+<tr><td>0.4 套件</td><td>node tests-v0.4/run.js</td><td>58/58（11 套件）</td></tr>
+<tr><td>文档链接</td><td>node scripts/check-doc-links.js</td><td>0 断链</td></tr>
+<tr><td>禁游戏术语扫描</td><td>node scripts/scan-no-game-terms.js</td><td>files=28，hits=0</td></tr>
+</tbody>
+</table>
+
+<p>本轮只新增试用证据与文档记录，未改动 src/、tests*/、发布物料与 dist/。</p>
+
+<h1>三、风险与问题</h1>
+
+<h2>（一）外部签字与对外验收仍卡在人工环节</h2>
+<p>BL-40 外部评审签字（S3-1）未执行，需人工或外部评审人完成，项目侧不可代办；对外发布材料定稿与验收（S3-5）尚未开始。由此带来的直接影响是：对外口径只能保持「0.4（内部发布，对外发行准备中）」，不能宣称正式发布、对外发行或达到 1.0。</p>
+<p>对外包虽已能通过 package-release-04-external.js 产出并通过 4 步冒烟，但尚未在干净环境按 MANIFEST.verify 正式验收，发布说明终稿与安装、快速开始的人工验收记录仍缺失。改进措施与时间点：S3-1 签字完成后同步更新 RELEASE-NOTES-v0.4、README 与 AGENTS 的对外口径；S3-5 在 S3-1 之后完成对外包干净环境复跑与人工验收记录，时点以签字时间为准。</p>
+
+<h2>（二）S3-3 新登记问题均为 P2 与 P3，已明确归口</h2>
+<p>42 点对抗测试未发现越权读行或 P0/P1 新缺陷；新登记 1 项 P2 与 5 项 P3，集中在文档口径、诊断信息与帮助措辞，均未改动 src/。docs/trial/ 属证据区，本轮只登记、不改写历史文件。</p>
+
+<table>
+<thead>
+<tr><th style="width:9%">编号</th><th style="width:8%">级别</th><th>问题</th><th style="width:27%">归口</th></tr>
+</thead>
+<tbody>
+<tr><td>S3-D1</td><td>P2</td><td>docs/trial/AGENT-BRIEF.md 仍写默认 0.1、--lang 缺省 0.1；实测不带 --lang 得 languageVersion 为 0.4。</td><td>试用材料下一版同步；证据区只登记不改历史文件。</td></tr>
+<tr><td>S3-D2</td><td>P3</td><td>save verify 坏档返回 ok:true 与 valid:false、退出码 0（S-02 已报，本场再确认）。</td><td>文档：--help 与发布说明显著标注看 data.valid。</td></tr>
+<tr><td>S3-D3</td><td>P3</td><td>未知函数报错不点名：ABS(...) 报 E_PARSE_EXPECTED 期望右括号。</td><td>实现（诊断，可选）：函数白名单提示。</td></tr>
+<tr><td>S3-D4</td><td>P3</td><td>--viewer 传入 JSON 对象时被当作字面字符串接受（0 行），与 L4 清单 A4 期望不一致；实现符合已文档化的回退规则。</td><td>试用材料与 CLI 帮助统一措辞。</td></tr>
+<tr><td>S3-D5</td><td>P3</td><td>不存在的 --save-in 报 E_ARG_MISSING 文件不存在，与缺必填参数共用错误码。</td><td>实现与错误码说明。</td></tr>
+<tr><td>S3-D6</td><td>P3</td><td>派生事实随视角变化：Winner 对 --viewer 1 为空，对 2 与 * 为 [[1]]。</td><td>规范与发布说明补一句「派生关系同样受裁剪」。</td></tr>
+</tbody>
+</table>
+
+<h2>（三）独立性边界与未覆盖范围</h2>
+<p>S3-3 由内部智能体在独立工作目录执行，不是隔离沙箱，独立性弱于前两场。功能与安全探针结论按本场实测采信，体验层结论应结合 S-01、S-02 的沙箱数据。此外，MCP 联调使用官方客户端库并模拟审批 accept 与 decline，不是桌面 AI 宿主应用实测（Claude Desktop、Cursor、VS Code 等）；桌面宿主会话人工验收归 S3-5，LIM-09 只读工具缺口不变。</p>
+
+<h1>四、下一步计划</h1>
+
+<h2>（一）剩余两项任务与验收判据</h2>
+<p>阶段 3 剩余 S3-1 与 S3-5 两项，均以外部环节为前置；完成前阶段保持进行中，对外口径不变。</p>
+
+<table>
+<thead>
+<tr><th style="width:9%">编号</th><th style="width:17%">任务</th><th style="width:24%">现状</th><th>验收判据与落点</th></tr>
+</thead>
+<tbody>
+<tr><td>S3-1</td><td>BL-40 外部评审签字</td><td>未开始；审计与发布说明均标注未签字。</td><td>签字记录入档；RELEASE-NOTES-v0.4、README 与 AGENTS 口径同步更新；落点为 docs/RELEASE-NOTES-v0.4.md 等时点记录。</td></tr>
+<tr><td>S3-5</td><td>对外发布材料定稿与验收</td><td>未开始；对外包可产出并通过 4 步冒烟，未正式交付。</td><td>对外包在干净环境按 MANIFEST.verify 复跑通过；发布说明标注「非 1.0、BL-40 已签字（S3-1 后）」；dist/ 时点证据入 docs/0.2/data/。</td></tr>
+</tbody>
+</table>
+
+<h2>（二）不变的红线与边界</h2>
+<p>后续工作保持 0 个新错误码（104 行）、0 个新保留字（0.4 仍为 IF、ELSE、VIEWER）、0 个新 Host 方法（21 个）、统一信封 13 字段不变；不得把 docs/audit/**、docs/trial/** 等历史证据改写为现行依据；对外口径在 S3-1 完成前不得前移。</p>
+
+<h2>（三）需要支持的事项</h2>
+<p>BL-40 外部评审签字需要落实外部评审人与签署安排；S3-5 需要干净环境的对外包复跑以及桌面 AI 宿主应用的会话人工验收资源。上述两项完成前，阶段 3 保持进行中，对外口径维持「0.4（内部发布，对外发行准备中）」；S3-3 新登记的 1 项 P2 与 5 项 P3 按归口随 S3-5 发布材料定稿与下一版试用任务书一并处理，不新增语言语义。</p>
+
+</section>
+</body>
+</html>

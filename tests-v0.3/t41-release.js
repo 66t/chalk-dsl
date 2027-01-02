@@ -171,7 +171,7 @@ function run() {
     assert.ok(summary.stage.includes('R4-5'), 'rm42-summary.stage 应含 R4-5');
 
     const cli = read('src/cli.js');
-    assert.ok(cli.includes('--lang <0.1|0.2|0.3|0.4>'), 'cli 用法应写 --lang <0.1|0.2|0.3|0.4>（R5-2 增 0.4）');
+    assert.ok(cli.includes('--lang <0.1|0.2|0.3|0.4|0.5>'), 'cli 用法应写 --lang <0.1|0.2|0.3|0.4|0.5>（0.5 增条件效果）');
     assert.ok(!cli.includes('--lang <0.1|0.2|0.3>'), 'cli 用法不应残留旧 --lang <0.1|0.2|0.3>');
     assert.ok(!cli.includes('--lang <0.1|0.2>'), 'cli 用法不应残留 --lang <0.1|0.2>');
     assert.ok(cli.includes('（0.1 / 0.2 / 0.3 / 0.4）'), 'cli --lang 值错误消息应含 0.4');
@@ -241,7 +241,7 @@ function run() {
     assert.strictEqual(helpJson.status, 0, '--help --json 应退出 0');
     assert.ok(helpJson.json && helpJson.json.ok === true && helpJson.json.apiVersion === '1.0', `--help --json 应为成功信封: ${helpJson.stdout.slice(0, 120)}`);
     assert.strictEqual(Object.keys(helpJson.json).sort().join(','), ENV_KEYS, '--help 成功信封应为 13 字段');
-    assert.ok(typeof helpJson.json.data.usage === 'string' && helpJson.json.data.usage.includes('--lang <0.1|0.2|0.3|0.4>'), 'has usage 应含 --lang 用法');
+    assert.ok(typeof helpJson.json.data.usage === 'string' && helpJson.json.data.usage.includes('--lang <0.1|0.2|0.3|0.4|0.5>'), 'has usage 应含 --lang 用法');
 
     // validate 文本输出显示语言版本；--help 标明 0.3 已内部发布 / 0.4 当前内部发布
     const vText01 = runCli(['validate', '--lang', '0.1', ...buy]);

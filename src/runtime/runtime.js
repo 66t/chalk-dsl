@@ -536,6 +536,13 @@ class Runtime {
     };
 
     for (const e of op.effects || []) {
+      // 0.5 条件效果：按已绑定值在草稿上择一执行；claimWrite 只记录实际激活分支，
+      // 故 IF/ELSE 二选一写同键不冲突，分支内重复写同键仍触发 E_EFFECT_CONFLICT。
+      if (e.guard) {
+        const cond = Boolean(evalExpr(e.guard.expr, bindings, ctx));
+        const active = e.guard.negated ? !cond : cond;
+        if (!active) continue;
+      }
       const table = tableOf(e);
       if (e.op === 'add') {
         const vals = e.keyArgs.map(x => evalExpr(x, bindings, ctx));

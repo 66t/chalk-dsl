@@ -505,15 +505,21 @@ function expandModules(modGraph) {
             name: resolvePlainName(b.name, env),
             expr: cloneExpr(b.expr, env),
           })),
-          effects: (d.effects || []).map(e => mk('Effect', {
-            op: e.op,
-            table: resolveTopName(e.table, env),
-            keyArgs: e.keyArgs.map(x => cloneExpr(x, env)),
-            assigns: (e.assigns || []).map(a => mk('Assign', {
-              column: a.column,
-              expr: cloneExpr(a.expr, env),
-            })),
-          })),
+          effects: (d.effects || []).map(e => {
+            const props = {
+              op: e.op,
+              table: resolveTopName(e.table, env),
+              keyArgs: e.keyArgs.map(x => cloneExpr(x, env)),
+              assigns: (e.assigns || []).map(a => mk('Assign', {
+                column: a.column,
+                expr: cloneExpr(a.expr, env),
+              })),
+            };
+            if (e.guard) {
+              props.guard = { expr: cloneExpr(e.guard.expr, env), negated: e.guard.negated, span: e.guard.span };
+            }
+            return mk('Effect', props);
+          }),
         });
       case 'CommandDecl':
         return mk('CommandDecl', {

@@ -314,6 +314,7 @@ function computeImpact(model, target, inputQueries) {
     collectExprRels((op.where || []).map(w => w.expr), rels);
     for (const e of op.effects || []) {
       if (typeof e.table === 'string') rels.add(e.table);
+      if (e.guard) collectExprRels([e.guard.expr], rels);
       collectExprRels(e.keyArgs, rels);
       for (const a of e.assigns || []) collectExprRels(a.expr, rels);
     }
@@ -438,8 +439,8 @@ class Host {
     this.saveDir = String(options.saveDir == null ? 'saves' : options.saveDir).replace(/\\/g, '/').replace(/\/+$/, '');
     this.migrationsPath = options.migrationsPath == null ? 'migrations/chalk-migrations.json' : options.migrationsPath;
     // R5/RM-51：可见性策略 + 可选固定视角（宿主级默认视角；配置后对受约束读出口锁定，不可被逐调用覆盖）
-    // R5-2（0.4）：actorSurface = 当前语言版本支持 VISIBLE WHEN（0.4）；支持时 viewer 可单独作 actor 使用
-    this.actorSurface = lang.id() === '0.4';
+    // R5-2（0.4+）：actorSurface = 当前语言版本支持 VISIBLE WHEN（0.4 / 0.5）；支持时 viewer 可单独作 actor 使用
+    this.actorSurface = lang.is04();
     this.visibility = normalizeVisibility(options.visibility);
     if (options.viewer !== undefined) {
       if (!this.visibility && !this.actorSurface) throw hostErr('E_ARG_TYPE', '未配置可见性策略（visibility），viewer 不可用');

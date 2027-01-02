@@ -27,7 +27,7 @@
 - 执行：仓库内现行文本文档、应自验脚本、测试与示例注释已统一替换（`v1.0`→`v0.1`、`v1.1`→`v0.2`、`v0.9-draftN`→`v0.1-draftN`）；规范、发布说明、整改报告、ADR-0020、截图目录、conformance 规范校验脚本同步改名。
 - 不改写范围（历史快照）：
   - `archive/`（legacy 归档，保留原样）；
-  - `video/` 与成片（2026-12-27 快照，工程源码/画面中的旧称 v1.0 指当前 0.1；`docs/VIDEO-*.md` 文本已随全仓替换，如需画面统一在 0.2 之后重制）；
+  - `video/` 与成片（2026-12-27 快照，工程源码/画面中的旧称 v1.0 指当前 0.1；**已于 2027-01-01 按项目方决定删除**，相关历史文档同步删除或注明）；
   - `docs/archive/phase-reports/R5*.md` 等阶段报告中「候选发布 / 发布签字」的当时叙述保留为历史记录，以本文件与 [CHALK-0.1-STAGE-SUMMARY.md](CHALK-0.1-STAGE-SUMMARY.md) 为准；
   - `docs/archive/spec/CHALK-SPEC.md`、`docs/archive/spec/COMPILER-RUNTIME.md`（M0–M4 legacy 基线）。
 
