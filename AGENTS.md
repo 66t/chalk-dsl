@@ -73,7 +73,7 @@ node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>   # 需 SDk�
 | 现行语言与契约 | `docs/spec/CHALK-SPEC-v0.4.md`、`docs/HOST-API-V1.md`、`docs/ERROR-CODES.md`、`docs/VERSIONING.md` |
 | 用户材料 | `docs/CHALK-TUTORIAL.md`、`docs/WORKBENCH-MANUAL.md`、`examples-v0.4/README.md`、`lib/README.md` |
 | 原始意图 | `docs/requirements/`、`docs/CHARTER.md` |
-| 过程报告 | `docs/reports/reorientation/`（阶段 A 认知与诊断）、`docs/reports/2027-01-02-项目整理报告.md` |
+| 过程报告 | `docs/reports/reorientation/`（阶段 A 认知与诊断）、`docs/reports/2027-01-02-开发报告.md`（需求梳理与实现现状）、`docs/reports/2027-01-02-项目整理报告.md`、`docs/reports/2027-01-02-验证报告.md` |
 
 ## 6. 现在从哪里开始
 
