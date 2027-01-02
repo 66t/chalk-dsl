@@ -24,7 +24,7 @@ JAVA_HOME="C:/Program Files/Java/jdk-21" ./gradlew test buildPlugin --console=pl
 
 - 产物：`chalk-rider-0.4.0.zip`，在 Rider / IDEA 的 Settings → Plugins → Install Plugin from Disk 安装。本工作区路径含 `[` `]`，构建目录自动重定向到 `%TEMP%/chalk-rider-build/`，产物位于 `%TEMP%/chalk-rider-build/distributions/chalk-rider-0.4.0.zip`（仓库内不复制、不提交 `dist/`；正常 ASCII 路径下产物在 `build/distributions/`）。
 - **路径含 `[` / `]` 时**，IntelliJ 平台测试类加载器无法从该目录加载测试类；`build.gradle.kts` 会自动把构建目录重定向到 `%TEMP%/chalk-rider-build`（纯 ASCII 路径），测试仍能通过 `chalk.repo.root` 定位真实仓库。
-- 实测：`./gradlew test buildPlugin --console=plain` → **20/20 JUnit 通过**（`SmokeTest` 2 + `Syntax02Test` 10 + `Syntax040Test` 8），`BUILD SUCCESSFUL`（0.4.0 版本）；可复跑记录见 docs/0.2/data/round2-fix/（原链接 `../../docs/0.2/data/round2-fix/` 已归档）。
+- 实测：`./gradlew test buildPlugin --console=plain` → **20/20 JUnit 通过**（`SmokeTest` 2 + `Syntax02Test` 10 + `Syntax040Test` 8），`BUILD SUCCESSFUL`（0.4.0 版本）；2027-01-02 清理后复跑：首次 `:test` 命中构建缓存，故 `./gradlew test --rerun-tasks` 强制重跑（`BUILD SUCCESSFUL in 46s`、14 tasks executed），XML 统计 20/20、skipped=0 failures=0 errors=0，产物 `chalk-rider-0.4.0.zip`；详见 `docs/reports/2027-01-02-验证报告.md` 第 15 项（原记录链接 `../../docs/0.2/data/round2-fix/` 已归档）。
 - `node` 不在 PATH 时可设环境变量 `CHALK_NODE` 指向 `node.exe`；CLI 校验动作从当前文件向上查找含 `src/cli.js` 的仓库根。
 - JUnit 测试入口：`src/test/kotlin/dev/chalk/rider/SmokeTest.kt`（词法/PSI 冒烟与插件样本）、`Syntax02Test.kt`（0.2 关键字与内置函数集合、`IF/ELSE` 解析/嵌套/非法形式、边界函数校验与补全）与 `Syntax040Test.kt`（0.3 字段块、0.4 `VISIBLE WHEN`/`VIEWER`、限定模板名、`MACRO`、编译期 `IF`/`FOR` 的解析与补全）。
 

@@ -97,6 +97,7 @@ node scripts/check-doc-links.js         → DOC-LINKS files=58 checked=156 broke
 node scripts/scan-no-game-terms.js      → SCAN PASS files=29 hits=0
 node scripts/package-workbench.js       → PACK PASS files=62 bytes=775612 + 写/只读两次冒烟 OK
 node scripts/package-release-04-external.js → PACK PASS files=170 bytes=1806244 + 4 步冒烟全 ok
+plugins/rider-chalk: ./gradlew test --rerun-tasks → 20/20 JUnit（SmokeTest 2 / Syntax02Test 10 / Syntax040Test 8），BUILD SUCCESSFUL
 ```
 
 > 清理说明（2027-01-02）：0.1–0.3 套件（run-all / tests-v0.2 / tests-v0.3）与 T-61 发布包校验已随旧版资产归档移出；详细清单与理由见 `docs/reports/2027-01-02-项目整理报告.md`。
