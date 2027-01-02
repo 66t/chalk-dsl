@@ -69,10 +69,10 @@ node src/cli.js --help                                     # 完整命令与高�
 ## 怎么测试（仓库根目录，零第三方依赖，Node 22）
 
 ```bash
-node tests-v0.4/run.js                    # 0.4 套件 49/49（10 套件）
-node tests-v0.5/run.js                    # 0.5 条件效果套件 8/8
-node tests-r5/run.js                      # 可见性 / 重标套件 34/34
-node tests-p2/run.js                      # CLI 口径收口套件 6/6
+node tests/v0.4/run.js                    # 0.4 套件 49/49（10 套件）
+node tests/v0.5/run.js                    # 0.5 条件效果套件 8/8
+node tests/r5/run.js                      # 可见性 / 重标套件 34/34
+node tests/p2/run.js                      # CLI 口径收口套件 6/6
 node tests/workbench/e2e.js               # 工作台 HTTP 套件 37/37
 node tests/workbench/structure-edit.js    # 工作台结构编辑写 .chalk 7/7
 node tests/workbench/journey.js           # 工作台任务级流程（真实浏览器，123 项）
@@ -90,12 +90,15 @@ node scripts/package-release-04-external.js  # 0.4 对外分发包（含边界�
 | 语言与解释器 | `src/`（唯一解释器、Host API、CLI、MCP、应用层 `src/app/`） |
 | 规则书工作台 | `workbench/`（本地网页服务 + 零依赖前端 `workbench/public/`） |
 | 标准库与示例 | `lib/`（L2 标准库）、`examples-v0.4/`（内置示例与五游戏） |
-| 测试与脚本 | `tests-v0.4/`、`tests-v0.5/`、`tests-r5/`、`tests-p2/`、`tests/workbench/`、`scripts/` |
+| 测试 | `tests/`：`v0.4/`（10 套件 49 项）、`v0.5/`（条件效果 8 项）、`r5/`（可见性/重标 34 项）、`p2/`（CLI 口径 6 项）、`workbench/`（e2e、结构编辑、浏览器流程、首屏冒烟）、`helpers/`（临时目录清理） |
+| 开发脚本 | `scripts/`（链接检查、静态扫描、打包、存档重标、MCP 联调） |
 | 规范与契约 | `docs/spec/`、`docs/HOST-API-V1.md`、`docs/ERROR-CODES.md`、`docs/VERSIONING.md`、`docs/adr/` |
-| 数据迁移 | `migrations/`、`scripts/save-relabel.js` |
+| 数据迁移与插件 | `migrations/`（存档迁移与样例）、`plugins/rider-chalk/`（JetBrains 插件独立工程） |
+| CI | `.github/workflows/`（主回归 + Rider 插件） |
 
 ## 仓库边界（如实）
 
 - 本仓库只保留当前版本（0.4 / 0.5 试用）的产品代码、契约、示例、测试与最小开发链。
+- 所有测试统一在 `tests/` 下（不再有并列的 `tests-v0.x/`、`tests-r5/` 等目录）；运行期临时文件只落在 `tests/.tmp/` 或 `tests/<套件>/.tmp-*/`，收尾自动清理。
 - 0.1–0.3 的历史规范、旧测试套件、过程审计与试用证据已整体归档到仓库外的外部资产目录（`E:/秘契资料/研究课题/[引擎]DRPG-外部资产/`，含两份 `.tar.gz` 归档包）；它们不是现行依据。
 - 仓库 git 历史中保留全部提交记录；需要回溯旧文件可用 `git log` 或归档包。

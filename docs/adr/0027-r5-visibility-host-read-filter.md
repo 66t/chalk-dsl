@@ -44,7 +44,7 @@
 
 ## 验证方式
 
-- 正式套件 `tests-r5/run.js`：T-51-01…15 全部通过（`docs/0.2/data/r5/rm51-suite.txt`，`rm51-summary.json`）。
+- 正式套件 `tests/r5/run.js`：T-51-01…15 全部通过（`docs/0.2/data/r5/rm51-suite.txt`，`rm51-summary.json`）。
 - 既有冻结面：`tests-v0.2/run.js` 78/78、`tests-v0.3/run.js` 18/18、`node scripts/run-all.js --with-verify` 20/20；错误码表仍 104 行；`METHODS.length === 21`。
 - 文档门禁：`check-doc-links` / `scan-no-game-terms` 通过。
 
@@ -52,5 +52,5 @@
 
 - 代码：`src/host/api.js`（+198/−10）、`src/cli.js`（+29/−1）、`src/mcp/server.js`（+31/−1）、`workbench/server.js`（+63/−3）。
 - 文档：`docs/HOST-API-V1.md` §3.5、`docs/MCP-INTEGRATION.md`、`docs/WORKBENCH-MANUAL.md`、`docs/0.2/16-R5-VISIBILITY-HOST.md`、`docs/0.2/10-ROADMAP.md`、`docs/0.2/11-DECISIONS.md`、`README.md` / `docs/README.md` / `docs/0.2/README.md` / `docs/CHALK-0.2-GOALS.md` / `docs/VERSIONING.md`、ADR 索引。
-- 测试：新增 `tests-r5/`（独立于 0.1/0.2/0.3 套件）；不改既有套件。
+- 测试：新增 `tests/r5/`（独立于 0.1/0.2/0.3 套件）；不改既有套件。
 - 存档格式、语言版本、`API_VERSION` 均不变。

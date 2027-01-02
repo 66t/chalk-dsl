@@ -22,7 +22,7 @@
 | [stage.chalk](stage.chalk) | 阶段机状态表 | `StageTable($state, $fields)` | 存档表（`id` 主键、`phase`、`round` + 字段块）；推进/切换由显式命令表达（无自动推进） |
 | [resources.chalk](resources.chalk) | 资源结算 | `ResourceTable($res)`、`ResourceRule($res, $rule)`、`SettleTemplate($res, $op, $cmd)` | 资源存档表 `(owner, kind, amount)`；读取规则；带非负守卫的结算操作与命令（`amount + delta >= 0`，`WHERE next = amount + delta`） |
 
-各模块文件头给出参数含义与最小用法；`tests-v0.4/fixtures/t59/` 有可跑的完整调用样例（覆盖四个模块的 validate / query / execute）。
+各模块文件头给出参数含义与最小用法；`tests/v0.4/fixtures/t59/` 有可跑的完整调用样例（覆盖四个模块的 validate / query / execute）。
 
 ## 3. 最小示例
 
@@ -51,5 +51,5 @@ APPLY res.SettleTemplate(Wallet, Pay, pay);
 
 ## 4. 验证
 
-- `node tests-v0.4/run.js`（T-59 覆盖 4 个库模块：限定 APPLY 生成、字段块注入、规则并集、结算命令的可用/不可用/写回；并断言库文件不引入新关键字/错误码）。
+- `node tests/v0.4/run.js`（T-59 覆盖 4 个库模块：限定 APPLY 生成、字段块注入、规则并集、结算命令的可用/不可用/写回；并断言库文件不引入新关键字/错误码）。
 - 库的使用样例同时被 `examples-v0.4/` 的游戏样本引用（见 `examples-v0.4/README.md`）。

@@ -19,8 +19,9 @@ CHALK 是**面向游戏规则的声明式语言 + 严格解释器 + 规则书工
 | 标准库与示例 | `lib/`（L2 标准库四主题）、`examples-v0.4/`（井字棋/扫雷/五游戏/gomoku/blackjack/workshop/darkhand） | 示例是产品的一部分，改了语法要能继续 validate |
 | 数据迁移 | `migrations/`、`scripts/save-relabel.js` | 跨版本存档不静默升级 |
 | 插件 | `plugins/rider-chalk/`（JetBrains Rider 插件 0.4.0） | 独立 Gradle 工程 |
-| 测试 | `tests-v0.4/`（10 套件 49 项）、`tests-v0.5/`、`tests-r5/`（可见性/重标）、`tests-p2/`（CLI 口径）、`tests/workbench/`（e2e、结构编辑、真实浏览器 journey、首屏冒烟） | 零第三方依赖；浏览器两类需要本机 Chrome/Edge |
+| 测试 | `tests/` 单目录：`v0.4/`（10 套件 49 项）、`v0.5/`（8 项）、`r5/`（可见性/重标 34 项）、`p2/`（CLI 口径 6 项）、`workbench/`（e2e、结构编辑、真实浏览器 journey、首屏冒烟）、`helpers/`（临时目录清理） | 零第三方依赖；浏览器两类需要本机 Chrome/Edge；临时文件只写 `tests/.tmp/` 或 `tests/<套件>/.tmp-*/` |
 | 脚本 | `scripts/`：`check-doc-links.js`、`scan-no-game-terms.js`、`package-workbench.js`、`package-release-04-external.js`、`mcp-client-interop.mjs`、`save-relabel.js` | 打包/校验/联调 |
+| CI | `.github/workflows/ci.yml`、`rider-plugin-ci.yml` | 与本地命令一致 |
 | 文档 | `docs/01…08-*.md`（产品）、`docs/CHALK-TUTORIAL.md`、`docs/WORKBENCH-MANUAL.md`、`docs/MCP-INTEGRATION.md`、`docs/spec/`、`docs/HOST-API-V1.md`、`docs/ERROR-CODES.md`、`docs/VERSIONING.md`、`docs/adr/`、`docs/requirements/`、`docs/reports/`（过程报告） | 同一事实只写一处 |
 | 仓库外 | `../[引擎]DRPG-外部资产/`：`Teaching/`、`vibe-knowledge/`、`01-过程证据与历史文档-2027-01-02.tar.gz`、`02-旧版本资产-0.1至0.3-2027-01-02.tar.gz` | 只读归档，不参与构建 |
 
@@ -45,10 +46,10 @@ node src/cli.js new 我的规则
 node src/cli.js validate --system examples-v0.4/tictactoe/system.chalk --content examples-v0.4/tictactoe/content.chalkc
 
 # 验证（2027-01-02 实跑结果见 docs/reports/2027-01-02-项目整理报告.md）
-node tests-v0.4/run.js                        # 49/49（10 套件）
-node tests-v0.5/run.js                        # 8/8
-node tests-r5/run.js                          # 34/34
-node tests-p2/run.js                          # 6/6
+node tests/v0.4/run.js                        # 49/49（10 套件）
+node tests/v0.5/run.js                        # 8/8
+node tests/r5/run.js                          # 34/34
+node tests/p2/run.js                          # 6/6
 node tests/workbench/e2e.js                   # 37/37
 node tests/workbench/structure-edit.js        # 7/7
 node tests/workbench/journey.js               # 123 项（真实浏览器）
@@ -62,7 +63,7 @@ node scripts/package-release-04-external.js   # dist/chalk-0.4.0-external + 4 �
 node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>   # 需 SDk，非必须
 ```
 
-在个别沙箱里跑测试若留 `.tmp-*` 残留，设 `CODEBUDDY_SAFE_DELETE_ENABLED=0`（普通终端 / CI 无需）。
+在个别沙箱里跑测试若留 `tests/.tmp/` 或 `tests/<套件>/.tmp-*` 残留，设 `CODEBUDDY_SAFE_DELETE_ENABLED=0`（普通终端 / CI 无需）。顶层只应出现：`docs/`、`examples-v0.4/`、`lib/`、`migrations/`、`plugins/`、`scripts/`、`src/`、`tests/`、`workbench/`、`.github/`、`.workbuddy/`（工作区记忆）与根文件；出现其他目录即视为残留。
 
 ## 5. 文档清单（先读这几份）
 

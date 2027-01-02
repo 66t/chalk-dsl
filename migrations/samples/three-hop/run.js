@@ -3,7 +3,7 @@
 
 // CHALK 0.2 · F-3 迁移样例：schemaVersion 1 → 2 → 3 → 4 三跳（renameColumn / addColumn / mapValues / renameTable）
 // 运行：node migrations/samples/three-hop/run.js
-// 边界：只演示 0.1 既有迁移链与存档契约，不改 src/、不新增错误码；临时文件写入仓库根 .chalk-tmp/ 并在结束时清理。
+// 边界：只演示 0.1 既有迁移链与存档契约，不改 src/、不新增错误码；临时文件写入 tests/.tmp/ 并在结束时清理。
 // 关键契约（见 docs/adr/0023-save-version-contract.md）：
 //   - save.migrate 是 schemaVersion 升级的唯一路径；不匹配时 load/replay 报 E_MIGRATION_REQUIRED；
 //   - systemVersion 不等一律 E_SAVE_CONTRACT（fail-closed）；languageVersion 不等一律 E_SAVE_FORMAT；

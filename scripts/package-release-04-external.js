@@ -4,9 +4,8 @@
 /**
  * CHALK 0.4 对外分发包打包脚本（阶段 4 / P1-2；按 docs/README.md「对外文档清单」与「不进对外包」边界拆分）
  *
- * 内部构建/测试包（scripts/package-release-04.js）含 tests 各套件目录、prototypes/、docs/0.2/、docs/archive/、docs/trial/ 等内部材料，
- * 只用于内部验证与复跑，不直接对外交付。本脚本产出**对外分发包**：仅含四件交付物运行/使用所需文件与对外文档，
- * 不含内部过程材料（tests 各套件目录、prototypes/、video/、archive/、docs/0.2/**、docs/archive/**、docs/audit/**、docs/trial/**）。
+ * 本脚本产出**对外分发包**：仅含交付物运行/使用所需文件与对外文档，
+ * 不含内部材料（tests/、docs/reports/、打包脚本本体）。
  *
  * 用法：node scripts/package-release-04-external.js [--out <dir>] [--no-smoke] [--json]
  *   --out <dir>  输出目录（缺省 dist/chalk-0.4.0-external；zip 落在同级 <dir>.zip）
@@ -50,7 +49,7 @@ const INCLUDE_FILES = [
 
 /** 明确不进对外包的前缀（内部过程材料与测试/原型；内部构建包才包含它们）。 */
 const EXTERNAL_EXCLUDED = [
-  'tests/', 'tests-v0.4/', 'tests-v0.5/', 'tests-r5/', 'tests-p2/',
+  'tests/',
   'docs/reports/',
   'scripts/package-release-04-external.js', 'scripts/package-workbench.js',
 ];
@@ -72,7 +71,7 @@ const REQUIRED = [
   'plugins/rider-chalk/README.md',
 ];
 
-const SKIP_DIR_NAMES = new Set(['build', 'dist', '.gradle', '.intellijPlatform', '.idea', 'node_modules', '__pycache__', '.git', '.chalk-tmp']);
+const SKIP_DIR_NAMES = new Set(['build', 'dist', '.gradle', '.intellijPlatform', '.idea', 'node_modules', '__pycache__', '.git']);
 const SKIP_FILE_RE = /(\.log|\.tmp|\.bak|\.bkp)$/i;
 
 function sha256(buf) {

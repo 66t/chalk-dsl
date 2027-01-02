@@ -53,8 +53,8 @@ CHALK MCP 服务端按 ADR-0013 实现 **MCP 2026-07-28 无状态协议**：不�
 ## 验证方式
 
 ```bash
-node tests-v0.4/t63-mcp-legacy-init.js          # 期望 t63 total=10 passed=10 failed=0
-node tests-v0.4/run.js                          # 期望 suites=10 total=53 passed=53 failed=0
+node tests/v0.4/t63-mcp-legacy-init.js          # 期望 t63 total=10 passed=10 failed=0
+node tests/v0.4/run.js                          # 期望 suites=10 total=53 passed=53 failed=0
 CHALK_LANG=0.1 node tests/mcp/run.js            # 默认路径不变：MCP-TESTS total=33 passed=33 failed=0
 node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>   # 期望 [interop] checks=29 failed=0 ok=true
 ```
@@ -63,4 +63,4 @@ node scripts/mcp-client-interop.mjs --sdk <仓库外 node_modules>   # 期望 [i
 
 ## 变更影响
 
-`src/mcp/server.js`（`--legacy-init` / `CHALK_MCP_LEGACY_INIT`、`LEGACY_PROTOCOL_VERSIONS`、`legacyResultShape`、`handleLegacyInitialize`、`handleLegacyWriteToolCall`、`handleLegacyRequest`、主循环服务器请求通道）、`tests-v0.4/t63-mcp-legacy-init.js`、`tests-v0.4/lib/mcp-stdio.js`、`tests-v0.4/run.js`（支持异步套件）、`scripts/mcp-client-interop.mjs`（legacy 会话 D–G，检查 19 → 29）、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §9、`docs/spec/CHALK-SPEC-v0.4.md` A.17-07、`docs/RELEASE-NOTES-v0.4.md`、`docs/VERSIONING.md` §16、`NEXT-STEPS.md` S3-4、`docs/adr/README.md`、`docs/0.2/data/mcp-legacy-init/`、`docs/0.2/data/mcp-interop/`。`tests/mcp/run.js`、`tests/conformance` 等既有套件断言未改。
+`src/mcp/server.js`（`--legacy-init` / `CHALK_MCP_LEGACY_INIT`、`LEGACY_PROTOCOL_VERSIONS`、`legacyResultShape`、`handleLegacyInitialize`、`handleLegacyWriteToolCall`、`handleLegacyRequest`、主循环服务器请求通道）、`tests/v0.4/t63-mcp-legacy-init.js`、`tests/v0.4/lib/mcp-stdio.js`、`tests/v0.4/run.js`（支持异步套件）、`scripts/mcp-client-interop.mjs`（legacy 会话 D–G，检查 19 → 29）、`docs/MCP-INTEGRATION.md`、`docs/MCP-SESSION-LOG.md` §9、`docs/spec/CHALK-SPEC-v0.4.md` A.17-07、`docs/RELEASE-NOTES-v0.4.md`、`docs/VERSIONING.md` §16、`NEXT-STEPS.md` S3-4、`docs/adr/README.md`、`docs/0.2/data/mcp-legacy-init/`、`docs/0.2/data/mcp-interop/`。`tests/mcp/run.js`、`tests/conformance` 等既有套件断言未改。

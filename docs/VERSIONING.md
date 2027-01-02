@@ -23,7 +23,7 @@
 4. **确定性**：同一规则书、同一串命令、同一种子，结果可复现；存档可校验和、可重放。
 5. **可见性是读路径裁剪**：不是密码学隔离；缺视角时失败关闭（报错而不是给全量）。
 6. 对外表述：对外交付清单完成前写「0.4（内部发布，对外发行准备中）」，不能称「已对外发行」或「1.0」；BL-40 未签字须如实标注。
-7. 版本号变更须同步：`README.md`、`docs/README.md`、规范头部 `SPEC-VERSION`、`workbench/` 与 `src/mcp/server.js` 的版本常量、`scripts/package-workbench.js` 的 `PACKAGE_VERSION`，以及 `tests-v0.4` 的不变量断言。
+7. 版本号变更须同步：`README.md`、`docs/README.md`、规范头部 `SPEC-VERSION`、`workbench/` 与 `src/mcp/server.js` 的版本常量、`scripts/package-workbench.js` 的 `PACKAGE_VERSION`，以及 `tests/v0.4` 的不变量断言。
 
 ## 3. 版本线之间的兼容约定
 

@@ -206,7 +206,7 @@
 - MCP：`CHALK_LANG=0.4` 且仅 `CHALK_VIEWER` 允许（固定 `actor`）；非 0.4 仍须 `CHALK_VISIBILITY` 与 `CHALK_VIEWER` 成对；工具 schema 不暴露 `viewer`（模型传 `viewer` 仍被 `-32602` 拒）。
 - Workbench：`createWorkbenchServer({ lang: '0.4', viewer })` 或 CLI `--lang 0.4 --viewer <v>` 可只给 `viewer`；非 0.4 仍须 `visibility` 与 `viewer` 成对（CLI 退出 2）；未知 `lang` 拒绝。
 
-**不变量**：21 方法口径不变；错误码表 104 行不变（全部复用）；读出口过滤不改 `revision`；存档始终全量；既有 0.1/0.2/0.3 行为不变。套件：`tests-r5/` T-52-01…12（与 T-51 合计 27/27）。
+**不变量**：21 方法口径不变；错误码表 104 行不变（全部复用）；读出口过滤不改 `revision`；存档始终全量；既有 0.1/0.2/0.3 行为不变。套件：`tests/r5/` T-52-01…12（与 T-51 合计 27/27）。
 
 ## 4. 对象与表数据形状
 
@@ -261,4 +261,4 @@
 - 只读模式 `allowWrite:false`：`command.execute`/`save.save`/`save.load` → `E_PERMISSION_DENIED`；只读方法仍可用；
 - 分页游标在 revision 前进后失效 → `E_HOST_STALE_CURSOR`；
 - 模板展开生成物（R3）出现在 `objects.list` 且可 `query.run` / `analyze.impact`。
-- R5 可见性（§3.5）由独立套件 `tests-r5/`（T-51-01…15）校验：策略/视角校验、7 受约束读出口缺视角 `E_ARG_MISSING`、固定视角不可覆盖、存档/重放全量、`save.load` 幂等指纹含 `viewer`、三端适配与不变量（21 方法 / 13 字段 / 104 错误码）。
+- R5 可见性（§3.5）由独立套件 `tests/r5/`（T-51-01…15）校验：策略/视角校验、7 受约束读出口缺视角 `E_ARG_MISSING`、固定视角不可覆盖、存档/重放全量、`save.load` 幂等指纹含 `viewer`、三端适配与不变量（21 方法 / 13 字段 / 104 错误码）。

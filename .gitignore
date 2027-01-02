@@ -1,6 +1,4 @@
-# 本地工具 / IDE 状态（自动生成，不属于项目）
-.codeartsdoer/
-.security/
+# 本地工具 / IDE / OS 状态（自动生成，不属于项目）
 .workbuddy/
 .idea/
 .vscode/
@@ -14,51 +12,22 @@ node_modules/
 *.bak
 *.bkp
 
-# 测试生成物
-tests/shots/*.json
-# 测试临时目录（各套件结束即清理；此处兜底，避免异常中断后污染工作区）
-tests/.tmp-*/
-tests-v0.2/.tmp-*/
-tests-v0.3/.tmp-*/
-tests-v0.4/.tmp-*/
-tests-v0.5/.tmp-*/
-tests-r5/.tmp-*/
-tests-p2/.tmp-*/
-tests/conformance/.tmp-*/
-tests/r4/.tmp-*/
-tests/book/.tmp-*/
-tests/workbench/.tmp-*/
-/.tmp-demo-r5-*/
+# 测试临时目录（各套件收尾清理；此处兜底，避免异常中断后污染工作区）
+tests/.tmp/
+tests/*/.tmp-*/
 
-# MCP 受控写审计日志（运行时生成）
+# 运行时数据（工作台历史快照 / 最近打开；MCP 受控写审计）
+.chalk-workbench/
 .chalk-audit/
 
-# R5-5 Workbench 打包输出（生成物）
+# 打包输出（可重建）
 dist/
-
-# 视频生成物（体积大，可由 video/build.js / tts.py / export-docs.js 重建）
-video/node_modules/
-video/build/
-video/audio/
-video/*.mp4
-
-# 外部工具的临时工程文件（Miora 画布等，不属于仓库）
-*.miora
 
 # CLI 手动冒烟输出目录
 /saves/
-
-# 各测试套件独立临时根（容错清理，仅残留时忽略）
-.chalk-tmp/
 
 # IDE 插件（rider-chalk）构建产物与平台缓存
 plugins/rider-chalk/build/
 plugins/rider-chalk/.gradle/
 plugins/rider-chalk/.intellijPlatform/
 plugins/rider-chalk/dist/
-
-# F-5 真实用户执行原始记录（本地运行数据，不随仓库分发）
-docs/archive/superseded/2026-12-30/research/comparison/execution/runs/
-
-# Workbench 应用数据（历史快照 / 最近打开）
-.chalk-workbench/

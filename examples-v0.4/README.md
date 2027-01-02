@@ -8,7 +8,7 @@
 |---|---|---|
 | **扫雷（第六游戏样本）** | `minesweeper/system.chalk`、`minesweeper/content.chalkc` | `MODULE minesweeper`；`IMPORT "../../lib/grid.chalk" AS grid;` 与 `IMPORT "../../lib/geo.chalk" AS geo;`；`APPLY grid.CellTemplate(Cell, { state CellState, mine Bool })`（字段块注入）；四方向 `APPLY grid.AdjacentTemplate(Near, Occupied, ±1/0, 0/±1)` 生成同名规则并集；`APPLY geo.LogTemplate(Log, { x Int, y Int, action String })`；`MACRO InBoard($x, $y)` 复用棋盘边界守卫；枚举源名 `@Hidden` / `@Opened` / `@Flagged` / `@Playing` / `@Won` / `@Lost`；5 个命令 `open` / `open_mine` / `flag` / `unflag` / `claim_win`；`NOT EXISTS(SELECT …)` 胜利判定 |
 | **井字棋（0.4 迁移）** | `tictactoe/system.chalk`、`tictactoe/content.chalkc` | `RULE Win(m)` 单条规则用 8 个 `OR` 备选写出 8 条获胜线（3 行 + 3 列 + 2 对角，装载期 DNF 脱糖为同名规则并集）；`MACRO Free($x, $y)` 复用棋盘范围 + 未占位守卫；`place` 落子 |
-| **五类游戏 0.4 复核（G3）** | `five-games/{tetris,xiangqi,chess,doudizhu,zhajinhua}/system.chalk`、`content.chalkc` | 05 号报告 0.1 核心直写臂（A 臂：数据模型/初始状态/关键规则/合法行动/条件/状态转移/结束判定/失败分支 8 项齐备）迁入 0.4；0.4 为 0.1 超集，`--lang 0.4` 下 validate/query/prove/run 全过（`tests-v0.4` T-62 机器断言）；零改解释器、零游戏专用关键字 |
+| **五类游戏 0.4 复核（G3）** | `five-games/{tetris,xiangqi,chess,doudizhu,zhajinhua}/system.chalk`、`content.chalkc` | 05 号报告 0.1 核心直写臂（A 臂：数据模型/初始状态/关键规则/合法行动/条件/状态转移/结束判定/失败分支 8 项齐备）迁入 0.4；0.4 为 0.1 超集，`--lang 0.4` 下 validate/query/prove/run 全过（`tests/v0.4` T-62 机器断言）；零改解释器、零游戏专用关键字 |
 | **五子棋（0.4 示例集 · 棋类/空间连线）** | `gomoku/system.chalk`、`gomoku/content.chalkc` | 静态表 `Board` / `Dir` + 存档表 `Stone`；`ENUM Mark { X, O }`（枚举源名 `@X` / `@O`）；`MACRO InBoard($x, $y)` 边界守卫；`RULE Five(m)` 用起点 + 方向 + 五次坐标递推写五连（非递归）；`VIEW Winner`；`place` 落子（`REQUIRES` 不满足 = 不可用且状态不变） |
 | **21 点（0.4 示例集 · 牌类/聚合计分）** | `blackjack/system.chalk`、`blackjack/content.chalkc` | 静态牌表 `Card` + 存档表 `Pile` / `Hand` / `TableState`；`VIEW HandTotal` 用 `JOIN` + `SUM(points)` 聚合计分（聚合只在视图/查询层）；`RULE Bust`；`RULE Status` 用 0.2 `IF / ELSE IF / ELSE` 写三档状态（`HIT` / `BLACKJACK` / `BUST`）；`CONSTRAINT CardNotInTwoPlaces`；`hit` 同事务 `del Pile` + `add Hand`；`stand` `set` 阶段 |
 | **工坊经营（0.4 示例集 · 经营/批量写 E1）** | `workshop/system.chalk`、`workshop/content.chalkc` | 静态表 `Recipe` / `Price` + 存档表 `Stock` / `Wallet` / `Order` / `Shipment`；`VIEW StockTotal`（`SUM` 汇总）；`CONSTRAINT StockNonNegative` / `GoldNonNegative`；`produce` / `buy` / `sell` 多表事务；`ship_all` 是 0.4 S-15 受限批量写 E1（`EFFECTS` 全为 `add`/`del`，`REQUIRES` 多解逐解执行，整批一条 diff、一次 `revision`） |
@@ -83,9 +83,9 @@ node src/cli.js query --lang 0.4 --viewer 1 \
 
 ## 0.4 示例集（带完整注释）
 
-四个示例都同时具备「静态表 + 存档表 + 规则 / 视图 / 约束 + 操作 + 命令」完整闭环，每份 `system.chalk` / `content.chalkc` 带逐段中文注释，可直接 `validate` / `query` / `prove` / `run`。命令行的枚举参数写字符串（如 `"O"`），内容包里的枚举字面量写 `@O` / `@X`；链式命令用 `--save-out` / `--save-in` 传递状态（如 `--save-out tests-v0.4/....json` 需在仓库工作区内）。
+四个示例都同时具备「静态表 + 存档表 + 规则 / 视图 / 约束 + 操作 + 命令」完整闭环，每份 `system.chalk` / `content.chalkc` 带逐段中文注释，可直接 `validate` / `query` / `prove` / `run`。命令行的枚举参数写字符串（如 `"O"`），内容包里的枚举字面量写 `@O` / `@X`；链式命令用 `--save-out` / `--save-in` 传递状态（如 `--save-out tests/v0.4/....json` 需在仓库工作区内）。
 
-| 示例 | 类型 | 核心演示点 | 实测要点（`tests-v0.4` T-64 机器断言） |
+| 示例 | 类型 | 核心演示点 | 实测要点（`tests/v0.4` T-64 机器断言） |
 |---|---|---|---|
 | `gomoku/` | 棋类 / 空间连线 | `MACRO` 边界守卫、坐标递推的 `RULE Five(m)`、`VIEW Winner` | `Winner` = `[["X"]]`；`place(0,0,"O")` 提交 `Stone added [[0,0,"O"]]`；占用格 → `UNAVAILABLE (NOT Filled(x, y))`；越界 → `UNAVAILABLE (x < 7)`；0.3 因顶层 `MACRO` 报 `E_PARSE_UNEXPECTED` |
 | `blackjack/` | 牌类 / 聚合计分 | `JOIN` + `SUM` 视图、`IF / ELSE IF / ELSE` 三档状态、`del + add` 同事务 | 连抽 Q、5、K：`HandTotal` 15 → 25，`Status` `HIT` → `BUST`；爆牌后再要牌 → `UNAVAILABLE (NOT Bust(owner))`；`stand(1)` 把 `TableState.phase` `PLAYING` → `SETTLED`；0.1 因 `IF / ELSE IF` 报 `E_PARSE_EXPECTED` |
@@ -128,33 +128,33 @@ node src/cli.js run --lang 0.4 \
 # 连续要牌（--save-in/--save-out 在命令之间传递状态）
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
-  --command hit --args '{"owner":1,"card":12}' --execute --save-out tests-v0.4/.tmp-bj1.json
+  --command hit --args '{"owner":1,"card":12}' --execute --save-out tests/v0.4/.tmp-bj1.json
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
   --command hit --args '{"owner":1,"card":5}' --execute \
-  --save-in tests-v0.4/.tmp-bj1.json --save-out tests-v0.4/.tmp-bj2.json
+  --save-in tests/v0.4/.tmp-bj1.json --save-out tests/v0.4/.tmp-bj2.json
 
 node src/cli.js query --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
-  --save-in tests-v0.4/.tmp-bj2.json --query "SELECT * FROM HandTotal"
+  --save-in tests/v0.4/.tmp-bj2.json --query "SELECT * FROM HandTotal"
 # 1 | 15
 node src/cli.js query --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
-  --save-in tests-v0.4/.tmp-bj2.json --query "SELECT * FROM Status"
+  --save-in tests/v0.4/.tmp-bj2.json --query "SELECT * FROM Status"
 # 1 | "HIT"
 
 # 再要一张 K（10 点）→ 25 点爆牌；再要牌 → 不可用
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
   --command hit --args '{"owner":1,"card":13}' --execute \
-  --save-in tests-v0.4/.tmp-bj2.json --save-out tests-v0.4/.tmp-bj3.json
+  --save-in tests/v0.4/.tmp-bj2.json --save-out tests/v0.4/.tmp-bj3.json
 node src/cli.js query --lang 0.4 \
   --system examples-v0.4/blackjack/system.chalk --content examples-v0.4/blackjack/content.chalkc \
-  --save-in tests-v0.4/.tmp-bj3.json --query "SELECT * FROM Status"
+  --save-in tests/v0.4/.tmp-bj3.json --query "SELECT * FROM Status"
 # 1 | "BUST"
 ```
 
-> 示例中的 `.tmp-bj*.json` 为临时存档（验证完可删）；`T-64-02` 用临时目录 `tests-v0.4/.tmp-t64-blackjack-*` 跑同一链路并在结束时清理。
+> 示例中的 `.tmp-bj*.json` 为临时存档（验证完可删）；`T-64-02` 用临时目录 `tests/v0.4/.tmp-t64-blackjack-*` 跑同一链路并在结束时清理。
 
 ### `workshop/` — 工坊经营（原料 → 加工 → 出售 → 批量发货）
 
@@ -163,18 +163,18 @@ node src/cli.js query --lang 0.4 \
 ```bash
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/workshop/system.chalk --content examples-v0.4/workshop/content.chalkc \
-  --command produce --args '{"owner":1,"recipe":1}' --execute --save-out tests-v0.4/.tmp-ws1.json
+  --command produce --args '{"owner":1,"recipe":1}' --execute --save-out tests/v0.4/.tmp-ws1.json
 # ~ Stock[1,"flour"]: amount: 0 -> 1
 # ~ Stock[1,"wheat"]: amount: 3 -> 2
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/workshop/system.chalk --content examples-v0.4/workshop/content.chalkc \
   --command produce --args '{"owner":1,"recipe":2}' --execute \
-  --save-in tests-v0.4/.tmp-ws1.json --save-out tests-v0.4/.tmp-ws2.json
+  --save-in tests/v0.4/.tmp-ws1.json --save-out tests/v0.4/.tmp-ws2.json
 # ~ Stock[1,"bread"]: amount: 0 -> 2
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/workshop/system.chalk --content examples-v0.4/workshop/content.chalkc \
   --command sell --args '{"owner":1,"kind":"bread","qty":2}' --execute \
-  --save-in tests-v0.4/.tmp-ws2.json --save-out tests-v0.4/.tmp-ws3.json
+  --save-in tests/v0.4/.tmp-ws2.json --save-out tests/v0.4/.tmp-ws3.json
 # ~ Stock[1,"bread"]: amount: 2 -> 0
 # ~ Wallet[1]: gold: 10 -> 26
 
@@ -182,7 +182,7 @@ node src/cli.js run --lang 0.4 \
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/workshop/system.chalk --content examples-v0.4/workshop/content.chalkc \
   --command ship_all --args '{"owner":1}' --execute \
-  --save-in tests-v0.4/.tmp-ws3.json --save-out tests-v0.4/.tmp-ws4.json
+  --save-in tests/v0.4/.tmp-ws3.json --save-out tests/v0.4/.tmp-ws4.json
 # committed: ship_all -> ShipAll revision 3 -> 4
 #   - Order: [[101,1,"bread"],[102,1,"bread"],[103,1,"flour"]]
 #   + Shipment: [[101,1,"bread"],[102,1,"bread"],[103,1,"flour"]]
@@ -191,7 +191,7 @@ node src/cli.js run --lang 0.4 \
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/workshop/system.chalk --content examples-v0.4/workshop/content.chalkc \
   --command buy --args '{"owner":1,"kind":"bread","qty":99}' --execute \
-  --save-in tests-v0.4/.tmp-ws4.json
+  --save-in tests/v0.4/.tmp-ws4.json
 # UNAVAILABLE (gold >= (price * qty))
 ```
 
@@ -203,16 +203,16 @@ node src/cli.js run --lang 0.4 \
 # 发牌：甲抽到 7（card=2），乙抽到 9（card=3），均为暗牌
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
-  --command draw --args '{"player":1,"card":2}' --execute --save-out tests-v0.4/.tmp-dh1.json
+  --command draw --args '{"player":1,"card":2}' --execute --save-out tests/v0.4/.tmp-dh1.json
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
   --command draw --args '{"player":2,"card":3}' --execute \
-  --save-in tests-v0.4/.tmp-dh1.json --save-out tests-v0.4/.tmp-dh2.json
+  --save-in tests/v0.4/.tmp-dh1.json --save-out tests/v0.4/.tmp-dh2.json
 
 # 甲（--viewer 1）只能看到牌堆 1/4 和自己的牌 2，看不到乙的牌 3
 node src/cli.js query --lang 0.4 --viewer 1 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
-  --save-in tests-v0.4/.tmp-dh2.json \
+  --save-in tests/v0.4/.tmp-dh2.json \
   --query "SELECT * FROM CardState ORDER BY card"
 # 1 | 0 | false / 2 | 1 | false / 4 | 0 | false   (rows: 3/3)
 
@@ -223,18 +223,18 @@ node src/cli.js query --lang 0.4 --viewer 1 \
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
   --command start_show --args '{}' --execute \
-  --save-in tests-v0.4/.tmp-dh2.json --save-out tests-v0.4/.tmp-dh3.json
+  --save-in tests/v0.4/.tmp-dh2.json --save-out tests/v0.4/.tmp-dh3.json
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
   --command reveal --args '{"player":1,"card":2}' --execute \
-  --save-in tests-v0.4/.tmp-dh3.json --save-out tests-v0.4/.tmp-dh4.json
+  --save-in tests/v0.4/.tmp-dh3.json --save-out tests/v0.4/.tmp-dh4.json
 node src/cli.js run --lang 0.4 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
   --command reveal --args '{"player":2,"card":3}' --execute \
-  --save-in tests-v0.4/.tmp-dh4.json --save-out tests-v0.4/.tmp-dh5.json
+  --save-in tests/v0.4/.tmp-dh4.json --save-out tests/v0.4/.tmp-dh5.json
 node src/cli.js query --lang 0.4 --viewer 1 \
   --system examples-v0.4/darkhand/system.chalk --content examples-v0.4/darkhand/content.chalkc \
-  --save-in tests-v0.4/.tmp-dh5.json --query "SELECT * FROM Higher"
+  --save-in tests/v0.4/.tmp-dh5.json --query "SELECT * FROM Higher"
 # winner:Int | loser:Int
 # 2 | 1
 ```
@@ -264,7 +264,7 @@ node src/cli.js query --lang 0.4 --viewer 1 \
 
 - **依赖 `lib/`**：`minesweeper` 通过相对路径 `../../lib/grid.chalk` / `../../lib/geo.chalk` 导入仓库根的标准库模板，**不自动装载**；按 vendored 约定可将 `lib/<topic>.chalk` 复制进项目后改导入路径。库约定与四主题见 [lib/README.md](../lib/README.md)。`tictactoe/`、`five-games/` 与 `gomoku/` / `blackjack/` / `workshop/` / `darkhand/` 不依赖 `lib/`。
 - **版本门控**：扫雷与 0.4 井字棋在 0.3 / 0.1 下分别因限定模板名（需要 0.4）与顶层 `MACRO`（`E_PARSE_UNEXPECTED`）被拒；`gomoku` 在 0.3 / 0.1 下因顶层 `MACRO` 报 `E_PARSE_UNEXPECTED`；`darkhand` 在 0.3 / 0.1 下因 `VISIBLE WHEN` 报 `E_PARSE_EXPECTED`（需要语言版本 0.4）；`blackjack` 在 0.1 下因 `IF / ELSE IF` 报 `E_PARSE_EXPECTED`。
-- **验证**：`node tests-v0.4/run.js` 的 T-60-02（minesweeper）、T-60-03（tictactoe 0.4）、T-60-04（0.3 字段块井字棋样本，夹具 `tests-v0.4/fixtures/tictactoe-03`）、T-62-01…05（五类游戏 0.4 示例）与 T-64-01…05（0.4 示例集 gomoku / blackjack / workshop / darkhand + 记录同步）对上述流程做机器断言；规范条款见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A（A.12 `MACRO`、A.14 `OR`、A.15 批量写、A.16 标准库）。
+- **验证**：`node tests/v0.4/run.js` 的 T-60-02（minesweeper）、T-60-03（tictactoe 0.4）、T-60-04（0.3 字段块井字棋样本，夹具 `tests/v0.4/fixtures/tictactoe-03`）、T-62-01…05（五类游戏 0.4 示例）与 T-64-01…05（0.4 示例集 gomoku / blackjack / workshop / darkhand + 记录同步）对上述流程做机器断言；规范条款见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A（A.12 `MACRO`、A.14 `OR`、A.15 批量写、A.16 标准库）。
 - **五游戏示例快速运行**（在仓库根执行）：
 
 ```bash

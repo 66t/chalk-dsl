@@ -1,7 +1,7 @@
 name: rider-plugin-ci
 
 # 0.4 Rider / IDEA 插件 0.4.0 独立 CI（2027-01-01 移除 0.2 annotations.json sidecar 模型后 JUnit 20/20）。
-# 与主 chalk-ci（零第三方依赖、Node 全量回归：tests-v0.4/v0.5、tests-r5、tests-p2、Workbench、打包冒烟）分离，避免 Gradle 下载 IDEA SDK 拖慢主回归。
+# 与主 chalk-ci（零第三方依赖、Node 全量回归：tests/ 下各套件、Workbench、打包冒烟）分离，避免 Gradle 下载 IDEA SDK 拖慢主回归。
 # 触发：插件源码 / src/ 变更 / 本工作流变更，或手动触发。
 on:
   push:

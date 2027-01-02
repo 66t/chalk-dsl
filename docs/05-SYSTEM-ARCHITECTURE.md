@@ -99,7 +99,7 @@ GET /api/source?path= 读 .chalk → 前端缓冲（dirty）
 | 规则书 | `system.chalk` / `content.chalkc`（工程目录内） | 唯一权威源 |
 | 最近打开 | `.chalk-workbench/recent.json` | 便利信息，可删 |
 | 历史快照 | `.chalk-workbench/history/<slug>/step-N.json` | Host 存档格式，可删（会失去历史） |
-| 测试临时 | 各套件 `tests*/.tmp-*/` | 测试自清理；`CODEBUDDY_SAFE_DELETE_ENABLED=0` 可跳过安全删除包装 |
+| 测试临时 | `tests/.tmp/`（工作台、迁移样例）与 `tests/<套件>/.tmp-*/`（各语言套件） | 测试自清理；`CODEBUDDY_SAFE_DELETE_ENABLED=0` 可跳过安全删除包装 |
 
 边界：工作台只绑定 `127.0.0.1`；同源校验（`E_WB_CROSS_ORIGIN`）；工作区根路径沙箱（realpath 校验）；写模式逐次确认；可见性裁剪在 Host 读路径完成，缺视角失败关闭。
 
@@ -107,9 +107,9 @@ GET /api/source?path= 读 .chalk → 前端缓冲（dirty）
 
 | 套件 | 覆盖 |
 |---|---|
-| `tests-v0.4/` | 0.4 语言面套件 10 套件 49 项（S-10…S-16、工具链与样本、T-62 五游戏复核、T-63 MCP legacy 适配层、T-64 示例集） |
-| `tests-v0.5/` | 0.5 条件效果（8 项） |
-| `tests-r5/` `tests-p2/` | 可见性 H1/H2 与离线重标（34）、CLI 口径收口（6） |
+| `tests/v0.4/` | 0.4 语言面套件 10 套件 49 项（S-10…S-16、工具链与样本、T-62 五游戏复核、T-63 MCP legacy 适配层、T-64 示例集） |
+| `tests/v0.5/` | 0.5 条件效果（8 项） |
+| `tests/r5/` `tests/p2/` | 可见性 H1/H2 与离线重标（34）、CLI 口径收口（6） |
 | `tests/workbench/e2e.js` | 工作台 HTTP 契约（37 项）+ 静态前端契约 |
 | `tests/workbench/journey.js` | 任务级流程（HTTP + 真实 Chrome：打开示例 → 预演 → 执行 → 退回 → 改源码出错 → 修好保存） |
 | `tests/workbench/structure-edit.js` `first-open-smoke.js` | 结构编辑写回与首屏冒烟 |

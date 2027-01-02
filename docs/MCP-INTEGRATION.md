@@ -292,7 +292,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 ## 11. 已知限制（v0.1）
 
-1. **真实第三方客户端联调**（LIM-09）：**2027-01-01 已用官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）完成真实 stdio 联调（现代三组 + legacy 四组，29/29 检查，见 §12/§13 与 `docs/0.2/data/mcp-interop/`）**；仍未被验证的是桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等）的人工会话——适配层已提供 `initialize` 与 `elicitation/create` 条件（下条），宿主侧实测属 `NEXT-STEPS.md` S3-5。LIM-09 的只读工具缺口（下条 3）不变；协议面另有 `tests/mcp/run.js`（33 项）、`tests-v0.4/t63-mcp-legacy-init.js`（10 项）与 2026-12-27 手写 stdio 会话（MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §1–§7）。
+1. **真实第三方客户端联调**（LIM-09）：**2027-01-01 已用官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）完成真实 stdio 联调（现代三组 + legacy 四组，29/29 检查，见 §12/§13 与 `docs/0.2/data/mcp-interop/`）**；仍未被验证的是桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等）的人工会话——适配层已提供 `initialize` 与 `elicitation/create` 条件（下条），宿主侧实测属 `NEXT-STEPS.md` S3-5。LIM-09 的只读工具缺口（下条 3）不变；协议面另有 `tests/mcp/run.js`（33 项）、`tests/v0.4/t63-mcp-legacy-init.js`（10 项）与 2026-12-27 手写 stdio 会话（MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §1–§7）。
 2. **标准客户端握手默认不兼容（可用 opt-in 适配层）**：默认不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端默认无法直接接入；`--legacy-init` / `CHALK_MCP_LEGACY_INIT=1` 时启用 ADR-0033 legacy 适配层（§13），默认行为不变。
 3. **只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族**：R3 冻结工具集 9 个；`workspace.source` 仅经资源读取（与规范 LIM-09 一致）。
 4. **单工作区进程内会话**：无跨进程共享；写模式单写者（`expectedRevision` 乐观并发），不做锁服务。
@@ -309,7 +309,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 ## 13. legacy `initialize` 适配层（opt-in，2027-01-01，阶段 3 / S3-4）
 
-> 依据：[ADR-0033](adr/0033-mcp-legacy-initialize-adapter.md)（Accepted 2027-01-01）；规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 卷 A §A.17-07；测试 `tests-v0.4/t63-mcp-legacy-init.js`（T-63-01…10）；实现 `src/mcp/server.js`。
+> 依据：[ADR-0033](adr/0033-mcp-legacy-initialize-adapter.md)（Accepted 2027-01-01）；规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 卷 A §A.17-07；测试 `tests/v0.4/t63-mcp-legacy-init.js`（T-63-01…10）；实现 `src/mcp/server.js`。
 > **默认关闭**：不带 `--legacy-init` / `CHALK_MCP_LEGACY_INIT=1` 时，`initialize` 仍 `-32601`、缺 `_meta` 仍 `-32602`、2026-07-28 响应形状逐字段不变（`tests/mcp/run.js` 33/33、`tests/conformance` 514/514 零改动）。
 
 | 项 | 行为 |
@@ -327,6 +327,6 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 **实测（2027-01-01）**：
 
-- `node tests-v0.4/t63-mcp-legacy-init.js` → `t63 total=10 passed=10 failed=0`（T-63-01 默认关闭；02 握手形状/重复握手/缺版本；03 2024-11-05 原样回显与未知版本回落；04 legacy 只读全链路与裁剪；05 `2024-11-05` 无 `structuredContent`；06 写 accept（13 工具、`srv-N`、无 `mode`、revision 0→1、Cell 5→6、审计 `approval_requested`+`executed`）；07 decline（`2025-06-18`，状态不变）；08 未声明能力（不发请求、`client_capability_missing`）；09 超时（`CHALK_MCP_APPROVAL_TTL_MS=400`、`reason:"timeout"`）；10 双代际共存）；`node tests-v0.4/run.js` → `suites=10 total=53 passed=53 failed=0`（S3-4 时点；2027-01-01 并入 0.4 示例集 T-64 后为 `suites=11 total=58`）。
+- `node tests/v0.4/t63-mcp-legacy-init.js` → `t63 total=10 passed=10 failed=0`（T-63-01 默认关闭；02 握手形状/重复握手/缺版本；03 2024-11-05 原样回显与未知版本回落；04 legacy 只读全链路与裁剪；05 `2024-11-05` 无 `structuredContent`；06 写 accept（13 工具、`srv-N`、无 `mode`、revision 0→1、Cell 5→6、审计 `approval_requested`+`executed`）；07 decline（`2025-06-18`，状态不变）；08 未声明能力（不发请求、`client_capability_missing`）；09 超时（`CHALK_MCP_APPROVAL_TTL_MS=400`、`reason:"timeout"`）；10 双代际共存）；`node tests/v0.4/run.js` → `suites=10 total=53 passed=53 failed=0`（S3-4 时点；2027-01-01 并入 0.4 示例集 T-64 后为 `suites=11 total=58`）。
 - 官方 SDK legacy 模式（`versionNegotiation: { mode: 'legacy' }`）：`getProtocolEra() = legacy`、协商 `2025-11-25`、`client.ping()` 可用、`tools/list` 9/13、elicitation 处理器收到无 `mode` 的 `elicitation/create`，accept 提交（revision 0→1、Cell 5→6）/ decline 拒绝（`isError:true`、`E_APPROVAL_REQUIRED`/`declined`）/ 未声明能力 `client_capability_missing`；pinned 现代客户端连 `--legacy-init` 服务器仍为 `modern` + `2026-07-28`、`ttlMs=300000`；见 `scripts/mcp-client-interop.mjs` 会话 D–G 与 `docs/0.2/data/mcp-legacy-init/`。
 - 边界：**未取得桌面 AI 宿主应用实测**（Claude Desktop / Cursor / VS Code 等，属 S3-5）；LIM-09 只读工具缺口不变。

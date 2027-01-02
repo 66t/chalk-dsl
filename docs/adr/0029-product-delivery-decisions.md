@@ -65,12 +65,12 @@
 ## 验证方式
 
 - `CODEBUDDY_SAFE_DELETE_ENABLED=0 node scripts/run-all.js --with-verify` → **20/20**（0.1 全量含 R1–R5 自验）。
-- `node tests-v0.2/run.js` → **78/78**；`node tests-v0.3/run.js` → **26/26**；`node tests-v0.4/run.js` → **37/37**；`node tests-r5/run.js` → **34/34**。
+- `node tests-v0.2/run.js` → **78/78**；`node tests-v0.3/run.js` → **26/26**；`node tests/v0.4/run.js` → **37/37**；`node tests/r5/run.js` → **34/34**。
 - 默认版本实测：`node src/cli.js validate --system examples/buy-item/system.chalk --content examples/buy-item/content.chalkc --json` 的 `data.summary.languageVersion === "0.4"`；显式 `--lang 0.1` 得 `"0.9-r1"`。
 - 文档门禁：`node scripts/check-doc-links.js`、`node scripts/scan-no-game-terms.js`。
 
 ## 变更影响
 
 - 代码：`src/core/lang.js`、`src/cli.js`、`src/host/api.js`（注释）、`src/mcp/server.js`、`workbench/server.js`、`scripts/run-all.js`、`scripts/package-release-04.js`。
-- 测试：`tests-v0.2/`、`tests-v0.3/`、`tests-v0.4/`、`tests-r5/`、`tests/mcp/run.js`、`tests/consistency/run.js` 的显式版本回退/独立断言同步；0.1 套件项数与断言语义不变。
+- 测试：`tests-v0.2/`、`tests-v0.3/`、`tests/v0.4/`、`tests/r5/`、`tests/mcp/run.js`、`tests/consistency/run.js` 的显式版本回退/独立断言同步；0.1 套件项数与断言语义不变。
 - 文档：`AGENTS.md`、`README.md`、`docs/VERSIONING.md`（§1 + §14）、`docs/CHALK-TUTORIAL.md`（版本说明）、`docs/RELEASE-NOTES-v0.4.md`（补记）、`NEXT-STEPS.md`（P0-3 关闭 + 产品交付计划）、本 ADR 与 `docs/adr/README.md`。

@@ -42,7 +42,7 @@ H1（R5-1，ADR-0027）在宿主层提供 `visibility` 策略与 `viewer` 读时
 
 ## 验证方式
 
-- 正式套件 `node tests-r5/run.js`：T-51（15）+ T-52（12）= **27/27**（T-52-01…12 见 `docs/0.2/data/r5/rm55-suite.txt`、`rm55-summary.json`）。
+- 正式套件 `node tests/r5/run.js`：T-51（15）+ T-52（12）= **27/27**（T-52-01…12 见 `docs/0.2/data/r5/rm55-suite.txt`、`rm55-summary.json`）。
 - 既有套件：`node tests-v0.3/run.js` **18/18**、`node tests-v0.2/run.js` **78/78**、`node scripts/run-all.js --with-verify` **20/20**。
 - 不变量：`docs/ERROR-CODES.md` 104 行；`API_VERSION === '1.0'`、`METHODS.length === 21`、信封 13 字段。
 - 文档门禁：`node scripts/check-doc-links.js` / `node scripts/scan-no-game-terms.js` 通过。
@@ -51,6 +51,6 @@ H1（R5-1，ADR-0027）在宿主层提供 `visibility` 策略与 `viewer` 读时
 
 - 语言层：`src/core/lang.js`（0.4 edition、`is04`）、`src/core/ast.js`（`TableDecl.visibleWhen`、`Actor`）、`src/core/parser.js`（`VISIBLE WHEN` 子句、`VIEWER`）、`src/sema/analyzer.js`（`checkVisibilityPredicate`、`Actor` 可比较、谓词类型校验）、`src/interp/eval.js`（`actor` 上下文、`readRelation` 谓词过滤、`filterVisibleRows`）、`src/runtime/runtime.js`（`actor` 透传、`readTable` 走 `readRelation`、`exprText` `Actor`）、`src/interp/prove.js`（`actor` 透传）。
 - 宿主/三端：`src/host/api.js`（`actorSurface`、`modelHasVisibility`、`_resolveViewer`、`_readView` actor、`_visibleCounts` 叠加谓词、`objects.describe` `visibleWhen`、`analyze.prove` 传 actor）、`src/cli.js`（`--lang` 0.4、0.4 可单 `--viewer`）、`src/mcp/server.js`（`CHALK_LANG`、0.4 可单 `CHALK_VIEWER`）、`workbench/server.js`（`lang` / `--lang`、0.4 可单 `viewer`）。
-- 规范/文档：`docs/spec/CHALK-SPEC-v0.4.md`（卷 A S-09 + 卷 B v0.3 全文逐字内嵌）、`docs/RELEASE-NOTES-v0.4.md`、`docs/0.2/17-R5-VISIBILITY-LANG.md`、`docs/HOST-API-V1.md` §3.6、`docs/MCP-INTEGRATION.md`、`docs/WORKBENCH-MANUAL.md`、`docs/0.2/10-ROADMAP.md`（RM-55）、`docs/0.2/11-DECISIONS.md`（DEC-24、DEC-19 落地）、`README.md` / `docs/README.md` / `docs/0.2/README.md` / `docs/CHALK-0.2-GOALS.md` / `docs/VERSIONING.md`、`docs/adr/README.md`、`docs/0.2/data/r5/`、`tests-r5/README.md`。
-- 测试：新增 `tests-r5/t52-visibility-lang.js`（T-52-01…12）；`tests-r5/lib/harness.js` 增 `hidden04.chalk` 夹具复制、`tests-r5/run.js` 增 T-52 套件；`tests-v0.3/t40-fieldblock.js` / `t41-release.js` 同步 0.4 edition 列表与 CLI 文案断言。
+- 规范/文档：`docs/spec/CHALK-SPEC-v0.4.md`（卷 A S-09 + 卷 B v0.3 全文逐字内嵌）、`docs/RELEASE-NOTES-v0.4.md`、`docs/0.2/17-R5-VISIBILITY-LANG.md`、`docs/HOST-API-V1.md` §3.6、`docs/MCP-INTEGRATION.md`、`docs/WORKBENCH-MANUAL.md`、`docs/0.2/10-ROADMAP.md`（RM-55）、`docs/0.2/11-DECISIONS.md`（DEC-24、DEC-19 落地）、`README.md` / `docs/README.md` / `docs/0.2/README.md` / `docs/CHALK-0.2-GOALS.md` / `docs/VERSIONING.md`、`docs/adr/README.md`、`docs/0.2/data/r5/`、`tests/r5/README.md`。
+- 测试：新增 `tests/r5/t52-visibility-lang.js`（T-52-01…12）；`tests/r5/lib/harness.js` 增 `hidden04.chalk` 夹具复制、`tests/r5/run.js` 增 T-52 套件；`tests-v0.3/t40-fieldblock.js` / `t41-release.js` 同步 0.4 edition 列表与 CLI 文案断言。
 - 存档格式、`API_VERSION`、Host 方法数、错误码表均不变。

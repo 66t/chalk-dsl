@@ -42,7 +42,7 @@
 ## 验证方式
 
 - `node scripts/check-doc-links.js` → 0 断链；`node scripts/scan-no-game-terms.js` → 0 命中。
-- 无 `src/`、无测试断言改动；回归以 `node scripts/run-all.js --with-verify` 20/20 与 `node tests-v0.4/run.js` 37/37 复核文档改动未破坏断言。
+- 无 `src/`、无测试断言改动；回归以 `node scripts/run-all.js --with-verify` 20/20 与 `node tests/v0.4/run.js` 37/37 复核文档改动未破坏断言。
 
 ## 变更影响
 

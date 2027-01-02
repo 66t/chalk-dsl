@@ -42,10 +42,10 @@
 
 | 检查 | 命令 |
 |---|---|
-| 0.4 套件 | `node tests-v0.4/run.js` → 49/49 |
-| 0.5 条件效果 | `node tests-v0.5/run.js` → 8/8 |
-| 可见性 / 离线重标（`scripts/save-relabel.js`） | `node tests-r5/run.js` → 34/34 |
-| CLI 口径 | `node tests-p2/run.js` → 6/6 |
+| 0.4 套件 | `node tests/v0.4/run.js` → 49/49 |
+| 0.5 条件效果 | `node tests/v0.5/run.js` → 8/8 |
+| 可见性 / 离线重标（`scripts/save-relabel.js`） | `node tests/r5/run.js` → 34/34 |
+| CLI 口径 | `node tests/p2/run.js` → 6/6 |
 | 工作台 | `node tests/workbench/e2e.js` 37/37、`structure-edit.js` 7/7、`journey.js` 123 项（需 Chrome） |
 | 文档链接 | `node scripts/check-doc-links.js` → 0 断链 |
 | 静态扫描 | `node scripts/scan-no-game-terms.js` → 0 命中 |

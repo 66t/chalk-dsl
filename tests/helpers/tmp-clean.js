@@ -79,10 +79,10 @@ function removeTmpDir(dir, opts) {
   return false;
 }
 
-/** 各套件独立临时根目录（仓库内 .chalk-tmp/：满足 Host 路径沙箱，且不污染 tests/）。 */
+/** 各套件独立临时根目录（仓库内 tests/.tmp/：满足 Host 路径沙箱，且不污染仓库根）。 */
 function tmpRel(label) {
-  fs.mkdirSync(path.join(ROOT, '.chalk-tmp'), { recursive: true });
-  return `.chalk-tmp/${label}`;
+  fs.mkdirSync(path.join(ROOT, 'tests', '.tmp'), { recursive: true });
+  return `tests/.tmp/${label}`;
 }
 
 function tmpAbs(label) {

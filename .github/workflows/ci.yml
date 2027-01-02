@@ -1,7 +1,7 @@
 name: chalk-ci
 
 # CHALK 0.4 全量门禁（零第三方依赖：只用 Node 内置模块，无需 npm install）
-# - 套件：tests-v0.4（49/49）、tests-v0.5（8/8）、tests-r5（34/34）、tests-p2（6/6）
+# - 套件：tests/v0.4（49/49）、tests/v0.5（8/8）、tests/r5（34/34）、tests/p2（6/6）
 # - 工作台：e2e 37/37、结构编辑 7/7、真实浏览器任务流 journey（123 项）
 # - 打包：工作台独立包（缺省写 / 只读两次启动冒烟）、0.4 对外分发包（4 步冒烟，含 LICENSE/NOTICE）
 # - 文档链接 0 断链、静态扫描（无游戏术语）
@@ -31,16 +31,16 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Suite v0.4 (49/49)
-        run: node tests-v0.4/run.js
+        run: node tests/v0.4/run.js
 
       - name: Suite v0.5 conditional effects (8/8)
-        run: node tests-v0.5/run.js
+        run: node tests/v0.5/run.js
 
       - name: Suite visibility / relabel (34/34)
-        run: node tests-r5/run.js
+        run: node tests/r5/run.js
 
       - name: Suite CLI contract (6/6)
-        run: node tests-p2/run.js
+        run: node tests/p2/run.js
 
       - name: Workbench E2E (37/37)
         run: node tests/workbench/e2e.js
