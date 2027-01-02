@@ -28,7 +28,7 @@
 | 示例与标准库 | [examples-v0.4/README.md](../examples-v0.4/README.md)、[lib/README.md](../lib/README.md) |
 | 立项原始需求 | [requirements/](requirements/)、[CHARTER.md](CHARTER.md) |
 | 决策总表 | [adr/README.md](adr/README.md) |
-| 纠偏与整理记录 | [reports/](reports/)：[2027-01-02 开发报告](reports/2027-01-02-开发报告.md)（需求梳理与实现现状）、[项目整理报告](reports/2027-01-02-项目整理报告.md)、[验证报告](reports/2027-01-02-验证报告.md)、[阶段 A 认知报告](reports/reorientation/00-阶段A总报告.md) |
+| 纠偏与整理记录 | [reports/](reports/)：[2027-01-02 开发报告](reports/2027-01-02-开发报告.md)（需求梳理与实现现状）、[CHALK 语言写法研究](reports/2027-01-02-CHALK语言写法研究.md)（现行写法词典与表达缺口）、[项目整理报告](reports/2027-01-02-项目整理报告.md)、[验证报告](reports/2027-01-02-验证报告.md)、[阶段 A 认知报告](reports/reorientation/00-阶段A总报告.md) |
 
 ## 目录分区
 
