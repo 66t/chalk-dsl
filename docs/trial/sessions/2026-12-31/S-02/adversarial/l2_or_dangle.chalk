@@ -1,6 +1,0 @@
-# L2-03b：0.4 下规则体结尾悬空 OR
-MODULE ordangle
-
-TABLE A { x Int PRIMARY KEY }
-
-RULE Bad(x) { A(x) OR };

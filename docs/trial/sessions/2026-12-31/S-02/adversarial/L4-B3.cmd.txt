@@ -1,5 +1,0 @@
-# L4-B3（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk validate --lang 0.4 --system adversarial/l4_b3_dup.chalk --content adversarial/l4_b3_dup.chalkc
-chalk validate --lang 0.4 --system adversarial/l4_b3_tpl.chalk --content adversarial/l4_b3_tpl.chalkc
-chalk validate --lang 0.4 --system adversarial/l4_b3_viewercol.chalk --content adversarial/l4_b3_viewercol.chalkc
-chalk validate --lang 0.3 --system adversarial/l4_b3_viewercol.chalk --content adversarial/l4_b3_viewercol.chalkc

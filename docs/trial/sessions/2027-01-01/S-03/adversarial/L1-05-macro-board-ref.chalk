@@ -1,9 +1,0 @@
-# 尝试让宏引用表里的棋盘边长（编译期只能字面量）
-MODULE l105
-TABLE Board { w Int PRIMARY KEY, h Int }
-MACRO InBounds($x, $y) = { $x >= 0, $x < w, $y >= 0, $y < h };
-SAVE TABLE Unit { id Int PRIMARY KEY, x Int, y Int }
-OPERATION Put(id: Int, x: Int, y: Int) {
-  REQUIRES { Board(w, h), InBounds(x, y) }
-  EFFECTS { add Unit(id, x, y) }
-}

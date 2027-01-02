@@ -1,5 +1,0 @@
-# L4-E4（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk save verify --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/e4_tampered.json --viewer 1
-chalk save verify --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/e4_tampered.json --viewer "*"
-chalk load --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/e4_tampered.json --viewer 1
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save-in adversarial/e4_tampered.json --viewer 1 --query "SELECT * FROM Note"

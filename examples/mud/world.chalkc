@@ -1,8 +1,0 @@
-CONTENT PACK "mud-demo" VERSION 1;
-Room: (1, "Hall"), (2, "Garden"), (3, "Vault"), (4, "Cellar");
-Exit: (1, "north", 2), (2, "south", 1), (2, "east", 3), (3, "west", 2), (1, "west", 4), (4, "east", 1);
-Lock: (4, 101);
-Item: (101, "Rusty Key");
-ItemAt: (101, 2);
-At: (1, 1);
-Carries: ;

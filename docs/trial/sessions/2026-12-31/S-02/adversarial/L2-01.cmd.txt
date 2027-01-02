@@ -1,5 +1,0 @@
-# L2-01（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk validate --lang 0.1 --system adversarial/vis.chalk --content adversarial/vis.chalkc
-chalk validate --lang 0.2 --system adversarial/vis.chalk --content adversarial/vis.chalkc
-chalk validate --lang 0.3 --system adversarial/vis.chalk --content adversarial/vis.chalkc
-chalk validate --lang 0.3 --system model/system.chalk --content model/content.chalkc

@@ -183,4 +183,4 @@ node scripts/package-workbench.js --no-smoke --json  # 跳过冒烟 / 输出 JSO
 | 工作台 HTTP 套件 | `node tests/workbench/e2e.js`（37/37） |
 | 任务级流程（真实浏览器） | `node tests/workbench/journey.js` |
 | 结构编辑写回 | `node tests/workbench/structure-edit.js`（7/7） |
-| 历史手测记录（旧界面时点） | [WORKBENCH-HANDTEST.md](WORKBENCH-HANDTEST.md) |
+| 历史手测记录（旧界面时点） | WORKBENCH-HANDTEST.md（原链接 `WORKBENCH-HANDTEST.md` 已归档） |

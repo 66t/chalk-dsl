@@ -1,3 +1,0 @@
-MODULE vout
-TABLE T { id Int PRIMARY KEY, side Int }
-VIEW OutOfPlace AS SELECT id FROM T WHERE side = VIEWER;

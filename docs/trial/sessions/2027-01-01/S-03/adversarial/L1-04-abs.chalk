@@ -1,8 +1,0 @@
-# 尝试用 |dx|+|dy| = 1 表达正交相邻（无 ABS / 范围函数）
-MODULE l104
-TABLE T { id Int PRIMARY KEY, x Int, y Int }
-RULE Step(x, y, nx, ny) {
-  T(_, x, y)
-  T(_, nx, ny)
-  ABS(nx - x) + ABS(ny - y) = 1
-}

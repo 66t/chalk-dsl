@@ -1,6 +1,0 @@
-CONTENT PACK "w4-a-t0" VERSION 1;
-
-Tile: (1, 3, "S"), (2, 3, "H"), (3, 5, "S"), (4, 6, "H"), (5, 7, "S"), (6, 9, "S"), (7, 10, "H");
-Hand: (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 6), (2, 7);
-TableState: (1, 0, "PLAY");
-ResultState: (1, false);

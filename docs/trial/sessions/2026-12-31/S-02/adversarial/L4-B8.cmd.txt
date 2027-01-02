@@ -1,3 +1,0 @@
-# L4-B8（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk query --lang 0.4 --system adversarial/l4_b8.chalk --content adversarial/l4_b8.chalkc --viewer 1 --query "SELECT t1.a AS a, t2.b AS b FROM T1 AS t1 JOIN T2 AS t2 ON t1.k = t2.k ORDER BY a, b"
-chalk query --lang 0.4 --system adversarial/l4_b8.chalk --content adversarial/l4_b8.chalkc --viewer "*" --query "SELECT t1.a AS a, t2.b AS b FROM T1 AS t1 JOIN T2 AS t2 ON t1.k = t2.k ORDER BY a, b"

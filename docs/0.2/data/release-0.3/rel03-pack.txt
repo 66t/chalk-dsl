@@ -1,2 +1,0 @@
-PACK PASS files=1007 bytes=11710545 out=dist/chalk-0.3.0 zip=dist/chalk-0.3.0.zip zipBytes=5384962 zipEntries=1008 filesDigest=34121faf9d5787dd manifestSha256=0089b682884f0f45
-PACK SMOKE validate-0.1=ok validate-0.2=ok validate-0.3=ok execute-0.3=ok demo-boundary-02=ok suite-v0.2=ok suite-r5=ok suite-v0.3-core=ok doc-links=ok manual-html=ok

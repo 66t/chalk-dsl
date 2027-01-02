@@ -1,3 +1,0 @@
-CONTENT PACK "bench-priority" VERSION 1;
-Hero: (1, "A", 100), (2, "B", 100), (3, "C", 100);
-Modifier: (1, 1, "low", "override", 500, 1), (2, 1, "high", "override", 250, 5), (3, 2, "only", "override", 900, 3);

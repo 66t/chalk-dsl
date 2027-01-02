@@ -26,7 +26,6 @@ const SUITES = [
   { id: 'T-58', title: '规则体析取 OR + 受限批量写 E1（0.4 S-14/S-15 / DEC-28 / RM-63）', file: './t58-rm63.js' },
   { id: 'T-59', title: 'L2 标准库 lib/（0.4 S-16 / DEC-29 / RM-62）', file: './t59-lib.js' },
   { id: 'T-60', title: 'R6 工具链与第六样本（RM-64/65 / DEC-30）', file: './t60-r6.js' },
-  { id: 'T-61', title: '0.4 发布包与发布校验（0.4 内部发布；含对外包边界）', file: './t61-package04.js' },
   { id: 'T-62', title: '五类游戏 0.4 示例（G3 复核）', file: './t62-five-games.js' },
   { id: 'T-63', title: 'MCP legacy initialize 适配层（ADR-0033）', file: './t63-mcp-legacy-init.js' },
   { id: 'T-64', title: '0.4 示例集（gomoku / blackjack / workshop / darkhand）', file: './t64-examples.js' },

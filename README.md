@@ -22,7 +22,7 @@ CHALK 是一门描述游戏规则的语言，一个按规则严格判定的解�
 - **工作台（`workbench/`）**：规则书工作台——首页（最近 / 我的规则书 / 内置示例 / 新建）、四区导航、源码行内诊断与保存前校验、试跑台、历史时间线；缺省即写模式，每次写入在界面上确认（`--readonly` 切只读）。
 - **命令行（`src/cli.js`）**：以规则工程为主语（`projects` / `new` / `open` / `check` / `run` …），自动定位规则书与语言版本；同时保留直接给路径的高级接口，供脚本与自动化使用。
 - **其它交付物**：MCP Server（默认 9 个只读工具，写工具显式开启并逐次确认）、JetBrains Rider 插件（`plugins/rider-chalk/`）。
-- **契约**：Host API v1 共 21 个方法、13 字段信封、104 个错误码；所有入口（工作台 / CLI / MCP）只经 Host 取语义。
+- **契约**：Host API v1 共 21 个方法、13 字段信封、104 个错误码；所有入口（工作台 / CLI / MCP）只经 Host 取语义；可见性（`VISIBLE WHEN` + `VIEWER`）只在读路径裁剪、缺视角失败关闭。
 - **已知缺口**：规则层还不能表达需要「假设走完一步后的局面」或全称量化的规则（例如棋类将死），见 [docs/08-ROADMAP.md](docs/08-ROADMAP.md)。
 
 ## 怎么开始（不需要命令行）
@@ -64,25 +64,23 @@ node src/cli.js --help                                     # 完整命令与高�
 | 接口契约与错误码 | [docs/HOST-API-V1.md](docs/HOST-API-V1.md)、[docs/ERROR-CODES.md](docs/ERROR-CODES.md) |
 | MCP 接入 | [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) |
 | 示例与标准库 | [examples-v0.4/README.md](examples-v0.4/README.md)、[lib/README.md](lib/README.md) |
-| 维护者与智能体入口 | 根目录 `AGENTS.md`、`NEXT-STEPS.md`、[docs/README.md](docs/README.md) |
+| 维护者与智能体入口 | 根目录 `AGENTS.md`、[docs/README.md](docs/README.md) |
 
 ## 怎么测试（仓库根目录，零第三方依赖，Node 22）
 
 ```bash
-node scripts/run-all.js                 # 0.1 全量回归 15 个套件（含一致性 514 项、错误码 212 项）
-node tests-v0.2/run.js                  # 0.2 套件 78/78
-node tests-v0.3/run.js                  # 0.3 套件 26/26
-node tests-v0.4/run.js                  # 0.4 套件 58/58
-node tests-r5/run.js                    # 可见性套件 34/34
-node tests-p2/run.js                    # 阶段 1 套件 6/6
-node tests/workbench/e2e.js             # 工作台 HTTP 套件 37/37
-node tests/workbench/journey.js         # 工作台任务级流程（含真实浏览器任务流）
-node tests/workbench/structure-edit.js  # 工作台结构编辑 7/7
-node scripts/check-doc-links.js         # 文档链接 0 断链
-node scripts/scan-no-game-terms.js      # 静态扫描（无游戏专用词、边界检查）
-node scripts/package-release-04.js      # 0.4 内部构建/测试包
-node scripts/package-release-04-external.js  # 0.4 对外分发包
-node scripts/package-workbench.js       # 工作台独立包
+node tests-v0.4/run.js                    # 0.4 套件 49/49（10 套件）
+node tests-v0.5/run.js                    # 0.5 条件效果套件 8/8
+node tests-r5/run.js                      # 可见性 / 重标套件 34/34
+node tests-p2/run.js                      # CLI 口径收口套件 6/6
+node tests/workbench/e2e.js               # 工作台 HTTP 套件 37/37
+node tests/workbench/structure-edit.js    # 工作台结构编辑写 .chalk 7/7
+node tests/workbench/journey.js           # 工作台任务级流程（真实浏览器，123 项）
+node tests/workbench/first-open-smoke.js  # 工作台首屏浏览器冒烟（需本机 Chrome/Edge）
+node scripts/check-doc-links.js           # 文档链接 0 断链
+node scripts/scan-no-game-terms.js        # 静态扫描（无游戏专用词、边界检查）
+node scripts/package-workbench.js         # 工作台独立包（dist/chalk-workbench-v0.4）
+node scripts/package-release-04-external.js  # 0.4 对外分发包（含边界冒烟）
 ```
 
 ## 目录一眼看清
@@ -92,16 +90,12 @@ node scripts/package-workbench.js       # 工作台独立包
 | 语言与解释器 | `src/`（唯一解释器、Host API、CLI、MCP、应用层 `src/app/`） |
 | 规则书工作台 | `workbench/`（本地网页服务 + 零依赖前端 `workbench/public/`） |
 | 标准库与示例 | `lib/`（L2 标准库）、`examples-v0.4/`（内置示例与五游戏） |
-| 测试与脚本 | `tests/`、`tests-v0.2/`、`tests-v0.3/`、`tests-v0.4/`、`tests-r5/`、`tests-p2/`、`scripts/` |
+| 测试与脚本 | `tests-v0.4/`、`tests-v0.5/`、`tests-r5/`、`tests-p2/`、`tests/workbench/`、`scripts/` |
 | 规范与契约 | `docs/spec/`、`docs/HOST-API-V1.md`、`docs/ERROR-CODES.md`、`docs/VERSIONING.md`、`docs/adr/` |
-| 历史与证据（只读） | `docs/archive/`、`docs/audit/`、`docs/trial/`、`docs/0.2/data/`、`archive/` |
+| 数据迁移 | `migrations/`、`scripts/save-relabel.js` |
 
-## 历史里程碑关键词锚点（供各套件版本同步断言读取，勿删）
+## 仓库边界（如实）
 
-> 以下仅为机器校验的历史关键词索引，不是现行依据；逐阶段版本史见 [docs/archive/history/README-VERSION-HISTORY.md](docs/archive/history/README-VERSION-HISTORY.md)。
-
-- 0.1 冻结与阶段自验：R4 完成、tests/consistency/run.js、verify-r4.mjs、verify-r5.mjs、docs/ACCEPTANCE.md、docs/RELEASE-NOTES-v0.1.md、docs/archive/phase-reports/R5.md、verify-r1..r5（20 项）。
-- 0.2 内部发布：RELEASE-NOTES-v0.2.md、78/78、T-35、package-release.js。
-- 0.3 内部发布：0.3 内部发布、package-release-03.js、chalk-0.3.0、CHALK-SPEC-v0.3.md、RELEASE-NOTES-v0.3.md、Gate R4 达成、tests-v0.3、26/26、Gate R3 达成。
-- 0.4 内部发布：0.4 内部发布、package-release-04.js、chalk-0.4.0、37/37、RELEASE-NOTES-v0.4.md、tests-v0.4、lib/README.md、examples-v0.4。
-- R5 可见性：可见性、tests-r5、RM-51、R5-2、RM-55、R5-3、RM-52。
+- 本仓库只保留当前版本（0.4 / 0.5 试用）的产品代码、契约、示例、测试与最小开发链。
+- 0.1–0.3 的历史规范、旧测试套件、过程审计与试用证据已整体归档到仓库外的外部资产目录（`E:/秘契资料/研究课题/[引擎]DRPG-外部资产/`，含两份 `.tar.gz` 归档包）；它们不是现行依据。
+- 仓库 git 历史中保留全部提交记录；需要回溯旧文件可用 `git log` 或归档包。

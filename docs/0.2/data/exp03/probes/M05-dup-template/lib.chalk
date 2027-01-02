@@ -1,7 +1,0 @@
-MODULE lib
-EXPORT T
-
-TEMPLATE T($t)
-BEGIN
-  TABLE $t { id Int PRIMARY KEY };
-END

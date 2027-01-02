@@ -1,8 +1,0 @@
-CONTENT PACK "w1-a-t2" VERSION 1;
-
-Board: (4, 4);
-Offset: ("O", 0, 0), ("O", 1, 0), ("O", 0, 1), ("O", 1, 1);
-Piece: (1, "O", 0, 0);
-Score: (1, 0, 0);
-Status: (1, false);
-Cell: (0, 0, "O"), (1, 0, "O"), (2, 0, "O"), (3, 0, "O");

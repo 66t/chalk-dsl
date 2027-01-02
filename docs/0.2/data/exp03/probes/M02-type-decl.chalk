@@ -1,7 +1,0 @@
-# M-02 探针：TYPE 声明（仅登记名）是否可单独通过
-TYPE Gold;
-
-TABLE Wallet {
-    id     Int PRIMARY KEY
-    amount Int
-}

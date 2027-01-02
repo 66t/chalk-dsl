@@ -1,9 +1,0 @@
-CONTENT PACK "kanto" VERSION 1;
-Species: (1, "Pikachu", @electric, 55, 40, 35, 120), (2, "Raichu", @electric, 90, 80, 60, 180), (3, "Squirtle", @water, 48, 65, 50, 100);
-Move: (10, "Thunderbolt", @electric, 90, 15), (11, "Water Gun", @water, 40, 25), (12, "Mud Shot", @ground, 55, 15);
-TypeChart: (@electric, @electric, 50), (@electric, @water, 200), (@electric, @ground, 0), (@water, @electric, 100), (@water, @water, 50), (@water, @ground, 200), (@ground, @electric, 200), (@ground, @water, 100), (@ground, @ground, 100);
-LevelCurve: (15, 100), (16, 150), (17, 200);
-Evolve: (1, 2, 16);
-Monster: (1, 1, 15, 0, 65), (2, 3, 15, 0, 78);
-Knows: (1, 10, 15), (2, 11, 25);
-Defeated: ;

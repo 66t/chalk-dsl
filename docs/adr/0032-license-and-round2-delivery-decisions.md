@@ -1,7 +1,7 @@
 # ADR-0032：第二轮总控审计整改（许可证/对外包/Workbench 结构编辑/G3/Rider/基线封存）
 
 - 状态：**Accepted（2027-01-01，项目方指示「第二轮报告剩下的 P0/P1/P2 也一起修了」）**
-- 相关：[ADR-0029](0029-product-delivery-decisions.md)（D-DEL-1/2/3）、[ADR-0030](0030-axiom-a-rule-as-data-revision.md)（规则即声明制品）、[ADR-0031](0031-mcp-2026-07-28-conformance-round2.md)（P0-1 MCP 合规）、[VERSIONING.md §14](../VERSIONING.md)、`NEXT-STEPS.md`、`docs/audit/2027-01-01/ROUND2-AUDIT-REPORT.md`（第二轮总控审计报告，审计快照不进包）、[docs/README.md](../README.md)「对外文档清单」、[CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)（G3）
+- 相关：[ADR-0029](0029-product-delivery-decisions.md)（D-DEL-1/2/3）、[ADR-0030](0030-axiom-a-rule-as-data-revision.md)（规则即声明制品）、[ADR-0031](0031-mcp-2026-07-28-conformance-round2.md)（P0-1 MCP 合规）、[VERSIONING.md §14](../VERSIONING.md)、`NEXT-STEPS.md`、`docs/audit/2027-01-01/ROUND2-AUDIT-REPORT.md`（第二轮总控审计报告，审计快照不进包）、[docs/README.md](../README.md)「对外文档清单」、CHALK-0.2-GOALS.md（原链接 `../CHALK-0.2-GOALS.md` 已归档）（G3）
 - 性质：**交付外层与治理整改**（不改语言语义、不改 Host API 契约、不新增错误码 / 保留字 / Host 方法 / 信封字段；冻结区与历史证据不改）
 
 ## 问题

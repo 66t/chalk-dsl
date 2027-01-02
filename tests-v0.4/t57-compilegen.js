@@ -191,7 +191,8 @@ t('T-57-03/errors-limits', 'IF 条件只看字面量实参 / 非布尔 / 除零 
 });
 
 // ---------- T-57-04 不变量与记录同步 ----------
-t('T-57-04/invariants-docs', '不变量与记录同步：0 新关键字/错误码 104 行/Host 21 方法；0.4 规范 S-13、DEC-27、发布说明、ROADMAP、README 在位；0.4 卷 B 逐字内嵌 v0.3', () => {
+
+t('T-57-04/invariants-docs', '不变量与同步：0 新关键字/错误码 104 行/Host 21 方法；0.4 规范 S-13 与 tests README 在位', () => {
   assert.strictEqual(API_VERSION, '1.0');
   assert.strictEqual(METHODS.length, 21, 'Host 方法应保持 21');
   lang.set('0.4');
@@ -204,27 +205,8 @@ t('T-57-04/invariants-docs', '不变量与记录同步：0 新关键字/错误�
   for (const kw of ['S-13', 'DEC-27', 'T-57', 'A.13', 'MAX_FOR_ITEMS', '编译期 IF']) {
     assert.ok(spec.includes(kw), `CHALK-SPEC-v0.4.md 应含 ${kw}`);
   }
-  const rel = read('docs/RELEASE-NOTES-v0.4.md');
-  for (const kw of ['S-13', 'DEC-27', 'T-57']) {
-    assert.ok(rel.includes(kw), `RELEASE-NOTES-v0.4.md 应含 ${kw}`);
-  }
-  const dec = read('docs/0.2/11-DECISIONS.md');
-  assert.ok(dec.includes('DEC-27') && dec.includes('S-13'), '11-DECISIONS 应记 DEC-27（0.4 S-13）');
-  const roadmap = read('docs/0.2/10-ROADMAP.md');
-  const rm61 = roadmap.split('\n').find(l => l.includes('RM-61') && l.includes('|'));
-  assert.ok(rm61 && rm61.includes('S-13'), '10-ROADMAP RM-61 行应记 S-13 已在 0.4 落地');
   const tReadme = read('tests-v0.4/README.md');
   assert.ok(tReadme.includes('T-57-01') && tReadme.includes('T-57-04'), 'tests-v0.4/README 应列 T-57-01…04');
-
-  const norm = (s) => s.replace(/\r\n/g, '\n');
-  const spec03 = norm(read('docs/spec/CHALK-SPEC-v0.3.md'));
-  const spec04 = norm(spec);
-  const B = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
-  const E = '<!-- END SPEC-V0.3 VERBATIM -->';
-  const bIdx = spec04.indexOf(B + '\n');
-  const eIdx = spec04.indexOf('\n' + E, bIdx);
-  assert.ok(bIdx >= 0 && eIdx > bIdx, 'v0.4 卷 B 标记应成对');
-  assert.strictEqual(spec04.slice(bIdx + B.length + 1, eIdx + 1), spec03, 'v0.4 卷 B 块应与 CHALK-SPEC-v0.3.md 逐字相等');
 });
 
 function run() {

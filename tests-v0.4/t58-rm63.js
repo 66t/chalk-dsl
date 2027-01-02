@@ -172,7 +172,8 @@ t('T-58-03/bulk-write', '受限批量写：0.4 纯 add/del 逐解；set 仍唯�
 });
 
 // ---------- T-58-04 不变量与记录 ----------
-t('T-58-04/invariants-docs', '不变量（0 新错误码/保留字/Host 方法）与 0.4 规范/决策/发布/路线图同步；卷 B 逐字相等', () => {
+
+t('T-58-04/invariants-docs', '不变量（0 新错误码/保留字/Host 方法）与 0.4 规范 / tests README 同步', () => {
   assert.strictEqual(API_VERSION, '1.0');
   assert.strictEqual(METHODS.length, 21);
   const codes = read('docs/ERROR-CODES.md').split(/\r?\n/).filter(l => /^\| `E_[A-Z0-9_]+` \|/.test(l));
@@ -186,23 +187,7 @@ t('T-58-04/invariants-docs', '不变量（0 新错误码/保留字/Host 方法�
   for (const s of ['S-14-01', 'S-14-02', 'S-14-03', 'S-15-01', 'S-15-02', '## A.14', '## A.15', 'T-58']) {
     assert.ok(spec.includes(s), `CHALK-SPEC-v0.4.md 应含 ${s}`);
   }
-  const dec = read('docs/0.2/11-DECISIONS.md');
-  for (const s of ['DEC-28', 'RM-63', 'T-58']) assert.ok(dec.includes(s), `11-DECISIONS.md 应含 ${s}`);
-  const rn = read('docs/RELEASE-NOTES-v0.4.md');
-  for (const s of ['S-14', 'S-15', 'T-58', '规则体析取', '受限批量写']) assert.ok(rn.includes(s), `RELEASE-NOTES-v0.4.md 应含 ${s}`);
-  const rm = read('docs/0.2/10-ROADMAP.md');
-  assert.ok(rm.includes('RM-63') && rm.includes('S-14') && rm.includes('S-15'), 'ROADMAP 应更新 RM-63');
   assert.ok(read('tests-v0.4/README.md').includes('T-58'), 'tests-v0.4/README.md 应列 T-58');
-
-  const norm = (s) => s.replace(/\r\n/g, '\n');
-  const specN = norm(spec);
-  const v03N = norm(read('docs/spec/CHALK-SPEC-v0.3.md'));
-  const B = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
-  const E = '<!-- END SPEC-V0.3 VERBATIM -->';
-  const i0 = specN.indexOf(B + '\n');
-  const i1 = specN.indexOf('\n' + E, i0);
-  const body = specN.slice(i0 + B.length + 1, i1 + 1);
-  assert.strictEqual(body, v03N, '0.4 卷 B 必须与 CHALK-SPEC-v0.3.md 逐字相等');
 });
 
 function run() {

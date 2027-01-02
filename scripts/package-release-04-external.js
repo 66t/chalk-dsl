@@ -33,35 +33,33 @@ const MANIFEST_SCHEMA = 'chalk-release-package/1';
 const DEFAULT_OUT_REL = `dist/${PACKAGE_NAME}-${PACKAGE_VERSION}-external`;
 
 const INCLUDE_DIRS = [
-  'src', 'lib', 'workbench', 'migrations', 'plugins/rider-chalk',
-  'examples', 'examples-v0.2', 'examples-v0.3', 'examples-v0.4',
+  'src', 'lib', 'workbench', 'migrations', 'plugins/rider-chalk', 'examples-v0.4',
   'docs/spec', 'docs/adr', 'docs/manual', 'docs/requirements',
 ];
 
 const INCLUDE_FILES = [
   'README.md', 'LICENSE', 'NOTICE', '.gitattributes',
-  'docs/README.md', 'docs/CHARTER.md', 'docs/CHALK-0.2-GOALS.md', 'docs/CHALK-TUTORIAL.md',
+  'docs/README.md', 'docs/CHARTER.md', 'docs/CHALK-TUTORIAL.md',
   'docs/HOST-API-V1.md', 'docs/ERROR-CODES.md', 'docs/VERSIONING.md',
   'docs/WORKBENCH-MANUAL.md', 'docs/MCP-INTEGRATION.md',
-  'docs/RELEASE-NOTES-v0.1.md', 'docs/RELEASE-NOTES-v0.2.md',
-  'docs/RELEASE-NOTES-v0.3.md', 'docs/RELEASE-NOTES-v0.4.md',
+  'docs/01-PRODUCT-VISION.md', 'docs/02-PRODUCT-MENTAL-MODEL.md', 'docs/03-PRODUCT-SPECIFICATION.md',
+  'docs/04-INTERACTION-DESIGN.md', 'docs/05-SYSTEM-ARCHITECTURE.md', 'docs/06-IMPLEMENTATION-STATUS.md',
+  'docs/07-DESIGN-DECISIONS.md', 'docs/08-ROADMAP.md',
   'scripts/save-relabel.js',
 ];
 
 /** 明确不进对外包的前缀（内部过程材料与测试/原型；内部构建包才包含它们）。 */
 const EXTERNAL_EXCLUDED = [
-  'tests/', 'tests-v0.2/', 'tests-v0.3/', 'tests-v0.4/', 'tests-r5/', 'tests-p2/',
-  'prototypes/', 'video/', 'archive/',
-  'docs/0.2/', 'docs/archive/', 'docs/audit/', 'docs/trial/',
-  'scripts/package-release-04.js', 'scripts/package-release-04-external.js',
-  'scripts/package-release.js', 'scripts/package-release-03.js',
+  'tests/', 'tests-v0.4/', 'tests-v0.5/', 'tests-r5/', 'tests-p2/',
+  'docs/reports/',
+  'scripts/package-release-04-external.js', 'scripts/package-workbench.js',
 ];
 
 const REQUIRED = [
   'LICENSE', 'NOTICE', 'README.md',
   'src/cli.js', 'src/host/api.js', 'src/core/lang.js',
   'lib/README.md', 'lib/geo.chalk',
-  'docs/spec/CHALK-SPEC-v0.4.md', 'docs/RELEASE-NOTES-v0.4.md',
+  'docs/spec/CHALK-SPEC-v0.4.md', 'docs/01-PRODUCT-VISION.md',
   'docs/HOST-API-V1.md', 'docs/ERROR-CODES.md', 'docs/WORKBENCH-MANUAL.md',
   'docs/manual/workbench.html',
   'examples-v0.4/tictactoe/system.chalk', 'examples-v0.4/tictactoe/content.chalkc',
@@ -396,7 +394,7 @@ async function main() {
     node: process.version,
     layout: {
       spec: 'docs/spec/CHALK-SPEC-v0.4.md',
-      releaseNotes: 'docs/RELEASE-NOTES-v0.4.md',
+      productDoc: 'docs/01-PRODUCT-VISION.md',
       cli: 'src/cli.js',
       lib: 'lib/',
       examplesV04: 'examples-v0.4/',

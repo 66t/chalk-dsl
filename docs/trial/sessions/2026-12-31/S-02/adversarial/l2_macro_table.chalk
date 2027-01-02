@@ -1,6 +1,0 @@
-# S-12: MACRO 为上下文关键字，可作表名（0.4）
-MODULE macro_name
-
-TABLE MACRO {
-  id Int PRIMARY KEY
-}

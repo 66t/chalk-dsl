@@ -1,6 +1,0 @@
-TEMPLATE G($n) BEGIN
-  IF $n {
-    TABLE T { id Int PRIMARY KEY }
-  }
-END
-APPLY G(3);

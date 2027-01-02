@@ -126,9 +126,6 @@ t('P2-01/filter-shape', 'table --filter：叶子 / IN / and / or 返回正确行
     '--help 应说明 --filter 的叶子与 and/or 组合形状');
   const hostDoc = read('docs/HOST-API-V1.md');
   assert.ok(/叶缺 `column` \/ `op` \/ `value`.*`E_ARG_TYPE`/.test(hostDoc), 'HOST-API-V1 §4.3 应写缺字段 → E_ARG_TYPE');
-  const notes = read('docs/RELEASE-NOTES-v0.4.md');
-  assert.ok(notes.includes('table --filter') && notes.includes('缺 `column`') && notes.includes('{"column":"owner","op":"=","value":2}'),
-    '发布说明应补记 filter 形状与缺字段报错');
 });
 
 // ---------- P2-02 非法 (* … *) 注释示例（P2-2）----------
@@ -148,16 +145,13 @@ function chalkBlocks(section) {
   return blocks;
 }
 
-t('P2-02/comment-examples', '规范卷 A 与发布说明示例注释改为合法 //：无 (* … *) 残留；§A.11.2 的 lib/extra 示例照抄 validate 通过；§3.4 示例可解析（无 E_PARSE_*）', () => {
+t('P2-02/comment-examples', '规范卷 A 示例注释为合法 //：无 (* … *) 残留；§A.11.2 的 lib/extra 示例照抄 validate 通过', () => {
   const spec = read('docs/spec/CHALK-SPEC-v0.4.md');
-  const notes = read('docs/RELEASE-NOTES-v0.4.md');
-  // 卷 B 为 v0.3 全文逐字内嵌（含 0.3 原文的 (* … *) 语法注记，冻结不改）；只检查卷 A 与发布说明
+  // 卷 B 为 v0.3 全文逐字内嵌（含 0.3 原文的 (* … *) 语法注记，冻结不改）；只检查卷 A
   const volB = spec.indexOf('# 卷 B ·');
   assert.ok(volB > 0, '应能找到卷 B 起始行');
   const specA = spec.slice(0, volB);
-  for (const [name, text] of [['spec 卷 A', specA], ['notes', notes]]) {
-    assert.ok(!/\(\*\s/.test(text), `${name} 不应残留 (* … *) 注释`);
-  }
+  assert.ok(!/\(\*\s/.test(specA), 'spec 卷 A 不应残留 (* … *) 注释');
 
   const tmp = makeTmpDir('p202');
   try {
@@ -174,13 +168,6 @@ t('P2-02/comment-examples', '规范卷 A 与发布说明示例注释改为合法
       assert.ok(cli.json && cli.json.ok === true, `${label} 示例应 ok:true`);
     }
 
-    const nblocks = chalkBlocks(sectionOf(notes, '### 3.4'));
-    assert.ok(nblocks.length >= 1, '发布说明 §3.4 应有示例代码块');
-    assert.ok(nblocks[0].trimStart().startsWith('// '), '§3.4 示例首行应为合法 // 注释');
-    fs.writeFileSync(path.join(tmp.abs, 'app.chalk'), nblocks[0], 'utf8');
-    const cli = runCli(['validate', '--system', `${tmp.rel}/app.chalk`, '--content', contentRel, '--json']);
-    const codes = [cli.json && cli.json.code].concat(((cli.json && cli.json.diagnostics) || []).map(d => d.code)).filter(Boolean);
-    assert.ok(codes.every(c => !/^E_PARSE/.test(c)), `§3.4 示例不应有解析错误（注释合法）: ${codes.join(',')}`);
   } finally {
     removeTmpDir(tmp);
   }
@@ -219,9 +206,6 @@ t('P2-03/duplicate-flags', '重复取值旗标报 E_ARG_TYPE「重复旗标: --<
   assert.ok(rUnknown.status === 1 && rUnknown.json && rUnknown.json.code === 'E_ARG_TYPE'
     && rUnknown.json.message.includes('未知选项: --bogus'), `未知旗标应先报: ${rUnknown.stdout.slice(0, 200)}`);
 
-  // 文档同步
-  const l4 = read('docs/trial/L4-CHECKLIST.md');
-  assert.ok(/L4-F4.*重复旗标: --viewer/s.test(l4), 'L4-CHECKLIST F4 期望应写重复旗标报错');
 });
 
 // ---------- P2-04 --request-id 跨 --save-in 口径（P2-4）----------
@@ -270,8 +254,6 @@ t('P2-04/request-id-scope', 'requestId 幂等作用域 = 同一实例（workspac
   const specA = spec.slice(0, volB);
   assert.ok(specA.includes('`requestId` 幂等作用域') && specA.includes('跨实例') && specA.includes('(workspaceId, instanceId, requestId)'),
     '规范卷 A S-09-05 应写清 requestId 幂等作用域');
-  const l4 = read('docs/trial/L4-CHECKLIST.md');
-  assert.ok(/L4-E7.*跨实例.*不命中幂等/s.test(l4), 'L4-E7 期望应改为跨实例不命中幂等、正常执行');
 });
 
 // ---------- P2-05 --visibility 缺 --viewer 错误码（P2-5）----------
@@ -313,8 +295,6 @@ t('P2-05/missing-viewer-code', '--visibility 缺 --viewer → E_ARG_MISSING（�
   const spec = read('docs/spec/CHALK-SPEC-v0.4.md');
   const specA = spec.slice(0, spec.indexOf('# 卷 B ·'));
   assert.ok(specA.includes('预检顺序：未知旗标') && specA.includes('E_ARG_MISSING'), '规范 S-09-05 应写预检顺序');
-  const l4 = read('docs/trial/L4-CHECKLIST.md');
-  assert.ok(l4.includes('缺值 → `E_ARG_MISSING`'), 'L4-F2 应写缺值报 E_ARG_MISSING');
 });
 
 // ---------- P2-06 --viewer 解析规则（P2-6）----------

@@ -1,10 +1,10 @@
 # ADR-0025：规则原子命名绑定（按列名取值的语法糖，desugar 为位置匹配）
 
 > **ℹ 2026-12-30 方向校正说明**
-> 反馈要求 0.2 解决语言表面（条件表达、边界处理等）的可用性；[ADR-0024](../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)「0.2 不新增语言语法」已作废。本文（命名绑定）作为已实现的**语言表面减负样例**保留，纳入 0.2 审计范围（见 [CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)）。
+> 反馈要求 0.2 解决语言表面（条件表达、边界处理等）的可用性；ADR-0024（原链接 `../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md` 已归档）「0.2 不新增语言语法」已作废。本文（命名绑定）作为已实现的**语言表面减负样例**保留，纳入 0.2 审计范围（见 CHALK-0.2-GOALS.md（原链接 `../CHALK-0.2-GOALS.md` 已归档））。
 
 - 状态：**Accepted（保留，纳入 0.2 审计；2026-12-29 项目方批准落地；已实现于 `src/core/parser.js` / `src/sema/analyzer.js` / `src/sema/template.js`；v0.1 冻结规范 `CHALK-SPEC-v0.1` 不改写——§22 互查表 164 条款被 R5 验收锁定，`RULE-11` 作为后续语言版本条款记录于本 ADR；样例与独立测试同步）**
-- 相关：[CHARTER.md](../CHARTER.md) §3/§4/§6、[ADR-0001](0001-C1-interpreter-not-compiler.md)、[ADR-0010](0010-D10-syntax-surface.md)（语法外观选定 SQL 风）、[ADR-0021](../archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)、[ADR-0022](../archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md)、[ADR-0023](0023-save-version-contract.md)、[ADR-0024](../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md)（0.2 不新增语法——本稿与之相抵，见「与既有决策的张力」）、规范 `CHALK-SPEC-v0.1 §5.1 MDL-06`、§6 `RULE-*`、[ERROR-CODES.md](../ERROR-CODES.md)
+- 相关：[CHARTER.md](../CHARTER.md) §3/§4/§6、[ADR-0001](0001-C1-interpreter-not-compiler.md)、[ADR-0010](0010-D10-syntax-surface.md)（语法外观选定 SQL 风）、ADR-0021（原链接 `../archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md` 已归档）、ADR-0022（原链接 `../archive/superseded/2026-12-30/adr/0022-page-rulebase-structure.md` 已归档）、[ADR-0023](0023-save-version-contract.md)、ADR-0024（原链接 `../archive/superseded/2026-12-30/adr/0024-p6-modifier-composition-delivery.md` 已归档）（0.2 不新增语法——本稿与之相抵，见「与既有决策的张力」）、规范 `CHALK-SPEC-v0.1 §5.1 MDL-06`、§6 `RULE-*`、[ERROR-CODES.md](../ERROR-CODES.md)
 - 性质：**语法糖提案；语义零变化；不改求值/不改 `Rule` 五元组/不改 Host API；不落盘执行 IR。已作为后续语言版本落地并实现（parser/analyzer/template），v0.1 冻结规范不改；仍在 ADR-0024「0.2 不新增语法」边界之外，故不计入 0.2 冻结面，而作为后续语言版本条款正式实现。**
 - 证据：**已实现并实跑**——命名绑定 desugar 等价单测、列序无关、混写/未知列/重复列负例、否定与模板注入测试收录于独立套件 `tests/named-binding/run.js`（5/5）；v0.1 冻结套件计数不变：`tests/run.js` 58/58、`tests/examples/run.js` 12/12、`tests/golden/run.js` 10/10（desugar 后黄金集字节级一致，语义零漂移）。
 

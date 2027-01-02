@@ -1,7 +1,0 @@
-# L4-A3（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer 0 --query "SELECT * FROM Note"
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer false --query "SELECT * FROM Note"
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer 1 --query "SELECT * FROM Note"
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer '"1"' --query "SELECT * FROM Note"
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer "" --query "SELECT * FROM Note"
-chalk query --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --viewer "*" --query "SELECT * FROM Note ORDER BY owner, txt"

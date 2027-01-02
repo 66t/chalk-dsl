@@ -1,8 +1,0 @@
-# T-07-04：规则体 MAX 3 参 → E_SEM_AGG_POSITION（DEC-03）
-TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
-SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
-
-RULE Bad(id, x) {
-    Hero(id, base, mod)
-    x = MAX(base, mod, 1)
-}

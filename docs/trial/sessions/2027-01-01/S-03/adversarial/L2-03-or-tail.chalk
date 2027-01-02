@@ -1,4 +1,0 @@
-# 期望：OR 之后需要目标（S-14-03）→ E_PARSE_EXPECTED
-MODULE ortail
-TABLE T { id Int PRIMARY KEY }
-RULE R(id) { T(id) OR }

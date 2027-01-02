@@ -1,7 +1,0 @@
-MODULE app
-IMPORT "lib.chalk"
-
-TEMPLATE T($t)
-BEGIN
-  TABLE $t { id Int PRIMARY KEY, x Int };
-END

@@ -1,4 +1,0 @@
-CONTENT PACK "modifier-probe" VERSION 1;
-Hero: (1, "Knight", 100), (2, "Mage", 80), (3, "Rogue", 60), (4, "Titan", 200);
-Modifier: (1, 1, "item", "flat", 20, 1), (2, 1, "buff", "flat", 30, 2), (3, 1, "passive", "pct", 115, 1), (4, 1, "debuff", "pct", 80, 1), (5, 3, "override", "override", 500, 9), (6, 4, "override", "override", 10, 1), (7, 4, "override", "override", 250, 5);
-HeroState: (1, 100, false), (2, 100, false), (3, 100, false), (4, 100, false);

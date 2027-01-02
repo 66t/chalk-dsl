@@ -1,1 +1,0 @@
-{"actionLog":[],"checksum":"fnv1a:8f4e59aa","contentPack":{"name":"squarewar","version":1},"format":"chalk-save","formatVersion":1,"languageVersion":"0.4","revision":0,"rng":{"seed":0,"state":0},"schemaVersion":1,"systemVersion":"1.0","tables":{"Game":[[1,1,"DEPLOY"]],"Unit":[[1,1,1,0,0,3,false],[2,1,2,1,0,2,false],[3,2,1,4,4,3,false],[4,2,2,3,4,2,false]]}}

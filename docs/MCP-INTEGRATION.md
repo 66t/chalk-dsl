@@ -1,7 +1,7 @@
 # CHALK MCP 接入说明（v0.1 / R5-6）
 
 > 依据：`docs/archive/plans/GRL-PROJECT-PLAN.md` §5.7 R5-6、§6.7（A18 验收场景）、`docs/spec/CHALK-SPEC-v0.1.md`（MCP 条款与 LIM-09、勘误 E-11）、`docs/spec/CHALK-SPEC-v0.4.md` 卷 A §A.17、`docs/spec/CHALK-R4-SUBSET.md` §7、ADR-0012（D12 权限边界）、ADR-0013（D13 传输与版本）、ADR-0018（受控写）、ADR-0019（2026-07-28 协议一致性修正）、ADR-0031（第二轮 MCP 合规修正：映射形状 MRTR、缓存字段、删除 `ping`、`isError`）、ADR-0033（阶段 3 / S3-4：可选 legacy `initialize` 适配层，opt-in `--legacy-init`）。
-> 配套实测日志：[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)（§1–§7 为 2026-12-27 原始 stdio 会话；§8 为 2027-01-01 官方 2026-07-28 客户端 SDK 联调；§9 为 2027-01-01 legacy `initialize` 适配层实测）；官方 SDK 联调证据与复跑脚本见 `docs/0.2/data/mcp-interop/`，legacy 适配层证据见 `docs/0.2/data/mcp-legacy-init/`。
+> 配套实测日志：MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档）（§1–§7 为 2026-12-27 原始 stdio 会话；§8 为 2027-01-01 官方 2026-07-28 客户端 SDK 联调；§9 为 2027-01-01 legacy `initialize` 适配层实测）；官方 SDK 联调证据与复跑脚本见 `docs/0.2/data/mcp-interop/`，legacy 适配层证据见 `docs/0.2/data/mcp-legacy-init/`。
 > 实现位置：`src/mcp/server.js`（单文件，零第三方依赖，默认只读）。
 
 ## 1. 它是什么
@@ -46,9 +46,9 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --legacy-init
 | `CHALK_VISIBILITY` | 未设置 | R5 可见性策略 JSON 路径（相对 `CHALK_ROOT`；`{ "tables": { "表名": "归属列" } }`）；非 0.4 必须与 `CHALK_VIEWER` 同时设置；`CHALK_LANG=0.4` 时可只设 `CHALK_VIEWER`（按策略）或单独作 actor |
 | `CHALK_VIEWER` | 未设置 | R5 视角（数字/字符串/布尔，`"*"` 为裁判视角）；进程级固定视角；非 0.4 必须与 `CHALK_VISIBILITY` 同时设置；`CHALK_LANG=0.4` 时可单独设置（作为 `VISIBLE WHEN` 谓词的 `VIEWER`/actor） |
 
-**R5 可见性（固定视角）**：`CHALK_VISIBILITY` 与 `CHALK_VIEWER` 必须成对设置；缺一或只给一个 → stderr 报 `CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置` 并以非 0 退出码启动失败（`CHALK_LANG=0.4` 时允许只设 `CHALK_VIEWER`，见下）；策略文件不可读或非 JSON → `Host 初始化失败` 非 0。启用后 Host 以固定视角构造，全部受约束读工具（`chalk_open` 拿到工作区后的 `chalk_read_table` / `chalk_query` / `chalk_describe_object` 等）按视角过滤；**工具 schema 不暴露 `viewer` 字段**，模型在 `tools/call` 参数里自行传 `viewer` 会被 `additionalProperties:false` 拒为 `-32602`（不可自选/绕过视角）。存档/重放仍全量（`save.save` 写全量、`save.replay` 不注册）；详见 [HOST-API-V1 §3.5](HOST-API-V1.md) 与 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)。未设置这两个变量时行为与 R4 完全一致。
+**R5 可见性（固定视角）**：`CHALK_VISIBILITY` 与 `CHALK_VIEWER` 必须成对设置；缺一或只给一个 → stderr 报 `CHALK_VISIBILITY 与 CHALK_VIEWER 必须同时设置` 并以非 0 退出码启动失败（`CHALK_LANG=0.4` 时允许只设 `CHALK_VIEWER`，见下）；策略文件不可读或非 JSON → `Host 初始化失败` 非 0。启用后 Host 以固定视角构造，全部受约束读工具（`chalk_open` 拿到工作区后的 `chalk_read_table` / `chalk_query` / `chalk_describe_object` 等）按视角过滤；**工具 schema 不暴露 `viewer` 字段**，模型在 `tools/call` 参数里自行传 `viewer` 会被 `additionalProperties:false` 拒为 `-32602`（不可自选/绕过视角）。存档/重放仍全量（`save.save` 写全量、`save.replay` 不注册）；详见 [HOST-API-V1 §3.5](HOST-API-V1.md) 与 16 号设计书（原链接 `0.2/16-R5-VISIBILITY-HOST.md` 已归档）。未设置这两个变量时行为与 R4 完全一致。
 
-**R5-2 H2 语言可见性谓词（`CHALK_LANG=0.4`，RM-55）**：`CHALK_LANG=0.4` 经 Host `lang` 启用 0.4 edition；此时 `CHALK_VIEWER` 可单独设置（不配 `CHALK_VISIBILITY`），作为只读求值（actor 模式）的 `VIEWER` 标量透传到 Host 固定视角；模型表声明了 `VISIBLE WHEN` 而读工具未获得视角（未设 `CHALK_VIEWER`）→ 受约束读工具返回 `E_ARG_MISSING`；与 `CHALK_VISIBILITY` 同时设置时两层过滤叠加（AND）。**工具 schema 仍不暴露 `viewer`**（模型不可自选/绕过），写/重放/存档仍为系统模式（全量）。未设置 `CHALK_LANG` 或非 `0.4` 时，仅设 `CHALK_VIEWER` 仍按旧口径要求与 `CHALK_VISIBILITY` 成对。详见 [HOST-API-V1 §3.6](HOST-API-V1.md)、[17 号设计书](0.2/17-R5-VISIBILITY-LANG.md) 与 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（S-09）。
+**R5-2 H2 语言可见性谓词（`CHALK_LANG=0.4`，RM-55）**：`CHALK_LANG=0.4` 经 Host `lang` 启用 0.4 edition；此时 `CHALK_VIEWER` 可单独设置（不配 `CHALK_VISIBILITY`），作为只读求值（actor 模式）的 `VIEWER` 标量透传到 Host 固定视角；模型表声明了 `VISIBLE WHEN` 而读工具未获得视角（未设 `CHALK_VIEWER`）→ 受约束读工具返回 `E_ARG_MISSING`；与 `CHALK_VISIBILITY` 同时设置时两层过滤叠加（AND）。**工具 schema 仍不暴露 `viewer`**（模型不可自选/绕过），写/重放/存档仍为系统模式（全量）。未设置 `CHALK_LANG` 或非 `0.4` 时，仅设 `CHALK_VIEWER` 仍按旧口径要求与 `CHALK_VISIBILITY` 成对。详见 [HOST-API-V1 §3.6](HOST-API-V1.md)、17 号设计书（原链接 `0.2/17-R5-VISIBILITY-LANG.md` 已归档） 与 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)（S-09）。
 
 启动日志（stderr）：
 
@@ -91,7 +91,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --legacy-init
 - 服务端所需能力未被客户端声明（写工具的 elicitation）：`-32021`（`MissingRequiredClientCapabilityError`），`data:{requiredCapabilities:{elicitation:{form:{}}}, …}`（见 §6）。
 - **发现流程**：stdio 客户端先发 `server/discover`（带上述 `_meta`）判别协议代际与服务端能力；返回值里不再使用旧式 `protocolVersion`/`serverInfo` 顶层字段。
 - **legacy 会话（仅 `--legacy-init`）**：`initialize` 握手后，未携带上述 `_meta.protocolVersion` 的请求走 legacy 路径：免 `_meta`，结果裁剪 `resultType`/`ttlMs`/`cacheScope`（`2025-06-18` 之前再裁剪 `structuredContent`），支持 `ping`；携带现代 `_meta.protocolVersion` 的请求仍走 2026-07-28 路径（双代际共存，§13）。
-- **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务默认按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**默认配置下这些客户端无法直接握手**（实测见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §2.2）。**legacy 兼容（opt-in）**：2027-01-01 起可用 `--legacy-init` / `CHALK_MCP_LEGACY_INIT=1` 启用 ADR-0033 适配层——服务端额外接受 2025-era `initialize`（2025-11-25/2025-06-18/2025-03-26/2024-11-05，未知版本回落 2025-11-25），legacy 会话内工具/资源结果自动裁剪为旧形状，写审批改由服务端在 `tools/call` 期间发 `elicitation/create`（§13）；默认关闭时行为不变。**已实测可通过的客户端**：官方 2026-07-28 参考客户端 SDK `@modelcontextprotocol/client@2.6.0`（v2，stdio）——2027-01-01 共 29/29 检查通过（现代三组会话：只读 / 写作审批自动 MRTR / 未声明 elicitation 被 `-32021` 拒绝；legacy 四组会话：只读 / 写 accept+decline / 未声明 elicitation / 同服务器现代客户端共存；见 §12、§13 与 `docs/0.2/data/mcp-interop/`）。写工具的逐次确认在现代路径依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端必须声明 elicitation 能力并由 SDK/宿主把 `resultType:"input_required"` 以带 `requestState` + `inputResponses` 的新 id 重试；legacy 路径见 §13。
+- **重要兼容性说明**：常见第三方客户端（Claude Desktop、Cursor、VS Code MCP 等）默认按 `initialize` 握手与 `2024-11-05`/`2025-06-18`/`2025-11-25` 等版本发起会话；本服务默认按 ADR-0013 冻结为 2026-07-28 无状态协议，不实现 `initialize`，因此**默认配置下这些客户端无法直接握手**（实测见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §2.2）。**legacy 兼容（opt-in）**：2027-01-01 起可用 `--legacy-init` / `CHALK_MCP_LEGACY_INIT=1` 启用 ADR-0033 适配层——服务端额外接受 2025-era `initialize`（2025-11-25/2025-06-18/2025-03-26/2024-11-05，未知版本回落 2025-11-25），legacy 会话内工具/资源结果自动裁剪为旧形状，写审批改由服务端在 `tools/call` 期间发 `elicitation/create`（§13）；默认关闭时行为不变。**已实测可通过的客户端**：官方 2026-07-28 参考客户端 SDK `@modelcontextprotocol/client@2.6.0`（v2，stdio）——2027-01-01 共 29/29 检查通过（现代三组会话：只读 / 写作审批自动 MRTR / 未声明 elicitation 被 `-32021` 拒绝；legacy 四组会话：只读 / 写 accept+decline / 未声明 elicitation / 同服务器现代客户端共存；见 §12、§13 与 `docs/0.2/data/mcp-interop/`）。写工具的逐次确认在现代路径依赖 2026-07-28 MRTR 的 `input_required` + `elicitation/create`，客户端必须声明 elicitation 能力并由 SDK/宿主把 `resultType:"input_required"` 以带 `requestState` + `inputResponses` 的新 id 重试；legacy 路径见 §13。
 
 ### 3.1 工具结果信封
 
@@ -200,7 +200,7 @@ CHALK_ROOT=/path/to/workspace node src/mcp/server.js --legacy-init
 
 审计 JSONL 字段（每行一条）：`time`、`action`（`approval_requested`/`approval_rejected`/`declined`/`executed`/`denied`）、`tool`、`hostMethod`、`workspaceId`、`requestId`、`expectedRevision`、`revisionBefore`、`revisionAfter`、`argsDigest`、`nonceDigest`、`approvalId`、`ok`、`kind`、`code`。
 
-真实逐帧示例见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §3。
+真实逐帧示例见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §3。
 
 ## 7. 安全边界与限额
 
@@ -264,7 +264,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 写模式需 `--enable-write`，并在 `_meta["io.modelcontextprotocol/clientCapabilities"]` 声明 `{"elicitation":{"form":{}}}`；首调得到 `input_required`，按 §6 重试。省略 `_meta` 或其中任一必填键会被 `-32602` 拒绝（`data.missing` 列出缺失键）。
 
-完整可复现的只读/写两段会话见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md)。
+完整可复现的只读/写两段会话见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档）。
 
 ## 10. 常见错误与排查
 
@@ -292,7 +292,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 
 ## 11. 已知限制（v0.1）
 
-1. **真实第三方客户端联调**（LIM-09）：**2027-01-01 已用官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）完成真实 stdio 联调（现代三组 + legacy 四组，29/29 检查，见 §12/§13 与 `docs/0.2/data/mcp-interop/`）**；仍未被验证的是桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等）的人工会话——适配层已提供 `initialize` 与 `elicitation/create` 条件（下条），宿主侧实测属 `NEXT-STEPS.md` S3-5。LIM-09 的只读工具缺口（下条 3）不变；协议面另有 `tests/mcp/run.js`（33 项）、`tests-v0.4/t63-mcp-legacy-init.js`（10 项）与 2026-12-27 手写 stdio 会话（[MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §1–§7）。
+1. **真实第三方客户端联调**（LIM-09）：**2027-01-01 已用官方 2026-07-28 客户端 SDK（`@modelcontextprotocol/client@2.6.0`）完成真实 stdio 联调（现代三组 + legacy 四组，29/29 检查，见 §12/§13 与 `docs/0.2/data/mcp-interop/`）**；仍未被验证的是桌面 AI 宿主应用（Claude Desktop / Cursor / VS Code 等）的人工会话——适配层已提供 `initialize` 与 `elicitation/create` 条件（下条），宿主侧实测属 `NEXT-STEPS.md` S3-5。LIM-09 的只读工具缺口（下条 3）不变；协议面另有 `tests/mcp/run.js`（33 项）、`tests-v0.4/t63-mcp-legacy-init.js`（10 项）与 2026-12-27 手写 stdio 会话（MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §1–§7）。
 2. **标准客户端握手默认不兼容（可用 opt-in 适配层）**：默认不实现 `initialize`（`-32601`，`data.supported:["2026-07-28"]`；`server/discover` 为 2026-07-28 的发现入口），常见 2024/2025 协议客户端默认无法直接接入；`--legacy-init` / `CHALK_MCP_LEGACY_INIT=1` 时启用 ADR-0033 legacy 适配层（§13），默认行为不变。
 3. **只读工具不含 `explainUnavailable`/`workspace.source`/存档只读族**：R3 冻结工具集 9 个；`workspace.source` 仅经资源读取（与规范 LIM-09 一致）。
 4. **单工作区进程内会话**：无跨进程共享；写模式单写者（`expectedRevision` 乐观并发），不做锁服务。
@@ -302,7 +302,7 @@ CHALK_ROOT="$PWD/examples/buy-item" node src/mcp/server.js
 ## 12. 官方 2026-07-28 客户端 SDK 实测（2027-01-01）
 
 - **客户端**：`@modelcontextprotocol/client@2.6.0`（官方 TypeScript SDK v2 稳定线，实现 MCP 2026-07-28；Apache-2.0；安装在仓库外临时目录，仓库保持零第三方依赖）。
-- **驱动与证据**：`scripts/mcp-client-interop.mjs`（经 `--sdk <node_modules>` 加载外部 SDK，真实 stdio 子进程；现代会话固定 `versionNegotiation: { mode: { pin: '2026-07-28' } }`，legacy 会话用 `{ mode: 'legacy' }`）；实跑日志/报告/安装信息见 `docs/0.2/data/mcp-interop/{README.md,interop.log,interop-report.json,sdk-install.json}`；legacy 证据见 `docs/0.2/data/mcp-legacy-init/`；会话记录见 [MCP-SESSION-LOG.md](MCP-SESSION-LOG.md) §8（现代）/ §9（legacy）。
+- **驱动与证据**：`scripts/mcp-client-interop.mjs`（经 `--sdk <node_modules>` 加载外部 SDK，真实 stdio 子进程；现代会话固定 `versionNegotiation: { mode: { pin: '2026-07-28' } }`，legacy 会话用 `{ mode: 'legacy' }`）；实跑日志/报告/安装信息见 `docs/0.2/data/mcp-interop/{README.md,interop.log,interop-report.json,sdk-install.json}`；legacy 证据见 `docs/0.2/data/mcp-legacy-init/`；会话记录见 MCP-SESSION-LOG.md（原链接 `MCP-SESSION-LOG.md` 已归档） §8（现代）/ §9（legacy）。
 - **结果（29/29 检查通过 = 现代 19 + legacy 10）**。现代三组会话：① 只读——协议代际 `modern`、`server/discover` 缓存字段齐全、9 个只读工具、validate/open/read_table/query/dry_run/impact 全 `ok:true`、资源 `ttlMs=0`/`cacheScope=private` 且 `contentTrust:"untrusted-data"`、业务错误 `isError:true`、未知工具为 JSON-RPC `-32602`；② 写会话——13 个工具、SDK 自动完成 MRTR（`elicitation/create` → `accept` → 新 id 重试）提交 `place`（revision 0→1，Cell 5→6 行）；`decline` → `isError:true` + `E_APPROVAL_REQUIRED`/`declined` 且状态不变；审计 JSONL 落盘；③ 未声明 elicitation 的客户端被 `-32021` 拒绝（`MissingRequiredClientCapabilityError`），状态不变。legacy 四组会话见 §13。
 - **复跑**：`npm install --prefix <temp-dir> @modelcontextprotocol/client@2.6.0`，再 `node scripts/mcp-client-interop.mjs --sdk <temp-dir>/node_modules --out docs/0.2/data/mcp-interop/interop-report.json`（退出码 0 且末行 `checks=29 failed=0 ok=true`）。
 - **边界**：这是**参考客户端 SDK 库**的真实联调（审批由驱动注册的处理器模拟用户接受/拒绝），不是桌面 AI 宿主应用联调；桌面宿主的人工会话仍属 S3-5。

@@ -1,9 +1,0 @@
-TABLE Unit { id Int PRIMARY KEY, max_hp Int }
-SAVE TABLE State { id Int PRIMARY KEY, hp Int }
-RULE NewHp(id, h) {
-    State(id, hp)
-    Unit(id, max_hp)
-    h = MAX(hp, "x")
-}
-OPERATION Hit(id: Int) { REQUIRES { State(id, _) NewHp(id, nh) } EFFECTS { set State(id).hp = nh } }
-COMMAND hit(id: Int) -> Hit(id)

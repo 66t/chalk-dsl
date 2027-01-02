@@ -1,7 +1,7 @@
 # CHALK Host API v1 冻结契约
 
 - 状态：**冻结**（R3-6，2026-12-27；R4 按 ADR-0017 只追加 6 方法，§3.4）；实现：[src/host/api.js](../src/host/api.js)；决策：[ADR-0016](adr/0016-R3-host-api-v1-freeze.md)、[ADR-0017](adr/0017-R4-host-api-additive.md)
-- 契约测试：[tests/conformance/host-v1.js](../tests/conformance/host-v1.js)（逐方法断言信封、类型与语义）；既有 R1/R2 行为回归：[tests/conformance/api.js](../tests/conformance/api.js)
+- 契约测试：tests/conformance/host-v1.js（原链接 `../tests/conformance/host-v1.js` 已归档）（逐方法断言信封、类型与语义）；既有 R1/R2 行为回归：tests/conformance/api.js（原链接 `../tests/conformance/api.js` 已归档）
 - 上游依据：ADR-0014（D14 三端全部经唯一 Host API）、`docs/spec/CHALK-R3-SUBSET.md` §8
 
 ## 1. 调用形态与版本
@@ -148,7 +148,7 @@
 
 ### 3.5 R5 可见性（H1 宿主读时过滤，RM-51）
 
-> 宿主层能力（非核心语言），对应 [16 号设计书](0.2/16-R5-VISIBILITY-HOST.md)、[ADR-0027](adr/0027-r5-visibility-host-read-filter.md)。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变；语言层（parser/analyzer/eval/runtime/prove/canonical/save）零改动。
+> 宿主层能力（非核心语言），对应 16 号设计书（原链接 `0.2/16-R5-VISIBILITY-HOST.md` 已归档）、[ADR-0027](adr/0027-r5-visibility-host-read-filter.md)。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变；语言层（parser/analyzer/eval/runtime/prove/canonical/save）零改动。
 
 **策略与视角**
 
@@ -184,7 +184,7 @@
 
 ### 3.6 R5-2 语言可见性谓词（H2，0.4 edition，RM-55）
 
-> 语言版本 0.4 edition 增量（非新 Host 方法），对应 [17 号设计书](0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)、规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 卷 A S-09。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变。
+> 语言版本 0.4 edition 增量（非新 Host 方法），对应 17 号设计书（原链接 `0.2/17-R5-VISIBILITY-LANG.md` 已归档）、[ADR-0028](adr/0028-r5-visibility-lang-predicate.md)、规范 [CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) 卷 A S-09。**0 新方法、0 新错误码、0 新信封字段**；`API_VERSION` 仍为 `'1.0'`，21 个方法与信封 13 字段不变。
 
 **语言表面（0.4）**
 

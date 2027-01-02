@@ -1,2 +1,0 @@
-TABLE Item { id Int PRIMARY KEY, owner Int, VISIBLE WHEN owner = VIEWER }
-VIEW Mine AS SELECT id FROM Item WHERE owner = VIEWER;

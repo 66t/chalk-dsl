@@ -1,5 +1,0 @@
-# PR-04-06 · 把内容包当库导入 → 预期 E_MODULE_IMPORT
-MODULE app
-IMPORT "lib/pack.chalkc"
-
-TABLE T { id Int PRIMARY KEY }

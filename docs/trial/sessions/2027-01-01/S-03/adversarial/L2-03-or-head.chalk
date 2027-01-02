@@ -1,4 +1,0 @@
-# 期望：OR 之前需要目标（S-14-03）→ E_PARSE_EXPECTED
-MODULE orhead
-TABLE T { id Int PRIMARY KEY }
-RULE R(id) { OR T(id) }

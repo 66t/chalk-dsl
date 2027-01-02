@@ -1,3 +1,0 @@
-# 期望：谓词内表限定列名 → E_SEM_UNDEFINED（含"表限定"）
-MODULE bqual
-SAVE TABLE U { id Int PRIMARY KEY, side Int, VISIBLE WHEN U.side = VIEWER }

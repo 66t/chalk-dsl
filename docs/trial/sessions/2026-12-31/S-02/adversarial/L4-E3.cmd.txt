@@ -1,5 +1,0 @@
-# L4-E3（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk save inspect --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/vis_save.json --viewer 1
-chalk save inspect --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/vis_save.json --viewer 2
-chalk save inspect --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/vis_save.json --viewer "*"
-chalk save inspect --lang 0.4 --system adversarial/vis.chalk --content adversarial/vis.chalkc --save adversarial/vis_save.json

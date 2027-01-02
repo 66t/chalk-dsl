@@ -1,16 +1,16 @@
 # CHALK 立项理念与项目方向（CHARTER）
 
 > 日期：2026-12-28 定稿。本文件是「为什么做 / 做什么 / 不做什么」的唯一权威表述。
-> 效力：**不改任何 v0.1 冻结语义**；与规范冲突时以 [spec/CHALK-SPEC-v0.1.md](spec/CHALK-SPEC-v0.1.md) 为准。
-> 关联：[CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)（怎么做）、[ADR-0021](archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md)（规则数据结构的边界决策）、[VERSIONING.md](VERSIONING.md)（版本口径）。
+> 效力：**不改任何 v0.1 冻结语义**；与规范冲突时以 spec/CHALK-SPEC-v0.1.md（原链接 `spec/CHALK-SPEC-v0.1.md` 已归档） 为准。
+> 关联：CHALK-0.2-PLAN.md（原链接 `archive/history/CHALK-0.2-PLAN.md` 已归档）（怎么做）、ADR-0021（原链接 `archive/superseded/2026-12-30/adr/0021-rule-artifact-vs-execution-ir.md` 已归档）（规则数据结构的边界决策）、[VERSIONING.md](VERSIONING.md)（版本口径）。
 
 > **⚠ 方向修订（2026-12-30，当前生效）**
 > 项目负责人 2026-12-30 的两份反馈（[提示词2](requirements/提示词2.txt)、[提示词3](requirements/提示词3.txt)）校正了项目目标与 0.2 方向：
 > 1. 0.2 不再以「把 Rule 做成可组合的一等数据结构」为唯一主线；**上位方向是 [需求文本B](requirements/需求文本B-三门一体方向稿.txt) 的「面向游戏规则的元编程语言」：元编程 + 声明式规则 + 关系查询三门一体**（用语言定义/扩展表、类型、操作、规则模板、宏、模块，不改解释器源码）。主轴为元语言与元编程能力（小核心 + 元编程/通用构件 + 具体游戏规则），并配跨类型游戏验证（俄罗斯方块/中国象棋/国际象棋/斗地主/炸金花）；IF/ELSE、HP 边界属语言表面与语义校正专项（06/07），不是方向本身。
-> 2. 本文件中以下部分**已挂起、待 0.2 重写**，不再作为开发依据：§4「规则」数据结构（五元组/kind/policy/组合代数/Page-Rulebase）、§7 C5 的处置、§8「方向（0.2 起）」。相关 ADR：ADR-0021/0022 挂起、ADR-0024 作废，见 [清理台账](CHALK-0.2-CLEANUP-LEDGER.md)。
+> 2. 本文件中以下部分**已挂起、待 0.2 重写**，不再作为开发依据：§4「规则」数据结构（五元组/kind/policy/组合代数/Page-Rulebase）、§7 C5 的处置、§8「方向（0.2 起）」。相关 ADR：ADR-0021/0022 挂起、ADR-0024 作废，见 清理台账（原链接 `CHALK-0.2-CLEANUP-LEDGER.md` 已归档）。
 > 3. 本文件 §1 定位、§2 五公理（尤其公理 D「贴合人的思维」）、§3 三层划分、§5 语义确定口径、§6 术语表中不依赖旧 0.2 结论的部分继续有效。
-> 4. **现行 0.2 目标与验收以 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md) 为准**；反馈分析见 [CHALK-0.2-FEEDBACK-ANALYSIS.md](CHALK-0.2-FEEDBACK-ANALYSIS.md)。
-> 5. **0.2 交付（2026-12-31）**：01–13 全部完成（含 [12 阶段五原型](0.2/12-STAGE5-PROTOTYPE.md)、[13 规范草案 draft-0.2](0.2/13-SPEC-0.2-DRAFT.md) 评审稿）；本文件 §4/§8 仍挂起，重写任务见 [10 路线图](0.2/10-ROADMAP.md) R4/R5（元编程扩展与长期项）。
+> 4. **现行 0.2 目标与验收以 CHALK-0.2-GOALS.md（原链接 `CHALK-0.2-GOALS.md` 已归档） 为准**；反馈分析见 CHALK-0.2-FEEDBACK-ANALYSIS.md（原链接 `CHALK-0.2-FEEDBACK-ANALYSIS.md` 已归档）。
+> 5. **0.2 交付（2026-12-31）**：01–13 全部完成（含 12 阶段五原型（原链接 `0.2/12-STAGE5-PROTOTYPE.md` 已归档）、13 规范草案 draft-0.2（原链接 `0.2/13-SPEC-0.2-DRAFT.md` 已归档） 评审稿）；本文件 §4/§8 仍挂起，重写任务见 10 路线图（原链接 `0.2/10-ROADMAP.md` 已归档） R4/R5（元编程扩展与长期项）。
 > 6. **公理 A 定论（2027-01-01，[ADR-0030](adr/0030-axiom-a-rule-as-data-revision.md)；项目方决策 P1-1）**：公理 A 由「规则即数据（结构）」修订为**「规则即数据（声明制品）」**——规则的权威形态是 `.chalk`/`.chalkc` 声明文本制品，装载期经同语言元编程（模板/宏/编译期生成/命名空间/L2 库）生成与复用，装载后经 Host 只读元数据（规则组/规则条目/分层/依赖/证明）结构化读取；**不做**运行期一等可组合规则对象/规则库，§4 旧主线不恢复，旧术语降为历史术语（§6）。
 
 ---
@@ -54,7 +54,7 @@
 
 ## 4. 「规则」数据结构（方向：ADR-0021）【⚠ 已挂起；2027-01-01 决议：不恢复（ADR-0030）】
 
-> 本节属于旧 0.2 主线（ADR-0021/0022，均挂起）；「Rule 五元组 + 六类 kind + 组合代数 + Page/Rulebase」不再作为 0.2 方向依据，仅作 08 号架构评估的审计输入。见 [清理台账](CHALK-0.2-CLEANUP-LEDGER.md)。
+> 本节属于旧 0.2 主线（ADR-0021/0022，均挂起）；「Rule 五元组 + 六类 kind + 组合代数 + Page/Rulebase」不再作为 0.2 方向依据，仅作 08 号架构评估的审计输入。见 清理台账（原链接 `CHALK-0.2-CLEANUP-LEDGER.md` 已归档）。
 > **2027-01-01 决议（[ADR-0030](adr/0030-axiom-a-rule-as-data-revision.md)）**：本节主线**不恢复**，仅作历史对照；现行公理 A 口径见 §2「规则即数据（声明制品）」。以下为原文留档。
 
 **Rule 是统一的一等结构**，由五元组承载：
@@ -64,12 +64,12 @@
 | Identity | 这是什么规则 | 规则名 + 头原子 |
 | Subject | 作用于什么对象 | 属主引用 / 属性引用 |
 | Applicability | 在什么情况下适用 | 规则体前提 + 分层否定 |
-| Meaning（kind） | 表达哪一种游戏语义 | 单一权威 **六类** `FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT`（D-01，[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) §1）；四构件 `RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 是 0.1 语法载体，经 §1.1 映射到 kind，语义不变 |
-| Composition | 如何与其他规则共同作用 | `policy` 9 值（`none/union/add/mul/max/min/override/forbid/mutex`）+ `tie_break`/`tier`/`stacking`/`refresh`/`lifecycle`/`when` 字段（[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) §1.2/§5）——**0.1 无原生** |
+| Meaning（kind） | 表达哪一种游戏语义 | 单一权威 **六类** `FACT / DERIVE / MODIFY / GATE / INVARIANT / EFFECT`（D-01，16 号（原链接 `archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md` 已归档） §1）；四构件 `RULE`/`VIEW`/`CONSTRAINT`/`OPERATION` 是 0.1 语法载体，经 §1.1 映射到 kind，语义不变 |
+| Composition | 如何与其他规则共同作用 | `policy` 9 值（`none/union/add/mul/max/min/override/forbid/mutex`）+ `tie_break`/`tier`/`stacking`/`refresh`/`lifecycle`/`when` 字段（16 号（原链接 `archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md` 已归档） §1.2/§5）——**0.1 无原生** |
 
 配套三件事：规则间**有类型关系边**（8 种：`depends_on / derives / modifies / overrides / excludes / blocks / constrains / combines_with`，16 号 §3）；**Definition / Instance / Result 三层分离**（规则定义 / 运行时附着实例 / 有效值与贡献分解）；**语义确定性七项检查**（语法、引用、类型、种类、组合方式、求值顺序、不猜意图）。
 
-**静态消歧**：歧义在装载期/静态期消灭——要么唯一归约，要么报语义错误；不按书写顺序猜语义（[17 号](archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md) 的 12 条 SD 规则与 6 个提案错误码；提案码尚未进 0.1 的 104 码）。
+**静态消歧**：歧义在装载期/静态期消灭——要么唯一归约，要么报语义错误；不按书写顺序猜语义（17 号（原链接 `archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md` 已归档） 的 12 条 SD 规则与 6 个提案错误码；提案码尚未进 0.1 的 104 码）。
 
 **三层容器（ADR-0022）**：`Rule`（规则记录，行）→ `Page`（规则页，表）→ `Rulebase`（规则库，库）——CHALK 声明建出页，页组装成规则库（类比：SQL 建表、表组成数据库）。页有页模式、页接口与页指纹；规则库是装载、执行、存档、迁移、重放的唯一单位。命名：`RULE` 关键字仍只指单条规则，「游戏规则 = 数据库」这一级称 **`Rulebase`**。
 
@@ -101,8 +101,8 @@
 | 执行中间表示（Execution IR） | 供执行用的编译产物（**禁止**） | 「元模型 = IR」 |
 | 修饰（Modifier） | 对属性/状态产生叠加作用的来源项 | 加成、增益（改用「修饰」） |
 | 贡献（Contribution） | 某修饰对有效值的具体分量 | 效果、加成（改用「贡献」） |
-| 组合算子（CombinePolicy） | **历史术语**（旧 0.2 主线，随 §4 挂起，不作现行）：`policy` 9 值：`none / union / add / mul / max / min / override / forbid / mutex`；`Conditional`/`Stacking`/`Lifecycle` 不是 policy，分别由 `when` / `stacking`(+`refresh`) / `lifecycle`(+`ttl`) 字段承载（[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) §1.2） | 用「优先级」泛指（优先级是 `override` 的 `tier`/`tie_break`）；把 Conditional/Stacking/Lifecycle 当 policy；当作现行术语 |
-| 规则种类（Rule Kind） | **历史术语**（旧 0.2 主线，随 §4 挂起，不作现行）：`FACT` / `DERIVE` / `MODIFY` / `GATE` / `INVARIANT` / `EFFECT` 六类（[16 号](archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md) §1） | 「规则类型」（统一用「种类」）；当作现行术语；沿用旧七类或五类口径 |
+| 组合算子（CombinePolicy） | **历史术语**（旧 0.2 主线，随 §4 挂起，不作现行）：`policy` 9 值：`none / union / add / mul / max / min / override / forbid / mutex`；`Conditional`/`Stacking`/`Lifecycle` 不是 policy，分别由 `when` / `stacking`(+`refresh`) / `lifecycle`(+`ttl`) 字段承载（16 号（原链接 `archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md` 已归档） §1.2） | 用「优先级」泛指（优先级是 `override` 的 `tier`/`tie_break`）；把 Conditional/Stacking/Lifecycle 当 policy；当作现行术语 |
+| 规则种类（Rule Kind） | **历史术语**（旧 0.2 主线，随 §4 挂起，不作现行）：`FACT` / `DERIVE` / `MODIFY` / `GATE` / `INVARIANT` / `EFFECT` 六类（16 号（原链接 `archive/superseded/2026-12-30/research/16-RULE-DATA-MODEL.md` 已归档） §1） | 「规则类型」（统一用「种类」）；当作现行术语；沿用旧七类或五类口径 |
 
 ---
 
@@ -111,16 +111,16 @@
 | 编号 | 冲突 | 处置 | 状态 |
 |---|---|---|---|
 | **C1** | ADR-0001 边界把「可落盘/可序列化的结构化表示」整体封死，使「规则作为数据结构」不可落地 | ADR-0021：区分规则制品 vs 执行 IR；ADR-0001 边界改为只约束后者 | **已关闭（2026-12-29）**：ADR-0021 经 D-02 修订后 Accepted；**2027-01-01 ADR-0030 定论**：规则制品 = `.chalk`/`.chalkc` 声明制品（+ Host 只读元数据投影），执行 IR 禁令不变，ADR-0021 的规则元模型部分不恢复 |
-| **C2** | RULE-01 字面「比较/否定按书写顺序求值」与「声明式、与顺序无关」相抵 | 规范勘误 **E-14** 澄清 + 本文 §3 分层（声明层无关 / 操作层有意依赖） | **已关闭（2026-12-29）**：勘误 E-14 + [17 号](archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md) 消歧清单落定 |
+| **C2** | RULE-01 字面「比较/否定按书写顺序求值」与「声明式、与顺序无关」相抵 | 规范勘误 **E-14** 澄清 + 本文 §3 分层（声明层无关 / 操作层有意依赖） | **已关闭（2026-12-29）**：勘误 E-14 + 17 号（原链接 `archive/superseded/2026-12-30/research/17-RULE-STATIC-DISAMBIGUATION.md` 已归档） 消歧清单落定 |
 | **C3** | 「无歧义 = SQL 绝对确定」过度类比 | 本文 §5 统一口径 | 口径已定，全文修订归 0.2 WP5 |
 | **C4** | 修饰 / 加成 / 效果 / 贡献 混用 | 本文 §6 强制口径 | 口径已定，全文修订归 0.2 WP5 |
-| **C5** | 规则修饰与组合未成为一等语义 | 0.2 主线（基准集 → 语义决策 → 有效值解释 + 规则数据模型） | ~~0.1 已知缺口；M0 已出 L1…~~ **已按 2026-12-30 反馈重定**：修饰/组合研究降为挂起审计输入；0.2 主线见 [GOALS](CHALK-0.2-GOALS.md)；**2027-01-01 ADR-0030**：公理 A 已修订为「声明制品」口径，旧主线不恢复，组合语义仅经 0.4 已交付元编程/规则体机制（`OR`、批量写等）与 L2 库承载 |
+| **C5** | 规则修饰与组合未成为一等语义 | 0.2 主线（基准集 → 语义决策 → 有效值解释 + 规则数据模型） | ~~0.1 已知缺口；M0 已出 L1…~~ **已按 2026-12-30 反馈重定**：修饰/组合研究降为挂起审计输入；0.2 主线见 GOALS（原链接 `CHALK-0.2-GOALS.md` 已归档）；**2027-01-01 ADR-0030**：公理 A 已修订为「声明制品」口径，旧主线不恢复，组合语义仅经 0.4 已交付元编程/规则体机制（`OR`、批量写等）与 L2 库承载 |
 
 ---
 
 ## 8. 方向（0.2 起）【⚠ 已挂起，待 0.2 重写】
 
-> 本节「主线只有一个命题：怎样让规则成为可组合的一等数据结构」是 2026-12-28 的旧 0.2 方向，已被 2026-12-30 反馈取代；请改读 [CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)。以下原文仅作历史对照。
+> 本节「主线只有一个命题：怎样让规则成为可组合的一等数据结构」是 2026-12-28 的旧 0.2 方向，已被 2026-12-30 反馈取代；请改读 CHALK-0.2-GOALS.md（原链接 `CHALK-0.2-GOALS.md` 已归档）。以下原文仅作历史对照。
 
 **主线只有一个命题**：怎样让「规则」成为**可组合的一等数据结构**，并让组合结果**可解释**。
 
@@ -129,7 +129,7 @@
 3. **有效值解释**：回答「这个有效值由哪些基础值与修饰贡献、被谁覆盖或禁止」。
 4. **口径与基线**：对外口径复核、回归保持全绿。
 
-工程治理（阶段门禁、审查闭环、文档制度）只作为**支撑价值**，不再作为叙述主线。工作包、出口判据与不做清单见 [CHALK-0.2-PLAN.md](archive/history/CHALK-0.2-PLAN.md)。
+工程治理（阶段门禁、审查闭环、文档制度）只作为**支撑价值**，不再作为叙述主线。工作包、出口判据与不做清单见 CHALK-0.2-PLAN.md（原链接 `archive/history/CHALK-0.2-PLAN.md` 已归档）。
 
 **不做**：通用游戏编辑器、内置游戏概念、为动作/实时/动画领域设原语、未经验证的新关键字、改动 0.1 冻结面。
 

@@ -1,2 +1,0 @@
-# U4-22 探针（D1）：语言层查询不区分"谁在看"——同一查询返回所有玩家手牌
-SAVE TABLE Hand { player Int, slot Int, rank Int, suit Int, KEY (player, slot) }

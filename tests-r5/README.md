@@ -1,6 +1,6 @@
 # tests-r5 — CHALK R5 宿主层测试套件（可见性 H1 + H2 + J3 离线重标）
 
-独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立（T-51，H1 宿主层读时过滤，对应 [16 号设计书](../docs/0.2/16-R5-VISIBILITY-HOST.md) §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 [11 DEC-19](../docs/0.2/11-DECISIONS.md)），并由 **R5-2（RM-55）** 扩展（T-52，H2 语言可见性谓词，0.4 edition，对应 [17 号设计书](../docs/0.2/17-R5-VISIBILITY-LANG.md) §7、[ADR-0028](../docs/adr/0028-r5-visibility-lang-predicate.md)、[CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A S-09 与 [11 DEC-24](../docs/0.2/11-DECISIONS.md)），并由 **R5-3（RM-52）** 扩展（T-53，J3 离线重标工具 `scripts/save-relabel.js`，对应 [18 号设计书](../docs/0.2/18-R5-SAVE-RELABEL.md) §5 与 [11 DEC-16](../docs/0.2/11-DECISIONS.md)）。
+独立于 0.1 的 `tests/`、0.2 的 `tests-v0.2/` 与 0.3 的 `tests-v0.3/`（三者冻结/既有套件不动）；本目录由 **R5-1（RM-51）** 建立（T-51，H1 宿主层读时过滤，对应 16 号设计书 §7、[ADR-0027](../docs/adr/0027-r5-visibility-host-read-filter.md) 与 11 DEC-19），并由 **R5-2（RM-55）** 扩展（T-52，H2 语言可见性谓词，0.4 edition，对应 17 号设计书 §7、[ADR-0028](../docs/adr/0028-r5-visibility-lang-predicate.md)、[CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A S-09 与 11 DEC-24），并由 **R5-3（RM-52）** 扩展（T-53，J3 离线重标工具 `scripts/save-relabel.js`，对应 18 号设计书 §5 与 11 DEC-16）。
 
 ## 运行
 

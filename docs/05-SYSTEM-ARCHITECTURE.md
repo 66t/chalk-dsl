@@ -107,9 +107,9 @@ GET /api/source?path= 读 .chalk → 前端缓冲（dirty）
 
 | 套件 | 覆盖 |
 |---|---|
-| `scripts/run-all.js` | 0.1 全量回归 15 套件（含一致性 514 项、错误码 212 项、静态扫描、三案例演示） |
-| `tests-v0.2/` `tests-v0.3/` `tests-v0.4/` | 逐版语言/契约/发布包套件（78 / 26 / 58） |
-| `tests-r5/` `tests-p2/` | 可见性与阶段 1 收口（34 / 6） |
+| `tests-v0.4/` | 0.4 语言面套件 10 套件 49 项（S-10…S-16、工具链与样本、T-62 五游戏复核、T-63 MCP legacy 适配层、T-64 示例集） |
+| `tests-v0.5/` | 0.5 条件效果（8 项） |
+| `tests-r5/` `tests-p2/` | 可见性 H1/H2 与离线重标（34）、CLI 口径收口（6） |
 | `tests/workbench/e2e.js` | 工作台 HTTP 契约（37 项）+ 静态前端契约 |
 | `tests/workbench/journey.js` | 任务级流程（HTTP + 真实 Chrome：打开示例 → 预演 → 执行 → 退回 → 改源码出错 → 修好保存） |
 | `tests/workbench/structure-edit.js` `first-open-smoke.js` | 结构编辑写回与首屏冒烟 |

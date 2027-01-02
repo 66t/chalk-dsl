@@ -1,5 +1,0 @@
-CONTENT PACK "buy-item" VERSION 1;
-
-Item: (1, "Potion", 10), (2, "Sword", 100);
-Player: (1, 1, 50);
-Inventory: ;

@@ -1,2 +1,0 @@
-PACK PASS files=77 bytes=814130 out=dist/chalk-workbench-v0.4 filesDigest=7b1c9c13736c151c manifestSha256=e66bc03bfab57527
-PACK SMOKE mode=readonly modeStatus=200 writeMethods=0 indexStatus=200

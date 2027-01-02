@@ -1,6 +1,0 @@
-CONTENT PACK "exp08" VERSION 1;
-
-Board: (8, 8);
-Piece: (1, "S", 0, 0), (2, "S", 0, 6);
-Cell: (5, 5);
-Probe: (1, 1, 1), (2, 8, 0);

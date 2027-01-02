@@ -1,2 +1,0 @@
-# L1-03（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk validate --lang 0.4 --system adversarial/l1_cond_effect.chalk --content adversarial/l1_cond_effect.chalkc

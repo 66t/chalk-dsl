@@ -1,7 +1,0 @@
-TABLE A {
-  x Int PRIMARY KEY
-}
-TABLE B {
-  x Int PRIMARY KEY
-}
-CONSTRAINT C { A(x) OR B(x) };

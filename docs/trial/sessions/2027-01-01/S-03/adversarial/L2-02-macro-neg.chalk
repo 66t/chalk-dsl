@@ -1,5 +1,0 @@
-# 期望：MACRO 不得取反（S-12）→ E_TEMPLATE_ARG
-MODULE mneg
-TABLE T { id Int PRIMARY KEY }
-MACRO In($x) = { $x > 0 };
-RULE R(id) { T(id), NOT In(id) }

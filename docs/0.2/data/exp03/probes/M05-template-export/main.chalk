@@ -1,3 +1,0 @@
-MODULE app
-IMPORT "lib.chalk"
-APPLY ItemTemplate(Item);

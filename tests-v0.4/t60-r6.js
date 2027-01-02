@@ -22,7 +22,7 @@ const { API_VERSION, METHODS } = require(src('host', 'api.js'));
 
 const MS = 'examples-v0.4/minesweeper';
 const TT04 = 'examples-v0.4/tictactoe';
-const TT03 = 'examples-v0.3/tictactoe';
+const TT03 = 'tests-v0.4/fixtures/tictactoe-03';
 
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }
 function cliJson(r, what) {
@@ -232,41 +232,15 @@ t('T-60-05/toolchain-docs', 'Rider 插件 0.4.0 与记录同步：Syntax040Test 
   const pReadme = read('plugins/rider-chalk/README.md');
   for (const s of ['0.4.0', '20/20', 'Syntax040Test']) assert.ok(pReadme.includes(s), `插件 README 应含 ${s}`);
 
-  // 记录同步
+  // 记录同步（清理后仅校验现行规范与示例/测试文档）
   const spec = read('docs/spec/CHALK-SPEC-v0.4.md');
   for (const s of ['S-14-01', 'S-14-02', 'S-14-03', 'S-15-01', 'S-15-02', 'S-16-01', '## A.14', '## A.15', '## A.16', 'T-58', 'T-59', 'T-60', 'lib/<topic>.chalk']) {
     assert.ok(spec.includes(s), `CHALK-SPEC-v0.4.md 应含 ${s}`);
   }
-  const dec = read('docs/0.2/11-DECISIONS.md');
-  for (const s of ['DEC-28', 'DEC-29', 'DEC-30', 'RM-62', 'RM-63', 'RM-64', 'RM-65', 'T-58', 'T-59', 'T-60']) {
-    assert.ok(dec.includes(s), `11-DECISIONS.md 应含 ${s}`);
-  }
-  const rn = read('docs/RELEASE-NOTES-v0.4.md');
-  for (const s of ['RM-62', 'RM-63', 'RM-64', 'RM-65', 'T-58', 'T-59', 'T-60', 'examples-v0.4/minesweeper', '0.4.0', 'Syntax040Test', 'prove', '29/29', '30/30', '20/20', '规则体析取', '受限批量写', '标准库']) {
-    assert.ok(rn.includes(s), `RELEASE-NOTES-v0.4.md 应含 ${s}`);
-  }
-  const rm = read('docs/0.2/10-ROADMAP.md');
-  for (const s of ['RM-62', 'RM-63', 'RM-64', 'RM-65', 'S-14', 'S-15', 'S-16', 'T-58', 'T-59', 'T-60', 'R6 关闭']) {
-    assert.ok(rm.includes(s), `10-ROADMAP.md 应含 ${s}`);
-  }
-
-  // 示例文档
+  const tReadme = read('tests-v0.4/README.md');
+  assert.ok(tReadme.includes('T-60'), 'tests-v0.4/README.md 应列 T-60');
   const ex04 = read('examples-v0.4/README.md');
   for (const s of ['minesweeper', 'tictactoe', '--lang 0.4', '../../lib']) assert.ok(ex04.includes(s), `examples-v0.4/README.md 应含 ${s}`);
-  const ex03 = read('examples-v0.3/README.md');
-  for (const s of ['tictactoe', '字段块']) assert.ok(ex03.includes(s), `examples-v0.3/README.md 应含 ${s}`);
-  assert.ok(read('tests-v0.4/README.md').includes('T-60'), 'tests-v0.4/README.md 应列 T-60');
-
-  // 卷 B 逐字相等
-  const norm = (s) => s.replace(/\r\n/g, '\n');
-  const specN = norm(spec);
-  const v03N = norm(read('docs/spec/CHALK-SPEC-v0.3.md'));
-  const B = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
-  const E = '<!-- END SPEC-V0.3 VERBATIM -->';
-  const i0 = specN.indexOf(B + '\n');
-  const i1 = specN.indexOf('\n' + E, i0);
-  const body = specN.slice(i0 + B.length + 1, i1 + 1);
-  assert.strictEqual(body, v03N, '0.4 卷 B 必须与 CHALK-SPEC-v0.3.md 逐字相等');
 });
 
 function run() {

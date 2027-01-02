@@ -1,5 +1,0 @@
-CONTENT PACK "bench-mutex" VERSION 1;
-Hero: (1, "A", 100), (2, "B", 100);
-StateDef: (1, "burn"), (2, "freeze");
-MutexPair: (1, 2);
-AppliedState: (1, 1), (2, 1);

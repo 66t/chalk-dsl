@@ -8,7 +8,6 @@
 |---|---|---|
 | **扫雷（第六游戏样本）** | `minesweeper/system.chalk`、`minesweeper/content.chalkc` | `MODULE minesweeper`；`IMPORT "../../lib/grid.chalk" AS grid;` 与 `IMPORT "../../lib/geo.chalk" AS geo;`；`APPLY grid.CellTemplate(Cell, { state CellState, mine Bool })`（字段块注入）；四方向 `APPLY grid.AdjacentTemplate(Near, Occupied, ±1/0, 0/±1)` 生成同名规则并集；`APPLY geo.LogTemplate(Log, { x Int, y Int, action String })`；`MACRO InBoard($x, $y)` 复用棋盘边界守卫；枚举源名 `@Hidden` / `@Opened` / `@Flagged` / `@Playing` / `@Won` / `@Lost`；5 个命令 `open` / `open_mine` / `flag` / `unflag` / `claim_win`；`NOT EXISTS(SELECT …)` 胜利判定 |
 | **井字棋（0.4 迁移）** | `tictactoe/system.chalk`、`tictactoe/content.chalkc` | `RULE Win(m)` 单条规则用 8 个 `OR` 备选写出 8 条获胜线（3 行 + 3 列 + 2 对角，装载期 DNF 脱糖为同名规则并集）；`MACRO Free($x, $y)` 复用棋盘范围 + 未占位守卫；`place` 落子 |
-| **井字棋（0.3 字段块样本）** | [`../examples-v0.3/tictactoe/`](../examples-v0.3/tictactoe/system.chalk) | 同题 0.3 写法：`TEMPLATE GridTable($t, $fields)` 生成 `Cell` 存档表 + 8 条同名 `Win` 规则（见 [examples-v0.3/README.md](../examples-v0.3/README.md)） |
 | **五类游戏 0.4 复核（G3）** | `five-games/{tetris,xiangqi,chess,doudizhu,zhajinhua}/system.chalk`、`content.chalkc` | 05 号报告 0.1 核心直写臂（A 臂：数据模型/初始状态/关键规则/合法行动/条件/状态转移/结束判定/失败分支 8 项齐备）迁入 0.4；0.4 为 0.1 超集，`--lang 0.4` 下 validate/query/prove/run 全过（`tests-v0.4` T-62 机器断言）；零改解释器、零游戏专用关键字 |
 | **五子棋（0.4 示例集 · 棋类/空间连线）** | `gomoku/system.chalk`、`gomoku/content.chalkc` | 静态表 `Board` / `Dir` + 存档表 `Stone`；`ENUM Mark { X, O }`（枚举源名 `@X` / `@O`）；`MACRO InBoard($x, $y)` 边界守卫；`RULE Five(m)` 用起点 + 方向 + 五次坐标递推写五连（非递归）；`VIEW Winner`；`place` 落子（`REQUIRES` 不满足 = 不可用且状态不变） |
 | **21 点（0.4 示例集 · 牌类/聚合计分）** | `blackjack/system.chalk`、`blackjack/content.chalkc` | 静态牌表 `Card` + 存档表 `Pile` / `Hand` / `TableState`；`VIEW HandTotal` 用 `JOIN` + `SUM(points)` 聚合计分（聚合只在视图/查询层）；`RULE Bust`；`RULE Status` 用 0.2 `IF / ELSE IF / ELSE` 写三档状态（`HIT` / `BLACKJACK` / `BUST`）；`CONSTRAINT CardNotInTwoPlaces`；`hit` 同事务 `del Pile` + `add Hand`；`stand` `set` 阶段 |
@@ -58,12 +57,7 @@ node src/cli.js prove --lang 0.4 \
   --content examples-v0.4/tictactoe/content.chalkc \
   --relation Win --tuple '["X"]'
 
-# 6) 0.3 字段块样本（对照）
-node src/cli.js validate --lang 0.3 \
-  --system examples-v0.3/tictactoe/system.chalk \
-  --content examples-v0.3/tictactoe/content.chalkc
-
-# 7) 0.4 示例集（四种类型，完整注释见各目录 system.chalk / content.chalkc）
+# 6) 0.4 示例集（四种类型，完整注释见各目录 system.chalk / content.chalkc）
 node src/cli.js validate --lang 0.4 \
   --system examples-v0.4/gomoku/system.chalk --content examples-v0.4/gomoku/content.chalkc
 node src/cli.js validate --lang 0.4 \
@@ -269,8 +263,8 @@ node src/cli.js query --lang 0.4 --viewer 1 \
 ## 说明
 
 - **依赖 `lib/`**：`minesweeper` 通过相对路径 `../../lib/grid.chalk` / `../../lib/geo.chalk` 导入仓库根的标准库模板，**不自动装载**；按 vendored 约定可将 `lib/<topic>.chalk` 复制进项目后改导入路径。库约定与四主题见 [lib/README.md](../lib/README.md)。`tictactoe/`、`five-games/` 与 `gomoku/` / `blackjack/` / `workshop/` / `darkhand/` 不依赖 `lib/`。
-- **版本门控**：扫雷与 0.4 井字棋在 0.3 / 0.1 下分别因限定模板名（需要 0.4）与顶层 `MACRO`（`E_PARSE_UNEXPECTED`）被拒；0.3 井字棋在 0.2 下因字段块形参 `$fields`（需要 0.3）被拒；`gomoku` 在 0.3 / 0.1 下因顶层 `MACRO` 报 `E_PARSE_UNEXPECTED`；`darkhand` 在 0.3 / 0.1 下因 `VISIBLE WHEN` 报 `E_PARSE_EXPECTED`（需要语言版本 0.4）；`blackjack` 在 0.1 下因 `IF / ELSE IF` 报 `E_PARSE_EXPECTED`。
-- **验证**：`node tests-v0.4/run.js` 的 T-60-02（minesweeper）、T-60-03（tictactoe 0.4）、T-60-04（tictactoe 0.3）、T-62-01…05（五类游戏 0.4 示例）与 T-64-01…05（0.4 示例集 gomoku / blackjack / workshop / darkhand + 记录同步）对上述流程做机器断言；规范条款见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A（A.12 `MACRO`、A.14 `OR`、A.15 批量写、A.16 标准库）。
+- **版本门控**：扫雷与 0.4 井字棋在 0.3 / 0.1 下分别因限定模板名（需要 0.4）与顶层 `MACRO`（`E_PARSE_UNEXPECTED`）被拒；`gomoku` 在 0.3 / 0.1 下因顶层 `MACRO` 报 `E_PARSE_UNEXPECTED`；`darkhand` 在 0.3 / 0.1 下因 `VISIBLE WHEN` 报 `E_PARSE_EXPECTED`（需要语言版本 0.4）；`blackjack` 在 0.1 下因 `IF / ELSE IF` 报 `E_PARSE_EXPECTED`。
+- **验证**：`node tests-v0.4/run.js` 的 T-60-02（minesweeper）、T-60-03（tictactoe 0.4）、T-60-04（0.3 字段块井字棋样本，夹具 `tests-v0.4/fixtures/tictactoe-03`）、T-62-01…05（五类游戏 0.4 示例）与 T-64-01…05（0.4 示例集 gomoku / blackjack / workshop / darkhand + 记录同步）对上述流程做机器断言；规范条款见 [CHALK-SPEC-v0.4.md](../docs/spec/CHALK-SPEC-v0.4.md) 卷 A（A.12 `MACRO`、A.14 `OR`、A.15 批量写、A.16 标准库）。
 - **五游戏示例快速运行**（在仓库根执行）：
 
 ```bash

@@ -1,9 +1,0 @@
-# L4-B2b：谓词内表限定列名（S-09-03.3 应 E_SEM_UNDEFINED，消息含「表限定」）
-MODULE pred_qual
-
-SAVE TABLE Note {
-  owner Int
-  txt String
-  KEY (owner, txt)
-  VISIBLE WHEN Note.owner = VIEWER
-}

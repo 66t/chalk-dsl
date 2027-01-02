@@ -1,3 +1,0 @@
-# 期望：非 Bool 谓词 → E_TYPE_MISMATCH
-MODULE bnb
-SAVE TABLE U { id Int PRIMARY KEY, side Int, VISIBLE WHEN side + 1 }

@@ -1,5 +1,0 @@
-CONTENT PACK "m01-basic" VERSION 1;
-
-Kind: (1, "consumable");
-Item: (1, "Potion", 10, 1);
-Bag: (1, 1, 2);

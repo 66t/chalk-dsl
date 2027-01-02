@@ -1,7 +1,7 @@
 # ADR-0028：R5-2 可见性 H2——语言可见性谓词（0.4 edition，RM-55）
 
 - 状态：**Accepted（2026-12-31，依 DEC-19 选项 B 框架 + DEC-24 立项落地；R5-2 实现与测试收口）**
-- 相关：[11 决策清单](../0.2/11-DECISIONS.md) DEC-07 / DEC-19 / DEC-24、[10 研发路线图](../0.2/10-ROADMAP.md) §7 RM-55、[08 架构影响报告](../0.2/08-ARCHITECTURE-IMPACT.md) RES-08-08 / Q8、[16 R5 宿主可见性设计书](../0.2/16-R5-VISIBILITY-HOST.md)、[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) 卷 A S-09、[HOST-API-V1](../HOST-API-V1.md) §3.6、[ADR-0016](0016-R3-host-api-v1-freeze.md)（冻结契约）、[ADR-0017](0017-R4-host-api-additive.md)（只追加）、[ADR-0027](0027-r5-visibility-host-read-filter.md)（H1，R5-1）
+- 相关：11 决策清单（原链接 `../0.2/11-DECISIONS.md` 已归档） DEC-07 / DEC-19 / DEC-24、10 研发路线图（原链接 `../0.2/10-ROADMAP.md` 已归档） §7 RM-55、08 架构影响报告（原链接 `../0.2/08-ARCHITECTURE-IMPACT.md` 已归档） RES-08-08 / Q8、16 R5 宿主可见性设计书（原链接 `../0.2/16-R5-VISIBILITY-HOST.md` 已归档）、17 R5 语言可见性设计书（原链接 `../0.2/17-R5-VISIBILITY-LANG.md` 已归档）、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md) 卷 A S-09、[HOST-API-V1](../HOST-API-V1.md) §3.6、[ADR-0016](0016-R3-host-api-v1-freeze.md)（冻结契约）、[ADR-0017](0017-R4-host-api-additive.md)（只追加）、[ADR-0027](0027-r5-visibility-host-read-filter.md)（H1，R5-1）
 - 性质：**语言版本 0.4 edition 增量**（`VISIBLE WHEN` / 保留字 `VIEWER`）；**0 新错误码、0 新 Host 方法、0 新信封字段**；0.1 / 0.2 / 0.3 冻结面保持拒绝新语法；默认语言版本仍 0.1
 
 ## 问题

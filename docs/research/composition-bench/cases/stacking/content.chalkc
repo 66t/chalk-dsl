@@ -1,3 +1,0 @@
-CONTENT PACK "bench-stacking" VERSION 1;
-Hero: (1, "A", 100), (2, "B", 200);
-Buff: (1, 1, "atkup", 10), (2, 1, "atkup", 10), (3, 1, "atkup", 10), (4, 1, "atkup", 10);

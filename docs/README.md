@@ -1,7 +1,7 @@
 # 文档地图
 
 > 新人从「产品文档」读起；要写规则看教程；要接程序看契约；智能体先读根目录 `AGENTS.md`。
-> 历史与过程材料在 `docs/archive/`、`docs/audit/`、`docs/trial/`，不进阅读主路径，口径以本页与 [VERSIONING.md](VERSIONING.md) 为准。
+> 本仓库只保留当前版本的文档。0.1–0.3 的历史规范、发布说明、审计与试用材料已归档到仓库外《[引擎]DRPG-外部资产》，不在阅读路径内。
 
 ## 产品文档（读者入口）
 
@@ -21,52 +21,33 @@
 | 用途 | 文档 |
 |---|---|
 | 入门教程（30 分钟写第一条规则书） | [CHALK-TUTORIAL.md](CHALK-TUTORIAL.md) |
-| 工作台使用手册 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)（界面内 `/manual.html`） |
-| 语言规范（现行 0.4） | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)；历史版本 [v0.3](spec/CHALK-SPEC-v0.3.md)、[v0.2](spec/CHALK-SPEC-v0.2.md)、[v0.1](spec/CHALK-SPEC-v0.1.md)（冻结） |
+| 工作台使用手册 | [WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)（界面内 `/manual.html`，源文件 `manual/workbench.html`） |
+| 语言规范（现行 0.4） | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md)；0.5 条件效果增补 [spec/CHALK-SPEC-v0.5-ADDENDUM.md](spec/CHALK-SPEC-v0.5-ADDENDUM.md)；0.6 草案 [spec/CHALK-SPEC-v0.6-ADDENDUM-DRAFT.md](spec/CHALK-SPEC-v0.6-ADDENDUM-DRAFT.md) |
 | 接口契约与口径 | [HOST-API-V1.md](HOST-API-V1.md)、[ERROR-CODES.md](ERROR-CODES.md)、[VERSIONING.md](VERSIONING.md) |
 | MCP 接入 | [MCP-INTEGRATION.md](MCP-INTEGRATION.md) |
 | 示例与标准库 | [examples-v0.4/README.md](../examples-v0.4/README.md)、[lib/README.md](../lib/README.md) |
-| 发布说明 | [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md)；历史版本 [v0.3](RELEASE-NOTES-v0.3.md)、[v0.2](RELEASE-NOTES-v0.2.md)、[v0.1](RELEASE-NOTES-v0.1.md) |
-| 立项与验收依据 | [CHARTER.md](CHARTER.md)（§4/§8 已挂起）、[CHALK-0.2-GOALS.md](CHALK-0.2-GOALS.md)、[requirements/](requirements/)、[ACCEPTANCE.md](ACCEPTANCE.md) |
+| 立项原始需求 | [requirements/](requirements/)、[CHARTER.md](CHARTER.md) |
 | 决策总表 | [adr/README.md](adr/README.md) |
-| 面向维护者的交付口径 | 根目录 `AGENTS.md`、`NEXT-STEPS.md`、[0.2/README.md](0.2/README.md) |
-
-## 对外文档清单（四件交付物以 0.4 为基线对外发行）
-
-> 本节是唯一出处（对外分发包按此清单选材，`docs/0.2/**`、`docs/archive/**`、`docs/audit/**`、`docs/trial/**`、`archive/**`、`prototypes/**`、`tests*/**` 不进对外包）。对外口径统一为「0.4（内部发布，对外发行准备中）」/ 完成后「CHALK 0.4 对外发行（非 1.0；BL-40 未签字）」。
-
-| 角色 | 文档 |
-|---|---|
-| 语言规范 | [spec/CHALK-SPEC-v0.4.md](spec/CHALK-SPEC-v0.4.md) |
-| 发布说明 | [RELEASE-NOTES-v0.4.md](RELEASE-NOTES-v0.4.md) |
-| 教程与手册 | [CHALK-TUTORIAL.md](CHALK-TUTORIAL.md)、[WORKBENCH-MANUAL.md](WORKBENCH-MANUAL.md)、[MCP-INTEGRATION.md](MCP-INTEGRATION.md) |
-| 契约 | [HOST-API-V1.md](HOST-API-V1.md)、[ERROR-CODES.md](ERROR-CODES.md) |
-| 产品文档 | [01-PRODUCT-VISION.md](01-PRODUCT-VISION.md) … [08-ROADMAP.md](08-ROADMAP.md) |
-| 示例与标准库 | [examples-v0.4/README.md](../examples-v0.4/README.md)、[lib/README.md](../lib/README.md) |
-| 法务 | 仓库根 `LICENSE`（MIT）、`NOTICE`（第三方组件说明） |
+| 纠偏与整理记录 | [reports/](reports/)（阶段 A 产品认知/交互认知/工程实现报告） |
 
 ## 目录分区
 
 | 目录 | 性质 |
 |---|---|
-| `spec/`、`adr/`、`requirements/`、`manual/` | 现行规范、决策、原始需求、界面内置手册 |
-| `01…08-*.md`、`CHALK-TUTORIAL.md`、`WORKBENCH-MANUAL.md`、`MCP-INTEGRATION.md` | 产品文档、用户材料（本页即地图） |
-| `0.2/` | 0.2–R6 研究设计书与 `data/` 证据（466 个探针/成本/发布证据；`data/release-0.3/`、`data/r3/` 冻结） |
-| `audit/`、`trial/` | 独立审计与智能体试用证据（只读，不进发布包）；`audit/` 各目录为时点快照 |
-| `archive/` | 历史归档：`history/`（逐阶段版本史、状态台账）、`phase-reports/`、`plans/`、`spec/`、`prompts/`、`analysis-2026-12-30/`、`superseded/2026-12-30/`（只读归档，口径以本页、[VERSIONING.md](VERSIONING.md) 与现行规范为准） |
+| `01…08-*.md`、`CHALK-TUTORIAL.md`、`WORKBENCH-MANUAL.md`、`MCP-INTEGRATION.md` | 产品文档与用户材料（本页即地图） |
+| `spec/`、`adr/`、`requirements/`、`manual/` | 现行规范、决策记录、原始需求、界面内置手册源文件 |
+| `reports/` | 纠偏与整理的过程报告（只读参考，不是产品规范） |
 
-文档链接检查：`node scripts/check-doc-links.js` → `DOC-LINKS PASS`（0 断链）。
+## 当前验证命令
 
-## 历史里程碑关键词锚点（供各套件版本同步断言读取，勿删）
-
-> 以下仅为机器校验的历史关键词索引，不是现行依据；详细台账见 [history/DOCS-STATUS-LEDGER-2026-12-31.md](archive/history/DOCS-STATUS-LEDGER-2026-12-31.md)。
-
-- 0.1 阶段自验：`总体状态：**R4 完成**`、`verify-r4.mjs`、`R4-REVIEW.md`、`R4-REWORK.md`、`R4-CLOSURE-REVIEW.md`、`tests/consistency/run.js`、`ACCEPTANCE.md`、`RELEASE-NOTES-v0.1.md`、`R5-REVIEW.md`、`R5-REWORK.md`、`R5-CLOSURE-REVIEW.md`、`verify-r5.mjs`、`verify-r1..r5（20 项）`。
-
-| [phase-reports/R4.md](archive/phase-reports/R4.md) | 完成（2026-12-27 关闭；历史快照） |
+| 检查 | 命令 |
 |---|---|
+| 0.4 套件 | `node tests-v0.4/run.js` → 49/49 |
+| 0.5 条件效果 | `node tests-v0.5/run.js` → 8/8 |
+| 可见性 / 离线重标（`scripts/save-relabel.js`） | `node tests-r5/run.js` → 34/34 |
+| CLI 口径 | `node tests-p2/run.js` → 6/6 |
+| 工作台 | `node tests/workbench/e2e.js` 37/37、`structure-edit.js` 7/7、`journey.js` 123 项（需 Chrome） |
+| 文档链接 | `node scripts/check-doc-links.js` → 0 断链 |
+| 静态扫描 | `node scripts/scan-no-game-terms.js` → 0 命中 |
 
-- 0.2 内部发布：RM-35 完成、Gate R3 达成、78/78、RELEASE-NOTES-v0.2.md。
-- 0.3 内部发布：0.3 内部发布、0.3 发布包、release-0.3、26/26、CHALK-SPEC-v0.3.md、RELEASE-NOTES-v0.3.md、R4-5、Gate R4 达成。
-- 0.4 内部发布：0.4 内部发布、0.4 发布包、release-0.4、37/37、CHALK-SPEC-v0.4.md、RELEASE-NOTES-v0.4.md、package-release-04.js。
-- R5 可见性与重标：16-R5-VISIBILITY-HOST.md、17-R5-VISIBILITY-LANG.md、tests-r5、R5-3、RM-52。
+口径以 [VERSIONING.md](VERSIONING.md) 为准：产品 0.4（内部发布，对外发行准备中；BL-40 未签字），默认语言版本 0.4，不是 1.0。

@@ -1,5 +1,0 @@
-# L3-03（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s05_discard.json --command nope --dry-run
-chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s05_discard.json --command pick --args '{"seat":1}' --dry-run
-chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s05_discard.json --command pick --args '{"seat":"x","slot":4}' --dry-run --json
-chalk run --lang 0.4 --system model/system.chalk --content model/content.chalkc --save-in saves/s05_discard.json --command pick --args '{"seat":1,"slot":4}' --dry-run --json

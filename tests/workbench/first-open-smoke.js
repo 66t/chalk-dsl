@@ -6,10 +6,10 @@
  *
  * 运行：node tests/workbench/first-open-smoke.js
  *
- * 用真实示例 examples/buy-item 的 system.chalk + content.chalkc 拷入工作区的 examples-v0.4/，
+ * 用真实示例 examples-v0.4/tictactoe 拷入工作区的 examples-v0.4/，
  * 启动可写 Workbench，在真实浏览器里验证：
- *   1) 首页「规则工程」列出示例 buy-item、模式徽标「可写」；
- *   2) 点开示例直接进入规则书：内容区有 Item、状态区有 Player/Inventory、动作区有 buy、源码区是 system.chalk；
+ *   1) 首页「规则工程」列出示例「井字棋」、模式徽标「可写」；
+ *   2) 点开示例直接进入规则书：内容区有 Board、状态区有 Cell、动作区有 place、源码区是 system.chalk；
  *   3) 初始为第 0 步。
  *
  * 该脚本不并入 run-all 的 0.1 冻结 20 项口径（依赖本机 Chrome/Edge，属产品冒烟）。
@@ -23,7 +23,7 @@ const { createWorkbenchServer } = require(path.resolve(__dirname, '..', '..', 'w
 const { removeTmpDir, tmpAbs } = require('../helpers/tmp-clean');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const EXAMPLE_DIR = path.join(ROOT, 'examples', 'buy-item');
+const EXAMPLE_DIR = path.join(ROOT, 'examples-v0.4', 'tictactoe');
 const TMP = tmpAbs(`wb-first-open-${process.pid}`);
 const ROOT_DIR = path.join(TMP, 'root');
 const CHROME_DIR = path.join(TMP, 'chrome');
@@ -162,9 +162,9 @@ async function main() {
     process.stdout.write('FIRST-OPEN-SMOKE SKIP reason=未找到本机 Chrome/Edge\n');
     return;
   }
-  fs.mkdirSync(path.join(ROOT_DIR, 'examples-v0.4', 'buy-item'), { recursive: true });
+  fs.mkdirSync(path.join(ROOT_DIR, 'examples-v0.4', 'tictactoe'), { recursive: true });
   for (const name of ['system.chalk', 'content.chalkc']) {
-    fs.copyFileSync(path.join(EXAMPLE_DIR, name), path.join(ROOT_DIR, 'examples-v0.4', 'buy-item', name));
+    fs.copyFileSync(path.join(EXAMPLE_DIR, name), path.join(ROOT_DIR, 'examples-v0.4', 'tictactoe', name));
   }
   const wb = await createWorkbenchServer({ root: ROOT_DIR, port: 0, enableWrite: true });
   let chrome = null;
@@ -182,22 +182,22 @@ async function main() {
       badge: document.getElementById('mode-badge').textContent
     })`);
     assert(home.title.indexOf('规则书工作台') >= 0, '页面标题', home.title);
-    assert(home.cards.some((t) => t.indexOf('buy-item') >= 0), '首页示例含 buy-item', home.cards.join('|'));
+    assert(home.cards.some((t) => t.indexOf('井字棋') >= 0), '首页示例含井字棋', home.cards.join('|'));
     assert(home.badge === '可写', '默认可写徽标', home.badge);
 
     await cdp.eval("(function(){var list=[].slice.call(document.querySelectorAll('#example-list .proj-card'));list[0].click();return true;})()");
-    await cdp.waitFor("document.getElementById('project-title').textContent === 'buy-item'", '打开 buy-item 工程');
-    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Item') >= 0", '内容区加载 Item');
+    await cdp.waitFor("document.getElementById('project-title').textContent === '井字棋'", '打开井字棋工程');
+    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Board') >= 0", '内容区加载 Board');
     assert((await cdp.eval("document.getElementById('step-badge').textContent")) === '第 0 步', '初始第 0 步');
 
     await cdp.eval("document.querySelector('#section-nav button[data-section=state]').click()");
-    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Inventory') >= 0 && document.getElementById('book-main').textContent.indexOf('Player') >= 0", '状态区加载 Player/Inventory');
+    await cdp.waitFor("document.getElementById('book-main').textContent.indexOf('Cell') >= 0", '状态区加载 Cell');
 
     await cdp.eval("document.querySelector('#section-nav button[data-section=actions]').click()");
-    await cdp.waitFor("!!document.querySelector('[data-testid=action-card]')", '动作列表加载 buy');
+    await cdp.waitFor("!!document.querySelector('[data-testid=action-card]')", '动作列表加载 place');
 
     await cdp.eval("document.querySelector('#section-nav button[data-section=source]').click()");
-    await cdp.waitFor("!!document.getElementById('source-input') && document.getElementById('source-input').value.indexOf('OPERATION BuyItem') >= 0", '源码区加载 system.chalk');
+    await cdp.waitFor("!!document.getElementById('source-input') && document.getElementById('source-input').value.indexOf('OPERATION Place') >= 0", '源码区加载 system.chalk');
 
     process.stdout.write(`FIRST-OPEN-SMOKE PASS checks=${checks} failed=0 browser=${path.basename(browser)}\n`);
   } finally {

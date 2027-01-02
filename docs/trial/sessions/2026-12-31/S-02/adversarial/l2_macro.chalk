@@ -1,8 +1,0 @@
-# L2：MACRO 的版本门控（S-12-01）
-MODULE mac
-
-TABLE A { x Int PRIMARY KEY }
-
-MACRO Known($x) = { A($x) };
-
-RULE R(x) { A(x), Known(x) };

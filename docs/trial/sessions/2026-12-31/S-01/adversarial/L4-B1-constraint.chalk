@@ -1,2 +1,0 @@
-TABLE Item { id Int PRIMARY KEY, owner Int, VISIBLE WHEN owner = VIEWER }
-CONSTRAINT Bad { Item(id, VIEWER), id < 0 };

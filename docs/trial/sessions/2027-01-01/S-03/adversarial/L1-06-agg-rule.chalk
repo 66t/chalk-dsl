@@ -1,4 +1,0 @@
-# 尝试在规则里聚合：求某方存活单位数 / 对方是否已无单位
-MODULE l106
-TABLE T { id Int PRIMARY KEY, v Int }
-RULE Big(x) { T(_, v), x = MAX(v) }

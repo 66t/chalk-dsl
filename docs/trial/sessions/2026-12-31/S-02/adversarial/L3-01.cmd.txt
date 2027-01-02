@@ -1,3 +1,0 @@
-# L3-01（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk validate --lang 0.4 --system adversarial/l3_fb64.chalk --content adversarial/l3_fb.chalkc
-chalk validate --lang 0.4 --system adversarial/l3_fb65.chalk --content adversarial/l3_fb.chalkc

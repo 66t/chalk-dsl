@@ -1,7 +1,7 @@
 # ADR-0027：R5-1 可见性 H1——宿主层读时过滤（RM-51）
 
 - 状态：**Accepted（2026-12-31，依 DEC-07 / DEC-19 决议落地；R5-1 实现与测试收口）**
-- 相关：[11 决策清单](../0.2/11-DECISIONS.md) DEC-07 / DEC-19、[10 研发路线图](../0.2/10-ROADMAP.md) §7 RM-51、[08 架构影响报告](../0.2/08-ARCHITECTURE-IMPACT.md) RES-08-08 / Q8、[16 R5 宿主可见性设计书](../0.2/16-R5-VISIBILITY-HOST.md)、[HOST-API-V1](../HOST-API-V1.md) §3.5、[ADR-0016](0016-R3-host-api-v1-freeze.md)（冻结契约）、[ADR-0017](0017-R4-host-api-additive.md)（只追加）
+- 相关：11 决策清单（原链接 `../0.2/11-DECISIONS.md` 已归档） DEC-07 / DEC-19、10 研发路线图（原链接 `../0.2/10-ROADMAP.md` 已归档） §7 RM-51、08 架构影响报告（原链接 `../0.2/08-ARCHITECTURE-IMPACT.md` 已归档） RES-08-08 / Q8、16 R5 宿主可见性设计书（原链接 `../0.2/16-R5-VISIBILITY-HOST.md` 已归档）、[HOST-API-V1](../HOST-API-V1.md) §3.5、[ADR-0016](0016-R3-host-api-v1-freeze.md)（冻结契约）、[ADR-0017](0017-R4-host-api-additive.md)（只追加）
 - 性质：**宿主层能力（非核心语言）**；0 新关键字、0 新错误码、0 新 Host 方法、0 新信封字段；语言层（parser/analyzer/eval/runtime/prove/canonical/save）零改动
 
 ## 问题

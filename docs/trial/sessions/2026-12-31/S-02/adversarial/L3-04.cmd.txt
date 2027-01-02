@@ -1,2 +1,0 @@
-# L3-04（在 /work 下执行；chalk = 沙箱 bin/chalk 包装器）
-chalk run --lang 0.4 --system adversarial/l3_inv.chalk --content adversarial/l3_inv.chalkc --command push --args '{"s":1}' --execute --json

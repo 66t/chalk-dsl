@@ -1,9 +1,0 @@
-# 期望：含 set 的操作多解仍 E_AMBIGUOUS_BINDING（S-15 边界）
-MODULE bset
-SAVE TABLE Row { id Int PRIMARY KEY, v Int }
-OPERATION Bump() {
-  REQUIRES { Row(id, v) }
-  WHERE { nv = v + 1 }
-  EFFECTS { set Row(id) { v = nv } }
-}
-COMMAND bump() -> Bump()

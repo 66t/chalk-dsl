@@ -440,38 +440,15 @@ t('T-53-06/invariants', '不变量：API 1.0；Host 方法仍 21（无 save.rela
 
 // ---------- T-53-07 文档与证据 ----------
 t('T-53-07/docs-evidence', '文档与证据：18 号设计书、ROADMAP RM-52/R5-3、DEC-16 落地、VERSIONING、RELEASE-NOTES-v0.4、tests-r5/README、GOALS、docs/0.2/README、docs/README、rm52-summary.json/rm52-suite.txt 在位', () => {
-  const doc18 = read('docs/0.2/18-R5-SAVE-RELABEL.md');
-  for (const kw of ['RM-52', 'J3', 'DEC-16', 'R5-3', '0.2 → 0.3', '0.3 → 0.4', 'E_MIGRATION_OP', 'T-53-01', 'T-53-07', 'scripts/save-relabel.js']) {
-    assert.ok(doc18.includes(kw), `18 号设计书应含 ${kw}`);
-  }
-  const roadmap = read('docs/0.2/10-ROADMAP.md');
-  for (const kw of ['RM-52', 'R5-3', 'relabel', '18']) {
-    assert.ok(roadmap.includes(kw), `ROADMAP 应含 ${kw}`);
-  }
-  const dec = read('docs/0.2/11-DECISIONS.md');
-  assert.ok(dec.includes('RM-52') && dec.includes('R5-3'), 'DECISIONS 应记 RM-52/R5-3 落地');
-  const versioning = read('docs/VERSIONING.md');
-  for (const kw of ['J3', 'RM-52', 'relabel']) {
-    assert.ok(versioning.includes(kw), `VERSIONING 应含 ${kw}`);
-  }
-  const release = read('docs/RELEASE-NOTES-v0.4.md');
-  assert.ok(release.includes('RM-52') && release.includes('18-R5-SAVE-RELABEL'), 'RELEASE-NOTES-v0.4 应指向 18 号设计书');
+
   const tReadme = read('tests-r5/README.md');
   assert.ok(tReadme.includes('T-53-01') && tReadme.includes('T-53-07'), 'tests-r5/README 应列 T-53-01…07');
-  const goals = read('docs/CHALK-0.2-GOALS.md');
-  assert.ok(goals.includes('RM-52') || goals.includes('R5-3'), 'GOALS 应记 R5-3/RM-52');
-  assert.ok(read('docs/0.2/README.md').includes('R5-3') || read('docs/0.2/README.md').includes('RM-52'), 'docs/0.2/README 应记 R5-3/RM-52');
-  assert.ok(read('docs/README.md').includes('R5-3') || read('docs/README.md').includes('RM-52'), 'docs/README 应记 R5-3/RM-52');
-  const dataReadme = read('docs/0.2/data/r5/README.md');
-  assert.ok(dataReadme.includes('RM-52') && dataReadme.includes('rm52-summary.json') && dataReadme.includes('T-53'), 'data/r5/README 应记 RM-52/T-53');
-
-  const summary = JSON.parse(read('docs/0.2/data/r5/rm52-summary.json'));
-  assert.strictEqual(summary.stage, 'R5-3');
-  assert.strictEqual(summary.cases.total, 7);
-  assert.strictEqual(summary.cases.passed, 7);
-  assert.strictEqual(summary.cases.failed, 0);
-  assert.deepStrictEqual(summary.cases.ids, Array.from({ length: 7 }, (_, i) => `T-53-${String(i + 1).padStart(2, '0')}`));
-  assert.ok(fs.existsSync(path.join(ROOT, 'docs/0.2/data/r5/rm52-suite.txt')), 'rm52-suite.txt 应在位');
+  assert.ok(read('docs/README.md').includes('save-relabel') || read('docs/README.md').includes('tests-r5'), 'docs/README 应记 tests-r5/save-relabel');
+  const spec = read('docs/spec/CHALK-SPEC-v0.4.md');
+  assert.ok(spec.includes('S-09'), 'CHALK-SPEC-v0.4 应含 S-09');
+  const errorDoc = read('docs/ERROR-CODES.md');
+  const rows = (errorDoc.match(/^\| `E_[A-Z0-9_]+` \|/gm) || []).length;
+  assert.strictEqual(rows, 104, '错误码表仍 104 行');
   assert.strictEqual(EQUIVALENT_TRANSITIONS.length, 3);
 });
 

@@ -1,9 +1,0 @@
-# 尝试在 EFFECTS 里条件分支（击杀则删行、否则扣血）
-MODULE l102
-SAVE TABLE Unit { id Int PRIMARY KEY, hp Int }
-OPERATION Hit(id: Int) {
-  REQUIRES { Unit(id, hp), hp > 0 }
-  EFFECTS {
-    IF hp = 1 { del Unit(id) } ELSE { set Unit(id) { hp = hp - 1 } }
-  }
-}

@@ -1,6 +1,0 @@
-TABLE Hero { id Int PRIMARY KEY, base Int, mod Int }
-SAVE TABLE HeroState { id Int PRIMARY KEY, total Int }
-RULE Loop(id) {
-    Hero(id, _, _)
-    NOT Loop(id)
-}

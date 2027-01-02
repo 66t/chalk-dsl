@@ -63,12 +63,12 @@
 | 项 | 状态 | 落点 |
 |---|---|---|
 | 产品文档 01–08 | 已完成 | `docs/01…08-*.md` |
-| README 面向用户重写 | 已完成 | `README.md`（保留历史关键词锚点） |
+| README 面向用户重写 | 已完成 | `README.md`（2027-01-02 清理后重写，只列现行命令） |
 | 文档地图 | 已完成 | `docs/README.md` |
-| 教程（30 分钟写第一条规则书 + 旧版原文附录） | 已完成 | `docs/CHALK-TUTORIAL.md` |
+| 教程（30 分钟写第一条规则书） | 已完成 | `docs/CHALK-TUTORIAL.md`（0.1 旧版原文已随归档移出） |
 | 工作台手册（Markdown + 内置 HTML） | 已完成 | `docs/WORKBENCH-MANUAL.md`、`docs/manual/workbench.html` |
 | 规范与契约参考 | 保持 | `docs/spec/`、`HOST-API-V1.md`、`ERROR-CODES.md`、`VERSIONING.md` |
-| 维护者与智能体入口 | 已更新 | `AGENTS.md`、`NEXT-STEPS.md` |
+| 维护者与智能体入口 | 已更新 | `AGENTS.md`；整理报告与验证记录在 `docs/reports/` |
 
 ## 7. 已知问题与缺口
 
@@ -82,17 +82,22 @@
 | 6 | `--enable-write` 与缺省写模式并存（兼容旧脚本） | 文档需讲清默认值 | `WORKBENCH-MANUAL.md` |
 | 7 | 只读模式不保存历史快照（无退回） | 设计如此 | `03-PRODUCT-SPECIFICATION.md` §5 |
 
-## 8. 本日复核命令与结果
+## 8. 清理后复核命令与结果（2027-01-02 实跑）
 
 ```
-node scripts/run-all.js                       → FULL-REGRESSION PASS suites=15 passed=15
-node tests-v0.2/run.js → 78/78；tests-v0.3/run.js → 26/26；tests-v0.4/run.js → 58/58
-node tests-r5/run.js → 34/34；tests-p2/run.js → 6/6；tests-v0.4/t63-mcp-legacy-init.js → 10/10
-node tests/workbench/e2e.js → 37/37；structure-edit.js → 7/7；first-open-smoke.js → 4/4（Chrome）；journey.js → 123/123（Chrome）
-node scripts/check-doc-links.js               → DOC-LINKS PASS（broken=0）
-node scripts/scan-no-game-terms.js            → SCAN PASS files=29 hits=0
-node scripts/package-workbench.js --out <临时目录>
-  → PACK PASS files=86 bytes=859302
-  → PACK SMOKE mode=write modeStatus=200 writeMethods=4 indexStatus=200
-  → PACK SMOKE readonly mode=readonly modeStatus=200 writeMethods=0 indexStatus=200
+node tests-v0.4/run.js                  → v0.4 SUITE suites=10 total=49 passed=49 failed=0
+node tests-v0.5/run.js                  → v0.5 SUITE suites=1 total=8 passed=8 failed=0
+node tests-r5/run.js                    → r5 SUITE suites=3 total=34 passed=34 failed=0
+node tests-p2/run.js                    → p2 SUITE suites=1 total=6 passed=6 failed=0
+node tests/workbench/e2e.js             → WORKBENCH-E2E total=37 passed=37 failed=0
+node tests/workbench/structure-edit.js  → WORKBENCH-STRUCTURE-EDIT total=7 passed=7 failed=0
+node tests/workbench/first-open-smoke.js→ FIRST-OPEN-SMOKE PASS checks=4 failed=0 browser=chrome.exe
+node tests/workbench/journey.js         → WORKBENCH-JOURNEY PASS checks=123 failed=0
+node scripts/check-doc-links.js         → DOC-LINKS files=58 checked=156 broken=0
+node scripts/scan-no-game-terms.js      → SCAN PASS files=29 hits=0
+node scripts/package-workbench.js       → PACK PASS files=62 bytes=775612 + 写/只读两次冒烟 OK
+node scripts/package-release-04-external.js → PACK PASS files=170 bytes=1806244 + 4 步冒烟全 ok
 ```
+
+> 清理说明（2027-01-02）：0.1–0.3 套件（run-all / tests-v0.2 / tests-v0.3）与 T-61 发布包校验已随旧版资产归档移出；详细清单与理由见 `docs/reports/2027-01-02-项目整理报告.md`。
+

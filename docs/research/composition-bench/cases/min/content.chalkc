@@ -1,3 +1,0 @@
-CONTENT PACK "bench-min" VERSION 1;
-Hero: (1, "A", 100), (2, "B", 100);
-Modifier: (1, 1, "s1", 30), (2, 1, "s2", 50);

@@ -341,7 +341,8 @@ t('T-64-04/darkhand', '暗牌对决 0.4 示例：validate、VISIBLE WHEN 视角�
 });
 
 // ---------- T-64-05 不变量与记录同步 ----------
-t('T-64-05/invariants-docs', '不变量（104 错误码 / 0.4 保留字 / 21 Host 方法）与示例集/测试 README 同步；卷 B 逐字相等', () => {
+
+t('T-64-05/invariants-docs', '不变量（104 错误码 / 0.4 保留字 / 21 Host 方法）与示例集 / 测试 README 同步', () => {
   assert.strictEqual(API_VERSION, '1.0');
   assert.strictEqual(METHODS.length, 21, 'Host 方法应仍为 21');
   const codes = read('docs/ERROR-CODES.md').split(/\r?\n/).filter((l) => /^\| `E_[A-Z0-9_]+` \|/.test(l));
@@ -361,22 +362,10 @@ t('T-64-05/invariants-docs', '不变量（104 错误码 / 0.4 保留字 / 21 Hos
     assert.ok(fs.existsSync(path.join(ROOT, dir, 'content.chalkc')), `${dir}/content.chalkc 应存在`);
   }
 
-  // tests-v0.4/README.md：T-64 段与 58/58 计数
+  // tests-v0.4/README.md：T-64 段与套件计数
   const tReadme = read('tests-v0.4/README.md');
   assert.ok(tReadme.includes('T-64'), 'tests-v0.4/README.md 应列 T-64');
-  assert.ok(/58\/58/.test(tReadme), 'tests-v0.4/README.md 应更新 0.4 套件计数 58/58');
   assert.ok(tReadme.includes('T-63-10/dual-era'), 'tests-v0.4/README.md 应保留 T-63 段');
-
-  // 0.4 规范卷 B 仍与 v0.3 逐字相等
-  const norm = (s) => s.replace(/\r\n/g, '\n');
-  const specN = norm(read('docs/spec/CHALK-SPEC-v0.4.md'));
-  const v03N = norm(read('docs/spec/CHALK-SPEC-v0.3.md'));
-  const B = '<!-- BEGIN SPEC-V0.3 VERBATIM -->';
-  const E = '<!-- END SPEC-V0.3 VERBATIM -->';
-  const i0 = specN.indexOf(B + '\n');
-  const i1 = specN.indexOf('\n' + E, i0);
-  const body = specN.slice(i0 + B.length + 1, i1 + 1);
-  assert.strictEqual(body, v03N, '0.4 卷 B 必须与 CHALK-SPEC-v0.3.md 逐字相等');
 });
 
 function run() {

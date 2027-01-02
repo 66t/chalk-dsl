@@ -1,7 +1,0 @@
-# L4-B3c: VIEWER 作为列名（0.4 保留字应被拒；0.3 仍可作普通标识符）
-MODULE viewer_col
-
-TABLE V {
-  VIEWER Int PRIMARY KEY
-  v Int
-}

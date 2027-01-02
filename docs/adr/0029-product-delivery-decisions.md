@@ -1,7 +1,7 @@
 # ADR-0029：2027-01-01 产品交付决策（默认 0.4 · Workbench 边界 · 四件交付物对外发行）
 
 - 状态：**Accepted（2027-01-01，项目方确认：默认切到 0.4、D2 接受、四件交付物先对外发行）**
-- 相关：[VERSIONING.md §14](../VERSIONING.md)、`NEXT-STEPS.md`、`AGENTS.md`、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)、[HOST-API-V1.md](../HOST-API-V1.md)、[ADR-0028](0028-r5-visibility-lang-predicate.md)（0.4 edition）、[CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)
+- 相关：[VERSIONING.md §14](../VERSIONING.md)、`NEXT-STEPS.md`、`AGENTS.md`、[CHALK-SPEC-v0.4.md](../spec/CHALK-SPEC-v0.4.md)、[HOST-API-V1.md](../HOST-API-V1.md)、[ADR-0028](0028-r5-visibility-lang-predicate.md)（0.4 edition）、CHALK-0.2-GOALS.md（原链接 `../CHALK-0.2-GOALS.md` 已归档）
 - 性质：**产品 / 交付决策**（不改语言语义、不改 Host API 契约、不新增错误码 / 保留字 / Host 方法 / 信封字段）
 
 ## 问题

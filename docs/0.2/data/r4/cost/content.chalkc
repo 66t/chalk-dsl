@@ -1,8 +1,0 @@
-CONTENT PACK "rm45-cost" VERSION 1;
-
-Hero: (1, 100, 80, 20, 5, "Aria", 3, 10), (2, 80, 80, 15, 4, "Bram", 2, 6);
-Monster: (1, 60, 60, 12, 2, "slime", 8), (2, 90, 90, 18, 6, "wolf", 15);
-Boss: (1, 300, 300, 40, 12, "Dragon", 1, 0);
-Npc: (1, 50, 50, 1, 1, "Elder", 5);
-DuelLog: (1, 1, 1, 1, 12);
-RaidLog: (1, 1, 1, 1, 25);

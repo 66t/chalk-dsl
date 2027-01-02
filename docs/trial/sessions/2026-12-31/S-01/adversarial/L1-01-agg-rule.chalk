@@ -1,6 +1,0 @@
-# L1-01：想在规则里求「当前最高价」= 规则内聚合（0.4 DEC-28 已关闭 P-02-10）
-TABLE Item {
-  id Int PRIMARY KEY
-  price Int
-}
-RULE Top(item, top) { Item(item, p), top = MAX(p) };

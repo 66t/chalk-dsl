@@ -10,7 +10,7 @@ node tests-p2/run.js          # T-63（P2-01…P2-06）= 6 用例；退出码 0 
 
 期望输出末行：`p2 SUITE suites=1 total=6 passed=6 failed=0 elapsedMs=…`。
 
-其余套件不变：0.1 `node scripts/run-all.js --with-verify`（20/20）；0.2 `node tests-v0.2/run.js`（78/78）；0.3 `node tests-v0.3/run.js`（26/26）；0.4 `node tests-v0.4/run.js`（37/37）；R5 `node tests-r5/run.js`（34/34）。阶段 1 验证证据见 [docs/0.2/data/p2/](../../docs/0.2/data/p2/README.md)。
+其余套件不变：0.1 `node scripts/run-all.js --with-verify`（20/20）；0.2 `node tests-v0.2/run.js`（78/78）；0.3 `node tests-v0.3/run.js`（26/26）；0.4 `node tests-v0.4/run.js`（37/37）；R5 `node tests-r5/run.js`（34/34）。阶段 1 验证证据见 docs/0.2/data/p2/。
 
 ## 套件清单（T-63，6 用例）
 

@@ -1,7 +1,7 @@
 # ADR-0030：公理 A「规则即数据」定论——修订为「规则即声明制品」
 
 - 状态：**Accepted（2027-01-01，项目方确认：P1-1 二选一选 A，修订公理 A）**
-- 相关：[CHARTER.md](../CHARTER.md)（§2 / §4 / §6 / §7）、[CHALK-0.2-GOALS.md](../CHALK-0.2-GOALS.md)、[CHALK-0.2-CLEANUP-LEDGER.md](../CHALK-0.2-CLEANUP-LEDGER.md)、A6 意图吻合度审查（`docs/audit/2027-01-01/A6-charter-alignment.md` D1；证据区、不进对外包，不链接）、归档 ADR-0021 / ADR-0022（Suspended）、[ADR-0029](0029-product-delivery-decisions.md)
+- 相关：[CHARTER.md](../CHARTER.md)（§2 / §4 / §6 / §7）、CHALK-0.2-GOALS.md（原链接 `../CHALK-0.2-GOALS.md` 已归档）、CHALK-0.2-CLEANUP-LEDGER.md（原链接 `../CHALK-0.2-CLEANUP-LEDGER.md` 已归档）、A6 意图吻合度审查（`docs/audit/2027-01-01/A6-charter-alignment.md` D1；证据区、不进对外包，不链接）、归档 ADR-0021 / ADR-0022（Suspended）、[ADR-0029](0029-product-delivery-decisions.md)
 - 性质：**理念 / 口径决议**（不改语言语义、不改实现、不改 Host API 契约；0 新错误码 / 保留字 / Host 方法 / 信封字段）
 
 ## 问题

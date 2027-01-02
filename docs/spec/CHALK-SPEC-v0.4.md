@@ -11,7 +11,7 @@ INCREMENT: docs/0.2/17-R5-VISIBILITY-LANG.md（R5-2 设计书；卷 A S-09）+ 0
 > 本文件是 CHALK 在 v0.4 的**单文件规范正文**：**卷 A** 为 0.4 增补条款（规范性、优先）；**卷 B** 为 v0.3 规范全文（逐字内嵌；卷 B 内含其卷 A 0.3 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再内含 v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.4 增补）> 卷 B 卷 A（0.3 增补条款）> 卷 B 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
 > 机器校验：0.4 套件 `node tests-v0.4/run.js`（T-54-01…04 + T-55-01…05 + T-56-01…04 + T-57-01…04 + T-58-01…04 + T-59-01…03 + T-60-01…05 = 核心 **29/29** + T-61-01…08 发布包校验 8 用例 = **37/37**）；R5 套件 `node tests-r5/run.js`（T-51-01…15 + T-52-01…12 + T-53-01…07，**34/34**）；0.3 套件 `node tests-v0.3/run.js`（**26/26**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[17 R5 语言可见性设计书](../0.2/17-R5-VISIBILITY-LANG.md)、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、[R5 证据索引](../0.2/data/r5/README.md)、[16 号设计书](../0.2/16-R5-VISIBILITY-HOST.md)（H1，同属 R5）；S-10 来源 [11 决策清单](../0.2/11-DECISIONS.md) DEC-12（2026-12-31 补落）；S-11/S-12/S-13 来源 DEC-25/26/27（2026-12-31，RM-61 补齐）；S-14/S-15 来源 DEC-28（RM-63）；S-16 与 L2 标准库来源 DEC-29（RM-62）；R6 收口记录 DEC-30（RM-64/65）。
+> 来源：17 R5 语言可见性设计书（原链接 `../0.2/17-R5-VISIBILITY-LANG.md` 已归档）、[ADR-0028](../adr/0028-r5-visibility-lang-predicate.md)（Accepted，2026-12-31）、R5 证据索引（原链接 `../0.2/data/r5/README.md` 已归档）、16 号设计书（原链接 `../0.2/16-R5-VISIBILITY-HOST.md` 已归档）（H1，同属 R5）；S-10 来源 11 决策清单（原链接 `../0.2/11-DECISIONS.md` 已归档） DEC-12（2026-12-31 补落）；S-11/S-12/S-13 来源 DEC-25/26/27（2026-12-31，RM-61 补齐）；S-14/S-15 来源 DEC-28（RM-63）；S-16 与 L2 标准库来源 DEC-29（RM-62）；R6 收口记录 DEC-30（RM-64/65）。
 
 ---
 
@@ -557,7 +557,7 @@ RULE Occupied(x, y) { Cell(x, y, _, _) };
 
 # 卷 B · v0.3 规范全文（逐字内嵌，0.3 内部发布 2026-12-31）
 
-> 说明：以下为 [CHALK-SPEC-v0.3.md](CHALK-SPEC-v0.3.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。卷 B 起止标记注释（`<!-- BEGIN SPEC-V0.3 … -->` 与 `<!-- END SPEC-V0.3 … -->`）各恰 1 处，块内文本与 `CHALK-SPEC-v0.3.md` 全文逐字相等（不改一字；由 `tests-r5/t52-visibility-lang.js` T-52-12 机器校验）。
+> 说明：以下为 CHALK-SPEC-v0.3.md（原链接 `CHALK-SPEC-v0.3.md` 已归档） 的**逐字副本**（不改一字、不调编号；其内部含 v0.3 的卷 A 增补条款与其卷 B v0.2 规范全文，v0.2 卷 B 再含 v0.1 冻结基线全文）。v0.4 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。卷 B 起止标记注释（`<!-- BEGIN SPEC-V0.3 … -->` 与 `<!-- END SPEC-V0.3 … -->`）各恰 1 处，块内文本与 `CHALK-SPEC-v0.3.md` 全文逐字相等（不改一字；由 `tests-r5/t52-visibility-lang.js` T-52-12 机器校验）。
 
 <!-- BEGIN SPEC-V0.3 VERBATIM -->
 # CHALK 语言与运行时规范 v0.3（0.3 规范版本）
@@ -572,7 +572,7 @@ INCREMENT: docs/0.2/15-SPEC-0.3-S08-DRAFT.md（v1.2，R4 工作稿；R4-5 收口
 > 本文件是 CHALK 在 v0.3 的**单文件规范正文**：**卷 A** 为 0.3 增补条款（规范性、优先）；**卷 B** 为 v0.2 规范全文（逐字内嵌；卷 B 内含其卷 A 0.2 增补条款与其卷 B v0.1 冻结基线全文）。
 > 判读优先级：卷 A（0.3 增补）> 卷 B 卷 A（0.2 增补条款）> 卷 B 卷 B（v0.1 冻结基线）；未被上层覆盖的条款继续有效。
 > 机器校验：0.3 套件 `node tests-v0.3/run.js`（T-40-01…12 + T-41-01…06 + T-42-01…08，**26/26**）；R5 套件 `node tests-r5/run.js`（**34/34**）；0.2 套件 `node tests-v0.2/run.js`（**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify`（**20/20**）。
-> 来源：[15 S-08 草案](../0.2/15-SPEC-0.3-S08-DRAFT.md)（R4 工作稿，保留为历史记录）、[14 R4 立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、[R4 证据索引](../0.2/data/r4/README.md)、[0.3 发布证据](../0.2/data/release-0.3/README.md)。
+> 来源：15 S-08 草案（原链接 `../0.2/15-SPEC-0.3-S08-DRAFT.md` 已归档）（R4 工作稿，保留为历史记录）、14 R4 立项书（原链接 `../0.2/14-R4-METAPROG-CHARTER.md` 已归档）、[ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Accepted，2026-12-31）、R4 证据索引（原链接 `../0.2/data/r4/README.md` 已归档）、0.3 发布证据（原链接 `../0.2/data/release-0.3/README.md` 已归档）。
 
 ---
 
@@ -775,14 +775,14 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 
 ## A.7 测试互查（条款 ↔ 测试）
 
-> 0.3 套件入口 `node tests-v0.3/run.js`（独立于 0.1 `tests/` 与 0.2 `tests-v0.2/`）。编号定稿不改号，新增用例用递增号。测试骨架与落点映射见 [rm42-landing-map.md](../0.2/data/r4/rm42-landing-map.md)。
+> 0.3 套件入口 `node tests-v0.3/run.js`（独立于 0.1 `tests/` 与 0.2 `tests-v0.2/`）。编号定稿不改号，新增用例用递增号。测试骨架与落点映射见 rm42-landing-map.md（原链接 `../0.2/data/r4/rm42-landing-map.md` 已归档）。
 
 ### A.7.1 门槛
 
 | 编号 | 门槛 | 现状（R4 收口，2026-12-31） |
 |---|---|---|
 | **G-0.1** | 0.1 套件 `node scripts/run-all.js --with-verify` 保持 **20/20**（0.1 冻结面不动；DEC-04） | 已满足（20/20） |
-| **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足（见 [R4 证据索引](../0.2/data/r4/README.md) §6） |
+| **G-0.2** | `node scripts/check-doc-links.js` 0 断链、`node scripts/scan-no-game-terms.js` 0 命中 | 已满足（见 R4 证据索引（原链接 `../0.2/data/r4/README.md` 已归档） §6） |
 | **G-0.3** | conformance 514/514、r4 225/225 | 已满足（0.1 套件内复跑） |
 | **G-0.4** | 0.2 套件 `node tests-v0.2/run.js` 保持 **78/78**（0.2 冻结面不动） | 已满足（78/78） |
 | **G-0.5** | 0.3 套件 `node tests-v0.3/run.js`：T-40-01…12、T-41-01…06 与 T-42-01…08 全过 | 已满足（**26/26**：T-40 12 + T-41 6 + T-42 8；T-42 为 R4 后续 0.3 发布包校验） |
@@ -849,7 +849,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 | 项 | 状态 | 决策 / 去向 |
 |---|---|---|
 | 条件 / 效果 / 语句块片段（字段块以外的块形实参） | 不做 | 14 §2.2 非目标；R4 只做字段块 |
-| 编译期条件 / 迭代 | 挂账 | RM-43（复核条件见 14 §2.2 / [10-ROADMAP](../0.2/10-ROADMAP.md)） |
+| 编译期条件 / 迭代 | 挂账 | RM-43（复核条件见 14 §2.2 / 10-ROADMAP（原链接 `../0.2/10-ROADMAP.md` 已归档）） |
 | 通用宏 | 挂账 | RM-44（同上） |
 | `TYPE` 结构值 | 不做（维持 0.1 口径） | DEC-13 / LIM-03（`TYPE` 仅登记类型名） |
 | 已定义表追加字段组 | 不做 | NB-08（只增不改）；S-08 仅用于新建表 |
@@ -869,10 +869,10 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 
 | 日期 | 变更 | 说明 |
 |---|---|---|
-| 2026-12-31 | R4-0 立项 | [14 立项书](../0.2/14-R4-METAPROG-CHARTER.md) + [ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Proposed）；只落文档不改 `src/` |
+| 2026-12-31 | R4-0 立项 | 14 立项书（原链接 `../0.2/14-R4-METAPROG-CHARTER.md` 已归档） + [ADR-0026](../adr/0026-r4-structured-field-block-args.md)（Proposed）；只落文档不改 `src/` |
 | 2026-12-31 | R4-1 / R4-2 | ADR-0026 Accepted；15 草案 v1.0；0.3 edition + 字段块实参实现（`lang.js` / `ast.js` / `parser.js` / `template.js` 4 文件 +130/−15 行）；探针 23/23；0.1 20/20、0.2 78/78 |
 | 2026-12-31 | R4-3 | `tests-v0.3/` 正式套件 T-40-01…12：**12/12**（`rm42-v03-suite.txt`）；落点映射 `rm42-landing-map.md` |
-| 2026-12-31 | R4-4 | RM-45 三臂成本对照（[09 §12](../0.2/09-EXPRESSION-COST.md)、[rm45-cost.md](../0.2/data/r4/rm45-cost.md)）；08 风格改动面统计回填 |
+| 2026-12-31 | R4-4 | RM-45 三臂成本对照（09 §12（原链接 `../0.2/09-EXPRESSION-COST.md` 已归档）、rm45-cost.md（原链接 `../0.2/data/r4/rm45-cost.md` 已归档））；08 风格改动面统计回填 |
 | 2026-12-31 | **R4-5 0.3 规范收口** | 本文件建立：卷 A 承载 S-08-01…06（语法 / 展开 / 卫生 / 有界与错误码 / 版本与存档 / 测试互查 / 未纳入项）；卷 B 逐字内嵌 v0.2 规范全文（含其 v0.1 冻结基线）；`RELEASE-NOTES-v0.3.md`；`src/cli.js` 用法 `--lang <0.1|0.2|0.3>`；`tests-v0.3/` 增 T-41 发布校验（6 用例），0.3 套件 **18/18**；15 号草案 v1.3 修正示例并标注收口；**Gate R4 达成** |
 | 2026-12-31 | **R4 后续：0.3 发布包（0.3 内部发布）** | 新增 `scripts/package-release-03.js`（`dist/chalk-0.3.0/` + `.zip` + `MANIFEST.json`，打包后冒烟 5 步：0.1 / 0.2 / 0.3 validate + 0.3 字段块命令执行 + 0.2 边界演示）与 `tests-v0.3/t42-package.js`（T-42-01…08），0.3 套件 **26/26**；`RELEASE-NOTES-v0.3.md` 改为**内部发布**口径；本文件头部 / A.1.1 / A.6.1–A.6.4 / A.7.1 / A.7.4 / A.7.5 / A.8 同步（卷 B 逐字内嵌不动）；J3 由 R5-3 / RM-52 提供；版本口径与状态同步（`VERSIONING.md` §9、README / docs README / 0.2 README / ROADMAP / GOALS / `RELEASE-NOTES-v0.4`）；证据 `docs/0.2/data/release-0.3/`；0.1 / 0.2 冻结面与 0.2 发布物料不变（0.2 套件 78/78、0.1 全量 20/20、R5 34/34） |
 | 2026-12-31 | **R4 后续：发布包自包含（独立审计 P0 修复）** | 0.3 发布包补齐 `docs` 全量（不含 `docs/audit`）/ `tests-r5` / `prototypes` / 少量归档与 CI 文件；冒烟改为在 zip 解压副本上跑 10 步（5 步既有 + 包内 0.2 套件 78/78 + R5 套件 34/34 + 0.3 核心套件 18/18 + 文档链接 0 断链 + Workbench 手册页在位）；`MANIFEST` `layout` 增 `testsR5` / `docs` / `prototypes`，`verify` 增 `suiteR5` / `docLinks`；T-42-02/03/04/08 断言同步（自包含、10 步冒烟、`packageSelfCheck`）；解压后 `tests-v0.3` 26/26、`tests-v0.2` 78/78、`tests-r5` 34/34、`run-all --with-verify` 20/20、`check-doc-links` 0 断链；证据 `docs/0.2/data/release-0.3/`；`tests-v0.3/lib/harness.js` 清理改整树 `rmSync`；0.1 / 0.2 冻结面与 0.2 发布物料不变 |
@@ -881,7 +881,7 @@ APPLY StatsTable(BossStats, { id Int, hp Int, max_hp Int, atk Int, def Int, rage
 
 # 卷 B · v0.2 规范全文（逐字内嵌，0.2 内部发布 2026-12-31）
 
-> 说明：以下为 [CHALK-SPEC-v0.2.md](CHALK-SPEC-v0.2.md) 的**逐字副本**（不改一字、不调编号；其内部含 v0.2 的卷 A 增补条款与其卷 B v0.1 冻结基线全文）。v0.3 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
+> 说明：以下为 CHALK-SPEC-v0.2.md（原链接 `CHALK-SPEC-v0.2.md` 已归档） 的**逐字副本**（不改一字、不调编号；其内部含 v0.2 的卷 A 增补条款与其卷 B v0.1 冻结基线全文）。v0.3 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
 
 <!-- BEGIN SPEC-V0.2 VERBATIM -->
 # CHALK 语言与运行时规范 v0.2（0.2 内部发布）
@@ -896,7 +896,7 @@ INCREMENT: docs/0.2/13-SPEC-0.2-DRAFT.md（v1.0，R1 定稿；R3 收口并入本
 > 本文件是 CHALK 在 v0.2 的**单文件规范正文**：**卷 A** 为 0.2 增补条款（规范性、优先）；**卷 B** 为 v0.1 冻结基线全文（逐字内嵌，164 条条款编号不变，DEC-04）。
 > 判读优先级：卷 A > 卷 B；卷 B 未被卷 A 覆盖的部分继续有效。
 > 机器校验：0.2 套件 `node tests-v0.2/run.js`（T-14 / T-06 / T-07 / T-31 / T-32 / T-33 / T-35，**78/78**）；0.1 套件 `node scripts/run-all.js --with-verify` 保持 **20/20**；发布包 `node scripts/package-release.js`。
-> 发布材料：[RELEASE-NOTES-v0.2.md](../RELEASE-NOTES-v0.2.md)、[13 号规范版本草案](../0.2/13-SPEC-0.2-DRAFT.md)（R1 定稿原件，保留为历史工作稿）。
+> 发布材料：RELEASE-NOTES-v0.2.md（原链接 `../RELEASE-NOTES-v0.2.md` 已归档）、13 号规范版本草案（原链接 `../0.2/13-SPEC-0.2-DRAFT.md` 已归档）（R1 定稿原件，保留为历史工作稿）。
 
 ---
 
@@ -1100,7 +1100,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 
 - 0.1 冻结面（`docs/spec/CHALK-SPEC-v0.1.md`、`tests/`、`examples/`、0.1 golden、`src/` 基线语义）不动；0.1 套件保持可复跑（20/20）。
 - 0.2 使用独立测试套件 `tests-v0.2/` 与独立迁移示例 `examples-v0.2/`；0.1 的 `tests/` 与 `examples/` 原样保留为归档基线。
-- 版本口径同步见 [VERSIONING.md](../VERSIONING.md)；0.2 发布材料见 [RELEASE-NOTES-v0.2.md](../RELEASE-NOTES-v0.2.md)。
+- 版本口径同步见 [VERSIONING.md](../VERSIONING.md)；0.2 发布材料见 RELEASE-NOTES-v0.2.md（原链接 `../RELEASE-NOTES-v0.2.md` 已归档）。
 
 ---
 
@@ -1219,7 +1219,7 @@ CLAMP(x, lo, hi) ≡ MIN(MAX(x, lo), hi)
 
 # 卷 B · v0.1 冻结基线全文（逐字内嵌，FROZEN 2026-12-27）
 
-> 说明：以下为 [CHALK-SPEC-v0.1.md](CHALK-SPEC-v0.1.md) 的**逐字副本**（不改一字、不调编号，164 条款编号保持）。v0.2 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
+> 说明：以下为 CHALK-SPEC-v0.1.md（原链接 `CHALK-SPEC-v0.1.md` 已归档） 的**逐字副本**（不改一字、不调编号，164 条款编号保持）。v0.2 的新增与变更条款见卷 A；卷 A 与卷 B 冲突处以卷 A 为准。
 
 <!-- BEGIN SPEC-V0.1 VERBATIM -->
 # CHALK 语言与运行时规范 v0.1（冻结）

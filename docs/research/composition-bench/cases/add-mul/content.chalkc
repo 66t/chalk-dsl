@@ -1,3 +1,0 @@
-CONTENT PACK "bench-add-mul" VERSION 1;
-Hero: (1, "A", 100), (2, "B", 100), (3, "C", 100), (4, "D", 100);
-Modifier: (1, 1, "gear", "flat", 20), (2, 1, "buff", "pct", 150), (3, 1, "buff", "pct", 200), (4, 2, "buff", "pct", 150), (5, 2, "buff", "pct", 200), (6, 3, "gear", "flat", 20);

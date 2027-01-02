@@ -1,4 +1,0 @@
-CONTENT PACK "w6-new-t1" VERSION 1;
-
-Board: (3, 3);
-Cell: (0, 0, "X"), (1, 0, "X"), (2, 0, "X");

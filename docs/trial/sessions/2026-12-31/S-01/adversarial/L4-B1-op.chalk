@@ -1,5 +1,0 @@
-TABLE Item { id Int PRIMARY KEY, owner Int, VISIBLE WHEN owner = VIEWER }
-OPERATION Touch(id: Int) {
-  REQUIRES { Item(id, VIEWER) }
-  EFFECTS { set Item(id).owner = VIEWER }
-}

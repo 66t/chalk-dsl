@@ -1,7 +1,0 @@
-# PR-04-02 · 工程入口：IMPORT 指向装载根（工作区）之外 → 预期被拒
-MODULE app
-IMPORT "../lib/outside.chalk"
-
-TABLE T {
-  id Int PRIMARY KEY
-}

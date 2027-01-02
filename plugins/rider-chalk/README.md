@@ -1,7 +1,7 @@
 # CHALK Language Support（JetBrains Rider / IntelliJ IDEA 插件）
 
 > 版本 **0.4.0**（R6/RM-64，2026-12-31：补齐 0.3 字段块与 0.4 可见性谓词/命名空间/宏/编译期 IF/FOR 语法支持；第二轮审计整改 P1-3 移除 0.2 时期的 `annotations.json` 规则标注 sidecar 模型）；编译基线 IntelliJ Platform **243**（IDEA Community 2024.3.7，兼容 Rider 2024.3+ / IDEA 2024.3+）；JDK 21。
-> 权威口径：语言规范 [CHALK-SPEC-v0.4](../../docs/spec/CHALK-SPEC-v0.4.md)、Host 契约 [HOST-API-V1](../../docs/HOST-API-V1.md)、发布说明 [RELEASE-NOTES-v0.4](../../docs/RELEASE-NOTES-v0.4.md)、文档总索引 [docs/README](../../docs/README.md)。
+> 权威口径：语言规范 [CHALK-SPEC-v0.4](../../docs/spec/CHALK-SPEC-v0.4.md)、Host 契约 [HOST-API-V1](../../docs/HOST-API-V1.md)、发布说明 RELEASE-NOTES-v0.4（原链接 `../../docs/RELEASE-NOTES-v0.4.md` 已归档）、文档总索引 [docs/README](../../docs/README.md)。
 > 现行定位：四件交付物（语言规范 / 解释器 / Rider 插件 / Workbench）之一，随 CHALK 0.4 内部发布（非 1.0）。0.2 时期的规则标注 sidecar（`annotations.json`）及其研究、ADR 已归档，不再作为本插件的功能或口径依据。
 
 ## 1. 功能
@@ -24,7 +24,7 @@ JAVA_HOME="C:/Program Files/Java/jdk-21" ./gradlew test buildPlugin --console=pl
 
 - 产物：`chalk-rider-0.4.0.zip`，在 Rider / IDEA 的 Settings → Plugins → Install Plugin from Disk 安装。本工作区路径含 `[` `]`，构建目录自动重定向到 `%TEMP%/chalk-rider-build/`，产物位于 `%TEMP%/chalk-rider-build/distributions/chalk-rider-0.4.0.zip`（仓库内不复制、不提交 `dist/`；正常 ASCII 路径下产物在 `build/distributions/`）。
 - **路径含 `[` / `]` 时**，IntelliJ 平台测试类加载器无法从该目录加载测试类；`build.gradle.kts` 会自动把构建目录重定向到 `%TEMP%/chalk-rider-build`（纯 ASCII 路径），测试仍能通过 `chalk.repo.root` 定位真实仓库。
-- 实测：`./gradlew test buildPlugin --console=plain` → **20/20 JUnit 通过**（`SmokeTest` 2 + `Syntax02Test` 10 + `Syntax040Test` 8），`BUILD SUCCESSFUL`（0.4.0 版本）；可复跑记录见 [docs/0.2/data/round2-fix/](../../docs/0.2/data/round2-fix/)。
+- 实测：`./gradlew test buildPlugin --console=plain` → **20/20 JUnit 通过**（`SmokeTest` 2 + `Syntax02Test` 10 + `Syntax040Test` 8），`BUILD SUCCESSFUL`（0.4.0 版本）；可复跑记录见 docs/0.2/data/round2-fix/（原链接 `../../docs/0.2/data/round2-fix/` 已归档）。
 - `node` 不在 PATH 时可设环境变量 `CHALK_NODE` 指向 `node.exe`；CLI 校验动作从当前文件向上查找含 `src/cli.js` 的仓库根。
 - JUnit 测试入口：`src/test/kotlin/dev/chalk/rider/SmokeTest.kt`（词法/PSI 冒烟与插件样本）、`Syntax02Test.kt`（0.2 关键字与内置函数集合、`IF/ELSE` 解析/嵌套/非法形式、边界函数校验与补全）与 `Syntax040Test.kt`（0.3 字段块、0.4 `VISIBLE WHEN`/`VIEWER`、限定模板名、`MACRO`、编译期 `IF`/`FOR` 的解析与补全）。
 

@@ -1,7 +1,7 @@
 # ADR-0026：R4 元编程扩展——结构化字段块实参（模板字段列表块，AST 层替换）
 
-- 状态：**Accepted（2026-12-31 负责人确认 [14 号立项书](../0.2/14-R4-METAPROG-CHARTER.md) §12 六项按建议默认；R4-1 起草 S-08 草案，R4-2 实现）**
-- 相关：[14 R4 元编程扩展立项书](../0.2/14-R4-METAPROG-CHARTER.md)、[10 研发路线图](../0.2/10-ROADMAP.md) §6（R4：RM-41…45、Gate R4）、[11 决策清单](../0.2/11-DECISIONS.md) DEC-10 / DEC-14 / DEC-13 / DEC-23 / DEC-16 / DEC-04、[03 核心原语](../0.2/03-CORE-PRIMITIVES.md)（M-07/M-09/M-10/M-11、H1–H4、I1–I5、NB-01…16）、[04 分层](../0.2/04-LAYERING.md) RES-04-04/15、[08 架构影响报告](../0.2/08-ARCHITECTURE-IMPACT.md) RES-08-09、[13 0.2 规范草案](../0.2/13-SPEC-0.2-DRAFT.md) §8、[ADR-0004](0004-D4-metaprogramming-boundary.md)（D4 元编程边界）、[ADR-0023](0023-save-version-contract.md)（存档版本契约）、[VERSIONING](../VERSIONING.md) §3
+- 状态：**Accepted（2026-12-31 负责人确认 14 号立项书（原链接 `../0.2/14-R4-METAPROG-CHARTER.md` 已归档） §12 六项按建议默认；R4-1 起草 S-08 草案，R4-2 实现）**
+- 相关：14 R4 元编程扩展立项书（原链接 `../0.2/14-R4-METAPROG-CHARTER.md` 已归档）、10 研发路线图（原链接 `../0.2/10-ROADMAP.md` 已归档） §6（R4：RM-41…45、Gate R4）、11 决策清单（原链接 `../0.2/11-DECISIONS.md` 已归档） DEC-10 / DEC-14 / DEC-13 / DEC-23 / DEC-16 / DEC-04、03 核心原语（原链接 `../0.2/03-CORE-PRIMITIVES.md` 已归档）（M-07/M-09/M-10/M-11、H1–H4、I1–I5、NB-01…16）、04 分层（原链接 `../0.2/04-LAYERING.md` 已归档） RES-04-04/15、08 架构影响报告（原链接 `../0.2/08-ARCHITECTURE-IMPACT.md` 已归档） RES-08-09、13 0.2 规范草案（原链接 `../0.2/13-SPEC-0.2-DRAFT.md` 已归档） §8、[ADR-0004](0004-D4-metaprogramming-boundary.md)（D4 元编程边界）、[ADR-0023](0023-save-version-contract.md)（存档版本契约）、[VERSIONING](../VERSIONING.md) §3
 - 性质：**语言扩展提案（M 机制，装载期）；新语言 edition 0.3；0 新关键字、0 新错误码、0 新 Host API；不改分析/求值/运行时语义；0.1 与 0.2 冻结面零改动**
 - 证据：现状基线（03 探针 `M09-fragment-block` `E_PARSE_EXPECTED`、`M07-fragment-expr` `E_PARSE_EXPECTED`；2026-12-31 复测 0.1/0.2 下 `APPLY T(X, { ... })` 与 `TABLE $t { $fields }` 均为 `E_PARSE_EXPECTED`，见 `docs/0.2/data/r4/rm40-probe.txt`）；R4-2 实现证据（2026-12-31）：4 文件改动 + `docs/0.2/data/r4/rm42-*`；`tests-v0.3/` T-40 正式用例待 R4-3 落盘
 

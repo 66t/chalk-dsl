@@ -1,5 +1,0 @@
-# 期望：宏实参个数不符 → E_TEMPLATE_ARITY
-MODULE marrow
-TABLE T { id Int PRIMARY KEY }
-MACRO In($x, $y) = { $x > 0, $y > 0 };
-RULE R(id) { T(id), In(id) }

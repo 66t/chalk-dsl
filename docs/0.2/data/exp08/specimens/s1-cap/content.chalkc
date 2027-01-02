@@ -1,4 +1,0 @@
-CONTENT PACK "exp08" VERSION 1;
-
-Limit: (1, 100, 10), (2, 100, 10);
-Purse: (1, 95), (2, 15);

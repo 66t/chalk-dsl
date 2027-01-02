@@ -1,8 +1,0 @@
-ok   H01 只读服务 GET /api/source：返回源码与 sha256；越界/非 .chalk/不存在被拒绝
-ok   H02 只读服务 POST /api/source/validate：合法/非法源码均不落盘
-ok   H03 只读服务 POST /api/source/save 一律 403 E_WB_READONLY（即使 confirm:true）
-ok   H04 写模式 save 缺 confirm:true → 403 E_WB_CONFIRM_REQUIRED，文件不变
-ok   H05 写模式 save 非法源码（confirm:true）→ 422 valid:false，文件哈希不变
-ok   H06 写模式 save 合法源码 → 写回 .chalk，sha256 一致并可被 Host 重新装载
-ok   H07 跨源拒绝与前端结构编辑契约
-WORKBENCH-STRUCTURE-EDIT total=7 passed=7 failed=0
